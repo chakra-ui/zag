@@ -375,6 +375,15 @@ test.describe("number input", () => {
     await I.seeInputValueNear(60)
   })
 
+  test("should not clamp a read-only field on blur", async ({ controls }) => {
+    await I.fillInput("50")
+    await controls.bool("readOnly")
+    await controls.num("max", "10")
+    await I.focusInput()
+    await I.blurInput()
+    await I.seeInputValue("50")
+  })
+
   test("should allow negative integer values", async ({ page }) => {
     await I.fillInput("-12345")
     await seeInputPassesValidation(page)

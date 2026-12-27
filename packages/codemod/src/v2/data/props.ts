@@ -123,6 +123,11 @@ export const REMOVED_PROPS: Record<string, string[]> = {
  */
 export const CHANGED_DEFAULTS: Record<string, { prop: string; v1: string; note: string }> = {
   accordion: { prop: "collapsible", v1: "false", note: "accordion: `collapsible` now defaults to `true`" },
+  listbox: {
+    prop: "highlightOnHover",
+    v1: "false",
+    note: "listbox: `highlightOnHover` moved from `getItemProps` to the machine and now defaults to `true`",
+  },
   "tags-input": { prop: "editable", v1: "true", note: "tags-input: `editable` now defaults to `false`" },
   toc: { prop: "multiple", v1: "true", note: "toc: `multiple` now defaults to `false`" },
   tooltip: { prop: "interactive", v1: "false", note: "tooltip: `interactive` now defaults to `true`" },

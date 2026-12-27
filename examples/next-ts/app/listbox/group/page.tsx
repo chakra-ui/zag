@@ -37,7 +37,7 @@ export default function Page() {
                 <div key={group} {...api.getItemGroupProps({ id: group })}>
                   <div {...api.getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
                   {items.map((item) => (
-                    <div key={item.value} {...api.getItemProps({ item, highlightOnHover: true })}>
+                    <div key={item.value} {...api.getItemProps({ item })}>
                       <span {...api.getItemTextProps({ item })}>{item.label}</span>
                       <span className="listbox-item-description">{item.description}</span>
                       <span {...api.getItemIndicatorProps({ item })}>✓</span>

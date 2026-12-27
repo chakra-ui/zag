@@ -409,12 +409,14 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-disabled": dataAttr(itemState.disabled),
         "data-value": itemValue,
         onPointerMove() {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled || itemState.highlighted) return
           // keyboard-driven scroll fires pointermove on the item that slid under the cursor
           if (getInteractionModality() !== "pointer") return
           send({ type: "ITEM.POINTER_MOVE", value: itemValue })
         },
         onPointerLeave() {
+          if (!prop("highlightOnHover")) return
           if (props.persistFocus || itemState.disabled) return
           if (getInteractionModality() !== "pointer") return
           send({ type: "ITEM.POINTER_LEAVE", value: itemValue })

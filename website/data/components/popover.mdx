@@ -226,6 +226,12 @@ opened it. To open a given trigger from code, control `triggerValue` along with
 
 </Example>
 
+### Disabled trigger
+
+Pass `disabled` to `getTriggerProps` to stop a trigger from opening the popover.
+A trigger with `aria-disabled` or `data-disabled` won't open it either, so a
+popover in a disabled [toolbar](/components/react/toolbar) stays focusable.
+
 ### Multiple triggers animated
 
 Render one content per trigger inside `api.getViewportProps()`, with the arrow

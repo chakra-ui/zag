@@ -1,6 +1,7 @@
 import { normalizeProps, useMachine, type PropTypes } from "@zag-js/react"
 import * as scrollArea from "@zag-js/scroll-area"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
+import { useStickToBottom } from "../../lib/use-stick-to-bottom"
 import styles from "../../styles/machines/scroll-area.module.css"
 import { Button, Ghost, Row, Stack } from "./shared"
 
@@ -181,6 +182,100 @@ export function ScrollAreaScrollToEdge() {
   )
 }
 
+const deploySteps = [
+  "Cloning acme/storefront at 4f2c9e1",
+  "Installing dependencies with pnpm",
+  "Resolved 1,284 packages in 3.2s",
+  "Running typecheck",
+  "Building 42 routes",
+  "Compiled client bundle (412 kB)",
+  "Compiled server bundle (1.8 MB)",
+  "Optimizing 128 images",
+  "Generating static pages (36/36)",
+  "Uploading build output",
+  "Running smoke tests on the preview",
+  "Checkout flow passed",
+  "Search flow passed",
+  "Assigning the preview domain",
+  "Deployment ready",
+]
+
+const createLine = (index: number) => {
+  const time = new Date(Date.UTC(2026, 0, 1, 14, 2, index * 3))
+  return {
+    id: index,
+    time: time.toISOString().slice(11, 19),
+    text: deploySteps[index % deploySteps.length],
+  }
+}
+
+const isRunDone = (count: number) => count % deploySteps.length === 0
+
+export function ScrollAreaStickToBottom() {
+  const [lines, setLines] = useState(() =>
+    Array.from({ length: 6 }, (_, index) => createLine(index)),
+  )
+  const [streaming, setStreaming] = useState(true)
+
+  const api = useScrollArea({ orientation: "vertical" })
+  const sticky = useStickToBottom<HTMLDivElement, HTMLUListElement>()
+
+  useEffect(() => {
+    if (!streaming) return
+    const timer = setInterval(() => {
+      setLines((prev) => [...prev, createLine(prev.length)])
+    }, 900)
+    return () => clearInterval(timer)
+  }, [streaming])
+
+  useEffect(() => {
+    if (isRunDone(lines.length)) setStreaming(false)
+  }, [lines.length])
+
+  const label = streaming
+    ? "Pause"
+    : isRunDone(lines.length)
+      ? "Deploy again"
+      : "Resume"
+
+  return (
+    <Stack>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <div
+          className={styles.Viewport}
+          {...api.getViewportProps()}
+          ref={sticky.scrollerRef}
+        >
+          <ul
+            className={styles.Log}
+            {...api.getContentProps()}
+            ref={sticky.contentRef}
+          >
+            {lines.map((line) => (
+              <li key={line.id}>
+                <time>{line.time}</time> {line.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Scrollbar api={api} orientation="vertical" />
+        {sticky.unseen && (
+          <button
+            type="button"
+            className={styles.Jump}
+            onClick={() => sticky.scrollToBottom({ behavior: "smooth" })}
+          >
+            Jump to latest
+          </button>
+        )}
+      </div>
+      <Row>
+        <Button onClick={() => setStreaming((value) => !value)}>{label}</Button>
+      </Row>
+    </Stack>
+  )
+}
+
 const paragraphs = [
   "These terms apply to your use of the service, including the website, the apps and any updates to them.",
   "You need an account to use most features. Keep your password private and tell us right away if someone else uses your account.",
@@ -234,6 +329,7 @@ export const scrollAreaExamples = {
   ScrollAreaHorizontal,
   ScrollAreaBothAxes,
   ScrollAreaScrollToEdge,
+  ScrollAreaStickToBottom,
   ScrollAreaProgress,
   ScrollAreaEdgeFade,
 }

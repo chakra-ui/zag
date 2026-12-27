@@ -5,16 +5,29 @@ function TextStyle(props: { toolbarApi: toolbar.Api }) {
   const service = useMachine(toggleGroup.machine, {
     id: useId(),
     multiple: true,
-    orientation: toolbarApi.orientation,
-    disabled: toolbarApi.disabled,
+    toolbar: toolbarApi,
   })
 
   const api = toggleGroup.connect(service, normalizeProps)
 
   return (
     <div {...api.getRootProps()} aria-label="Text style">
-      <button {...api.getItemProps({ value: "bold" })}>Bold</button>
-      <button {...api.getItemProps({ value: "italic" })}>Italic</button>
+      <button
+        {...mergeProps(
+          api.getItemProps({ value: "bold" }),
+          toolbarApi.getItemProps({ value: "bold" }),
+        )}
+      >
+        Bold
+      </button>
+      <button
+        {...mergeProps(
+          api.getItemProps({ value: "italic" }),
+          toolbarApi.getItemProps({ value: "italic" }),
+        )}
+      >
+        Italic
+      </button>
     </div>
   )
 }

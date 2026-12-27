@@ -21,6 +21,7 @@ export {
   isEditableElement,
   isElement,
   isElementHidden,
+  isElementDisabled,
   isElementVisible,
   isFileInputElement,
   isHTMLElement,

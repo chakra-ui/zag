@@ -39,7 +39,7 @@
       <ul {...api.getListProps()}>
         {#each listboxData.amenities as item (item.value)}
           {@const Icon = icons[item.value as keyof typeof icons]}
-          <li {...api.getItemProps({ item, highlightOnHover: true })}>
+          <li {...api.getItemProps({ item })}>
             <Icon class="listbox-item-icon" aria-hidden="true" />
             <span {...api.getItemIndicatorProps({ item })}>✓</span>
             <span {...api.getItemTextProps({ item })}>{item.label}</span>

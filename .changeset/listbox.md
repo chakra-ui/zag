@@ -1,7 +1,9 @@
 ---
-"@zag-js/listbox": minor
+"@zag-js/listbox": patch
 ---
 
-- Set `aria-orientation` so horizontal listboxes are announced correctly.
+- Fix Space not selecting an item found by typeahead after the search ends.
 
-- Add `virtualFocus`, on by default. Set it to `false` to move real focus to the highlighted item.
+- Fix Space selecting an item in the middle of a typeahead search.
+
+- Fix Space scrolling the page or list.

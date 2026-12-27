@@ -27,6 +27,13 @@ test.describe("file-upload", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the root invalid", async ({ page, controls }) => {
+    const root = page.locator("[data-file-upload-root]")
+    await expect(root).not.toHaveAttribute("data-invalid")
+    await controls.bool("invalid")
+    await expect(root).toHaveAttribute("data-invalid", "")
+  })
+
   test("should have no accessibility violations with files in the list", async ({ page }) => {
     await uploadFiles(page, ["a.txt"])
     await I.seeItems(["a.txt"])
@@ -238,6 +245,14 @@ test.describe("file-upload / drag status", () => {
     await controls.text("accept", "image/*")
     await dispatchDrag(page, "dragover", [{ name: "doc.pdf", type: "application/pdf" }])
     await I.seeDragStatus("reject")
+  })
+
+  test("a */* accept takes any file", async ({ page, controls }) => {
+    await controls.text("accept", "*/*")
+    await dispatchDrag(page, "dragover", [{ name: "doc.pdf", type: "application/pdf" }])
+    await I.seeDragStatus("accept")
+    await uploadFiles(page, [{ name: "doc.pdf", type: "application/pdf" }])
+    await I.seeItem("doc.pdf")
   })
 
   test("more than one file without multiple is marked as rejected", async ({ page }) => {

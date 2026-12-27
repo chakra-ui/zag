@@ -1,3 +1,4 @@
+import { TooltipModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
 import { rect } from "../../_utils"
 
@@ -79,14 +80,51 @@ test.describe("tooltip / multiple triggers", () => {
   })
 
   test("should switch triggers on keyboard navigation", async ({ page }) => {
-    // Click first trigger then use Tab to navigate
-    await page.click(trigger(1))
+    await page.locator(trigger(1)).focus()
     await expect(page.locator(trigger(1))).toBeFocused()
 
     // Tab to next trigger - tooltip should switch (trigger 2 = Mouse)
     await page.keyboard.press("Tab")
     await expect(page.locator(trigger(2))).toBeFocused()
     await expect(page.locator(content)).toBeVisible()
+    await expect(page.locator(content)).toContainText("Mouse")
+  })
+
+  test("switched to by hover, stays closed after escape", async ({ page }) => {
+    const I = new TooltipModel({ locator: page.locator("main") })
+    await page.clock.install()
+    await page.goto("/tooltip/multiple-trigger")
+
+    await I.focusTrigger({ value: "2" })
+    await I.pressKey("Shift+Tab")
+    await expect(page.locator(content)).toContainText("Laptop")
+
+    await I.hoverTrigger({ value: "2" })
+    await expect(page.locator(content)).toContainText("Mouse")
+    await I.pressKey("Escape")
+    await expect(page.locator(content)).toBeHidden()
+
+    await page.locator(trigger(2)).hover({ position: { x: 4, y: 4 } })
+    await page.clock.runFor(1000)
+    await expect(page.locator(content)).toBeHidden()
+  })
+
+  test("opens on another trigger after escape closed it from the content", async ({ page }) => {
+    const I = new TooltipModel({ locator: page.locator("main") })
+    await page.clock.install()
+    await page.goto("/tooltip/multiple-trigger")
+
+    await I.hoverTrigger({ value: "1" })
+    await page.clock.runFor(1000)
+    await expect(page.locator(content)).toContainText("Laptop")
+
+    const box = await rect(page.locator(content))
+    await page.mouse.move(box.midX, box.midY, { steps: 5 })
+    await I.pressKey("Escape")
+    await expect(page.locator(content)).toBeHidden()
+
+    await I.hoverTrigger({ value: "2" })
+    await page.clock.runFor(1000)
     await expect(page.locator(content)).toContainText("Mouse")
   })
 })

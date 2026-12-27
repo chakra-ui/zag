@@ -12,7 +12,6 @@
     "@solidjs/router": "2.0.0",
     "@solidjs/web": "2.0.1",
     "@zag-js/accordion": "workspace:*",
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/anatomy-icons": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/async-list": "workspace:*",

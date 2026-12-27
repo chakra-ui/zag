@@ -103,3 +103,18 @@ test("a filter input keeps focus", async () => {
 
   expect(document.activeElement).toBe(input)
 })
+
+test("focus stays on the focused item when it becomes disabled, and arrows continue from it", async () => {
+  const { act, list, item, setProps } = setup({ defaultHighlightedValue: "GH" })
+  await act(() => list.focus())
+  await setProps({
+    collection: select.collection({ items: countries.items, isItemDisabled: (country) => country.value === "GH" }),
+  })
+  expect(document.activeElement).toBe(item("GH"))
+  expect(item("GH").getAttribute("aria-disabled")).toBe("true")
+
+  await act(() => {
+    item("GH").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))
+  })
+  expect(document.activeElement).toBe(item("KE"))
+})

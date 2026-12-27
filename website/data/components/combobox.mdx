@@ -596,6 +596,35 @@ The root, control, input, trigger and content get `data-state="open"` or
 }
 ```
 
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="ComboboxKeyboardHighlight">
+
+```tsx {3}
+const service = useMachine(combobox.machine, {
+  collection,
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-combobox-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
+
 ### Animation
 
 The positioner sets `--transform-origin`, so the content can scale from the

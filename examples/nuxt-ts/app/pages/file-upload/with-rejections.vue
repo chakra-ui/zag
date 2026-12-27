@@ -11,7 +11,7 @@ const service = useMachine(fileUpload.machine, {
   id: useId(),
   multiple: true,
   maxFiles: 2,
-  accept: ["image/*", ".pdf", "text/plain"],
+  accept: ["image/*", "font/*", "text/plain"],
   maxFileSize: 5_000_000,
 })
 
@@ -25,7 +25,7 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
       <div v-bind="api.getDropzoneProps()">
         <UploadIcon class="size-5 mb-2 text-muted" />
         <span>Drag your files here</span>
-        <span class="text-xs text-muted">Images, PDFs and text files, up to 5 MB</span>
+        <span class="text-xs text-muted">Images, fonts and text files, up to 5 MB</span>
       </div>
 
       <button v-bind="api.getTriggerProps()">Choose Files...</button>

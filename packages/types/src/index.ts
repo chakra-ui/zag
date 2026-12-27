@@ -86,6 +86,20 @@ export interface FieldProperty {
   field?: FieldContext | undefined
 }
 
+export interface ToolbarContext {
+  /** Whether the toolbar is disabled */
+  disabled: boolean
+  /** The orientation of the toolbar */
+  orientation: Orientation
+}
+
+export interface ToolbarProperty {
+  /**
+   * The toolbar this component sits in. Pass the toolbar's api.
+   */
+  toolbar?: ToolbarContext | undefined
+}
+
 export type Style = JSX.CSSProperties
 
 export type EventKey =

@@ -38,11 +38,7 @@ const selectAll = computed(() => api.value.getSelectAllState())
               {{ selectAll.checked ? "✓" : selectAll.indeterminate ? "–" : "" }}
             </span>
           </li>
-          <li
-            v-for="item in listboxData.notifications"
-            :key="item.value"
-            v-bind="api.getItemProps({ item, highlightOnHover: true })"
-          >
+          <li v-for="item in listboxData.notifications" :key="item.value" v-bind="api.getItemProps({ item })">
             <div class="listbox-item-body">
               <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
               <span class="listbox-item-description">{{ item.description }}</span>

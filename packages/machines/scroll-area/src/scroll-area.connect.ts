@@ -80,7 +80,7 @@ export function connect<T extends PropTypes>(
     hasOverflowX: !hiddenState.scrollbarXHidden,
     hasOverflowY: !hiddenState.scrollbarYHidden,
     getScrollProgress() {
-      return getScrollProgress(dom.getViewportEl(scope), 0)
+      return getScrollProgress(dom.getViewportEl(scope), 0, prop("dir"))
     },
     scrollToEdge(details) {
       const { edge, behavior, easing, duration } = details
@@ -224,6 +224,7 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.thumb.attrs(scope.id),
         "data-orientation": orientation,
+        "data-scrolling": dataAttr(scrollbarState.scrolling),
         "data-hover": dataAttr(scrollbarState.hovering),
         "data-dragging": dataAttr(scrollbarState.dragging),
         onPointerDown(event) {

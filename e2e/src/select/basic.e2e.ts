@@ -389,6 +389,46 @@ test.describe("closed state + keyboard selection", () => {
     await I.seeItemIsSelected("Nigeria")
   })
 
+  test("typeahead: Space opens the select once the search on the trigger has ended", async ({ ui }) => {
+    await I.focusTrigger()
+    await I.type("Nigeri")
+    await I.seeItemIsSelected("Nigeria")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeContent()
+  })
+
+  test("typeahead: Space selects the item found by typing once the search has ended", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("United Arab Emirates")
+    await I.dontSeeContent()
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await ui.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await ui.wait(200)
+    await I.seeContent()
+    await I.dontSeeItemIsSelected("Qatar")
+  })
+
   test("should cycle selected value with typeahead", async ({ page }) => {
     await I.focusTrigger()
 
@@ -859,5 +899,45 @@ test.describe("select / change reasons", () => {
 
     await resetForm(page)
     await seeLastReason(reasons, "onChange", "form-reset")
+  })
+})
+
+test.describe("select / form", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SelectModel({ page })
+    await page.goto("/select/basic")
+  })
+
+  test("[disabled] doesn't open", async ({ controls }) => {
+    await controls.bool("disabled", true)
+    await I.clickTrigger({ force: true })
+    await I.dontSeeContent()
+  })
+
+  test("[readOnly] typing and arrows keep the value and the list closed", async ({ page, controls }) => {
+    await controls.bool("readOnly", true)
+    await I.focusTrigger()
+    await I.pressKey("ArrowRight")
+    await I.pressKey("a")
+    await I.pressKey("Enter")
+    await I.dontSeeContent()
+    await seeTriggerText(page, "Select option")
+  })
+
+  test("[required] the form is valid only once an item is chosen", async ({ page, controls }) => {
+    await controls.bool("required", true)
+    const isValid = () => page.locator("form").evaluate((form: HTMLFormElement) => form.checkValidity())
+    expect(await isValid()).toBe(false)
+
+    await I.selectOption("Angola")
+    await expect.poll(isValid).toBe(true)
+  })
+
+  test("Enter opens the list again after a drag selection", async () => {
+    await I.dragToItem("Angola")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+    await I.pressKey("Enter")
+    await I.seeContent()
   })
 })

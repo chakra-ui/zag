@@ -108,6 +108,17 @@ export function MenuControlled() {
   )
 }
 
+export function MenuKeyboardHighlight() {
+  const api = useMenu({ highlightOnHover: false })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Content api={api} />
+      <Log label="highlighted" value={api.highlightedValue ?? "—"} />
+    </Stack>
+  )
+}
+
 export function MenuVirtualFocus() {
   const api = useMenu({ virtualFocus: false })
   return (
@@ -336,6 +347,7 @@ export function MenuLinks() {
         >
           GitHub
         </a>
+        {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
         <a
           className={styles.Item}
           href="/guides/styling"
@@ -343,6 +355,7 @@ export function MenuLinks() {
         >
           Styling guide
         </a>
+        {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
         <a
           className={styles.Item}
           href="/components"
@@ -476,6 +489,7 @@ export const menuExamples = {
   MenuControlled,
   MenuModal,
   MenuVirtualFocus,
+  MenuKeyboardHighlight,
   MenuGroups,
   MenuOptions,
   MenuFilter,

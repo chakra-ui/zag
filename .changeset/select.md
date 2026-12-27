@@ -1,18 +1,7 @@
 ---
-"@zag-js/select": minor
+"@zag-js/select": patch
 ---
 
-- Keep the highlight on the selected item when the value or items change after opening, such as after a fetch.
+- Fix Space not selecting an item found by typeahead after the search ends.
 
-- Add `virtualFocus`, on by default. Set it to `false` to move real focus to the highlighted item. A filter input keeps
-  focus.
-
-- Add `modal` to block outside clicks and lock page scroll while the list is open.
-
-- Close the list on Android's Back. Set `dismissable: false` to let Back navigate.
-
-- Fix focus falling to the page when the focused item is removed, hidden or made inert.
-
-- Fix the clear trigger erasing the value when `readOnly` is set.
-
-- Fix a late focus frame stealing focus from the field the user moved to.
+- Fix Space selecting an item in the middle of a typeahead search.

@@ -341,6 +341,16 @@ export function SelectLoopFocus() {
   )
 }
 
+export function SelectKeyboardHighlight() {
+  const api = useSelect({ highlightOnHover: false })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="highlighted" value={show(api.highlightedValue)} />
+    </Stack>
+  )
+}
+
 export function SelectVirtualFocus() {
   const api = useSelect({ virtualFocus: false })
   return (
@@ -912,6 +922,7 @@ export const selectExamples = {
   SelectPositioning,
   SelectAlignWithTrigger,
   SelectLoopFocus,
+  SelectKeyboardHighlight,
   SelectVirtualFocus,
   SelectModal,
   SelectDeselectable,

@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, Orientation, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, Orientation, PropTypes, ToolbarContext } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Machine context
@@ -8,7 +8,6 @@ import type { CommonProperties, DirectionProperty, Orientation, PropTypes } from
 
 export type ElementIds = Partial<{
   root: string
-  item: (value: string) => string
   group: (value: string) => string
 }>
 
@@ -43,10 +42,9 @@ interface PrivateContext {
    */
   focusedValue: string | null
   /**
-   * Whether the root has ever redirected focus to an item. Once true, the root
-   * permanently cedes its own tabindex to whichever item is tracked.
+   * Whether an item holds the tab stop instead of the root.
    */
-  hasInteracted: boolean
+  itemHasTabStop: boolean
   /**
    * Whether the toolbar was focused by a click.
    */
@@ -94,10 +92,6 @@ export interface ItemProps {
 
 export interface ItemState {
   /**
-   * The underlying id of the item.
-   */
-  id: string
-  /**
    * Whether the item is disabled. When `focusableWhenDisabled` is `true`, guard your
    * own action handler with this, e.g. `onClick={itemState.disabled ? undefined : fn}`.
    */
@@ -137,7 +131,7 @@ export interface GroupProps {
   disabled?: boolean | undefined
 }
 
-export interface ToolbarApi<T extends PropTypes = PropTypes> {
+export interface ToolbarApi<T extends PropTypes = PropTypes> extends ToolbarContext {
   /**
    * Whether the toolbar is disabled.
    */
@@ -151,11 +145,9 @@ export interface ToolbarApi<T extends PropTypes = PropTypes> {
    */
   orientation: Orientation
   /**
-   * Returns the resolved DOM id for the given item value. Useful for aligning
-   * a composed machine's own id (e.g. `select`'s `ids.trigger`) with a toolbar
-   * item, so the two machines agree on one DOM node.
+   * Focuses the item with the given value.
    */
-  getItemId: (value: string) => string
+  focus: (value: string) => void
   /**
    * Returns the state details of the given item.
    */

@@ -1,13 +1,12 @@
 "use client"
 
-import { normalizeProps, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as scrollArea from "@zag-js/scroll-area"
-import { trackStickToBottom, type StickToBottom, type StickToBottomDetails } from "@zag-js/dom-query/scroll"
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useState } from "react"
+import { createChatMessage as createMessage } from "@zag-js/shared"
 import { Toolbar } from "@/components/toolbar"
+import { useStickToBottom } from "@/hooks/use-stick-to-bottom"
 import "@styles/scroll-area.css"
-
-const createMessage = (id: number) => ({ id, text: `Message ${id}` })
 
 export default function Page() {
   const [messages, setMessages] = useState(() => Array.from({ length: 20 }, (_, index) => createMessage(index + 1)))
@@ -16,17 +15,7 @@ export default function Page() {
   const service = useMachine(scrollArea.machine, { id: useId() })
   const api = scrollArea.connect(service, normalizeProps)
 
-  const viewportRef = useRef<HTMLDivElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-  const stickyRef = useRef<StickToBottom | null>(null)
-  const [sticky, setSticky] = useState<StickToBottomDetails>({ following: true, atBottom: true, unseen: false })
-
-  useEffect(() => {
-    if (!viewportRef.current) return
-    const tracker = trackStickToBottom(viewportRef.current, { content: contentRef.current, onChange: setSticky })
-    stickyRef.current = tracker
-    return tracker.cleanup
-  }, [])
+  const sticky = useStickToBottom()
 
   useEffect(() => {
     if (!streaming) return
@@ -47,12 +36,12 @@ export default function Page() {
           <button onClick={() => setStreaming((value) => !value)}>{streaming ? "Pause" : "Stream"}</button>
           <button onClick={loadOlder}>Load older</button>
         </div>
-        <div {...api.getRootProps()} style={{ height: 320, position: "relative" }}>
-          <div {...api.getViewportProps()} ref={viewportRef} data-following={sticky.following || undefined}>
-            <div {...api.getContentProps()} ref={contentRef}>
+        <div {...mergeProps(api.getRootProps(), { style: { height: 320 } })}>
+          <div {...api.getViewportProps()} ref={sticky.scrollerRef} data-following={sticky.following || undefined}>
+            <div {...api.getContentProps()} ref={sticky.contentRef}>
               {messages.map((message) => (
                 <p key={message.id} data-testid="message">
-                  {message.text}
+                  <strong>{message.author}</strong> {message.text}
                 </p>
               ))}
             </div>
@@ -65,7 +54,7 @@ export default function Page() {
           {sticky.unseen && (
             <button
               style={{ position: "absolute", bottom: 12, left: "50%", translate: "-50% 0" }}
-              onClick={() => stickyRef.current?.scrollToBottom({ behavior: "smooth" })}
+              onClick={() => sticky.scrollToBottom({ behavior: "smooth" })}
             >
               Jump to latest
             </button>
@@ -74,7 +63,9 @@ export default function Page() {
       </main>
 
       <Toolbar>
-        <pre>{JSON.stringify(sticky, null, 2)}</pre>
+        <pre>
+          {JSON.stringify({ following: sticky.following, atBottom: sticky.atBottom, unseen: sticky.unseen }, null, 2)}
+        </pre>
       </Toolbar>
     </>
   )

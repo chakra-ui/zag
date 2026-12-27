@@ -15,6 +15,7 @@ export const props = createProps<ListboxProps>()([
   "id",
   "ids",
   "loopFocus",
+  "highlightOnHover",
   "onHighlightChange",
   "onSelect",
   "onValueChange",
@@ -29,7 +30,7 @@ export const props = createProps<ListboxProps>()([
 ])
 export const splitProps = createSplitProps<ListboxProps>(props)
 
-export const itemProps = createProps<ItemProps>()(["item", "highlightOnHover"])
+export const itemProps = createProps<ItemProps>()(["item"])
 export const splitItemProps = createSplitProps<ItemProps>(itemProps)
 
 export const itemGroupProps = createProps<ItemGroupProps>()(["id"])

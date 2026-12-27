@@ -767,8 +767,8 @@ export const machine = createMachine<SplitterSchema>({
           fuzzyNumbersEqual(aria.valueNow, aria.valueMin) || fuzzyNumbersEqual(aria.valueNow, panel.collapsedSize)
 
         const isAtMax = fuzzyNumbersEqual(aria.valueNow, aria.valueMax)
-        const cursorState: CursorState = { isAtMin, isAtMax }
-        dom.setupGlobalCursor(scope, cursorState, horizontal, prop("nonce"))
+        const state: CursorState = { isAtMin, isAtMax }
+        dom.setupGlobalCursor(scope, { state, horizontal, dir: prop("dir"), nonce: prop("nonce") })
       },
 
       clearGlobalCursor({ scope }) {

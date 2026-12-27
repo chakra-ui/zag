@@ -10,6 +10,7 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
   shadow roots
 - [close-watcher.md](close-watcher.md): Android's Back closing the topmost popup, and when `dismissable` can refuse it
 - [focus-recovery.md](focus-recovery.md): keeping focus in a popup when its focused element disappears
+- [deferred-work.md](deferred-work.md): rules for focus, writes and listeners deferred to a later frame
 - [guidelines.md](guidelines.md): development guidelines and best practices
 - [common-tasks.md](common-tasks.md): step-by-step guides for common tasks
 - [commands.md](commands.md): commands and workflows

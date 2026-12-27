@@ -139,6 +139,10 @@ export interface MarkerState {
    */
   disabled: boolean
   /**
+   * Whether the angle slider is invalid
+   */
+  invalid: boolean
+  /**
    * The state of the marker relative to the slider value
    */
   state: "under-value" | "over-value" | "at-value"

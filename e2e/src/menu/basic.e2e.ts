@@ -40,8 +40,10 @@ test.describe("menu", () => {
   })
 
   test("a disabled trigger ignores keyboard activation", async ({ page }) => {
-    await disableTrigger(page)
+    // Focus first: Svelte drops attributes it didn't set when it renders
     await I.focusTrigger()
+    await I.seeTriggerIsFocused()
+    await disableTrigger(page)
     await I.pressKey("Enter")
     await I.dontSeeTriggerIsExpanded()
     await I.pressKey("Space")
@@ -86,6 +88,17 @@ test.describe("menu", () => {
     await I.seeItemIsHighlighted("Edit")
     await I.type("E")
     await I.seeItemIsHighlighted("Export")
+  })
+
+  test("on typeahead, Space selects the matching item once the search has ended", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeContentIsFocused()
+    await I.type("D")
+    await I.seeItemIsHighlighted("Duplicate")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.dontSeeContent()
   })
 
   test("on arrow keys, skip an item the page hides", async ({ page }) => {

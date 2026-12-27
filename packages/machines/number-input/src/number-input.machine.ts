@@ -222,6 +222,11 @@ export const machine = createMachine({
         },
         "INPUT.BLUR": [
           {
+            guard: "isReadOnly",
+            target: "idle",
+            actions: ["invokeOnBlur"],
+          },
+          {
             guard: and(not("allowOutOfRange"), not("isInRange")),
             target: "idle",
             actions: ["setClampedValue", "invokeOnBlur", "invokeOnValueCommit"],
@@ -307,6 +312,7 @@ export const machine = createMachine({
 
   implementations: {
     guards: {
+      isReadOnly: ({ prop }) => !!prop("readOnly"),
       allowOutOfRange: ({ prop }) => !!prop("allowOutOfRange"),
       spinOnPress: ({ prop }) => !!prop("spinOnPress"),
       isInRange: ({ computed }) => !computed("isOutOfRange"),

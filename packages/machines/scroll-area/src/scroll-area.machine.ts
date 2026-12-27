@@ -524,7 +524,7 @@ export const machine = createMachine<ScrollAreaSchema>({
         return stop
       },
 
-      trackWheelEvent({ scope, refs }) {
+      trackWheelEvent({ scope, refs, prop }) {
         const rootEl = dom.getRootEl(scope)
         if (!rootEl) return
 
@@ -549,10 +549,12 @@ export const machine = createMachine<ScrollAreaSchema>({
             markUserScroll(refs)
             viewportEl.scrollTop += event.deltaY
           } else if (contains(scrollbarXEl, target)) {
-            const canScrollX = viewportEl.scrollWidth > viewportEl.clientWidth
-            const atLeft = viewportEl.scrollLeft === 0 && event.deltaX < 0
-            const atRight =
-              viewportEl.scrollLeft === viewportEl.scrollWidth - viewportEl.clientWidth && event.deltaX > 0
+            const maxScrollX = viewportEl.scrollWidth - viewportEl.clientWidth
+            const canScrollX = maxScrollX > 0
+            // In RTL, `scrollLeft` runs from 0 down to -maxScrollX
+            const isRtl = prop("dir") === "rtl"
+            const atLeft = viewportEl.scrollLeft === (isRtl ? -maxScrollX : 0) && event.deltaX < 0
+            const atRight = viewportEl.scrollLeft === (isRtl ? 0 : maxScrollX) && event.deltaX > 0
             const shouldScroll = canScrollX && event.deltaX !== 0 && !(atLeft || atRight)
             if (!shouldScroll) return
             event.preventDefault()

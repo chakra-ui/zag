@@ -34,7 +34,7 @@
     <div {...api.getContentProps()}>
       <ul {...api.getListProps()}>
         {#each collection.items as item (item.value)}
-          <li {...api.getItemProps({ item, highlightOnHover: true })}>
+          <li {...api.getItemProps({ item })}>
             <img src={item.src} alt="" loading="lazy" />
             <span {...api.getItemTextProps({ item })}>{item.label}</span>
             <span {...api.getItemIndicatorProps({ item })}><Check strokeWidth={3} /></span>

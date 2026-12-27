@@ -17,6 +17,8 @@ const isInside = (inner: Box | null, outer: Box | null) =>
 
 export interface ClickItemOptions extends TextMatchOptions {
   interactionType?: "mouse" | "touch" | undefined
+  /** Click even when the item is disabled, to check that nothing happens */
+  force?: boolean | undefined
 }
 
 /** Drives a select. The root is the select's root part, or an element containing it */
@@ -93,7 +95,7 @@ export class SelectModel extends Model {
       name: "clickItem",
       args: [label],
       options,
-      run: (interactionType) => this.clickItemWith(this.item(label, options), interactionType),
+      run: (interactionType) => this.clickItemWith(this.item(label, options), interactionType, options.force),
     })
   }
 
@@ -166,14 +168,14 @@ export class SelectModel extends Model {
     })
   }
 
-  private async clickItemWith(target: Target, interactionType: InteractionType) {
+  private async clickItemWith(target: Target, interactionType: InteractionType, force?: boolean) {
     const pointer = interactionType === "touch" ? "touch" : "mouse"
     if (!(await this.grabIsOpen())) {
       await this.press({ target: this.trigger, interactionType: pointer })
       await this.driver.settle()
     }
     await this.waitFor(target)
-    await this.driver.click(target, { interactionType: pointer })
+    await this.driver.click(target, { interactionType: pointer, force })
   }
 
   private async selectWithKeyboard(target: Target) {

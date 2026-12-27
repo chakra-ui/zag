@@ -668,6 +668,35 @@ The highlighted item gets `data-highlighted`, and a disabled item gets
 }
 ```
 
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="AutocompleteKeyboardHighlight">
+
+```tsx {3}
+const service = useMachine(autocomplete.machine, {
+  collection,
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-autocomplete-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
+
 ### Empty and loading
 
 The content and list get `data-empty` when the collection is empty and

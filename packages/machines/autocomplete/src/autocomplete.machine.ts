@@ -70,6 +70,7 @@ export const machine = createMachine({
       mode: "list",
       locale: "en-US",
       loopFocus: true,
+      highlightOnHover: true,
       pageSize: 10,
       openOnClick: false,
       openOnChange: true,

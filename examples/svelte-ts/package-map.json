@@ -1,6 +1,5 @@
 {
   "@zag-js/accordion": "../../packages/machines/accordion/src",
-  "@zag-js/anatomy": "../../packages/anatomy/src",
   "@zag-js/anatomy-icons": "../../packages/anatomy-icons/src",
   "@zag-js/angle-slider": "../../packages/machines/angle-slider/src",
   "@zag-js/async-list": "../../packages/machines/async-list/src",

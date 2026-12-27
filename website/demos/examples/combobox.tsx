@@ -390,6 +390,16 @@ export function ComboboxCustomValue() {
   )
 }
 
+export function ComboboxKeyboardHighlight() {
+  const api = useCombobox({ highlightOnHover: false })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="highlightedValue" value={show(api.highlightedValue)} />
+    </Stack>
+  )
+}
+
 export function ComboboxAutoHighlight() {
   const api = useCombobox({ autoHighlight: true })
   return (

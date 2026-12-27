@@ -1,0 +1,126 @@
+{
+  "id": "segmented-control",
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "idle",
+      "parent": null,
+      "initial": true
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": null,
+      "event": "FOCUS.MOVE",
+      "guard": "isReadOnly"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "FOCUS.MOVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "INDICATOR.RESIZE",
+      "guard": "isIndicatorTransitioning"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "INDICATOR.RESIZE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.BLUR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.CLICK",
+      "guard": "!isReadOnly"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.FOCUS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.POINTER_MOVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.PRESS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.RELEASE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEMS.MUTATE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ROOT.POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.SET",
+      "guard": null
+    }
+  ],
+  "layouts": {
+    "right": {
+      "width": 158,
+      "height": 108,
+      "states": {
+        "idle": {
+          "x": 48,
+          "y": 32,
+          "w": 78,
+          "h": 44
+        }
+      },
+      "edges": []
+    },
+    "down": {
+      "width": 158,
+      "height": 108,
+      "states": {
+        "idle": {
+          "x": 48,
+          "y": 32,
+          "w": 78,
+          "h": 44
+        }
+      },
+      "edges": []
+    }
+  }
+}

@@ -16,6 +16,7 @@ export type {
   ElementIds,
   HighlightChangeDetails,
   HighlightChangeReason,
+  InitialHighlight,
   IntlTranslations,
   ItemAnnouncementDetails,
   ItemGroupLabelProps,

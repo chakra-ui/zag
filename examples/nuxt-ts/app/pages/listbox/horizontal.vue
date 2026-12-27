@@ -35,11 +35,7 @@ const api = computed(() => listbox.connect(service, normalizeProps))
       <label v-bind="api.getLabelProps()">Amenities</label>
       <div v-bind="api.getContentProps()">
         <ul v-bind="api.getListProps()">
-          <li
-            v-for="item in listboxData.amenities"
-            :key="item.value"
-            v-bind="api.getItemProps({ item, highlightOnHover: true })"
-          >
+          <li v-for="item in listboxData.amenities" :key="item.value" v-bind="api.getItemProps({ item })">
             <component :is="icons[item.value]" class="listbox-item-icon" aria-hidden="true" />
             <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
             <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>

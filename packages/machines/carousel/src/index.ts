@@ -7,6 +7,7 @@ export type {
   CarouselMachine as Machine,
   CarouselService as Service,
   CarouselProps as Props,
+  ClonesProps,
   PlayingChangeDetails,
   PlayingChangeReason,
   DragStatusDetails,

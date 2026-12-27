@@ -17,13 +17,13 @@ the React component is another. Each piece is explained in
 [Concepts](/overview/concepts).
 
 ```bash
-pnpm add @zag-js/core @zag-js/anatomy @zag-js/types @zag-js/react
+pnpm add @zag-js/core @zag-js/utils @zag-js/types @zag-js/react
 ```
 
 ## The machine
 
 ```ts title="counter.machine.ts"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import { createMachine, type EventObject, type Service } from "@zag-js/core"
 import type { CommonProperties, NormalizeProps, PropTypes } from "@zag-js/types"
 

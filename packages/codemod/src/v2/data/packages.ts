@@ -65,6 +65,7 @@ export interface PackageMove {
 
 /** Utility packages folded into `@zag-js/utils` and `@zag-js/dom-query` entrypoints. */
 export const PACKAGE_MOVES: Record<string, PackageMove> = {
+  anatomy: { to: "@zag-js/utils/anatomy" },
   "aria-hidden": { to: "@zag-js/dom-query/inert", renames: [{ from: "ariaHidden", to: "inertOutside" }] },
   "auto-resize": { to: "@zag-js/dom-query/auto-resize" },
   "color-utils": { to: "@zag-js/utils/color" },

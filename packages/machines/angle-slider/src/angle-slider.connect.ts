@@ -1,4 +1,4 @@
-import { dataAttr, getEventMove, getEventPoint, getNativeEvent, isLeftClick } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventMove, getEventPoint, getNativeEvent, isLeftClick } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./angle-slider.anatomy"
 import * as dom from "./angle-slider.dom"
@@ -46,7 +46,7 @@ export function connect<T extends PropTypes>(
       markerState = "at-value"
     }
 
-    return { value: markerValue, disabled, state: markerState }
+    return { value: markerValue, disabled, invalid, state: markerState }
   }
 
   // -----------------------------------------------------------------------------
@@ -162,6 +162,9 @@ export function connect<T extends PropTypes>(
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledBy ?? prop("field")?.labelId ?? dom.getLabelId(scope),
         "aria-describedby": prop("field")?.ariaDescribedby,
+        "aria-disabled": ariaAttr(rootState.disabled),
+        "aria-invalid": ariaAttr(rootState.invalid),
+        "aria-readonly": ariaAttr(rootState.readOnly),
         "aria-valuemax": 360,
         "aria-valuemin": 0,
         "aria-valuenow": value,
@@ -196,9 +199,11 @@ export function connect<T extends PropTypes>(
     },
 
     getValueTextProps() {
+      const rootState = getRootState()
       return normalize.element({
         ...parts.valueText.attrs(scope.id),
         dir: prop("dir"),
+        "data-invalid": dataAttr(rootState.invalid),
       })
     },
 
@@ -220,6 +225,7 @@ export function connect<T extends PropTypes>(
         "data-value": markerState.value,
         "data-state": markerState.state,
         "data-disabled": dataAttr(markerState.disabled),
+        "data-invalid": dataAttr(markerState.invalid),
         style: {
           "--marker-value": props.value,
           "--marker-display-value": markerDisplayAngle,

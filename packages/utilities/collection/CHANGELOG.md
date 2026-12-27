@@ -1,5 +1,22 @@
 # @zag-js/collection
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`bf78741`](https://github.com/chakra-ui/zag/commit/bf787411fbbedd23790837b36bcdc6774c97ddde) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `getFirstEnabledValue` to `ListCollection`. It
+  returns the first of the given values that isn't disabled.
+
+  - Fix `createListNavigation` losing its place when the current item is disabled, and make it faster on large lists.
+
+### Patch Changes
+
+- Updated dependencies [[`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/utils@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

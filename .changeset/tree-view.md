@@ -2,4 +2,8 @@
 "@zag-js/tree-view": patch
 ---
 
-- Fix a late focus frame stealing focus from the field the user moved to.
+- Fix Space not selecting an item found by typeahead after the search ends.
+
+- Fix Space selecting an item in the middle of a typeahead search.
+
+- Fix Space scrolling the page during a typeahead search.

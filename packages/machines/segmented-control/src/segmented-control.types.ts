@@ -1,6 +1,13 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes, Rect } from "@zag-js/types"
+import type {
+  CommonProperties,
+  DirectionProperty,
+  FieldProperty,
+  PropTypes,
+  Rect,
+  ToolbarProperty,
+} from "@zag-js/types"
 
 export interface ValueChangeDetails {
   value: string | null
@@ -19,7 +26,7 @@ export interface ElementIds {
   itemText?: ((value: string) => string) | undefined
 }
 
-export interface SegmentedControlProps extends DirectionProperty, CommonProperties, FieldProperty {
+export interface SegmentedControlProps extends DirectionProperty, CommonProperties, FieldProperty, ToolbarProperty {
   /**
    * The ids of the elements in the segmented control. Useful for composition.
    */

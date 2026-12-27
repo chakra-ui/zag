@@ -19,6 +19,7 @@ export default async function ({ open, check }) {
   // Registers with the given `allow` (as source), then waits until the browser lists all four tools
   const register = async (allow = "() => true") => {
     await page.evaluate((allow) => {
+      // oxlint-disable-next-line no-eval -- `allow` is our own source; functions can't cross into the page
       window.__unregister = window.__registerTools(window.__agent, { allow: eval(allow), debugging: true })
     }, allow)
     await page.waitForFunction(async () => (await document.modelContext.getTools()).length === 4)

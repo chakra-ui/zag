@@ -63,7 +63,7 @@ test("a hidden fallback falls back to the content", async () => {
 
 test("tracks the element a focus handler moves focus on to", async () => {
   const { content, get } = setup()
-  content.addEventListener("focus", () => get("item").focus())
+  content.addEventListener("focus", () => get("item").focus(), { once: true })
   content.focus()
   get("item").remove()
   await settle()

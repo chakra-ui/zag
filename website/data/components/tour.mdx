@@ -128,7 +128,9 @@ can tell users who opted out from users who finished.
 ### Placement
 
 A tooltip step opens below its target by default. Set `placement` to choose the
-side and alignment, and `offset` to move it further from the target.
+side and alignment. Use `positioning` to tune the rest, like `offset` to move it
+further from the target, or `overflowPadding` to keep it away from the viewport
+edge.
 
 <Example id="TourPlacement">
 
@@ -137,7 +139,7 @@ side and alignment, and `offset` to move it further from the target.
   id: "zoom",
   target: () => document.getElementById("zoom"),
   placement: "top",
-  offset: { mainAxis: 16 },
+  positioning: { offset: { mainAxis: 16 } },
   title: "Zoom",
   description: "Zoom in to check the details.",
 }

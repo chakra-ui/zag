@@ -1,11 +1,7 @@
-import { ToastModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
-
-let I: ToastModel
 
 test.describe("toast / announcements", () => {
   test.beforeEach(async ({ page }) => {
-    I = new ToastModel({ page })
     await page.goto("/toast/basic")
   })
 

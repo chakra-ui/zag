@@ -239,6 +239,13 @@ api.setTriggerValue("2")
 api.setOpen(true)
 ```
 
+### Disabled trigger
+
+Pass `disabled` to `getTriggerProps` to stop a trigger from opening the dialog.
+A trigger with `aria-disabled` or `data-disabled` won't open it either, so a
+dialog trigger in a disabled [toolbar](/components/react/toolbar) stays
+focusable.
+
 ### Open from a menu
 
 Render the dialog outside the menu and open it from the item's `onSelect`. The

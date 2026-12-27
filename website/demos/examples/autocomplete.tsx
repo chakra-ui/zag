@@ -221,6 +221,16 @@ export function AutocompleteModes() {
   )
 }
 
+export function AutocompleteKeyboardHighlight() {
+  const api = useAutocomplete({ highlightOnHover: false })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="highlightedValue" value={show(api.highlightedValue)} />
+    </Stack>
+  )
+}
+
 export function AutocompleteAutoHighlight() {
   const api = useAutocomplete({ autoHighlight: true, loopFocus: false })
   return <Field api={api} />

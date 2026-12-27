@@ -133,6 +133,7 @@ export const machine = createMachine<MenuSchema>({
       virtualFocus: true,
       popupType: "menu",
       loopFocus: false,
+      highlightOnHover: true,
       pageSize: 10,
       navigate(details) {
         clickIfLink(details.node, details.modifiers)
@@ -639,6 +640,14 @@ export const machine = createMachine<MenuSchema>({
         ],
         ITEM_POINTERMOVE: [
           {
+            guard: and(not("highlightOnHover"), not("isPointerRoutingLocked")),
+            actions: ["focusMenu", "closeSiblingMenus"],
+          },
+          {
+            guard: not("highlightOnHover"),
+            actions: ["closeSiblingMenus"],
+          },
+          {
             guard: not("isPointerRoutingLocked"),
             actions: ["setHighlightedItem", "focusMenu", "closeSiblingMenus"],
           },
@@ -647,7 +656,12 @@ export const machine = createMachine<MenuSchema>({
           },
         ],
         ITEM_POINTERLEAVE: {
-          guard: and(not("isPointerRoutingLocked"), not("isTriggerItem"), not("isAutoHighlightAlways")),
+          guard: and(
+            "highlightOnHover",
+            not("isPointerRoutingLocked"),
+            not("isTriggerItem"),
+            not("isAutoHighlightAlways"),
+          ),
           actions: ["clearHighlightedItem"],
         },
         "INPUT.NAVIGATE": {
@@ -656,7 +670,7 @@ export const machine = createMachine<MenuSchema>({
         "INPUT.CHANGE": {
           actions: ["syncInputHighlight"],
         },
-        "ITEMS.CHANGE": {
+        "ITEMS.MUTATE": {
           actions: ["syncInputHighlight"],
         },
         TAB: {
@@ -751,6 +765,7 @@ export const machine = createMachine<MenuSchema>({
       isSubmenu: ({ context }) => context.get("isSubmenu"),
       isAutoHighlightAlways: ({ prop }) => prop("autoHighlight") === "always",
       isPointerRoutingLocked: ({ refs }) => refs.get("pointerRoutingLocked"),
+      highlightOnHover: ({ prop }) => !!prop("highlightOnHover"),
       isHighlightedItemEditable: ({ scope, computed }) => isEditableElement(scope.getById(computed("highlightedId")!)),
       // guard assertions (for controlled mode)
       isOpenControlled: ({ prop }) => prop("open") !== undefined,
@@ -778,7 +793,7 @@ export const machine = createMachine<MenuSchema>({
         const frame = raf(() => {
           const listEl = dom.getListEl(scope, dom.getContentEl(scope, context.get("triggerValue")))
           if (!listEl || !dom.getInputEl(scope)) return
-          stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.CHANGE" }))
+          stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.MUTATE" }))
         })
         return () => {
           frame()

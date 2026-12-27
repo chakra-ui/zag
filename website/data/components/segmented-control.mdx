@@ -168,6 +168,12 @@ const service = useMachine(segmentedControl.machine, {
 
 </Example>
 
+### In a toolbar
+
+Pass the toolbar's api as `toolbar`, and merge the toolbar's `getItemProps` on
+each item. The arrow keys across the toolbar still select. See
+[toolbar](/components/react/toolbar#toggle-groups-and-segmented-controls).
+
 ## Styling
 
 Style each part with its data attribute, like `[data-segmented-control-item]`.

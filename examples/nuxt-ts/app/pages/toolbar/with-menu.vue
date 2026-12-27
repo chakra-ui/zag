@@ -14,7 +14,6 @@ const menuService = useMachine(
   menu.machine,
   computed(() => ({
     id: menuId,
-    ids: { trigger: api.value.getItemId("more") },
     onSelect: console.log,
   })),
 )

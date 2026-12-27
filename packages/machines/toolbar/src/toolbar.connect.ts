@@ -1,7 +1,7 @@
-import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget } from "@zag-js/dom-query"
+import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget, isInputElement } from "@zag-js/dom-query"
 import { isCaretAtEnd, isCaretAtStart } from "@zag-js/dom-query/caret"
 import { getFocusTarget } from "@zag-js/dom-query/tabbable"
-import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
+import type { EventKeyMap, NormalizeProps, Orientation, PropTypes } from "@zag-js/types"
 import { parts } from "./toolbar.anatomy"
 import * as dom from "./toolbar.dom"
 import type { ItemProps, ItemState, ToolbarApi, ToolbarService } from "./toolbar.types"
@@ -15,7 +15,6 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
 
   function getItemState(props: ItemProps): ItemState {
     return {
-      id: dom.getItemId(scope, props.value),
       disabled: Boolean(props.disabled || rootDisabled),
       focusableWhenDisabled: props.focusableWhenDisabled ?? true,
       focused: context.get("focusedValue") === props.value,
@@ -47,8 +46,8 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
     focusedValue: context.get("focusedValue"),
     orientation,
 
-    getItemId(value) {
-      return dom.getItemId(scope, value)
+    focus(value) {
+      dom.focusItem(scope, dom.getItemEl(scope, value))
     },
 
     getItemState,
@@ -63,7 +62,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
         "data-orientation": orientation,
         "aria-disabled": ariaAttr(rootDisabled),
         "data-disabled": dataAttr(rootDisabled),
-        tabIndex: context.get("hasInteracted") ? -1 : 0,
+        tabIndex: context.get("itemHasTabStop") ? -1 : 0,
         style: { outline: "none" },
         onMouseDown(event) {
           const root = event.currentTarget
@@ -77,9 +76,8 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
         onFocus(event) {
           const target = getEventTarget<HTMLElement>(event)
           if (event.currentTarget !== target) {
-            if (contains(event.currentTarget, target) && !dom.isItemEl(scope, target)) {
-              send({ type: "DESCENDANT.FOCUS" })
-            }
+            if (!contains(event.currentTarget, target) || dom.isItemEl(scope, target)) return
+            send({ type: "DESCENDANT.FOCUS" })
             return
           }
           if (context.get("isClickFocus")) return
@@ -95,12 +93,13 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
           const target = getEventTarget<HTMLElement>(event)
           if (!contains(event.currentTarget, target)) return
 
-          const keyMap = getNavKeyMap()
-          const exec = keyMap[getEventKey(event, { dir: prop("dir"), orientation })]
-          if (exec) {
-            exec(event)
-            event.preventDefault()
-          }
+          const key = getEventKey(event, { dir: prop("dir"), orientation })
+          if (isTextField(target) && keepsCaretKey(target, key, event.shiftKey, orientation)) return
+
+          const exec = getNavKeyMap()[key]
+          if (!exec) return
+          exec(event)
+          event.preventDefault()
         },
       })
     },
@@ -133,7 +132,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const isNativelyDisabled = itemState.disabled && !itemState.focusableWhenDisabled
       return normalize.button({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         type: "button",
         dir: prop("dir"),
         disabled: isNativelyDisabled || undefined,
@@ -152,7 +151,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const itemState = getItemState(props)
       return normalize.element({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         dir: prop("dir"),
         "data-orientation": itemState.orientation,
         tabIndex: itemState.focused ? 0 : -1,
@@ -167,7 +166,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const isNativelyDisabled = itemState.disabled && !itemState.focusableWhenDisabled
       return normalize.input({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         dir: prop("dir"),
         disabled: isNativelyDisabled || undefined,
         readOnly: itemState.disabled && itemState.focusableWhenDisabled ? true : undefined,
@@ -186,32 +185,33 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
           send({ type: "ITEM.FOCUS", value: props.value })
           event.currentTarget.select()
         },
-        onKeyDown(event) {
-          const key = getEventKey(event, { dir: prop("dir"), orientation })
-
-          if (key === "Home" || key === "End") {
-            event.stopPropagation()
-            return
-          }
-
-          const isForward = isHorizontal ? key === "ArrowRight" : key === "ArrowDown"
-          const isBackward = isHorizontal ? key === "ArrowLeft" : key === "ArrowUp"
-          if (!isForward && !isBackward) return
-
-          if (event.defaultPrevented) {
-            event.stopPropagation()
-            return
-          }
-
-          const input = event.currentTarget
-          const collapsed = input.selectionStart === input.selectionEnd
-          const atBoundary = isForward ? isCaretAtEnd(input) : isCaretAtStart(input)
-
-          if (!collapsed || !atBoundary) {
-            event.stopPropagation()
-          }
-        },
       })
     },
   }
+}
+
+const TEXT_INPUT_TYPES = new Set(["text", "search", "url", "tel", "password", "email", "number"])
+
+function isTextField(el: HTMLElement | null): el is HTMLInputElement | HTMLTextAreaElement {
+  return (isInputElement(el) && TEXT_INPUT_TYPES.has(el.type)) || el?.localName === "textarea"
+}
+
+// A text field keeps Home, End, and the arrows until its caret reaches that edge
+function keepsCaretKey(
+  field: HTMLInputElement | HTMLTextAreaElement,
+  key: string,
+  shiftKey: boolean,
+  orientation: Orientation,
+) {
+  if (key === "Home" || key === "End") return true
+
+  const forward = orientation === "horizontal" ? "ArrowRight" : "ArrowDown"
+  const backward = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp"
+  if (key !== forward && key !== backward) return false
+
+  if (shiftKey) return true
+  // Email and number inputs hide their caret, so only an empty one lets the arrows through
+  if (field.selectionStart == null) return field.value !== ""
+  if (field.selectionStart !== field.selectionEnd) return true
+  return key === forward ? !isCaretAtEnd(field) : !isCaretAtStart(field)
 }

@@ -9,6 +9,7 @@ export * from "./scheduler"
 export * from "./json-tree"
 export * from "./marquee"
 export * from "./radio-group"
+export * from "./scroll-area"
 
 export const selectData = countryList.map((country) => ({
   label: `${country.name} (${country.code})`,

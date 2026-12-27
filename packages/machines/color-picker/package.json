@@ -1,6 +1,6 @@
 {
   "name": "@zag-js/color-picker",
-  "version": "2.0.0-next.7",
+  "version": "2.0.0-next.8",
   "description": "Core logic for the color-picker widget implemented as a state machine",
   "keywords": [
     "js",
@@ -35,7 +35,6 @@
   },
   "dependencies": {
     "@zag-js/core": "workspace:*",
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/popper": "workspace:*",

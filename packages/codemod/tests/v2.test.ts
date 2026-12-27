@@ -543,6 +543,27 @@ const service = useMachine(accordion.machine, {
     expect(result.notes.map((n) => n.message).join()).toContain("Pass `collapsible: false` to keep the v1 behavior")
   })
 
+  test("reports a tour step offset that moved into positioning", () => {
+    const code = `
+import * as tour from "@zag-js/tour"
+const steps = [{ id: "zoom", target, placement: "top", offset: { mainAxis: 16 } }]
+`
+    expect(messages(code)).toContain(
+      "tour: a step's `offset` moved into `positioning`. Write `positioning: { offset: { mainAxis: 16 } }`.",
+    )
+  })
+
+  test("reports that listbox items highlight on hover by default", () => {
+    const code = `
+import * as listbox from "@zag-js/listbox"
+const service = useMachine(listbox.machine, { id: "1", collection })
+`
+    const result = run(code)
+    expect(result.notes.map((n) => n.message).join()).toContain(
+      "Pass `highlightOnHover: false` to keep the v1 behavior",
+    )
+  })
+
   test("removes tooltip closeOnPointerDown and reports the interactive default", () => {
     const code = `
 import * as tooltip from "@zag-js/tooltip"
@@ -1080,6 +1101,9 @@ describe("package moves", () => {
     )
     expect(out(`import type { JsonNode } from "@zag-js/json-tree-utils"`)).toBe(
       `import type { JsonNode } from "@zag-js/utils/json-tree"`,
+    )
+    expect(out(`import { createAnatomy } from "@zag-js/anatomy"`)).toBe(
+      `import { createAnatomy } from "@zag-js/utils/anatomy"`,
     )
   })
 

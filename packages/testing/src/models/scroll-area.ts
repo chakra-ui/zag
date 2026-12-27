@@ -198,14 +198,20 @@ export class ScrollAreaModel extends Model {
     })
   }
 
-  /** The scrollbar is marked as scrolling by the user */
+  /** The thumb and its scrollbar are marked as scrolling by the user */
   seeIsScrolling(options: OrientationOptions = {}) {
     return this.see({
       name: "seeIsScrolling",
       args: options.orientation ? [options] : [],
       check: async () => {
-        const el = await this.first(this.scrollbar(options.orientation))
-        return { pass: el?.attrs["data-scrolling"] != null, actual: "scrollbar has no data-scrolling" }
+        const [scrollbar, thumb] = await Promise.all([
+          this.first(this.scrollbar(options.orientation)),
+          this.first(this.thumb(options.orientation)),
+        ])
+        return {
+          pass: scrollbar?.attrs["data-scrolling"] != null && thumb?.attrs["data-scrolling"] != null,
+          actual: "thumb or scrollbar has no data-scrolling",
+        }
       },
     })
   }
@@ -215,8 +221,14 @@ export class ScrollAreaModel extends Model {
       name: "dontSeeIsScrolling",
       args: options.orientation ? [options] : [],
       check: async () => {
-        const el = await this.first(this.scrollbar(options.orientation))
-        return { pass: !!el && el.attrs["data-scrolling"] == null, actual: "scrollbar has data-scrolling" }
+        const [scrollbar, thumb] = await Promise.all([
+          this.first(this.scrollbar(options.orientation)),
+          this.first(this.thumb(options.orientation)),
+        ])
+        return {
+          pass: !!thumb && scrollbar?.attrs["data-scrolling"] == null && thumb.attrs["data-scrolling"] == null,
+          actual: thumb ? "thumb or scrollbar has data-scrolling" : "thumb is not rendered",
+        }
       },
     })
   }

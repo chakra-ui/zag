@@ -170,7 +170,9 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
           send({ type: "DRAGGING.START", point: getEventPoint(event) })
         },
         onWheel(event) {
-          const delta = horizontal ? event.deltaX : event.deltaY
+          // In RTL, the next page is on the left
+          const deltaX = computed("isRtl") ? -event.deltaX : event.deltaX
+          const delta = horizontal ? deltaX : event.deltaY
           if (delta < 0 && !canScrollPrevious) return
           if (delta > 0 && !canScrollNext) return
           send({ type: "USER.SCROLL" })

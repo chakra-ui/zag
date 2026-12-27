@@ -259,12 +259,22 @@ test.describe("carousel", () => {
     await I.seeIndicatorIsCurrent(2)
     await I.seeNextTriggerIsDisabled()
 
-    await wheel(page, 500)
+    await wheel(page, -500)
     await waitForScrollSettle(page)
     await I.seeIndicatorIsCurrent(2)
 
     await I.clickPreviousTrigger()
     await I.seeIndicatorIsCurrent(1)
+  })
+
+  test("rtl mode updates the page when wheeling away from the first page", async ({ page, controls }) => {
+    await controls.select("dir", "rtl")
+
+    await wheel(page, -400)
+    await I.seeIndicatorIsCurrent(1)
+
+    await wheel(page, 400)
+    await I.seeIndicatorIsCurrent(0)
   })
 
   test("loop=false boundary stress keeps page clamped at first and last pages", async ({ page, controls, ui }) => {

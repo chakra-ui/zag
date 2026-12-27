@@ -10,7 +10,6 @@
 
   const service = useMachine(numberInput.machine, {
     id: useId(),
-    ids: { input: props.toolbarApi.getItemId("font-size") },
     defaultValue: 14,
     min: 8,
     max: 72,

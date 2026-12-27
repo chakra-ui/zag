@@ -42,7 +42,7 @@ Defines the component's parts (elements) using the anatomy API.
 **Structure:**
 
 ```typescript
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 
 export const anatomy = createAnatomy("drawer").parts(
   "content",
@@ -523,8 +523,8 @@ export class DragManager {
   "dependencies": {
     "@zag-js/core": "workspace:*",
     "@zag-js/types": "workspace:*",
-    "@zag-js/anatomy": "workspace:*",
-    "@zag-js/dom-query": "workspace:*"
+    "@zag-js/dom-query": "workspace:*",
+    "@zag-js/utils": "workspace:*"
   }
 }
 ```
@@ -577,19 +577,16 @@ DragManager.ts              ✗ Wrong
 
 Follow these steps to create a new component:
 
-### 1. Generate Package Scaffold
+### 1. Create the Package
 
-```bash
-pnpm generate-machine
-# Follow prompts to create package structure
-```
+Copy a small machine package, like `packages/machines/toggle`, and rename its files and package name.
 
 ### 2. Define Anatomy
 
 Start with `{component}.anatomy.ts`:
 
 ```typescript
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 
 export const anatomy = createAnatomy("my-component").parts("root", "trigger", "content")
 

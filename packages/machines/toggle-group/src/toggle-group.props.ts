@@ -13,6 +13,7 @@ export const props = createProps<ToggleGroupProps>()([
   "onValueChange",
   "orientation",
   "rovingFocus",
+  "toolbar",
   "value",
   "defaultValue",
   "deselectable",

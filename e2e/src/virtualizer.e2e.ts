@@ -75,7 +75,8 @@ test.describe("virtualizer / retained items", () => {
     await I.pressKey("Home")
     await I.seeActiveItem(0)
 
-    await I.wheel(1800)
+    // Not wheel(): it moves the pointer over an item, which highlights it
+    await I.scrollTo({ top: 1800 })
     await I.seeScrollTopGreaterThan(1000)
 
     await I.seeActiveItem(0)
@@ -283,7 +284,6 @@ test.describe("virtualizer / smoke", () => {
 
   for (const path of componentRoutes) {
     test(path, async ({ page, ui }) => {
-      const I = new VirtualizerModel(page, (p) => p.locator("main"))
       await page.goto(path)
 
       await ui.dontSeeInConsole(flushSyncWarning, 3000)
@@ -297,7 +297,6 @@ test.describe("virtualizer / perf smoke", () => {
 
   for (const path of perfRoutes) {
     test(path, async ({ page, ui }) => {
-      const I = new VirtualizerModel(page, (p) => p.locator("main"))
       await page.goto(path)
 
       await ui.dontSeeInConsole(flushSyncWarning, 3000)

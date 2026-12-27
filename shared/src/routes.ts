@@ -49,6 +49,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Cascade Select",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "disabled-item", title: "Disabled Item" },
       { slug: "default-open", title: "Default Open" },
       { slug: "controlled", title: "Controlled" },
       { slug: "default-value", title: "Default Value" },
@@ -135,6 +136,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Password Input",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "default-visible", title: "Default Visible" },
       { slug: "confirm-password", title: "Confirm Password" },
       { slug: "caps-lock", title: "Caps Lock" },
       { slug: "form", title: "Form" },
@@ -193,6 +195,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "transfer", title: "Transfer" },
       { slug: "search", title: "Search" },
       { slug: "virtualized", title: "Virtualized" },
+      { slug: "sold-out", title: "Sold Out" },
     ],
   },
   {
@@ -284,6 +287,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "wait-step", title: "Wait Step" },
       { slug: "wait-for-input-event", title: "Wait for Input" },
       { slug: "step-types", title: "Step Types" },
+      { slug: "positioning", title: "Positioning" },
       { slug: "conditional", title: "Conditional" },
       { slug: "layout-shift", title: "Layout Shift" },
       { slug: "replaced-target", title: "Replaced Target" },
@@ -535,6 +539,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "with-select-all", title: "With Select All" },
       { slug: "max-selected", title: "Max Selected" },
       { slug: "grouped", title: "Grouped" },
+      { slug: "disabled-item", title: "Disabled Item" },
     ],
   },
   {
@@ -598,6 +603,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "inline-list", title: "Inline List" },
       { slug: "grouped", title: "Grouped" },
       { slug: "scroll-area", title: "Scroll Area" },
+      { slug: "disabled-item", title: "Disabled Item" },
     ],
   },
   {
@@ -918,6 +924,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "with-number-input", title: "With Number Input" },
       { slug: "with-tooltip", title: "With Tooltip" },
       { slug: "with-checkbox", title: "With Checkbox" },
+      { slug: "with-segmented-control", title: "With Segmented Control" },
       { slug: "conditional-items", title: "Conditional Items" },
       { slug: "rtl", title: "RTL" },
     ],

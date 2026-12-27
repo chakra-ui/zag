@@ -10,7 +10,6 @@
 
   const service = useMachine(popover.machine, () => ({
     id,
-    ids: { trigger: toolbarApi.getItemId("link") },
   }))
 
   const api = $derived(popover.connect(service, normalizeProps))

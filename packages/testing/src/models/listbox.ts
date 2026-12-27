@@ -222,4 +222,15 @@ export class ListboxModel extends Model {
       },
     })
   }
+
+  seeItemIsDisabled(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsDisabled",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.item(label, options))
+        return { pass: el?.attrs["aria-disabled"] === "true", actual: el ? "item is enabled" : "item is not rendered" }
+      },
+    })
+  }
 }

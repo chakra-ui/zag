@@ -37,6 +37,15 @@ test.describe("slider", () => {
     await I.dontSeeIsDisabled()
   })
 
+  test("should mark the thumb invalid", async ({ page, controls }) => {
+    const thumb = page.locator("[data-slider-thumb]")
+    await expect(thumb).not.toHaveAttribute("data-invalid")
+    await expect(thumb).not.toHaveAttribute("aria-invalid")
+    await controls.bool("invalid")
+    await expect(thumb).toHaveAttribute("data-invalid", "")
+    await expect(thumb).toHaveAttribute("aria-invalid", "true")
+  })
+
   test("should mark the thumb read-only", async ({ controls }) => {
     await controls.bool("readOnly")
     await I.seeThumbIsReadOnly(0)
@@ -337,6 +346,275 @@ test.describe("slider / stacked thumbs", () => {
     await I.seeThumbValue(0, 60)
     await I.seeThumbValue(1, 60)
     await I.seeThumbIsFocused(0)
+  })
+})
+
+test.describe("slider / steps", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/basic")
+  })
+
+  test("moves by exactly the large step from any value", async () => {
+    await I.focusThumb()
+    await I.pressKey("ArrowRight")
+
+    await I.pressKey("Shift+ArrowRight")
+    await I.seeValueText("11")
+
+    await I.pressKey("PageUp")
+    await I.seeValueText("21")
+
+    await I.pressKey("PageDown")
+    await I.seeValueText("11")
+
+    await I.pressKey("Shift+ArrowLeft")
+    await I.seeValueText("1")
+  })
+
+  test("stays on the last step when a large step goes past max", async ({ controls }) => {
+    await controls.num("step", "3")
+    await I.focusThumb()
+    await I.pressKey("End")
+
+    await I.pressKey("Shift+ArrowRight")
+    await I.seeValueText("99")
+
+    await I.pressKey("PageUp")
+    await I.seeValueText("99")
+  })
+
+  test("counts steps from min", async ({ controls }) => {
+    await controls.num("min", "5")
+    await controls.num("step", "10")
+    await I.focusThumb()
+
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("15")
+
+    await I.pressKey("End")
+    await I.seeValueText("95")
+
+    await I.pressKey("Home")
+    await I.seeValueText("5")
+  })
+
+  test("stops at min and max with arrow keys", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowLeft")
+    await I.seeValueText("0")
+
+    await I.pressKey("End")
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("100")
+  })
+
+  test("reaches a negative min", async ({ controls }) => {
+    await controls.num("min", "-50")
+    await I.focusThumb()
+
+    await I.pressKey("ArrowLeft")
+    await I.seeValueText("-1")
+
+    await I.pressKey("Home")
+    await I.seeValueText("-50")
+  })
+
+  test("rounds a track press to the nearest step", async ({ controls }) => {
+    await controls.num("step", "10")
+
+    await I.clickControlAtPercent(83)
+    await I.seeValueText("80")
+  })
+})
+
+test.describe("slider / pointer", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/basic")
+  })
+
+  test("stops at max when dragged past the end", async ({ page }) => {
+    await pressControlAt(page, 50)
+    await movePointerTo(page, 120)
+    await I.seeValueText("100")
+  })
+
+  test("keeps dragging when the pointer leaves the track", async ({ page }) => {
+    await pressControlAt(page, 50)
+    const point = await I.grabPointAtPercent(70)
+    await page.mouse.move(point.x, point.y + 150)
+    await I.seeValueText("70")
+  })
+
+  test("stops following the pointer after release", async ({ page }) => {
+    await I.clickControlAtPercent(50)
+    await movePointerTo(page, 90)
+    await I.seeValueText("50")
+  })
+
+  test("doesn't move the thumb when it is grabbed off center", async ({ page }) => {
+    await I.clickControlAtPercent(50)
+
+    const point = await I.grabPointAtPercent(50)
+    await page.mouse.move(point.x + 6, point.y)
+    await page.mouse.down()
+    await I.seeThumbIsFocused()
+    await page.mouse.up()
+    await I.seeValueText("50")
+  })
+
+  test("ignores a right click on the track", async ({ page }) => {
+    const point = await I.grabPointAtPercent(80)
+    await page.mouse.click(point.x, point.y, { button: "right" })
+    await I.seeValueText("0")
+  })
+})
+
+test.describe("slider / right to left", () => {
+  test.beforeEach(async ({ page, controls }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/basic")
+    await controls.select("dir", "rtl")
+  })
+
+  test("increases with the left arrow and decreases with the right arrow", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeValueText("2")
+
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("1")
+  })
+
+  test("starts from the right", async ({ page }) => {
+    await pressControlAt(page, 20)
+    await I.seeValueText("80")
+
+    await movePointerTo(page, 10)
+    await I.seeValueText("90")
+  })
+})
+
+test.describe("slider / vertical", () => {
+  test.beforeEach(async ({ page, controls }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/basic")
+    await controls.select("orientation", "vertical")
+  })
+
+  test("moves with the up and down arrows", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowUp", 2)
+    await I.seeValueText("2")
+
+    await I.pressKey("ArrowDown")
+    await I.seeValueText("1")
+  })
+
+  test("ignores the left and right arrows", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("0")
+  })
+
+  test("starts from the bottom", async ({ page }) => {
+    await pressControlAt(page, 20)
+    await I.seeValueText("20")
+
+    await movePointerTo(page, 70)
+    await I.seeValueText("70")
+  })
+})
+
+test.describe("slider / range", () => {
+  // values [20, 60]
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/range")
+  })
+
+  test("tabs through the thumbs in order", async () => {
+    await I.focusThumb(0)
+    await I.pressKey("Tab")
+    await I.seeThumbIsFocused(1)
+  })
+
+  test("keeps focus on the thumb while its value changes", async () => {
+    await I.focusThumb(1)
+    await I.pressKey("ArrowRight", 3)
+    await I.seeThumbValue(1, 63)
+    await I.seeThumbIsFocused(1)
+  })
+
+  test("Home and End stop at the other thumb", async () => {
+    await I.focusThumb(1)
+    await I.pressKey("Home")
+    await I.seeThumbValue(1, 20)
+
+    await I.pressKey("End")
+    await I.seeThumbValue(1, 100)
+
+    await I.focusThumb(0)
+    await I.pressKey("End")
+    await I.seeThumbValue(0, 100)
+
+    await I.pressKey("Home")
+    await I.seeThumbValue(0, 0)
+  })
+
+  test("arrow keys stop at the other thumb", async () => {
+    await I.focusThumb(0)
+    await I.pressKey("PageUp", 5)
+    await I.seeThumbValue(0, 60)
+    await I.seeThumbValue(1, 60)
+  })
+
+  test("counts steps from min, not from the other thumb", async ({ controls }) => {
+    await controls.num("step", "3")
+    await I.focusThumb(1)
+
+    await I.pressKey("End")
+    await I.seeThumbValue(1, 99)
+
+    await I.pressKey("ArrowLeft")
+    await I.seeThumbValue(1, 96)
+  })
+
+  test("a track press moves the nearest thumb", async () => {
+    await I.clickControlAtPercent(30)
+    await I.seeThumbValue(0, 30)
+    await I.seeThumbValue(1, 60)
+
+    await I.clickControlAtPercent(80)
+    await I.seeThumbValue(0, 30)
+    await I.seeThumbValue(1, 80)
+  })
+})
+
+test.describe("slider / thumb collision", () => {
+  // values [20, 60]
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel({ page })
+    await page.goto("/slider/range")
+  })
+
+  test("pushes the other thumb", async ({ controls }) => {
+    await controls.select("thumbCollisionBehavior", "push")
+    await I.dragThumbToPercent(0, 80)
+    await I.seeThumbValue(0, 80)
+    await I.seeThumbValue(1, 80)
+  })
+
+  test("swaps with the other thumb", async ({ controls }) => {
+    await controls.select("thumbCollisionBehavior", "swap")
+    await I.dragThumbToPercent(0, 80)
+    await I.seeThumbValue(0, 60)
+    await I.seeThumbValue(1, 80)
   })
 })
 

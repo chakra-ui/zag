@@ -10,7 +10,7 @@ export default function Page() {
   const service = useMachine(tooltip.machine, { id: createUniqueId(), defaultOpen: true })
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 
-  const service2 = useMachine(tooltip.machine, { id: createUniqueId() })
+  const service2 = useMachine(tooltip.machine, { id: createUniqueId(), defaultOpen: true })
   const api2 = createMemo(() => tooltip.connect(service2, normalizeProps))
 
   return (

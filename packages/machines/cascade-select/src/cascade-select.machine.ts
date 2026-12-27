@@ -19,6 +19,7 @@ import { isEqual } from "@zag-js/utils/object"
 import { dom } from "./cascade-select.dom"
 import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
 import { focusWithoutScroll } from "./utils/focus"
+import { getInitialHighlight } from "./utils/highlight"
 import type {
   CascadeSelectSchema,
   HighlightChangeReason,
@@ -1100,12 +1101,11 @@ const set = {
   },
 }
 
-/** Highlights the most recent selection's full path and keeps doing so until the user moves the highlight, selects or closes */
-function applyInitialHighlight({ context, refs }: Params<CascadeSelectSchema>) {
+/** Highlights the most recent enabled selection's path and keeps doing so until the user moves the highlight, selects or closes */
+function applyInitialHighlight({ context, prop, refs }: Params<CascadeSelectSchema>) {
   refs.set("initialHighlight", "selected")
   const value = context.get("value")
-  const mostRecentSelection = value[value.length - 1]
-  if (mostRecentSelection) context.set("highlightedValue", mostRecentSelection)
+  if (value.length) context.set("highlightedValue", getInitialHighlight(prop("collection"), value))
 }
 
 function getValueChangeReason(event: CascadeSelectSchema["event"]) {
