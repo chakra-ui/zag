@@ -25,14 +25,15 @@ test.describe("navigation-menu", () => {
   })
 
   test("trigger indicator follows its own trigger", async ({ page }) => {
-    const indicator = (value: string) =>
-      page.locator(`[data-navigation-menu-indicator][data-type="trigger"][data-value="${value}"]`)
-    await expect(indicator("products")).toHaveAttribute("data-state", "closed")
+    const products = page.getByRole("button", { name: "Products" }).locator("[data-navigation-menu-trigger-indicator]")
+    const company = page.getByRole("button", { name: "Company" }).locator("[data-navigation-menu-trigger-indicator]")
+
+    await expect(products).toHaveAttribute("data-state", "closed")
     await I.clickTrigger("Products")
-    await expect(indicator("products")).toHaveAttribute("data-state", "open")
-    await expect(indicator("company")).toHaveAttribute("data-state", "closed")
+    await expect(products).toHaveAttribute("data-state", "open")
+    await expect(company).toHaveAttribute("data-state", "closed")
     await I.pressKey("Escape")
-    await expect(indicator("products")).toHaveAttribute("data-state", "closed")
+    await expect(products).toHaveAttribute("data-state", "closed")
   })
 
   test("should close when clicking outside", async () => {

@@ -29,7 +29,7 @@
       <div {...api.getItemProps({ value: "products" })}>
         <button {...api.getTriggerProps({ value: "products" })}>
           Products
-          <span {...api.getIndicatorProps({ type: "trigger", value: "products" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "products" })}>
             <ChevronDownIcon />
           </span>
         </button>
@@ -51,7 +51,7 @@
       <div {...api.getItemProps({ value: "company" })}>
         <button {...api.getTriggerProps({ value: "company" })}>
           Company
-          <span {...api.getIndicatorProps({ type: "trigger", value: "company" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "company" })}>
             <ChevronDownIcon />
           </span>
         </button>
@@ -66,7 +66,7 @@
       <div {...api.getItemProps({ value: "developers" })}>
         <button {...api.getTriggerProps({ value: "developers" })}>
           Developers
-          <span {...api.getIndicatorProps({ type: "trigger", value: "developers" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "developers" })}>
             <ChevronDownIcon />
           </span>
         </button>

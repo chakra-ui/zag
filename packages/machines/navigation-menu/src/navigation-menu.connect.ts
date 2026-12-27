@@ -181,25 +181,11 @@ export function connect<T extends PropTypes>(
       })
     },
 
-    getIndicatorProps(props = {}) {
-      if (props.type === "trigger") {
-        const triggerState = getTriggerState(props)
-        return normalize.element({
-          ...parts.indicator.attrs(scope.id),
-          "aria-hidden": true,
-          dir: prop("dir"),
-          "data-type": "trigger",
-          "data-orientation": prop("orientation"),
-          "data-value": props.value,
-          "data-state": triggerState.open ? "open" : "closed",
-          "data-disabled": dataAttr(triggerState.disabled),
-        })
-      }
+    getIndicatorProps() {
       const rootState = getRootState()
       return normalize.element({
         ...parts.indicator.attrs(scope.id),
         "aria-hidden": true,
-        "data-type": "list",
         dir: prop("dir"),
         hidden: !rootState.open,
         "data-state": rootState.open ? "open" : "closed",
@@ -300,6 +286,19 @@ export function connect<T extends PropTypes>(
             event.stopPropagation()
           }
         },
+      })
+    },
+
+    getTriggerIndicatorProps(props) {
+      const triggerState = getTriggerState(props)
+      return normalize.element({
+        ...parts.triggerIndicator.attrs(scope.id),
+        "aria-hidden": true,
+        dir: prop("dir"),
+        "data-orientation": prop("orientation"),
+        "data-value": props.value,
+        "data-state": triggerState.open ? "open" : "closed",
+        "data-disabled": dataAttr(triggerState.disabled),
       })
     },
 

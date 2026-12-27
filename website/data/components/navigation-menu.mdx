@@ -29,12 +29,12 @@ Root
 ├── List
 │   ├── Item
 │   │   ├── Trigger
-│   │   │   ├── Indicator (trigger)
+│   │   │   ├── Trigger Indicator
 │   │   │   └── Item Indicator
 │   │   ├── Content
 │   │   │   └── Link
 │   │   └── Link
-│   └── Indicator (list)
+│   └── Indicator
 │       └── Arrow
 └── Viewport Positioner
     └── Viewport
@@ -205,9 +205,8 @@ variables.
 With a shared viewport, put the arrow inside the indicator, as in the viewport
 demo above, so it points from the trigger to the panel.
 
-For an icon inside a trigger, like a chevron, pass `type: "trigger"` and the
-item's `value` to `getIndicatorProps`. It follows that trigger's `data-state`,
-and gets `data-type="trigger"` where the list indicator gets `data-type="list"`.
+For an icon inside a trigger, like a chevron, use `getTriggerIndicatorProps`
+with the item's `value`. It follows that trigger's `data-state`.
 
 ### Orientation
 
@@ -271,7 +270,7 @@ out, see the [Styling guide](/guides/styling#animating-out).
   }
 }
 
-[data-navigation-menu-indicator][data-type="trigger"] {
+[data-navigation-menu-trigger-indicator] {
   transition: rotate 150ms ease-out;
 
   &[data-state="open"] {
@@ -399,7 +398,7 @@ The indicator gets `--trigger-x`, `--trigger-y`, `--trigger-width` and
 transition it.
 
 ```css
-[data-navigation-menu-indicator][data-type="list"] {
+[data-navigation-menu-indicator] {
   transition:
     translate 250ms ease,
     width 250ms ease;

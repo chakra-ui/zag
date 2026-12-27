@@ -203,16 +203,6 @@ export interface ItemProps {
   disabled?: boolean | undefined
 }
 
-export type IndicatorProps =
-  | {
-      /**
-       * `list` is the marker that slides to the open trigger. `trigger` is a trigger's own icon, like a chevron.
-       * @default "list"
-       */
-      type?: "list" | undefined
-    }
-  | ({ type: "trigger" } & ItemProps)
-
 export interface RootState {
   /**
    * Whether any item's content is open
@@ -372,7 +362,7 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
   getRootProps: () => T["element"]
   getListProps: () => T["element"]
   getItemProps: (props: ItemProps) => T["element"]
-  getIndicatorProps: (props?: IndicatorProps) => T["element"]
+  getIndicatorProps: () => T["element"]
   getItemIndicatorProps: (props: ItemProps) => T["element"]
   getArrowProps: (props?: ArrowProps) => T["element"]
 
@@ -381,6 +371,7 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
    */
   getTriggerState: (props: ItemProps) => TriggerState
   getTriggerProps: (props: ItemProps) => T["button"]
+  getTriggerIndicatorProps: (props: ItemProps) => T["element"]
   getTriggerProxyProps: (props: ItemProps) => T["element"]
   getViewportProxyProps: (props: ItemProps) => T["element"]
 
