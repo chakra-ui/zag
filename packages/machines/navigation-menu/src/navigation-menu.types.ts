@@ -252,6 +252,7 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
   getArrowProps: (props?: ArrowProps) => T["element"]
 
   getTriggerProps: (props: ItemProps) => T["button"]
+  getTriggerIndicatorProps: (props: ItemProps) => T["element"]
   getTriggerProxyProps: (props: ItemProps) => T["element"]
   getViewportProxyProps: (props: ItemProps) => T["element"]
 

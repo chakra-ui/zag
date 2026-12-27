@@ -31,24 +31,26 @@
       <div {...api.getItemProps({ value: "products" })}>
         <button {...api.getTriggerProps({ value: "products" })}>
           Products
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6,9 12,15 18,9"></polyline>
-          </svg>
+          <span {...api.getTriggerIndicatorProps({ value: "products" })}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+          </span>
         </button>
         <Presence {...api.getContentProps({ value: "products" })}>
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "products", items: ["Analytics Platform", "Customer Engagement", "Marketing Automation", "Data Integration", "Enterprise Solutions", "API Documentation"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "products", items: ["Analytics Platform", "Customer Engagement", "Marketing Automation", "Data Integration", "Enterprise Solutions", "API Documentation"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>
@@ -59,24 +61,26 @@
       <div {...api.getItemProps({ value: "company" })}>
         <button {...api.getTriggerProps({ value: "company" })}>
           Company
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6,9 12,15 18,9"></polyline>
-          </svg>
+          <span {...api.getTriggerIndicatorProps({ value: "company" })}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+          </span>
         </button>
         <Presence {...api.getContentProps({ value: "company" })}>
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "company", items: ["About Us", "Leadership Team", "Careers", "Press Releases"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "company", items: ["About Us", "Leadership Team", "Careers", "Press Releases"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>
@@ -87,24 +91,26 @@
       <div {...api.getItemProps({ value: "developers" })}>
         <button {...api.getTriggerProps({ value: "developers" })}>
           Developers
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6,9 12,15 18,9"></polyline>
-          </svg>
+          <span {...api.getTriggerIndicatorProps({ value: "developers" })}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+          </span>
         </button>
         <Presence {...api.getContentProps({ value: "developers" })}>
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "developers", items: ["Investors", "Partners", "Corporate Responsibility"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "developers", items: ["Investors", "Partners", "Corporate Responsibility"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>

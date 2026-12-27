@@ -1293,6 +1293,14 @@
       "data-state": "\"open\" | \"closed\"",
       "data-disabled": "Present when disabled"
     },
+    "TriggerIndicator": {
+      "data-scope": "navigation-menu",
+      "data-part": "trigger-indicator",
+      "data-orientation": "The orientation of the triggerindicator",
+      "data-value": "The value of the item",
+      "data-state": "\"open\" | \"closed\"",
+      "data-disabled": "Present when disabled"
+    },
     "TriggerProxy": {
       "data-scope": "navigation-menu",
       "data-part": "trigger-proxy",
