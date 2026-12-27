@@ -64,7 +64,7 @@ export const machine = createMachine<ProgressSchema>({
   implementations: {
     actions: {
       setValue: ({ context, event, prop }) => {
-        const value = event.value === null ? null : Math.max(0, Math.min(event.value, prop("max")))
+        const value = event.value === null ? null : Math.max(prop("min"), Math.min(event.value, prop("max")))
         context.set("value", value)
       },
       validateContext: ({ context, prop }) => {
