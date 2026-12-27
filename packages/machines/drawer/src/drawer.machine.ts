@@ -33,7 +33,12 @@ import type {
   SnapPointChangeReason,
 } from "./drawer.types"
 import { getDefaultDismissable } from "./utils/dismissable"
-import { initialNestedMetrics, nestedMetricsReducer, type NestedDrawerEvent } from "./utils/nested-metrics"
+import {
+  getOwnHeight,
+  initialNestedMetrics,
+  nestedMetricsReducer,
+  type NestedDrawerEvent,
+} from "./utils/nested-metrics"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
 const { and } = createGuards<DrawerSchema>()
@@ -837,7 +842,12 @@ export const machine = createMachine<DrawerSchema>({
           (contentEl) => {
             const id = computed("drawerId")
 
-            drawerRegistry.register(id, contentEl)
+            const measure = () => contentEl.getBoundingClientRect().height
+
+            drawerRegistry.register(id, () => {
+              const { status, height } = context.get("nestedMetrics")
+              return getOwnHeight(status, height, measure())
+            })
 
             let waitingIn: NestedDrawerMetrics["status"] | undefined
             let cancelWait: VoidFunction | undefined
@@ -849,9 +859,10 @@ export const machine = createMachine<DrawerSchema>({
             }
 
             const dispatch = (type: NestedDrawerEvent["type"]) => {
-              const snapshot = drawerRegistry.getSnapshot(id)
-              if (!snapshot) return
+              const inFront = drawerRegistry.getSnapshot(id)
+              if (!inFront) return
 
+              const snapshot = { ...inFront, height: measure() }
               const next = nestedMetricsReducer(context.get("nestedMetrics"), { type, snapshot })
               context.set("nestedMetrics", next)
 

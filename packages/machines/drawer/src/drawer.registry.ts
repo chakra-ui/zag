@@ -1,7 +1,7 @@
 import type { NestedDrawerSnapshot } from "./utils/nested-metrics"
 
 class DrawerRegistry {
-  private readonly elements = new Map<string, HTMLElement>()
+  private readonly drawers = new Map<string, () => number>()
   private readonly swipingIds = new Set<string>()
   private readonly swipeProgress = new Map<string, number>()
   private readonly listeners = new Set<() => void>()
@@ -10,15 +10,15 @@ class DrawerRegistry {
     this.listeners.forEach((fn) => fn())
   }
 
-  register(id: string, el: HTMLElement) {
-    this.elements.set(id, el)
+  register(id: string, getHeight: () => number) {
+    this.drawers.set(id, getHeight)
     this.notify()
   }
 
   unregister(id: string) {
     this.swipingIds.delete(id)
     this.swipeProgress.delete(id)
-    if (!this.elements.delete(id)) return
+    if (!this.drawers.delete(id)) return
     this.notify()
   }
 
@@ -41,9 +41,9 @@ class DrawerRegistry {
     this.notify()
   }
 
-  /** Measures the drawer and the ones in front of it */
-  getSnapshot(id: string): NestedDrawerSnapshot | undefined {
-    const ids = [...this.elements.keys()]
+  /** Describes the drawers in front of this one */
+  getSnapshot(id: string): Omit<NestedDrawerSnapshot, "height"> | undefined {
+    const ids = [...this.drawers.keys()]
     const index = ids.indexOf(id)
     if (index === -1) return
 
@@ -52,15 +52,10 @@ class DrawerRegistry {
 
     return {
       count: inFront.length,
-      height: this.getHeight(id),
-      frontmostHeight: this.getHeight(inFront[0] ?? id),
+      frontmostHeight: this.drawers.get(inFront[0])?.() ?? 0,
       swiping: swipingId != null,
       swipeProgress: swipingId != null ? (this.swipeProgress.get(swipingId) ?? 0) : 0,
     }
-  }
-
-  private getHeight(id: string) {
-    return this.elements.get(id)?.getBoundingClientRect().height ?? 0
   }
 
   subscribe(fn: () => void) {

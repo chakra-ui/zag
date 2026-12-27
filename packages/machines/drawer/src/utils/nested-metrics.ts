@@ -47,15 +47,18 @@ function getNextStatus(status: NestedDrawerStatus, event: NestedDrawerEvent): Ne
   }
 }
 
+/** The drawer's own height. Unless idle, it can be sized to match another drawer, so it's the last one it had. */
+export function getOwnHeight(status: NestedDrawerStatus, prevHeight: number, measuredHeight: number) {
+  return status === "idle" ? measuredHeight : prevHeight || measuredHeight
+}
+
 export function nestedMetricsReducer(prev: NestedDrawerMetrics, event: NestedDrawerEvent): NestedDrawerMetrics {
   const { snapshot } = event
   const status = getNextStatus(prev.status, event)
-
-  // Unless idle, the content can be sized to match the drawer in front, so its own height is the last one it had
-  const height = status === "idle" ? snapshot.height : prev.height || snapshot.height
+  const height = getOwnHeight(status, prev.height, snapshot.height)
 
   // A drawer that just opened has no height until it's shown
-  const frontmostHeight = snapshot.frontmostHeight || prev.frontmostHeight
+  const frontmostHeight = snapshot.count > 0 ? snapshot.frontmostHeight || prev.frontmostHeight : height
 
   return { ...snapshot, status, height, frontmostHeight, open: status === "covered" && frontmostHeight > 0 }
 }
