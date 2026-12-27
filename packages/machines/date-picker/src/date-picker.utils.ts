@@ -14,11 +14,7 @@ export function adjustStartAndEndDate(value: Array<DateValue | null | undefined>
   return result as DateValue[]
 }
 
-/**
- * The ISO week number to show for a row of the day grid. A row that does not start on Monday
- * (for example a Sunday-first locale) spans two ISO weeks, and its first day can be in the earlier
- * one. The middle day of a 7-day row is always in the ISO week that holds most of the row's days.
- */
+// ISO weeks start on Monday, so other rows span two. The middle day is in the one that holds most of the row
 export function getWeekNumber(week: DateValue[], locale: string): number {
   const day = week[3] ?? week[0]
   return day ? getWeekOfYear(day, locale) : 0
