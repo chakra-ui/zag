@@ -147,6 +147,18 @@ test.describe("navigation-menu", () => {
     await I.dontSeeContent("products")
   })
 
+  test("focus returns to the trigger after clicking a link", async () => {
+    await I.focusTrigger("products")
+    await I.pressKey("Enter")
+    await I.seeContent("products")
+    await I.pressKey("Tab")
+    await I.seeContentLinkIsFocused("products", "Analytics Platform")
+
+    await I.pressKey("Enter")
+    await I.dontSeeContent("products")
+    await I.seeTriggerIsFocused("products")
+  })
+
   test("focus restoration after escape", async () => {
     // open with keyboard and tab into content
     await I.focusTrigger("products")
