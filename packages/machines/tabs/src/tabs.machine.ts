@@ -304,7 +304,7 @@ export const machine = createMachine({
         if (cleanup) cleanup()
       },
       setIndicatorRect({ context, event, scope }) {
-        const value = event.id ?? context.get("value")
+        const value = event.value ?? context.get("value")
 
         const indicatorEl = dom.getIndicatorEl(scope)
         if (!indicatorEl) return
