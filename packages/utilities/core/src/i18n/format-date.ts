@@ -20,15 +20,60 @@ function ordinal(n: number) {
 
 const pad = (n: number, length: number) => String(n).padStart(length, "0")
 
+interface DateFields {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
+}
+
+/** What the clock and calendar show in `timeZone`, or on this machine without one */
+function getFields(date: Date, timeZone?: string): DateFields {
+  if (!timeZone) {
+    return {
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+      hour: date.getHours(),
+      minute: date.getMinutes(),
+      second: date.getSeconds(),
+    }
+  }
+
+  const parts: Intl.DateTimeFormatPart[] = getDateFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(date)
+  const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value)
+  return {
+    year: read("year"),
+    month: read("month"),
+    day: read("day"),
+    hour: read("hour"),
+    minute: read("minute"),
+    second: read("second"),
+  }
+}
+
 function formatToken(date: Date, token: string, locale: string, timeZone?: string): string | number | undefined {
+  const { year, month, day, hour, minute, second } = getFields(date, timeZone)
+
   const part = (type: Intl.DateTimeFormatPartTypes, options: Intl.DateTimeFormatOptions) =>
-    getDateFormat(locale, options)
+    getDateFormat(locale, { ...options, timeZone })
       .formatToParts(date)
       .find((p: Intl.DateTimeFormatPart) => p.type === type)?.value ?? ""
 
-  const quarter = Math.ceil((date.getMonth() + 1) / 3)
-  const week = Math.ceil(date.getDate() / 7)
-  const hour12 = date.getHours() % 12 || 12
+  const quarter = Math.ceil(month / 3)
+  const week = Math.ceil(day / 7)
+  const hour12 = hour % 12 || 12
 
   switch (token) {
     // era
@@ -44,19 +89,19 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
     // year
     case "y":
     case "Y":
-      return date.getFullYear()
+      return year
     case "yo":
     case "Yo":
-      return ordinal(date.getFullYear())
+      return ordinal(year)
     case "yy":
     case "YY":
-      return pad(date.getFullYear() % 100, 2)
+      return pad(year % 100, 2)
     case "yyy":
     case "YYY":
-      return pad(date.getFullYear(), 3)
+      return pad(year, 3)
     case "yyyy":
     case "YYYY":
-      return pad(date.getFullYear(), 4)
+      return pad(year, 4)
 
     // quarter
     case "Q":
@@ -73,11 +118,11 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
 
     // month
     case "M":
-      return date.getMonth() + 1
+      return month
     case "Mo":
-      return ordinal(date.getMonth() + 1)
+      return ordinal(month)
     case "MM":
-      return pad(date.getMonth() + 1, 2)
+      return pad(month, 2)
     case "MMM":
       return part("month", { month: "short" })
     case "MMMM":
@@ -96,15 +141,15 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
     // day
     case "d":
     case "D":
-      return date.getDate()
+      return day
     case "do":
     case "Do":
-      return ordinal(date.getDate())
+      return ordinal(day)
     case "dd":
     case "DD":
-      return pad(date.getDate(), 2)
+      return pad(day, 2)
     case "DDD":
-      return pad(date.getDate(), 3)
+      return pad(day, 3)
 
     // weekday
     case "E":
@@ -126,27 +171,27 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
     case "hh":
       return pad(hour12, 2)
     case "H":
-      return date.getHours()
+      return hour
     case "Ho":
-      return ordinal(date.getHours())
+      return ordinal(hour)
     case "HH":
-      return pad(date.getHours(), 2)
+      return pad(hour, 2)
 
     // minute
     case "m":
-      return date.getMinutes()
+      return minute
     case "mo":
-      return ordinal(date.getMinutes())
+      return ordinal(minute)
     case "mm":
-      return pad(date.getMinutes(), 2)
+      return pad(minute, 2)
 
     // second
     case "s":
-      return date.getSeconds()
+      return second
     case "so":
-      return ordinal(date.getSeconds())
+      return ordinal(second)
     case "ss":
-      return pad(date.getSeconds(), 2)
+      return pad(second, 2)
 
     // timestamp
     case "T":
@@ -166,9 +211,9 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
     case "z":
     case "zz":
     case "zzz":
-      return part("timeZoneName", { timeZoneName: "shortOffset", timeZone })
+      return part("timeZoneName", { timeZoneName: "shortOffset" })
     case "zzzz":
-      return part("timeZoneName", { timeZoneName: "longOffset", timeZone })
+      return part("timeZoneName", { timeZoneName: "longOffset" })
   }
 }
 
