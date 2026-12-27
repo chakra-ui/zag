@@ -50,4 +50,35 @@ describe("isEqual", () => {
     expect(isEqual(wide, narrow)).toBe(false)
     expect(isEqual(narrow, wide)).toBe(false)
   })
+
+  test("should compare dates by time", () => {
+    expect(isEqual(new Date(2024, 0, 1), new Date(2024, 0, 1))).toBe(true)
+    expect(isEqual(new Date(2024, 0, 1), new Date(2024, 0, 2))).toBe(false)
+    expect(isEqual(new Date(NaN), new Date(NaN))).toBe(true)
+    expect(isEqual([{ due: new Date(2024, 0, 1) }], [{ due: new Date(2024, 0, 2) }])).toBe(false)
+  })
+
+  test("should compare other built-in objects by reference", () => {
+    const file = new File(["a"], "a.txt")
+    expect(isEqual({ file }, { file })).toBe(true)
+    expect(isEqual({ file }, { file: new File(["b"], "b.txt") })).toBe(false)
+    expect(isEqual(new Map([["a", 1]]), new Map([["a", 2]]))).toBe(false)
+    expect(isEqual(new Set(["a"]), new Set(["b"]))).toBe(false)
+    expect(isEqual(/a/, /b/)).toBe(false)
+    expect(isEqual(new URL("https://a.com"), new URL("https://b.com"))).toBe(false)
+  })
+
+  test("should compare class instances by their keys", () => {
+    class Point {
+      constructor(public x: number) {}
+    }
+    expect(isEqual(new Point(1), new Point(1))).toBe(true)
+    expect(isEqual(new Point(1), new Point(2))).toBe(false)
+  })
+
+  test("should return false for objects of different types", () => {
+    expect(isEqual(new Date(), {})).toBe(false)
+    expect(isEqual(new Map(), new Set())).toBe(false)
+    expect(isEqual([], {})).toBe(false)
+  })
 })

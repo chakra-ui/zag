@@ -33,6 +33,7 @@ import {
   isFocusOutside,
   raf,
   restoreTextSelection,
+  returnFocusTo,
   setElementValue,
 } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/live-region"
@@ -1148,7 +1149,7 @@ export const machine = createMachine<DatePickerSchema>({
         refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          returnFocusTo(dom.getTriggerEl(scope), focusOptions)
         })
       },
       focusFirstInputElement({ scope, event, refs }) {

@@ -1246,7 +1246,8 @@ test.describe("date-input [focus tab]", () => {
 
     await I.focusSegment("month")
     await page.keyboard.type("01", { delay: 0 })
-    await I.pressKey("Tab", 3)
+    await I.seeSegmentFocused("day")
+    await I.pressKey("Tab", 2)
     await expect(trigger).toBeFocused()
 
     await page.clock.runFor(16)

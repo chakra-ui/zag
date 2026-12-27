@@ -108,6 +108,10 @@ export class ComboboxModel extends Model {
     await expect(this.getItem(text)).toHaveAttribute("aria-selected", "false")
   }
 
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
   seeItemInViewport = async (text: string) => {
     const item = this.getItem(text)
     await expect.poll(() => isInViewport(this.content, item)).toBe(true)

@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+
+import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
+import { afterEach, describe, expect, test, vi } from "vitest"
+import { connect, machine } from "../src"
+
+let service: VanillaMachine<any>
+
+function render(props: Record<string, unknown>) {
+  const onValueChange = vi.fn()
+  const onValueChangeEnd = vi.fn()
+  service = new VanillaMachine(machine, { id: "s", onValueChange, onValueChangeEnd, ...props })
+  service.start()
+  return { onValueChange, onValueChangeEnd, api: () => connect(service.service as any, normalizeProps) }
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve))
+
+afterEach(() => {
+  service.stop()
+})
+
+describe("slider / change events", () => {
+  test("a step reports the change and its end once", async () => {
+    const { api, onValueChange, onValueChangeEnd } = render({ defaultValue: [50] })
+    api().increment(0)
+    await flush()
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: [51] })
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1)
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [51] })
+  })
+
+  test("a step at max reports no change", async () => {
+    const { api, onValueChange, onValueChangeEnd } = render({ defaultValue: [100] })
+    api().increment(0)
+    await flush()
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onValueChangeEnd).not.toHaveBeenCalled()
+  })
+
+  test("a value set between steps is reported on a step", async () => {
+    const { api, onValueChange } = render({ defaultValue: [0], step: 3 })
+    api().setThumbValue(0, 100)
+    await flush()
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: [99] })
+  })
+})
+
+describe("slider / thumb limits", () => {
+  test("each thumb's limits are its neighbours", () => {
+    const { api } = render({ defaultValue: [20, 80], minStepsBetweenThumbs: 5 })
+    expect(api().getThumbProps({ index: 0 })).toMatchObject({ "aria-valuemin": 0, "aria-valuemax": 75 })
+    expect(api().getThumbProps({ index: 1 })).toMatchObject({ "aria-valuemin": 25, "aria-valuemax": 100 })
+  })
+
+  test("a decimal step stays free of float noise", async () => {
+    const { api } = render({ defaultValue: [0.2], max: 1, step: 0.1 })
+    api().increment(0)
+    await flush()
+    expect(api().value).toEqual([0.3])
+  })
+})

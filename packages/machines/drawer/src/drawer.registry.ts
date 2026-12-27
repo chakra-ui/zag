@@ -1,5 +1,7 @@
+import type { NestedDrawerSnapshot } from "./utils/nested-metrics"
+
 class DrawerRegistry {
-  private readonly elements = new Map<string, HTMLElement>()
+  private readonly drawers = new Map<string, () => number>()
   private readonly swipingIds = new Set<string>()
   private readonly swipeProgress = new Map<string, number>()
   private readonly listeners = new Set<() => void>()
@@ -8,15 +10,15 @@ class DrawerRegistry {
     this.listeners.forEach((fn) => fn())
   }
 
-  register(id: string, el: HTMLElement) {
-    this.elements.set(id, el)
+  register(id: string, getHeight: () => number) {
+    this.drawers.set(id, getHeight)
     this.notify()
   }
 
   unregister(id: string) {
     this.swipingIds.delete(id)
     this.swipeProgress.delete(id)
-    if (!this.elements.delete(id)) return
+    if (!this.drawers.delete(id)) return
     this.notify()
   }
 
@@ -39,29 +41,21 @@ class DrawerRegistry {
     this.notify()
   }
 
-  getSwipeProgressAfter(id: string): number {
-    const keys = [...this.elements.keys()]
-    const myIndex = keys.indexOf(id)
-    if (myIndex === -1) return 0
+  /** Describes the drawers in front of this one */
+  getSnapshot(id: string): Omit<NestedDrawerSnapshot, "height"> | undefined {
+    const ids = [...this.drawers.keys()]
+    const index = ids.indexOf(id)
+    if (index === -1) return
 
-    for (let i = keys.length - 1; i > myIndex; i -= 1) {
-      if (this.swipingIds.has(keys[i])) {
-        return this.swipeProgress.get(keys[i]) ?? 0
-      }
+    const inFront = ids.slice(index + 1).reverse()
+    const swipingId = inFront.find((key) => this.swipingIds.has(key))
+
+    return {
+      count: inFront.length,
+      frontmostHeight: this.drawers.get(inFront[0])?.() ?? 0,
+      swiping: swipingId != null,
+      swipeProgress: swipingId != null ? (this.swipeProgress.get(swipingId) ?? 0) : 0,
     }
-
-    return 0
-  }
-
-  hasSwipingAfter(id: string) {
-    const keys = [...this.elements.keys()]
-    const myIndex = keys.indexOf(id)
-    if (myIndex === -1) return false
-    return keys.slice(myIndex + 1).some((key) => this.swipingIds.has(key))
-  }
-
-  getEntries() {
-    return this.elements
   }
 
   subscribe(fn: () => void) {

@@ -1091,11 +1091,12 @@ export const machine = createMachine({
         let value: string | null | undefined
 
         if (rule === "selected" || computed("hasSelectedItems")) {
-          value = collection.sort(context.get("value"))[0]
-        } else if (rule === "first") {
-          value = collection.firstValue
-        } else if (rule === "last") {
-          value = collection.lastValue
+          value = collection.getFirstEnabledValue(context.get("value"))
+        }
+
+        if (value == null) {
+          if (rule === "first") value = collection.firstValue
+          else if (rule === "last") value = collection.lastValue
         }
 
         if (value) {

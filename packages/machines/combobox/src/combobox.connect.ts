@@ -58,6 +58,12 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     }
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   return {
     focused,
     open,
@@ -238,17 +244,21 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
             },
             Enter(event) {
               // Read before sending: adapters with live state see the reverted input after it
+              const highlightedValue = context.get("highlightedValue")
               const hasHighlight = highlightedValue != null
+              const isDisabled = isHighlightedItemDisabled()
               const alwaysSubmit = prop("alwaysSubmitOnEnter")
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
 
-              send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
+              if (!isDisabled) {
+                send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
+              }
 
               if (open && !alwaysSubmit && (hasHighlight || willBeRejected)) {
                 event.preventDefault()
               }
 
-              if (highlightedValue == null) return
+              if (highlightedValue == null || isDisabled) return
 
               const itemEl = dom.getItemEl(scope, highlightedValue)
               if (isAnchorElement(itemEl)) {

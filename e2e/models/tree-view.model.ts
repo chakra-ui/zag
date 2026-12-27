@@ -75,6 +75,11 @@ export class TreeViewModel extends Model {
     return Promise.all(nodes.map((node) => this._seeItemIsSelected(node)))
   }
 
+  /** Counts hidden nodes too, so a selection left inside a collapsed branch is caught */
+  seeSelectedCount(count: number) {
+    return expect(this.tree.locator('[role="treeitem"][aria-selected="true"]')).toHaveCount(count)
+  }
+
   seeItemIsFocused(name: string) {
     return expect(this.item(name)).toBeFocused()
   }

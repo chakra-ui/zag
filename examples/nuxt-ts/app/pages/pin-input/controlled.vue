@@ -8,7 +8,9 @@ const service = useMachine(pinInput.machine, {
   id: useId(),
   name: "test",
   count: 3,
-  value: value.value,
+  get value() {
+    return value.value
+  },
   onValueChange(details) {
     value.value = details.value
   },
@@ -30,11 +32,7 @@ const api = computed(() => pinInput.connect(service, normalizeProps))
       <div v-bind="api.getRootProps()">
         <label v-bind="api.getLabelProps()">Enter code:</label>
         <div v-bind="api.getControlProps()">
-          <input
-            v-for="index in api.items"
-            :data-testid="`input-${index + 1}`"
-            v-bind="api.getInputProps({ index })"
-          />
+          <input v-for="index in api.items" :data-testid="`input-${index + 1}`" v-bind="api.getInputProps({ index })" />
         </div>
         <input v-bind="api.getHiddenInputProps()" />
       </div>
@@ -44,6 +42,7 @@ const api = computed(() => pinInput.connect(service, normalizeProps))
         <button type="button" @click="api.focus">Focus</button>
         <button type="button" data-testid="set-value" @click="value = ['1', '2', '3']">Set 1-2-3</button>
         <button type="button" data-testid="reset-value" @click="value = ['', '', '']">Reset</button>
+        <button type="button" @click="api.setValueAtIndex(1, '')">Clear second</button>
       </div>
     </form>
   </main>

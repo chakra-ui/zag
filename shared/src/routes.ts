@@ -20,7 +20,10 @@ export const componentRoutes: ComponentRoute[] = [
   {
     slug: "cascade-select",
     label: "Cascade Select",
-    examples: [{ slug: "basic", title: "Basic" }],
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "disabled-item", title: "Disabled Item" },
+    ],
   },
   {
     slug: "marquee",
@@ -92,6 +95,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "transfer", title: "Transfer" },
       { slug: "search", title: "Search" },
       { slug: "virtualized", title: "Virtualized" },
+      { slug: "disabled-item", title: "Disabled Item" },
     ],
   },
   {
@@ -299,6 +303,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "tabs", title: "Tabs" },
       { slug: "virtualized", title: "Virtualized" },
       { slug: "grouped", title: "Grouped" },
+      { slug: "disabled-item", title: "Disabled Item" },
     ],
   },
   {
@@ -335,6 +340,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "highlighted-on-mount", title: "Highlighted Item On Mount" },
       { slug: "grouped", title: "Grouped" },
       { slug: "scroll-area", title: "Scroll Area" },
+      { slug: "disabled-item", title: "Disabled Item" },
     ],
   },
   {

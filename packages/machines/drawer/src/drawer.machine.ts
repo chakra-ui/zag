@@ -7,8 +7,10 @@ import {
   getComputedStyle,
   getInitialFocus,
   isFocusOutside,
+  nextTick,
   raf,
   resizeObserverBorderBox,
+  returnFocusTo,
   trackRenderedParts,
   waitForElement,
 } from "@zag-js/dom-query"
@@ -25,6 +27,12 @@ import {
   resolveSwipeDirection,
   resolveSwipeProgress,
 } from "./utils/drawer-session"
+import {
+  getOwnHeight,
+  initialNestedMetrics,
+  nestedMetricsReducer,
+  type NestedDrawerEvent,
+} from "./utils/nested-metrics"
 import { isVerticalSwipeDirection } from "./utils/session"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
@@ -106,7 +114,7 @@ export const machine = createMachine<DrawerSchema>({
         defaultValue: { title: true, description: true },
       })),
       nestedMetrics: bindable<NestedDrawerMetrics>(() => ({
-        defaultValue: { count: 0, height: 0, frontmostHeight: 0, open: false, swiping: false },
+        defaultValue: initialNestedMetrics,
         isEqual,
       })),
     }
@@ -495,7 +503,7 @@ export const machine = createMachine<DrawerSchema>({
         refs.get("focusFrame").request(() => {
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          returnFocusEl?.focus({ preventScroll: true })
+          returnFocusTo(returnFocusEl, { preventScroll: true })
         })
       },
 
@@ -624,6 +632,7 @@ export const machine = createMachine<DrawerSchema>({
         context.set("contentSize", null)
         context.set("viewportSize", 0)
         context.set("rootFontSize", 16)
+        context.set("nestedMetrics", initialNestedMetrics)
       },
 
       clearResolvedActiveSnapPoint({ context }) {
@@ -707,7 +716,9 @@ export const machine = createMachine<DrawerSchema>({
 
         // Sync to registry for nested drawer metrics
         if (dragOffset !== null) {
-          drawerRegistry.setSwipeProgress(id, progress)
+          // Relative to the snap point, so drawers behind don't jump when the drag starts
+          const swiped = resolveSwipeProgress(contentSize - snapPointOffset, dragOffset - snapPointOffset, 0)
+          drawerRegistry.setSwipeProgress(id, swiped)
         }
 
         const stack = prop("stack")
@@ -871,36 +882,46 @@ export const machine = createMachine<DrawerSchema>({
         return waitForContentEl(scope, (contentEl) => {
           const id = computed("drawerId")
 
-          drawerRegistry.register(id, contentEl)
+          const measure = () => contentEl.getBoundingClientRect().height
 
-          const sync = () => {
-            const entries = [...drawerRegistry.getEntries().entries()]
-            const myIndex = entries.findIndex(([entryId]) => entryId === id)
-            if (myIndex === -1) return
+          drawerRegistry.register(id, () => {
+            const { status, height } = context.get("nestedMetrics")
+            return getOwnHeight(status, height, measure())
+          })
 
-            const count = entries.length - 1 - myIndex
-            const frontmostEl = entries[entries.length - 1]?.[1]
-            const frontmostHeight = frontmostEl?.getBoundingClientRect().height ?? 0
-            const height = contentEl.getBoundingClientRect().height
+          let waitingIn: NestedDrawerMetrics["status"] | undefined
+          let cancelWait: VoidFunction | undefined
 
-            context.set("nestedMetrics", {
-              count,
-              height,
-              frontmostHeight,
-              open: count > 0 && frontmostHeight > 0,
-              swiping: drawerRegistry.hasSwipingAfter(id),
-            })
+          const waitFor = (status: NestedDrawerMetrics["status"], done: VoidFunction) => {
+            // `auto` can't transition, so the content needs a frame at its own height first
+            if (status === "covering") return nextTick(done)
+            if (status === "settling") return dom.waitForHeightTransition(contentEl, done)
           }
 
-          sync()
+          const dispatch = (type: NestedDrawerEvent["type"]) => {
+            const inFront = drawerRegistry.getSnapshot(id)
+            if (!inFront) return
+
+            const snapshot = { ...inFront, height: measure() }
+            const next = nestedMetricsReducer(context.get("nestedMetrics"), { type, snapshot })
+            context.set("nestedMetrics", next)
+
+            if (next.status === waitingIn) return
+            waitingIn = next.status
+            cancelWait?.()
+            cancelWait = waitFor(next.status, () => dispatch("WAIT_END"))
+          }
+
+          dispatch("SYNC")
 
           const cleanups = [
-            drawerRegistry.subscribe(sync),
+            drawerRegistry.subscribe(() => dispatch("SYNC")),
             resizeObserverBorderBox.observe(contentEl, () => drawerRegistry.notify()),
             addDomEvent(scope.getWin(), "resize", () => drawerRegistry.notify()),
           ]
 
           return () => {
+            cancelWait?.()
             cleanups.forEach((cleanup) => cleanup?.())
             drawerRegistry.unregister(id)
           }

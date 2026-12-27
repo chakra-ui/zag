@@ -19,6 +19,10 @@ export function recordCursor(inputEl: HTMLInputElement | null, scope: Scope): Se
   }
 }
 
+export function isSameCursor(a: Selection | undefined, b: Selection | undefined) {
+  return a?.start === b?.start && a?.end === b?.end
+}
+
 export function restoreCursor(inputEl: HTMLInputElement | null, selection: Selection | undefined, scope: Scope) {
   if (!inputEl || !scope.isActiveElement(inputEl)) return
 

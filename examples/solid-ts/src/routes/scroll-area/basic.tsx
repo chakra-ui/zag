@@ -1,6 +1,6 @@
 import * as scrollArea from "@zag-js/scroll-area"
-import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For } from "solid-js"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId, For, Show } from "solid-js"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 
@@ -16,13 +16,20 @@ export default function Page() {
       <main class="scroll-area">
         <div {...api().getRootProps()}>
           <div {...api().getViewportProps()}>
-            <div {...api().getContentProps()}>
+            <div {...mergeProps(api().getContentProps(), { style: { "min-width": "800px" } })}>
               <For each={Array.from({ length: 100 })}>{(_, index) => <div>{index()}</div>}</For>
             </div>
           </div>
-          <div {...api().getScrollbarProps()}>
-            <div {...api().getThumbProps()} />
-          </div>
+          <Show when={api().hasOverflowY}>
+            <div {...api().getScrollbarProps({ orientation: "vertical" })}>
+              <div {...api().getThumbProps({ orientation: "vertical" })} />
+            </div>
+          </Show>
+          <Show when={api().hasOverflowX}>
+            <div {...api().getScrollbarProps({ orientation: "horizontal" })}>
+              <div {...api().getThumbProps({ orientation: "horizontal" })} />
+            </div>
+          </Show>
         </div>
       </main>
 
