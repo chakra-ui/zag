@@ -59,11 +59,15 @@ export const machine = createMachine<ClipboardSchema>({
         "COPY.DONE": {
           target: "idle",
         },
+        // Reenter to start the timeout over
         COPY: {
           target: "copied",
+          reenter: true,
           actions: ["copyToClipboard", "invokeOnCopy"],
         },
         "INPUT.COPY": {
+          target: "copied",
+          reenter: true,
           actions: ["invokeOnCopy"],
         },
       },
