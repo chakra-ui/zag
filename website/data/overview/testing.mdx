@@ -5,18 +5,16 @@ description:
   browser page, and test machines without rendering
 ---
 
-`@zag-js/testing` ships a model for each component. A model finds the
-component's parts on the page, runs actions through mouse, keyboard or touch,
-and retries assertions until they pass or time out. You write a test once and
-run it in any of these runners:
+`@zag-js/testing` has a model for each component that clicks, types and checks
+it like a user. Write a test once and run it in any of these:
 
-| Runner               | Import                       | Input                        | Layout and animations |
-| -------------------- | ---------------------------- | ---------------------------- | --------------------- |
-| Playwright           | `@zag-js/testing/playwright` | Real browser input           | Real                  |
-| Vitest, browser mode | `@zag-js/testing/vitest`     | Real browser input           | Real                  |
-| Vitest, jsdom        | `@zag-js/testing/vitest`     | Dispatched event sequences   | None (shimmed)        |
-| Any page, no runner  | `@zag-js/testing/dom`        | Dispatched event sequences   | Real                  |
-| Machine only, no DOM | `@zag-js/testing/machine`    | Machine events and API calls | Not applicable        |
+| Runner               | Import                       | Runs with                      |
+| -------------------- | ---------------------------- | ------------------------------ |
+| Playwright           | `@zag-js/testing/playwright` | Real input and layout          |
+| Vitest, browser mode | `@zag-js/testing/vitest`     | Real input and layout          |
+| Vitest, jsdom        | `@zag-js/testing/vitest`     | Dispatched events, no layout   |
+| Any page, no runner  | `@zag-js/testing/dom`        | Dispatched events, real layout |
+| Machine only, no DOM | `@zag-js/testing/machine`    | Machine events and API calls   |
 
 Models read only what a user or an assistive technology can see: roles,
 accessible names, `aria-*` state, `data-state`, focus, visibility and values.

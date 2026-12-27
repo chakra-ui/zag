@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  let open = $state(false)
+
+  const service = useMachine(combobox.machine, () => ({
+    collection,
+    open,
+    onOpenChange(details) {
+      // details => { open: boolean; reason?: OpenChangeReason; value: string[] }
+      open = details.open
+    },
+  }))
+</script>
+```

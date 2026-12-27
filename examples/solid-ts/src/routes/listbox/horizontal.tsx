@@ -41,7 +41,7 @@ export default function Page() {
             <ul {...api().getListProps()}>
               <For each={listboxData.amenities}>
                 {(item) => (
-                  <li {...api().getItemProps({ item, highlightOnHover: true })}>
+                  <li {...api().getItemProps({ item })}>
                     <Dynamic
                       component={icons[item.value as keyof typeof icons]}
                       class="listbox-item-icon"

@@ -1,0 +1,11 @@
+```tsx
+import { useEffect } from "react"
+
+const parent = useMachine(menu.machine, { id: "edit", menubar: menubarContext })
+const sub = useMachine(menu.machine, { id: "find" })
+
+useEffect(() => {
+  parentApi.setChild(sub)
+  subApi.setParent(parent)
+}, [])
+```

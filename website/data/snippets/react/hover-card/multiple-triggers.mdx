@@ -1,0 +1,16 @@
+```tsx
+<>
+  {users.map((user) => (
+    <a
+      key={user.id}
+      href={user.url}
+      {...api.getTriggerProps({ value: user.id })}
+    >
+      {user.name}
+    </a>
+  ))}
+  <div {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}>{getUser(api.triggerValue)?.bio}</div>
+  </div>
+</>
+```

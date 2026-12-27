@@ -1,6 +1,6 @@
 import { createListNavigation } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, isActiveElement, raf } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isActiveElement, isFocusOutside, raf } from "@zag-js/dom-query"
 import { replaceInputText, setCaret, trackCaret } from "@zag-js/dom-query/caret"
 import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackFormControl } from "@zag-js/dom-query/form"
@@ -839,7 +839,11 @@ export const machine = createMachine({
       },
 
       focusInput({ scope, refs, context }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
         refs.get("caretFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const inputEl = dom.getInputEl(scope)
           if (!inputEl) return
           inputEl.focus({ preventScroll: true })

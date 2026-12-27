@@ -1,0 +1,13 @@
+```html
+<a
+  v-for="user in users"
+  :key="user.id"
+  :href="user.url"
+  v-bind="api.getTriggerProps({ value: user.id })"
+>
+  {{ user.name }}
+</a>
+<div v-bind="api.getPositionerProps()">
+  <div v-bind="api.getContentProps()">{{ getUser(api.triggerValue)?.bio }}</div>
+</div>
+```

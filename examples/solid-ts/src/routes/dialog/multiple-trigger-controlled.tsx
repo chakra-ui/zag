@@ -6,6 +6,7 @@ import { Presence } from "~/components/presence"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import { XIcon } from "lucide-solid"
+import "@styles/dialog.css"
 
 interface User {
   id: number

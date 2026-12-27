@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(fileUpload.machine, {
+    accept: "image/*",
+  })
+</script>
+
+<button {...api.getTriggerProps()}>Change</button>
+<button {...api.getClearTriggerProps()}>Remove</button>
+```

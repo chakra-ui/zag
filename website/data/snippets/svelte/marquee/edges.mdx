@@ -1,0 +1,7 @@
+```svelte
+<div {...api.getRootProps()}>
+  <div {...api.getEdgeProps({ side: "start" })}></div>
+  <div {...api.getViewportProps()}><!-- content --></div>
+  <div {...api.getEdgeProps({ side: "end" })}></div>
+</div>
+```

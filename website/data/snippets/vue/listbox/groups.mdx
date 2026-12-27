@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  const collection = listbox.collection({
+    items: timezones,
+    groupBy: (item) => item.region,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <div
+      v-for="[region, items] in collection.group()"
+      :key="region"
+      v-bind="api.getItemGroupProps({ id: region })"
+    >
+      <div v-bind="api.getItemGroupLabelProps({ htmlFor: region })">
+        {{ region }}
+      </div>
+      <div
+        v-for="item in items"
+        :key="item.value"
+        v-bind="api.getItemProps({ item })"
+      >
+        {{ item.label }}
+      </div>
+    </div>
+  </div>
+</template>
+```

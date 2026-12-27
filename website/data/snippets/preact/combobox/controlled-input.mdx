@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [inputValue, setInputValue] = useState("")
+
+const service = useMachine(combobox.machine, {
+  collection,
+  inputValue,
+  onInputValueChange(details) {
+    // details => { inputValue: string; reason?: InputValueChangeReason }
+    setInputValue(details.inputValue)
+  },
+})
+```

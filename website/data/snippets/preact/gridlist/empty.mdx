@@ -1,0 +1,11 @@
+```tsx
+const items = files.filter((file) => file.name.includes(query))
+const collection = gridlist.collection({ items })
+
+<div {...api.getContentProps()}>
+  {items.map((item) => (
+    <div key={item.id} {...api.getItemProps({ item })}>...</div>
+  ))}
+  <div {...api.getEmptyProps()}>No files match "{query}"</div>
+</div>
+```

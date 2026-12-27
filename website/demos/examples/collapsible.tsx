@@ -111,7 +111,11 @@ export function CollapsibleHorizontal() {
       </button>
       <nav className={styles.SidebarContent} {...api.getContentProps()}>
         {links.map((link) => (
-          <a key={link.label} href="#" className={styles.SidebarLink}>
+          <a
+            key={link.label}
+            href={`#${link.label.toLowerCase()}`}
+            className={styles.SidebarLink}
+          >
             <link.icon aria-hidden />
             <span>{link.label}</span>
           </a>

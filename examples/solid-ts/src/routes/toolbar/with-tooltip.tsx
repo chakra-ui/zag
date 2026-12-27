@@ -14,7 +14,6 @@ function IconButton(props: { api: () => toolbar.Api; value: string; label: strin
   const id = createUniqueId()
   const service = useMachine(tooltip.machine, () => ({
     id,
-    ids: { trigger: props.api().getItemId(props.value) },
     disabled: props.api().disabled,
   }))
   const tooltipApi = createMemo(() => tooltip.connect(service, normalizeProps))

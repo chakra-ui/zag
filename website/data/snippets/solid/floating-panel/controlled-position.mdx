@@ -1,0 +1,10 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [position, setPosition] = createSignal({ x: 40, y: 120 })
+
+const service = useMachine(floatingPanel.machine, () => ({
+  position: position(),
+  onPositionChange: (details) => setPosition(details.position),
+}))
+```

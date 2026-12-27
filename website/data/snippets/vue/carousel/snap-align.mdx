@@ -1,0 +1,12 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(carousel.machine, {
+    snapType: "proximity",
+  })
+</script>
+
+<template>
+  <!-- ... -->
+  <div v-bind="api.getItemProps({ index, snapAlign: 'center' })" />
+</template>
+```

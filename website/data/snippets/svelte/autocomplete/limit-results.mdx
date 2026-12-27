@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  const matches = $derived(
+    countries.filter((item) => contains(item.label, value)),
+  )
+  const items = $derived(matches.slice(0, 8))
+  const hidden = $derived(matches.length - items.length)
+</script>
+
+<div {...api.getContentProps()}>
+  <ul {...api.getListProps()}><!-- items --></ul>
+  {#if hidden > 0}
+    <div role="status">{hidden} more. Keep typing to narrow them.</div>
+  {/if}
+</div>
+```

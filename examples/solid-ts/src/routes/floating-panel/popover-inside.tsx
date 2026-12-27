@@ -6,6 +6,7 @@ import { For, createMemo, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import "@styles/floating-panel.css"
+import "@styles/popover.css"
 
 export default function Page() {
   const service = useMachine(floatingPanel.machine, {

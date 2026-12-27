@@ -1,0 +1,24 @@
+```html
+<script setup lang="ts">
+  const selectAll = computed(() => api.value.getSelectAllState())
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <div v-bind="api.getSelectAllProps()">
+      <span>
+        <CheckIcon v-if="selectAll.checked" />
+        <MinusIcon v-if="selectAll.indeterminate" />
+      </span>
+      Select all
+    </div>
+    <div
+      v-for="item in collection.items"
+      :key="item.value"
+      v-bind="api.getItemProps({ item })"
+    >
+      {{ item.label }}
+    </div>
+  </div>
+</template>
+```

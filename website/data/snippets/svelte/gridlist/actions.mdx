@@ -1,0 +1,20 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(gridlist.machine, {
+    collection,
+    selectionMode: "none",
+    onAction(details) {
+      // { value: string, item: File }
+      openFile(details.item)
+    },
+  })
+</script>
+
+<div {...api.getItemProps({ item })}>
+  <div {...api.getCellProps()}>
+    <span {...api.getItemTextProps({ item })}>{item.name}</span>
+    <button aria-label={`Share ${item.name}`}>Share</button>
+    <button aria-label={`Delete ${item.name}`}>Delete</button>
+  </div>
+</div>
+```

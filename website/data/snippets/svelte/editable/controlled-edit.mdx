@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  let editingValue = $state<string | null>(null)
+  let triggerEl = $state<HTMLButtonElement | null>(null)
+
+  const service = useMachine(editable.machine, () => ({
+    activationMode: "manual",
+    editingValue,
+    onEditingValueChange: (details) => {
+      editingValue = details.editingValue
+    },
+    finalFocusEl: () => triggerEl,
+  }))
+
+  // the menu's Rename item
+  onSelect: ({ value }) => value === "rename" && (editingValue = "")
+</script>
+```

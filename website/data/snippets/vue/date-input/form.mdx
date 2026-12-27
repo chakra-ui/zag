@@ -1,0 +1,12 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(dateInput.machine, {
+    name: "birthDate",
+    defaultValue: [dateInput.parse("1990-07-04")],
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

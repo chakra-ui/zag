@@ -2,7 +2,6 @@ import { accordionAgent } from "./accordion"
 import { angleSliderAgent } from "./angle-slider"
 import { autocompleteAgent } from "./autocomplete"
 import { carouselAgent } from "./carousel"
-import { cascadeSelectAgent } from "./cascade-select"
 import { checkboxAgent } from "./checkbox"
 import { collapsibleAgent } from "./collapsible"
 import { colorPickerAgent } from "./color-picker"
@@ -59,7 +58,6 @@ export const allComponents: AgentDescriptor[] = [
   angleSliderAgent,
   autocompleteAgent,
   carouselAgent,
-  cascadeSelectAgent,
   collapsibleAgent,
   colorPickerAgent,
   comboboxAgent,

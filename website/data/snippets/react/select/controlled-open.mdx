@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { useState } from "react"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(select.machine, {
+  collection,
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

@@ -1,0 +1,19 @@
+```tsx
+const collection = listbox.collection({
+  items: timezones,
+  groupBy: (item) => item.region,
+})
+
+<div {...api().getListProps()}>
+  <For each={collection.group()}>
+    {([region, items]) => (
+      <div {...api().getItemGroupProps({ id: region })}>
+        <div {...api().getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
+        <For each={items}>
+          {(item) => <div {...api().getItemProps({ item })}>{item.label}</div>}
+        </For>
+      </div>
+    )}
+  </For>
+</div>
+```

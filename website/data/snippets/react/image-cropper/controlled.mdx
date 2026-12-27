@@ -1,0 +1,16 @@
+```tsx
+import { useState } from "react"
+
+const [zoom, setZoom] = useState(1)
+const [rotation, setRotation] = useState(0)
+const [flip, setFlip] = useState({ horizontal: false, vertical: false })
+
+const service = useMachine(imageCropper.machine, {
+  zoom,
+  rotation,
+  flip,
+  onZoomChange: (details) => setZoom(details.zoom),
+  onRotationChange: (details) => setRotation(details.rotation),
+  onFlipChange: (details) => setFlip(details.flip),
+})
+```

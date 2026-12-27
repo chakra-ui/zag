@@ -1,7 +1,7 @@
 import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { AnimationFrame, contains } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside } from "@zag-js/dom-query"
 import { isCaretAtStart } from "@zag-js/dom-query/caret"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
@@ -629,7 +629,11 @@ export const machine = createMachine<TagsInputSchema>({
       },
 
       focusInput({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusInputFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getInputEl(scope)?.focus()
         })
       },

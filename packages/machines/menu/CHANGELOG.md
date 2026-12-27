@@ -1,5 +1,70 @@
 # @zag-js/menu
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3903](https://github.com/chakra-ui/zag/pull/3903)
+  [`9926dce`](https://github.com/chakra-ui/zag/commit/9926dce7feccd4cb69f55306dc152daf178fb740) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix no item being highlighted when the menu opens from the
+  keyboard and its content is still `hidden` for a render.
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`c0a20d5`](https://github.com/chakra-ui/zag/commit/c0a20d5b7e140cc364f673b83d5c3428d4e41458) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix Space not selecting an item found by typeahead
+  after the search ends.
+
+  - Fix Space selecting an item in the middle of a typeahead search.
+
+- Updated dependencies [[`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709),
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd)]:
+  - @zag-js/utils@2.0.0-next.9
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/collection@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/popper@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`4da12bd`](https://github.com/chakra-ui/zag/commit/4da12bdb3ce5ece77e67fa955e16f139f54dc072) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `virtualFocus`, on by default. Set it to `false` to
+  move real focus to the highlighted item, including in submenus. A filter input keeps focus.
+
+  - Close the menu on Android's Back, one submenu at a time. Set `dismissable: false` to let Back navigate.
+
+  - Fix parent items ignoring hover after a submenu closed under the pointer.
+
+  - Fix focus falling to the page when the focused item is removed, hidden or made inert.
+
+  - Fix the arrow keys, Home, End and typeahead landing on hidden items.
+
+  - Fix a late focus frame stealing focus from the field the user moved to.
+
+  - Fix the content not following a new trigger after switching triggers while open.
+
+  - Stop opening the menu from a trigger with `aria-disabled`.
+
+  - Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
+    the pointer with `:hover`.
+
+### Patch Changes
+
+- Updated dependencies [[`bf78741`](https://github.com/chakra-ui/zag/commit/bf787411fbbedd23790837b36bcdc6774c97ddde),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

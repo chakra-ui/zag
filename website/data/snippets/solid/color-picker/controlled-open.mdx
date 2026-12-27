@@ -1,0 +1,12 @@
+```tsx {6-9}
+import { createSignal } from "solid-js"
+
+const [open, setOpen] = createSignal(false)
+
+const service = useMachine(colorPicker.machine, () => ({
+  open: open(),
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+}))
+```

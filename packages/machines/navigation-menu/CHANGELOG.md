@@ -1,5 +1,41 @@
 # @zag-js/navigation-menu
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`89b120c`](https://github.com/chakra-ui/zag/commit/89b120c01b890b35ebb6bfbede869509cba611bb) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix clicking a link in the content dropping focus
+  instead of returning it to the trigger.
+- Updated dependencies [[`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709),
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd)]:
+  - @zag-js/utils@2.0.0-next.9
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/popper@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`4da12bd`](https://github.com/chakra-ui/zag/commit/4da12bdb3ce5ece77e67fa955e16f139f54dc072) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the arrow keys landing on hidden triggers and
+  links.
+  - Fix `disablePointerLeaveClose` having no effect. The menu still closed when the pointer left a trigger or the
+    content.
+- Updated dependencies [[`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

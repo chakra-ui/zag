@@ -633,7 +633,7 @@ export function connect<T extends PropTypes>(
         "data-channel": channel,
         "aria-label": translations.channelLabel(channel),
         "aria-invalid": ariaAttr(invalid),
-        spellCheck: false,
+        spellCheck: "false",
         autoComplete: "off",
         disabled: disabled,
         ...fieldAttrs,

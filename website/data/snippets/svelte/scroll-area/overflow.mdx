@@ -1,0 +1,7 @@
+```svelte
+{#if api.hasOverflowY}
+  <div {...api.getScrollbarProps({ orientation: "vertical" })}>
+    <div {...api.getThumbProps({ orientation: "vertical" })}></div>
+  </div>
+{/if}
+```

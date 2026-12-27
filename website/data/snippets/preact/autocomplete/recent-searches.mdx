@@ -1,0 +1,16 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [value, setValue] = useState("")
+
+const showRecent = value.trim() === ""
+const items = showRecent ? recent : topics.filter((t) => contains(t, value))
+
+const service = useMachine(autocomplete.machine, {
+  id: useId(),
+  collection: autocomplete.collection({ items }),
+  openOnClick: true,
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+```

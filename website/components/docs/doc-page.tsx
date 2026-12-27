@@ -5,13 +5,15 @@ import { notFound } from "next/navigation"
 import { ComponentChangelog } from "./changelog"
 import { FrameworkProvider } from "./framework"
 import { absoluteUrl, JsonLd } from "../json-ld"
-import { mdxComponents } from "./mdx-components"
+import { DocResources, mdxComponents } from "./mdx-components"
 
 interface DocPageProps {
   category: Category
   doc: Doc | undefined
   /** set when the URL names a framework */
   framework?: Framework
+  /** buttons beside "Copy page" */
+  actions?: React.ReactNode
 }
 
 // sections with an index page get a breadcrumb; a crumb needs a URL
@@ -22,10 +24,14 @@ const sectionCrumbs: Partial<Record<DocPageProps["category"], Crumb>> = {
 
 type Crumb = { name: string; url: string }
 
-export function DocPage({ category, doc, framework }: DocPageProps) {
+export function DocPage({ category, doc, framework, actions }: DocPageProps) {
   if (!doc) notFound()
   const Body = getBody(category, doc.slug)
   const url = absoluteUrl(`/${category}/${doc.slug}`)
+  const components = {
+    ...mdxComponents,
+    Resources: () => <DocResources doc={doc} />,
+  }
   return (
     <FrameworkProvider value={framework}>
       <JsonLd
@@ -56,13 +62,13 @@ export function DocPage({ category, doc, framework }: DocPageProps) {
           ],
         }}
       />
-      <DocsLayout doc={doc}>
-        {Body ? <Body components={mdxComponents} /> : null}
+      <DocsLayout doc={doc} actions={actions}>
+        {Body ? <Body components={components} /> : null}
         {(category === "components" || category === "utilities") && (
           <ComponentChangelog
             slug={doc.slug}
             title={doc.title}
-            components={mdxComponents}
+            components={components}
           />
         )}
       </DocsLayout>

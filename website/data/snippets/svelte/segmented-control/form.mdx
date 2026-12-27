@@ -1,0 +1,12 @@
+```svelte {4,9}
+<script lang="ts">
+  const service = useMachine(segmentedControl.machine, {
+    name: "digest",
+  })
+</script>
+
+<div {...api.getRootProps()}>
+  <!-- items -->
+  <input {...api.getHiddenInputProps()} />
+</div>
+```

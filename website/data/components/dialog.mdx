@@ -4,6 +4,7 @@ description:
   Show content in a modal window above the page, keeping focus inside until it
   closes.
 package: "@zag-js/dialog"
+group: "Overlays & menus"
 ---
 
 A dialog is a window over the page. While it's modal, the page behind it is
@@ -96,7 +97,6 @@ open, such as a session timeout.
 
 ```tsx
 const service = useMachine(dialog.machine, {
-  id: useId(),
   initialFocusEl: () => false,
 })
 ```
@@ -238,6 +238,13 @@ content and the return focus follow it:
 api.setTriggerValue("2")
 api.setOpen(true)
 ```
+
+### Disabled trigger
+
+Pass `disabled` to `getTriggerProps` to stop a trigger from opening the dialog.
+A trigger with `aria-disabled` or `data-disabled` won't open it either, so a
+dialog trigger in a disabled [toolbar](/components/react/toolbar) stays
+focusable.
 
 ### Open from a menu
 

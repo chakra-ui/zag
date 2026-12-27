@@ -1,0 +1,13 @@
+```html
+<script setup lang="ts">
+  const item = { value: "same-day", disabled: true }
+</script>
+
+<template>
+  <label v-bind="api.getItemProps(item)">
+    <span v-bind="api.getItemTextProps(item)">Same-day delivery</span>
+    <input v-bind="api.getItemHiddenInputProps(item)" />
+    <div v-bind="api.getItemControlProps(item)" />
+  </label>
+</template>
+```

@@ -1,0 +1,18 @@
+```tsx
+import { createSignal, Show } from "solid-js"
+
+const [value, setValue] = createSignal(["ada"])
+
+const service = useMachine(gridlist.machine, () => ({
+  collection,
+  selectionMode: "multiple",
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+
+<Show when={api().hasCheckbox}>
+  <button {...api().getItemCheckboxProps({ item })}>
+    <CheckIcon {...api().getItemIndicatorProps({ item })} />
+  </button>
+</Show>
+```

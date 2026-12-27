@@ -469,6 +469,7 @@ export function QueryInputGrammar() {
           {parsed.terms.map((term, index) => (
             <tr key={`term-${index}`}>
               <td>text</td>
+              {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
               <td />
               <td>{term}</td>
             </tr>

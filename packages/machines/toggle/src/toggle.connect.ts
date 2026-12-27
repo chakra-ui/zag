@@ -5,7 +5,9 @@ import type { RootState, ToggleApi, ToggleService } from "./toggle.types"
 
 export function connect<T extends PropTypes>(service: ToggleService, normalize: NormalizeProps<T>): ToggleApi<T> {
   const { context, prop, send, scope } = service
-  const pressed = context.get("pressed")
+  const pressedState = context.get("pressed")
+  const pressed = pressedState === true
+  const mixed = pressedState === "mixed"
   const disabled = !!prop("disabled")
 
   // -----------------------------------------------------------------------------
@@ -13,7 +15,7 @@ export function connect<T extends PropTypes>(service: ToggleService, normalize: 
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { pressed, disabled }
+    return { pressed, mixed, disabled }
   }
 
   // -----------------------------------------------------------------------------
@@ -22,6 +24,7 @@ export function connect<T extends PropTypes>(service: ToggleService, normalize: 
 
   return {
     pressed,
+    mixed,
     disabled,
     setPressed(value) {
       send({ type: "PRESS.SET", value })
@@ -34,8 +37,9 @@ export function connect<T extends PropTypes>(service: ToggleService, normalize: 
         type: "button",
         ...parts.root.attrs(scope.id),
         disabled: rootState.disabled,
-        "aria-pressed": rootState.pressed,
+        "aria-pressed": rootState.mixed ? "mixed" : rootState.pressed,
         "data-pressed": dataAttr(rootState.pressed),
+        "data-mixed": dataAttr(rootState.mixed),
         "data-disabled": dataAttr(rootState.disabled),
         onClick(event) {
           if (event.defaultPrevented) return
@@ -51,6 +55,7 @@ export function connect<T extends PropTypes>(service: ToggleService, normalize: 
         ...parts.indicator.attrs(scope.id),
         "data-disabled": dataAttr(rootState.disabled),
         "data-pressed": dataAttr(rootState.pressed),
+        "data-mixed": dataAttr(rootState.mixed),
       })
     },
   }

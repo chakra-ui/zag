@@ -1,0 +1,23 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [highlightedValue, setHighlightedValue] = createSignal<string | null>(null)
+
+const service = useMachine(listbox.machine, () => ({
+  collection,
+  highlightedValue: highlightedValue(),
+  onHighlightChange(details) {
+    // { highlightedValue, highlightedItem, highlightedIndex, reason }
+    setHighlightedValue(details.highlightedValue)
+  },
+}))
+
+<button
+  onClick={() => {
+    setHighlightedValue("svelte")
+    api().focus()
+  }}
+>
+  Highlight Svelte
+</button>
+```

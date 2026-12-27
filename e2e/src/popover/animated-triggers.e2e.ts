@@ -10,7 +10,7 @@ const arrow = (page: Page) => page.locator("[data-popover-arrow]")
 let I: PopoverModel
 
 test.describe("popover / animated triggers", () => {
-  test.beforeEach(async ({ page, ui }) => {
+  test.beforeEach(async ({ page }) => {
     // Several triggers share one popover, so the model is rooted at the page's main area
     I = new PopoverModel({ locator: page.locator("main") })
     await page.goto("/popover/animated-triggers")

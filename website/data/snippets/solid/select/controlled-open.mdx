@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { createSignal } from "solid-js"
+
+const [open, setOpen] = createSignal(false)
+
+const service = useMachine(select.machine, () => ({
+  collection,
+  open: open(),
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+}))
+```

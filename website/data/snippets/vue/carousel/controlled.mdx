@@ -1,0 +1,18 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const pageRef = ref(0)
+
+  const service = useMachine(
+    carousel.machine,
+    computed(() => ({
+      count: 8,
+      page: pageRef.value,
+      onPageChange(details) {
+        pageRef.value = details.page
+      },
+    })),
+  )
+</script>
+```

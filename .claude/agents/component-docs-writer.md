@@ -50,6 +50,8 @@ Avoid:
 3. If a method/prop is uncertain, inspect source files and resolve uncertainty.
 4. Do not keep stale or contradictory docs if source changed.
 5. Remove low-signal sections that merely restate obvious boolean props from API tables.
+6. Keep the frontmatter `group` (one of the names in `website/lib/component-groups.ts`); it places the page on the
+   overview and in the demo gallery.
 
 ## Required Workflow
 

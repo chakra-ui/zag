@@ -1,0 +1,17 @@
+```html {9-12}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const openRef = ref(false)
+
+  const service = useMachine(
+    colorPicker.machine,
+    computed(() => ({
+      open: openRef.value,
+      onOpenChange(details) {
+        openRef.value = details.open
+      },
+    })),
+  )
+</script>
+```

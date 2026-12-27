@@ -69,6 +69,42 @@ test.describe("listbox", () => {
     await I.seeItemIsHighlighted("Afghanistan")
   })
 
+  test("typeahead: Space selects the item found by typing once the search has ended", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("United Arab Emirates")
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await ui.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await ui.wait(200)
+    await I.dontSeeItemIsSelected("Qatar")
+  })
+
+  test("Space selects the highlighted item without scrolling the list", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.seeItemIsHighlighted("Andorra")
+    await ui.watchScroll()
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Andorra")
+    await ui.dontSeeScroll()
+  })
+
   test("should scroll selected option into view", async ({ page }) => {
     await tabToContent(page)
     await I.pressKey("End")
@@ -258,6 +294,51 @@ test.describe("listbox / disabled item", () => {
     await I.clickItem("Same day", { force: true })
     await I.seeValue(["standard"])
   })
+
+  test("[range] shift+arrow skips the disabled item", async ({ controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await I.pressKey("Shift+ArrowDown", 3)
+    await I.seeItemIsHighlighted("Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+    await I.seeItemIsSelected("Store pickup")
+  })
+
+  test("[range] shift+click skips the disabled item", async ({ page, controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await clickItemHolding(page, "Shift", "Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+    await I.seeItemIsSelected("Store pickup")
+  })
+
+  test("[range] shift+End selects up to the last item, without the disabled one", async ({ controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await I.pressKey("Shift+End")
+    await I.seeItemIsSelected("Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+  })
+
+  test("[loop=false] arrow up stays on the first item", async () => {
+    await I.focusList()
+    await I.seeItemIsHighlighted("Standard")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("Standard")
+  })
+
+  test("[deselectable] Enter clears the chosen item", async () => {
+    await I.focusList()
+    await I.pressKey("Enter")
+    await I.seeValue([])
+  })
+
+  test("[deselectable=false] Enter keeps the chosen item", async ({ controls }) => {
+    await controls.bool("deselectable", false)
+    await I.focusList()
+    await I.pressKey("Enter")
+    await I.seeValue(["standard"])
+  })
 })
 
 test.describe("listbox / select all", () => {
@@ -380,5 +461,99 @@ test.describe("listbox / focus ring", () => {
   test("clicking an item focuses the list without a focus ring", async () => {
     await I.clickItem("Afghanistan (AF)")
     await I.dontSeeListFocusRing()
+  })
+})
+
+test.describe("listbox / real focus", () => {
+  test.beforeEach(async ({ page, controls }) => {
+    I = new ListboxModel({ page })
+    await page.goto("/listbox/basic")
+    await controls.bool("virtualFocus", false)
+  })
+
+  test("tabbing in focuses the first item", async ({ page }) => {
+    await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
+    await page.keyboard.press("Tab")
+    await I.seeItemIsFocused("Andorra")
+  })
+
+  test("Space selects the focused item without scrolling the list", async ({ page, ui }) => {
+    await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
+    await page.keyboard.press("Tab")
+    await I.seeItemIsFocused("Andorra")
+    await ui.watchScroll()
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Andorra")
+    await ui.dontSeeScroll()
+  })
+
+  test("arrow keys and typeahead move focus", async ({ page }) => {
+    await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
+    await page.keyboard.press("Tab")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("United Arab Emirates")
+    await I.pressKey("End")
+    await I.seeItemIsFocused("Zimbabwe")
+    await seeItemInView(page, "Zimbabwe")
+    await I.type("af")
+    await I.seeItemIsFocused("Afghanistan")
+  })
+
+  test("clicking an item focuses and selects it", async () => {
+    await I.clickItem("Afghanistan (AF)")
+    await I.seeItemIsFocused("Afghanistan (AF)")
+    await I.seeItemIsSelected("Afghanistan (AF)")
+  })
+
+  test("tabbing out and back returns to the highlighted item", async ({ page }) => {
+    await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
+    await page.keyboard.press("Tab")
+    await I.pressKey("ArrowDown")
+    await page.keyboard.press("Shift+Tab")
+    await I.dontSeeListIsFocused()
+    await page.keyboard.press("Tab")
+    await I.seeItemIsFocused("United Arab Emirates")
+  })
+})
+
+test.describe("listbox / sold out", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel({ page })
+    await page.goto("/listbox/sold-out")
+  })
+
+  test("tabbing in highlights the first selected item that isn't disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
+  test("Enter keeps the highlighted item selected once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Enter")
+    await I.seeItemIsSelected("Grape")
+  })
+
+  test("Space keeps the highlighted item selected once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Grape")
+  })
+
+  test("arrow keys continue from the highlighted item once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Mango")
   })
 })

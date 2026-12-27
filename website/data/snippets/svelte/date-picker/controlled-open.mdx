@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let open = $state(false)
+
+  const service = useMachine(datePicker.machine, () => ({
+    open,
+    onOpenChange(details) {
+      open = details.open
+    },
+  }))
+</script>
+```

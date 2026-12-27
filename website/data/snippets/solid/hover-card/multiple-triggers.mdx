@@ -1,0 +1,14 @@
+```tsx
+<>
+  <For each={users}>
+    {(user) => (
+      <a href={user.url} {...api().getTriggerProps({ value: user.id })}>
+        {user.name}
+      </a>
+    )}
+  </For>
+  <div {...api().getPositionerProps()}>
+    <div {...api().getContentProps()}>{getUser(api().triggerValue)?.bio}</div>
+  </div>
+</>
+```

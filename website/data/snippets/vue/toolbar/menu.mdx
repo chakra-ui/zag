@@ -10,7 +10,6 @@
 
   const service = useMachine(menu.machine, {
     id: useId(),
-    ids: { trigger: props.toolbarApi.getItemId("share") },
   })
 
   const api = computed(() => menu.connect(service, normalizeProps))

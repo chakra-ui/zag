@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let playing = $state(true)
+
+  const service = useMachine(marquee.machine, () => ({
+    playing,
+    onPlayingChange(details) {
+      playing = details.playing
+    },
+  }))
+</script>
+```

@@ -17,14 +17,9 @@ export function useBindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const valueRef = useRef(value)
   valueRef.current = controlled ? props().value : value
 
-  const prevValue = useRef(valueRef.current)
-  useLayoutEffect(() => {
-    prevValue.current = valueRef.current
-  }, [value, props().value])
-
   const setFn = (value: T | ((prev: T) => T)) => {
-    const prev = prevValue.current
-    const next = isFunction(value) ? value(prev as T) : value
+    const prev = valueRef.current as T
+    const next = isFunction(value) ? value(prev) : value
 
     if (props().debug) {
       console.log(`[bindable > ${props().debug}] setValue`, { next, prev })

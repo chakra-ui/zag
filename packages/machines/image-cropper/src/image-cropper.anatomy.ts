@@ -1,4 +1,4 @@
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 
 export const anatomy = createAnatomy("image-cropper").parts("root", "viewport", "image", "selection", "handle", "grid")
 

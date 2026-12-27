@@ -7,7 +7,7 @@ npx @zag-js/codemod v2 src --dry-run   # see the changes as a diff
 npx @zag-js/codemod v2 src             # apply them
 ```
 
-Pass one or more files or folders. `node_modules`, build output and dot folders are skipped.
+Pass one or more files or folders. `node_modules`, build output, Elixir `deps` and `_build`, and dot folders are skipped.
 
 | Option          | What it does                                                   |
 | --------------- | -------------------------------------------------------------- |
@@ -21,13 +21,16 @@ elsewhere it exits with an error unless you pass `--force`. Outside a git reposi
 
 ## v2
 
-Upgrades v1 code, styles and tests to v2. It handles `.js`, `.jsx`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.html`
-and stylesheets.
+Upgrades v1 code, styles and tests to v2. It handles `.js`, `.jsx`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.html`,
+stylesheets, and Elixir (`.ex`, `.exs`, `.heex`).
 
 ### What it rewrites
 
 - **Selectors.** `[data-scope="dialog"][data-part="trigger"]` becomes `[data-dialog-trigger]`, in stylesheets, JS
   strings, templates and test locators. Tailwind `data-[scope=x]:data-[part=y]:` variants become `data-[x-y]:`.
+- **Elixir part attributes.** `"data-scope" => "select", "data-part" => "root"` maps become `"data-select-root" => ""`,
+  and `data-scope="x" data-part="y"` in `.heex` files and `~H` templates becomes `data-x-y`. A computed scope or part, or
+  one set without the other, is reported instead.
 - **Renamed parts.** `prev-trigger` becomes `previous-trigger`, and tree view's branch and item parts map to the node
   model.
 - **State attributes.** Toggle `[data-state="on"]` becomes `[data-pressed]`, `data-ssr` on tab and radio indicators

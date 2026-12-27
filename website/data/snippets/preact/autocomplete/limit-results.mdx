@@ -1,0 +1,10 @@
+```tsx
+const matches = countries.filter((item) => contains(item.label, value))
+const items = matches.slice(0, 8)
+const hidden = matches.length - items.length
+
+<div {...api.getContentProps()}>
+  <ul {...api.getListProps()}>{/* items */}</ul>
+  {hidden > 0 && <div role="status">{hidden} more. Keep typing to narrow them.</div>}
+</div>
+```

@@ -5,6 +5,7 @@ import {
   getWindow,
   getEventTarget,
   getNativeEvent,
+  isCtrlOrMetaKey,
   isSelfTarget,
   isVirtualClick,
   visuallyHiddenStyle,
@@ -364,7 +365,7 @@ export function connect<T extends PropTypes>(
 
           target.dispatchEvent(linkSelectEvent)
 
-          if (closeOnClick && !linkSelectEvent.defaultPrevented && !event.metaKey) {
+          if (closeOnClick && !linkSelectEvent.defaultPrevented && !isCtrlOrMetaKey(event)) {
             send({ type: "CLOSE", src: "item-select" })
           }
         },
@@ -521,7 +522,6 @@ export function connect<T extends PropTypes>(
           send({ type: "CONTENT.POINTERENTER" })
         },
         onPointerLeave(event) {
-          if (prop("disablePointerLeaveClose")) return
           if (event.pointerType === "touch") return
           send({ type: "CONTENT.POINTERLEAVE", point: { x: event.clientX, y: event.clientY } })
         },

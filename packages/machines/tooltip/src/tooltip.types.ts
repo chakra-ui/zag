@@ -17,6 +17,7 @@ import type { CommonProperties, DirectionProperty, PopupActivationDirection, Pro
  * - `sibling-open`: another tooltip opened
  * - `interact-outside`: the pointer was locked
  * - `disabled`: the tooltip was disabled while open
+ * - `trigger-removed`: the trigger left the page
  * - `script`: `setOpen` was called
  * - `agent`: an agent changed it on the user's behalf
  */
@@ -30,6 +31,7 @@ export type OpenChangeReason =
   | "sibling-open"
   | "interact-outside"
   | "disabled"
+  | "trigger-removed"
   | "script"
   | "agent"
 

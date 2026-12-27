@@ -2,11 +2,7 @@ import * as dialog from "@zag-js/dialog"
 import * as popover from "@zag-js/popover"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, useRef, useState } from "react"
-import {
-  HiOutlineAdjustments,
-  HiOutlineInformationCircle,
-  HiX,
-} from "react-icons/hi"
+import { HiOutlineAdjustments, HiX } from "react-icons/hi"
 import { Presence } from "../../components/docs/presence"
 import dialogStyles from "../../styles/machines/dialog.module.css"
 import styles from "../../styles/machines/popover.module.css"
@@ -612,6 +608,7 @@ export function PopoverSelection() {
 
   return (
     <Stack align="center">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- reads the text selection */}
       <p className={styles.Passage} onMouseUp={onSelect} onKeyUp={onSelect}>
         Popovers work best for short, focused tasks, like sharing a link,
         renaming a file or picking a few filters. For anything longer, use a

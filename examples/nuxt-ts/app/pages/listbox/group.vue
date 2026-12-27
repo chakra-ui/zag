@@ -31,7 +31,7 @@ const api = computed(() => listbox.connect(service, normalizeProps))
         <div v-bind="api.getListProps()">
           <div v-for="[group, items] in collection.group()" :key="group" v-bind="api.getItemGroupProps({ id: group })">
             <div v-bind="api.getItemGroupLabelProps({ htmlFor: group })">{{ group }}</div>
-            <div v-for="item in items" :key="item.value" v-bind="api.getItemProps({ item, highlightOnHover: true })">
+            <div v-for="item in items" :key="item.value" v-bind="api.getItemProps({ item })">
               <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
               <span class="listbox-item-description">{{ item.description }}</span>
               <span v-bind="api.getItemIndicatorProps({ item })">✓</span>

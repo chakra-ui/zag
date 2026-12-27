@@ -88,7 +88,7 @@ export const machine = createMachine<TimerSchema>({
         },
         TICK: [
           {
-            guard: "willReachTarget",
+            guard: "isFinalTick",
             target: "idle",
             actions: ["updateTime", "invokeOnTick", "invokeOnComplete"],
           },
@@ -148,7 +148,7 @@ export const machine = createMachine<TimerSchema>({
 
     guards: {
       hasReachedTarget: ({ context, prop }) => hasReached(context.get("currentMs"), prop),
-      willReachTarget: ({ context, prop, event }) =>
+      isFinalTick: ({ context, prop, event }) =>
         hasReached(getNextMs(context.get("currentMs"), event.deltaMs, prop), prop),
     },
   },

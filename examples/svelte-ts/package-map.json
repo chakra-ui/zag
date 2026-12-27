@@ -1,13 +1,11 @@
 {
   "@zag-js/accordion": "../../packages/machines/accordion/src",
-  "@zag-js/anatomy": "../../packages/anatomy/src",
   "@zag-js/anatomy-icons": "../../packages/anatomy-icons/src",
   "@zag-js/angle-slider": "../../packages/machines/angle-slider/src",
   "@zag-js/async-list": "../../packages/machines/async-list/src",
   "@zag-js/autocomplete": "../../packages/machines/autocomplete/src",
   "@zag-js/avatar": "../../packages/machines/avatar/src",
   "@zag-js/carousel": "../../packages/machines/carousel/src",
-  "@zag-js/cascade-select": "../../packages/machines/cascade-select/src",
   "@zag-js/checkbox": "../../packages/machines/checkbox/src",
   "@zag-js/clipboard": "../../packages/machines/clipboard/src",
   "@zag-js/codemod": "../../packages/codemod/src",

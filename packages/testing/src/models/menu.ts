@@ -12,6 +12,7 @@ import type {
 } from "../types"
 
 const trigger = partSelector("menu", "trigger")
+const triggerItem = partSelector("menu", "trigger-item")
 const contextTrigger = partSelector("menu", "context-trigger")
 const content = partSelector("menu", "content")
 const item = partSelector("menu", "item")
@@ -58,9 +59,9 @@ export class MenuModel extends Model {
   static readonly anchor = `${trigger}, ${contextTrigger}`
   readonly component = "Menu"
 
-  /** The trigger with this `value`, or the only trigger */
+  /** The trigger with this `value`, or the only trigger. A model rooted at a submenu's trigger item drives that submenu */
   trigger({ value }: TriggerOptions = {}) {
-    const css = value == null ? trigger : `${trigger}[data-value=${quote(value)}]`
+    const css = value == null ? `${trigger}, ${triggerItem}` : `${trigger}[data-value=${quote(value)}]`
     return this.find({ from: this.root(), name: value == null ? "trigger" : `trigger(${value})`, css, self: true })
   }
 
@@ -505,6 +506,28 @@ export class MenuModel extends Model {
           pass: el?.attrs["data-highlighted"] != null,
           actual: `highlighted item is ${JSON.stringify(highlighted)}`,
         }
+      },
+    })
+  }
+
+  seeItemIsFocused(label: TextMatch, options: TextMatchOptions & TriggerOptions = {}) {
+    return this.see({
+      name: "seeItemIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(await this.item(label, options))
+        return { pass: !!el?.focused, actual: el ? "item is not focused" : "item is not rendered" }
+      },
+    })
+  }
+
+  dontSeeItemIsFocused(label: TextMatch, options: TextMatchOptions & TriggerOptions = {}) {
+    return this.see({
+      name: "dontSeeItemIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(await this.item(label, options))
+        return { pass: !el?.focused, actual: "item is focused" }
       },
     })
   }

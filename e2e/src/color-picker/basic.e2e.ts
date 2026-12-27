@@ -84,6 +84,20 @@ test.describe("color-picker", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the inputs and thumbs invalid", async ({ page, controls }) => {
+    await expect(controlAlpha(page)).not.toHaveAttribute("aria-invalid")
+    await controls.bool("invalid")
+    await expect(controlAlpha(page)).toHaveAttribute("aria-invalid", "true")
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await expect(page.locator("[data-color-picker-area-thumb]")).toHaveAttribute("aria-invalid", "true")
+    await expect(page.locator("[data-color-picker-channel-slider-thumb][data-channel=hue]")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    )
+  })
+
   test("[closed] typing the same native css colors switch show hex", async () => {
     await I.fillChannelInput("hex", "red")
     await I.pressKey("Enter")

@@ -1,0 +1,19 @@
+```html {10-13}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const highlightedValueRef = ref<string | null>(null)
+
+  const service = useMachine(
+    select.machine,
+    computed(() => ({
+      collection,
+      highlightedValue: highlightedValueRef.value,
+      onHighlightChange(details) {
+        // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
+        highlightedValueRef.value = details.highlightedValue
+      },
+    })),
+  )
+</script>
+```

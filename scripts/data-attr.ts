@@ -39,6 +39,7 @@ const docsMap = {
   "data-dragging": "Present when in the dragging state",
   "data-swiping": "Present during a swipe or drag",
   "data-nested-drawer-open": "Present while a nested drawer is open above",
+  "data-nested-drawer-present": "Present while a nested drawer is above, and until it's back to its own height",
   "data-nested-drawer-swiping": "Present while a nested drawer above is swiped",
   "data-swipe-direction": "The physical swipe direction: up, down, left or right",
   "data-axis": "The axis to resize",
@@ -109,6 +110,9 @@ const widgetDocsMap: Record<string, Record<string, string>> = {
     "data-side": "The side the content moves toward",
     "Edge:data-side": "The side of the viewport the edge sits on",
     "data-clone": "Present on copies of the content",
+  },
+  tooltip: {
+    "data-tooltip-disabled": "Present when the tooltip is disabled",
   },
   "tree-view": {
     "data-branch": "Present when the node is a branch",

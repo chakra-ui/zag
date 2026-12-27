@@ -1,0 +1,10 @@
+```svelte {3,8}
+<script lang="ts">
+  const service = useMachine(numberInput.machine, {
+    name: "quantity",
+  })
+</script>
+
+<!-- inside the root -->
+<input {...api.getHiddenInputProps()} />
+```

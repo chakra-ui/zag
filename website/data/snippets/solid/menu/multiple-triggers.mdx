@@ -1,0 +1,8 @@
+```tsx
+<button {...api().getTriggerProps({ value: "file" })}>File</button>
+<button {...api().getTriggerProps({ value: "edit" })}>Edit</button>
+
+<For each={menus[api().triggerValue]}>
+  {(item) => <div {...api().getItemProps({ value: item })}>{item}</div>}
+</For>
+```

@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(gridlist.machine, {
+    collection,
+    selectionMode: "none",
+    onNavigate(details) {
+      details.preventDefault()
+      router.push(details.href)
+    },
+  })
+</script>
+
+<template>
+  <a v-bind="api.getItemProps({ item, href: item.href })">
+    <div v-bind="api.getCellProps()">{{ item.title }}</div>
+  </a>
+</template>
+```

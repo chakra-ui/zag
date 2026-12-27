@@ -68,6 +68,16 @@ export const hideElement = (el: Locator) =>
     ;(node as HTMLElement).style.display = "none"
   })
 
+/** Takes the focused element away: removed, hidden with `display: none`, or made inert */
+export const dropFocusedElement = (page: Page, how: "remove" | "hide" | "inert") =>
+  page.evaluate((how) => {
+    const el = document.activeElement as HTMLElement | null
+    if (!el || el === document.body) throw new Error("Nothing is focused")
+    if (how === "remove") el.remove()
+    else if (how === "hide") el.style.display = "none"
+    else el.inert = true
+  }, how)
+
 export const esc = (str: string) => `"${str.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
 
 export const clickViz = (page: Page) => page.locator("text=Visualizer").first().click()

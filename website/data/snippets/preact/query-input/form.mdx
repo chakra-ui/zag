@@ -1,0 +1,12 @@
+```tsx
+const service = useMachine(query.machine, {
+  id: useId(),
+  name: "q",
+  defaultValue: new URLSearchParams(location.search).get("q") ?? "",
+})
+
+<form action="/issues">
+  <div {...api.getRootProps()}>{/* label, control */}</div>
+  <button type="submit">Search</button>
+</form>
+```

@@ -1,5 +1,5 @@
 import { SchedulerModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
+import { expect, test } from "../../_test"
 
 let I: SchedulerModel
 

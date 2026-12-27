@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  const selectAll = $derived(api.getSelectAllState())
+</script>
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    <span>
+      {#if selectAll.checked}<CheckIcon />{/if}
+      {#if selectAll.indeterminate}<MinusIcon />{/if}
+    </span>
+    Select all
+  </div>
+  {#each collection.items as item (item.value)}
+    <div {...api.getItemProps({ item })}>{item.label}</div>
+  {/each}
+</div>
+```

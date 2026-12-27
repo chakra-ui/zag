@@ -1,0 +1,22 @@
+```html {10-13}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const invalidRef = ref(false)
+
+  const service = useMachine(
+    pinInput.machine,
+    computed(() => ({
+      count: 6,
+      invalid: invalidRef.value,
+      onValueChange() {
+        invalidRef.value = false
+      },
+      async onValueComplete(details) {
+        const ok = await verify(details.valueAsString)
+        invalidRef.value = !ok
+      },
+    })),
+  )
+</script>
+```

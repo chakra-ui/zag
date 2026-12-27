@@ -1,7 +1,7 @@
-import type { Countdown } from "./utils/countdown"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, OrientationProperty, PropTypes } from "@zag-js/types"
+import type { Countdown } from "./utils/countdown"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -11,7 +11,7 @@ import type { CommonProperties, DirectionProperty, OrientationProperty, PropType
  * What changed the page:
  * - `trigger-click`: the previous or next trigger was pressed
  * - `indicator-click`: an indicator was pressed
- * - `keyboard`: an arrow, Home or End key on the viewport or indicators
+ * - `keyboard`: an arrow, Home or End key was pressed, or Tab reached a slide out of view
  * - `drag`: a pointer drag settled on a page
  * - `scroll`: a wheel, touch or scrollbar scroll settled on a page
  * - `autoplay`: autoplay advanced the page
@@ -208,6 +208,8 @@ interface PrivateContext {
   page: number
   /** Loop copies render only once mounted, so the server HTML starts on the real slides */
   mounted: boolean
+  /** Whether the slides have a control the Tab key can reach */
+  hasTabbables: boolean
 }
 
 interface ComputedContext {
@@ -329,15 +331,15 @@ export interface CarouselApi<T extends PropTypes = PropTypes> {
    */
   isPlaying: boolean
   /**
-   * Whether the carousel is being dragged. This only works when `draggable` is true.
+   * Whether the carousel is being dragged. This only works when `allowMouseDrag` is true.
    */
   isDragging: boolean
   /**
-   * Whether the carousel is can scroll to the next view
+   * Whether the carousel can scroll to the next page
    */
   canScrollNext: boolean
   /**
-   * Whether the carousel is can scroll to the previous view
+   * Whether the carousel can scroll to the previous page
    */
   canScrollPrevious: boolean
   /**

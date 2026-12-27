@@ -1,0 +1,11 @@
+```tsx
+import { useState } from "react"
+
+const [snapPoint, setSnapPoint] = useState<number | string | null>(1)
+
+const service = useMachine(drawer.machine, {
+  snapPoints: [0.3, 0.5, 1],
+  snapPoint,
+  onSnapPointChange: (details) => setSnapPoint(details.snapPoint),
+})
+```

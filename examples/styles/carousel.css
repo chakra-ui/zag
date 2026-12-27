@@ -99,13 +99,18 @@
   background: var(--z-bg);
   box-shadow: var(--z-shadow-sm);
 
-  &:hover:not(:disabled) {
+  &:hover:not([data-disabled]) {
     background: var(--z-bg-muted);
   }
 
-  &:disabled {
+  &[data-disabled] {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* Keeps focus at the ends, so it must stay visible */
+  &[data-disabled]:focus-visible {
+    opacity: 0.4;
   }
 
   & svg {

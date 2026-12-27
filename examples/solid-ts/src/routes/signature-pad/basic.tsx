@@ -44,6 +44,8 @@ export default function Page() {
           <button {...api().getClearTriggerProps()}>
             <RotateCcw />
           </button>
+
+          <input {...api().getHiddenInputProps({ value: url() })} />
         </div>
 
         <button

@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  const all = $derived(value.length === items.length)
+  const parentChecked = $derived(all ? true : value.length ? "indeterminate" : false)
+
+  const parent = useMachine(checkbox.machine, () => ({
+    checked: parentChecked,
+    onCheckedChange() {
+      value = all ? [] : items.map((item) => item.value)
+    },
+  }))
+</script>
+```

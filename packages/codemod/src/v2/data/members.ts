@@ -18,7 +18,7 @@ export interface MemberRule {
 
 const ASYNC_LIST = ["async-list"]
 const TREE_VIEW = ["tree-view"]
-const HIGHLIGHT = ["combobox", "select", "cascade-select"]
+const HIGHLIGHT = ["combobox", "select"]
 
 export const MEMBER_RULES: MemberRule[] = [
   {

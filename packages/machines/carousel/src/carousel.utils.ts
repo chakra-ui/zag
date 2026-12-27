@@ -1,58 +1,55 @@
 import { clampValue } from "@zag-js/utils/number"
 import type { PlayingChangeReason } from "./carousel.types"
 
-export const getSlidesPerMove = (slidesPerMove: number | "auto", slidesPerPage: number) =>
+/* -----------------------------------------------------------------------------
+ * Pages
+ * -----------------------------------------------------------------------------*/
+
+export const getSlidesPerMove = ({ slidesPerMove, slidesPerPage }: SlidesPerMoveOptions) =>
   slidesPerMove === "auto" ? Math.floor(slidesPerPage) : slidesPerMove
 
-/** Copies per end for a seamless loop: a page plus a move, so the next page past either end is always there */
-export const getCloneCount = (count: number, slidesPerPage: number, perMove: number) =>
-  count <= slidesPerPage ? 0 : Math.min(count, Math.ceil(slidesPerPage) + perMove)
-
-export const isSnapTarget = (index: number, perMove: number) => (index + perMove) % perMove === 0
-
-export const getPageForIndex = (index: number, perMove: number, pageCount: number) => {
-  if (perMove <= 0 || pageCount <= 0) return
-  return clampValue(Math.floor(index / perMove), 0, pageCount - 1)
-}
-
-const FLICK_VELOCITY = 0.3
-const FLICK_DISTANCE = 10
-
-// The release velocity in scroll units per ms, or 0 when the drag was too short or slow to be a flick
-export const getFlickVelocity = (velocity: number, distance: number) =>
-  Math.abs(distance) < FLICK_DISTANCE || Math.abs(velocity) < FLICK_VELOCITY ? 0 : velocity
-
-export function getPageSnapPoints(
-  totalSlides: number | undefined,
-  slidesPerMove: number | "auto",
-  slidesPerPage: number,
-) {
-  // If there are no total slides or if slidesPerPage is 0, do nothing.
-  if (totalSlides == null || slidesPerPage <= 0) {
-    return []
-  }
+/** The first slide of each page, before anything is measured */
+export function getPageSnapPoints({ count, slidesPerMove, slidesPerPage }: PageSnapPointsOptions) {
+  const perMove = getSlidesPerMove({ slidesPerMove, slidesPerPage })
+  if (count == null || slidesPerPage <= 0 || perMove <= 0) return []
 
   const snapPoints: number[] = []
-  const perMove = getSlidesPerMove(slidesPerMove, slidesPerPage)
-
-  // An additional safety check in case perMove becomes 0 through other means
-  if (perMove <= 0) {
-    return []
-  }
-
-  for (let i = 0; i < totalSlides; i += perMove) {
-    // Ensure we don't create a snap point that would go beyond the available slides
-    if (i + slidesPerPage > totalSlides) break
-    snapPoints.push(i)
+  for (let index = 0; index + slidesPerPage <= count; index += perMove) {
+    snapPoints.push(index)
   }
   return snapPoints
 }
 
+export function getPageForIndex({ index, perMove, pageCount }: PageForIndexOptions) {
+  if (perMove <= 0 || pageCount <= 0) return
+  return clampValue(Math.floor(index / perMove), 0, pageCount - 1)
+}
+
+export const isSnapTarget = ({ index, perMove }: SnapTargetOptions) => (index + perMove) % perMove === 0
+
+/** Copies per end for a seamless loop: a page plus a move, so the next page past either end is always there */
+export const getCloneCount = ({ count, slidesPerPage, perMove }: CloneCountOptions) =>
+  count <= slidesPerPage ? 0 : Math.min(count, Math.ceil(slidesPerPage) + perMove)
+
+/* -----------------------------------------------------------------------------
+ * Dragging
+ * -----------------------------------------------------------------------------*/
+
+const FLICK_VELOCITY = 0.3
+const FLICK_DISTANCE = 10
+
+/** The release velocity in scroll units per ms, or 0 when the drag was too short or slow to be a flick */
+export function getFlickVelocity({ velocity, distance }: FlickVelocityOptions) {
+  const isFlick = Math.abs(distance) >= FLICK_DISTANCE && Math.abs(velocity) >= FLICK_VELOCITY
+  return isFlick ? velocity : 0
+}
+
+/* -----------------------------------------------------------------------------
+ * Autoplay
+ * -----------------------------------------------------------------------------*/
+
 /** Maps the event that started or stopped autoplay to the reason `onPlayingChange` reports */
-export function getPlayingChangeReason(event: {
-  type: string
-  src?: string | undefined
-}): PlayingChangeReason | undefined {
+export function getPlayingChangeReason(event: PlayingChangeEvent): PlayingChangeReason | undefined {
   switch (event.type) {
     case "AUTOPLAY.START":
     case "AUTOPLAY.PAUSE":
@@ -66,4 +63,44 @@ export function getPlayingChangeReason(event: {
     case "DRAGGING.START":
       return "interaction"
   }
+}
+
+/* -----------------------------------------------------------------------------
+ * Types
+ * -----------------------------------------------------------------------------*/
+
+export interface SlidesPerMoveOptions {
+  slidesPerMove: number | "auto"
+  slidesPerPage: number
+}
+
+export interface PageSnapPointsOptions extends SlidesPerMoveOptions {
+  count: number | undefined
+}
+
+export interface PageForIndexOptions {
+  index: number
+  perMove: number
+  pageCount: number
+}
+
+export interface SnapTargetOptions {
+  index: number
+  perMove: number
+}
+
+export interface CloneCountOptions {
+  count: number
+  slidesPerPage: number
+  perMove: number
+}
+
+export interface FlickVelocityOptions {
+  velocity: number
+  distance: number
+}
+
+export interface PlayingChangeEvent {
+  type: string
+  src?: string | undefined
 }

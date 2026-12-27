@@ -1,0 +1,16 @@
+```tsx
+const schema = z
+  .string()
+  .min(8, "At least 8 characters")
+  .regex(/[0-9]/, "One number")
+
+const service = useMachine(field.machine, {
+  id: createUniqueId(),
+  validate: ({ value }) =>
+    schema.safeParse(value).error?.issues.map((issue) => issue.message),
+})
+
+<div {...api().getErrorTextProps()}>
+  <For each={api().errors}>{(error) => <div>{error}</div>}</For>
+</div>
+```

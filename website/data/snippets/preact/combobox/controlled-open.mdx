@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(combobox.machine, {
+  collection,
+  open,
+  onOpenChange(details) {
+    // details => { open: boolean; reason?: OpenChangeReason; value: string[] }
+    setOpen(details.open)
+  },
+})
+```

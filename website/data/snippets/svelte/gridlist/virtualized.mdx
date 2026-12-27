@@ -1,0 +1,23 @@
+```svelte
+<script lang="ts">
+  const virtualizer = new ListVirtualizer({ count: items.length, itemSize: 44, aria: false })
+
+  const service = useMachine(gridlist.machine, {
+    collection,
+    scrollToIndexFn(details) {
+      virtualizer.scrollToIndex(details.index)
+    },
+  })
+</script>
+
+<div {...mergeProps(virtualizer.getRootProps(), api.getContentProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {#each virtualizer.getVirtualItems() as virtualItem (items[virtualItem.index].id)}
+      {@const item = items[virtualItem.index]}
+      <div {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
+        ...
+      </div>
+    {/each}
+  </div>
+</div>
+```

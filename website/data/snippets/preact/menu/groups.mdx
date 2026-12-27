@@ -1,0 +1,10 @@
+```tsx
+<hr {...api.getSeparatorProps()} />
+<div {...api.getItemGroupLabelProps({ htmlFor: "accounts" })}>
+  Switch account
+</div>
+<div {...api.getItemGroupProps({ id: "accounts" })}>
+  <div {...api.getItemProps({ value: "personal" })}>Personal</div>
+  <div {...api.getItemProps({ value: "work" })}>Work</div>
+</div>
+```

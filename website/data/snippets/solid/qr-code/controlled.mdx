@@ -1,0 +1,10 @@
+```tsx {5-8}
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal("https://zagjs.com")
+
+const service = useMachine(qrCode.machine, () => ({
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+```

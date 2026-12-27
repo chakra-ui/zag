@@ -22,6 +22,7 @@ export const props = createProps<AutocompleteProps>()([
   "loading",
   "locale",
   "loopFocus",
+  "highlightOnHover",
   "mode",
   "name",
   "navigate",

@@ -25,6 +25,7 @@ export const getEntryEl = (ctx: Scope) => {
   return els.find((el) => el.hasAttribute("data-pressed")) ?? els[0]
 }
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
+export const getItemEl = (ctx: Scope, value: string) => getElements(ctx).find((el) => el.dataset.value === value)
 export const getNextEl = (ctx: Scope, id: string, loopFocus: boolean) => {
   const els = getElements(ctx)
   return next(

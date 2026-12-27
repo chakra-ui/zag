@@ -1,0 +1,9 @@
+```tsx {6}
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal(0)
+
+const service = useMachine(progress.machine, () => ({
+  value: value(),
+}))
+```

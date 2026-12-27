@@ -35,6 +35,8 @@ export interface Doc {
   label?: string
   /** marks the page as new in the sidebar */
   new?: boolean
+  /** overview and demo gallery group */
+  group?: string
   package?: string
   editUrl: string
   pathname: string
@@ -106,22 +108,14 @@ function packageVersion(pkg?: string) {
   }
 }
 
-function resolvePackageSource(packageSlug: string) {
-  const candidates = [
-    `packages/utilities/${packageSlug}`,
-    `packages/machines/${packageSlug}`,
-  ]
-  const roots = [process.cwd(), join(process.cwd(), "..")]
-  const sourceDir =
-    candidates.find((dir) =>
-      roots.some((root) => fs.existsSync(join(root, dir))),
-    ) ?? `packages/utilities/${packageSlug}`
-
+// `source` is a repo path: a file opens as a blob, a folder as a tree
+function utilitySource(source: string) {
+  const isFile = /\.[a-z]+$/.test(source)
+  const base = isFile ? siteConfig.repo.blobUrl : siteConfig.repo.treeUrl
+  const machine = source.match(/^packages\/machines\/([^/]+)$/)?.[1]
   return {
-    sourceUrl: `${siteConfig.repo.treeUrl}/${sourceDir}`,
-    logicUrl: sourceDir.startsWith("packages/machines/")
-      ? machineLogicUrl(packageSlug)
-      : "",
+    sourceUrl: `${base}/${source}`,
+    logicUrl: machine ? machineLogicUrl(machine) : undefined,
   }
 }
 
@@ -183,6 +177,7 @@ function toDoc(entry: Entry, category: Category): Doc {
     description: entry.description,
     label: entry.label,
     new: entry.new,
+    group: entry.group,
     package: entry.package,
     editUrl: `${siteConfig.repo.editUrl}/${dataPath}`,
     pathname: pathnames[category],
@@ -201,8 +196,8 @@ function toDoc(entry: Entry, category: Category): Doc {
     doc.logicUrl = machineLogicUrl(packageSlug)
   }
 
-  if (category === "utilities") {
-    Object.assign(doc, resolvePackageSource(packageSlug))
+  if (category === "utilities" && entry.source) {
+    Object.assign(doc, utilitySource(entry.source))
   }
 
   if (category === "components" || category === "utilities") {

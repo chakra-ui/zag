@@ -32,15 +32,13 @@
 
   const alignmentService = useMachine(toggleGroup.machine, () => ({
     id: `${id}-alignment`,
-    disabled: api.disabled,
-    orientation: api.orientation,
+    toolbar: api,
     defaultValue: ["left"],
   }))
   const alignmentApi = $derived(toggleGroup.connect(alignmentService, normalizeProps))
 
   const fontService = useMachine(select.machine as select.Machine<Font>, () => ({
     id: `${id}-font`,
-    ids: { trigger: api.getItemId("font") },
     collection: select.collection({ items: fonts }),
     disabled: api.disabled,
     defaultValue: ["helvetica"],
@@ -51,8 +49,14 @@
 <main class="toolbar">
   <div {...api.getRootProps()}>
     <div {...alignmentApi.getRootProps()}>
-      <button {...alignmentApi.getItemProps({ value: "left" })} aria-label="Align left"><AlignLeft /></button>
-      <button {...alignmentApi.getItemProps({ value: "right" })} aria-label="Align right"><AlignRight /></button>
+      <button
+        {...mergeProps(alignmentApi.getItemProps({ value: "left" }), api.getItemProps({ value: "left" }))}
+        aria-label="Align left"><AlignLeft /></button
+      >
+      <button
+        {...mergeProps(alignmentApi.getItemProps({ value: "right" }), api.getItemProps({ value: "right" }))}
+        aria-label="Align right"><AlignRight /></button
+      >
     </div>
 
     <div {...api.getSeparatorProps()}></div>

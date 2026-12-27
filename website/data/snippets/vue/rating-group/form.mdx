@@ -1,0 +1,11 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(rating.machine, {
+    name: "score",
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

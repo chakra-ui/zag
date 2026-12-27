@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  let page = $state(1)
+
+  const service = useMachine(pagination.machine, () => ({
+    count: 500,
+    pageSize: 20,
+    page,
+    onPageChange(details) {
+      page = details.page
+    },
+  }))
+</script>
+```

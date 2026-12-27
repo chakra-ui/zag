@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(gridlist.machine, {
+    collection,
+    selectionMode: "none",
+    onNavigate(details) {
+      details.preventDefault()
+      goto(details.href)
+    },
+  })
+</script>
+
+<a {...api.getItemProps({ item, href: item.href })}>
+  <div {...api.getCellProps()}>{item.title}</div>
+</a>
+```

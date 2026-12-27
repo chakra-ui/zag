@@ -43,7 +43,11 @@ export function highlightRanges(props: HighlightRangesProps): HighlightChunk[] {
 export function highlightWord(props: HighlightWordProps): HighlightChunk[] {
   const { text, query, ignoreCase, exactMatch, matchAll = Array.isArray(query) } = props
 
-  const terms = (Array.isArray(query) ? query : [query]).filter(Boolean).map(escapeRegex)
+  // Longest first, so a query that starts another doesn't win the alternation
+  const terms = (Array.isArray(query) ? query : [query])
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegex)
   if (terms.length === 0) return [{ text, match: false }]
 
   const pattern = terms.join("|")

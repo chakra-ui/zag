@@ -1,0 +1,16 @@
+```tsx
+import { useRef, useState } from "preact/hooks"
+
+const [editingValue, setEditingValue] = useState<string | null>(null)
+const triggerRef = useRef<HTMLButtonElement>(null)
+
+const service = useMachine(editable.machine, {
+  activationMode: "manual",
+  editingValue,
+  onEditingValueChange: ({ editingValue }) => setEditingValue(editingValue),
+  finalFocusEl: () => triggerRef.current,
+})
+
+// the menu's Rename item
+onSelect: ({ value }) => value === "rename" && setEditingValue("")
+```

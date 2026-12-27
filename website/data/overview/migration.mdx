@@ -248,6 +248,26 @@ slides.
 + <div {...api.getViewportProps()}>
 ```
 
+The previous and next triggers stay focusable at the ends. They get
+`data-disabled` and `aria-disabled` instead of `disabled`.
+
+```diff
+- [data-carousel-next-trigger]:disabled {
++ [data-carousel-next-trigger][data-disabled] {
+```
+
+### Cascade select
+
+`@zag-js/cascade-select` is removed, because side-by-side panels don't fit on
+small screens. The codemod reports each import. Pick a replacement by the shape
+of your data:
+
+| Data                                 | Use                                                       |
+| ------------------------------------ | --------------------------------------------------------- |
+| Fixed levels, like country then city | [Dependent selects](/components/select#dependent-selects) |
+| Levels that vary, or go deep         | A [drill-down listbox](/components/listbox#drill-down)    |
+| Items users search for by name       | A [combobox](/components/combobox) that lists full paths  |
+
 ### Clipboard
 
 The `execCommand` fallback is removed, so copying needs https or localhost. A
@@ -774,49 +794,49 @@ These compile without changes but behave differently.
 
 The codemod applies these. Use the table to check code it couldn't reach.
 
-| Component                        | v1                                              | v2                                                       |
-| -------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Async list                       | `initialFilterText`, `initialSortDescriptor`    | `initialFilter`, `initialSorting`                        |
-| Async list                       | `filterText`, `sortDescriptor`                  | `filter`, `sorting`                                      |
-| Async list                       | `api.setFilterText()`, `api.sort()`             | `api.setFilter()`, `api.setSorting()`                    |
-| Async list                       | `api.sorting`, `api.loading`, `api.empty`       | `api.isSorting`, `api.isLoading`, `api.isEmpty`          |
-| Carousel                         | `slideCount`, `autoplay`                        | `count`, `autoPlay`                                      |
-| Carousel                         | `padding`                                       | CSS `padding` and `scroll-padding`                       |
-| Carousel                         | `api.getItemGroupProps()`, `ids.itemGroup`      | `api.getViewportProps()`, `ids.viewport`                 |
-| Carousel                         | `[data-carousel-item-group]`                    | `[data-carousel-viewport]`                               |
-| Color picker                     | `api.gamutOverlay`                              | `api.getGamutOverlay(props)`                             |
-| Combobox                         | `scrollContentToTop`                            | `scrollToTop`                                            |
-| Combobox, menu, select           | `composite: false`                              | `popupType: "dialog"`                                    |
-| Combobox, select, cascade select | `api.setHighlightValue(v)`                      | `api.setHighlightedValue(v)`                             |
-| Combobox, select, cascade select | `api.clearHighlightValue()`                     | `api.setHighlightedValue(null)`                          |
-| Date picker                      | `outsideDaySelectable`                          | `allowOutsideDaySelection`                               |
-| File upload, tags input          | `getItemDeleteTriggerProps()`                   | `getItemRemoveTriggerProps()`                            |
-| File upload                      | `api.deleteFile()`                              | `api.removeFile()`                                       |
-| Floating panel                   | `resizeTriggerAxes`, `axis`, `data-axis`        | `resizeTriggerPlacements`, `placement`, `data-placement` |
-| Image cropper                    | `handles`, `position`, `data-position`          | `placements`, `placement`, `data-placement`              |
-| Image cropper                    | `api.getCropData().rotate`                      | `api.getCropData().rotation`                             |
-| Image cropper                    | `initialCrop`                                   | `defaultCrop`                                            |
-| Listbox                          | `api.highlightValue(v)`                         | `api.setHighlightedValue(v)`                             |
-| Marquee                          | `paused`, `defaultPaused`, `onPauseChange`      | `playing`, `defaultPlaying`, `onPlayingChange` (flipped) |
-| Marquee                          | `api.resume()`, `api.togglePause()`             | `api.play()`, `api.togglePlaying()`                      |
-| Number input                     | `allowOverflow`, `clampValueOnBlur: false`      | `allowOutOfRange`                                        |
-| Pin input                        | `sanitizeValue`, `type`                         | `normalizeValue`, `validationType`                       |
-| Rating group                     | `allowHalf`                                     | `step: 0.5`                                              |
-| Scroll area                      | `--thumb-*`, `--corner-*`                       | `--scroll-area-thumb-*`, `--scroll-area-corner-*`        |
-| Segmented control, tabs          | `data-ssr`                                      | `data-indicator-pending`                                 |
-| Tabs                             | `composite: false`                              | `virtualFocus: true`                                     |
-| Tags input                       | `sanitizeValue`, `api.atMax`                    | `normalizeValue`, `api.isAtMax`                          |
-| Tags input                       | `api.clearValue(id)`                            | `api.removeValue(value)`                                 |
-| Tags input, number input         | `onValueInvalid` reasons in camelCase           | kebab-case, like `range-overflow`                        |
-| Tour                             | `action: "prev"`, `translations.prevStep`       | `action: "previous"`, `translations.previousStep`        |
-| Tree view                        | `branch` part, `getBranchProps()`               | `node-group` part, `getNodeGroupProps()`                 |
-| Tree view                        | `getBranchControlProps()`, `getItemProps()`     | `getNodeProps()`                                         |
-| Tree view                        | `getBranchContentProps()`                       | `getNodeGroupContentProps()`                             |
-| Tree view                        | `getBranchTextProps()`, `getItemTextProps()`    | `getNodeTextProps()`                                     |
-| Tree view                        | `getBranchIndicatorProps()`                     | `getNodeIndicatorProps({ type: "expanded" })`            |
-| Tree view                        | `getItemIndicatorProps()`                       | `getNodeIndicatorProps({ type: "selected" })`            |
-| Tree view                        | `getBranchTriggerProps()`                       | `getNodeExpandTriggerProps()`                            |
-| Tree view                        | `getCellProps()`, `getBranchIndentGuideProps()` | `getNodeCellProps()`, `getIndentGuideProps()`            |
+| Component                | v1                                              | v2                                                       |
+| ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
+| Async list               | `initialFilterText`, `initialSortDescriptor`    | `initialFilter`, `initialSorting`                        |
+| Async list               | `filterText`, `sortDescriptor`                  | `filter`, `sorting`                                      |
+| Async list               | `api.setFilterText()`, `api.sort()`             | `api.setFilter()`, `api.setSorting()`                    |
+| Async list               | `api.sorting`, `api.loading`, `api.empty`       | `api.isSorting`, `api.isLoading`, `api.isEmpty`          |
+| Carousel                 | `slideCount`, `autoplay`                        | `count`, `autoPlay`                                      |
+| Carousel                 | `padding`                                       | CSS `padding` and `scroll-padding`                       |
+| Carousel                 | `api.getItemGroupProps()`, `ids.itemGroup`      | `api.getViewportProps()`, `ids.viewport`                 |
+| Carousel                 | `[data-carousel-item-group]`                    | `[data-carousel-viewport]`                               |
+| Color picker             | `api.gamutOverlay`                              | `api.getGamutOverlay(props)`                             |
+| Combobox                 | `scrollContentToTop`                            | `scrollToTop`                                            |
+| Combobox, menu, select   | `composite: false`                              | `popupType: "dialog"`                                    |
+| Combobox, select         | `api.setHighlightValue(v)`                      | `api.setHighlightedValue(v)`                             |
+| Combobox, select         | `api.clearHighlightValue()`                     | `api.setHighlightedValue(null)`                          |
+| Date picker              | `outsideDaySelectable`                          | `allowOutsideDaySelection`                               |
+| File upload, tags input  | `getItemDeleteTriggerProps()`                   | `getItemRemoveTriggerProps()`                            |
+| File upload              | `api.deleteFile()`                              | `api.removeFile()`                                       |
+| Floating panel           | `resizeTriggerAxes`, `axis`, `data-axis`        | `resizeTriggerPlacements`, `placement`, `data-placement` |
+| Image cropper            | `handles`, `position`, `data-position`          | `placements`, `placement`, `data-placement`              |
+| Image cropper            | `api.getCropData().rotate`                      | `api.getCropData().rotation`                             |
+| Image cropper            | `initialCrop`                                   | `defaultCrop`                                            |
+| Listbox                  | `api.highlightValue(v)`                         | `api.setHighlightedValue(v)`                             |
+| Marquee                  | `paused`, `defaultPaused`, `onPauseChange`      | `playing`, `defaultPlaying`, `onPlayingChange` (flipped) |
+| Marquee                  | `api.resume()`, `api.togglePause()`             | `api.play()`, `api.togglePlaying()`                      |
+| Number input             | `allowOverflow`, `clampValueOnBlur: false`      | `allowOutOfRange`                                        |
+| Pin input                | `sanitizeValue`, `type`                         | `normalizeValue`, `validationType`                       |
+| Rating group             | `allowHalf`                                     | `step: 0.5`                                              |
+| Scroll area              | `--thumb-*`, `--corner-*`                       | `--scroll-area-thumb-*`, `--scroll-area-corner-*`        |
+| Segmented control, tabs  | `data-ssr`                                      | `data-indicator-pending`                                 |
+| Tabs                     | `composite: false`                              | `virtualFocus: true`                                     |
+| Tags input               | `sanitizeValue`, `api.atMax`                    | `normalizeValue`, `api.isAtMax`                          |
+| Tags input               | `api.clearValue(id)`                            | `api.removeValue(value)`                                 |
+| Tags input, number input | `onValueInvalid` reasons in camelCase           | kebab-case, like `range-overflow`                        |
+| Tour                     | `action: "prev"`, `translations.prevStep`       | `action: "previous"`, `translations.previousStep`        |
+| Tree view                | `branch` part, `getBranchProps()`               | `node-group` part, `getNodeGroupProps()`                 |
+| Tree view                | `getBranchControlProps()`, `getItemProps()`     | `getNodeProps()`                                         |
+| Tree view                | `getBranchContentProps()`                       | `getNodeGroupContentProps()`                             |
+| Tree view                | `getBranchTextProps()`, `getItemTextProps()`    | `getNodeTextProps()`                                     |
+| Tree view                | `getBranchIndicatorProps()`                     | `getNodeIndicatorProps({ type: "expanded" })`            |
+| Tree view                | `getItemIndicatorProps()`                       | `getNodeIndicatorProps({ type: "selected" })`            |
+| Tree view                | `getBranchTriggerProps()`                       | `getNodeExpandTriggerProps()`                            |
+| Tree view                | `getCellProps()`, `getBranchIndentGuideProps()` | `getNodeCellProps()`, `getIndentGuideProps()`            |
 
 ## Utility packages
 
@@ -825,6 +845,7 @@ The standalone utility packages moved into entry points of `@zag-js/utils` and
 
 | v1                                                | v2                                                   |
 | ------------------------------------------------- | ---------------------------------------------------- |
+| `@zag-js/anatomy`                                 | `@zag-js/utils/anatomy`                              |
 | `@zag-js/color-utils`                             | `@zag-js/utils/color`                                |
 | `@zag-js/date-utils`                              | `@zag-js/utils/date`                                 |
 | `@zag-js/file-utils`                              | `@zag-js/utils/file`                                 |

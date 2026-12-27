@@ -10,6 +10,8 @@ export interface DocsItem {
   id: string
   label: string
   new?: boolean
+  /** overview group, from the page's frontmatter */
+  group?: string
   /** a tab index page served outside its folder, like `/components` */
   href?: string
 }
@@ -46,6 +48,7 @@ const toItem = (section: Folder, doc: Doc): DocsItem => ({
   id: doc.slug,
   label: doc.label ?? doc.title,
   ...(doc.new && { new: true }),
+  ...(doc.group && { group: doc.group }),
 })
 
 function findDoc(section: Folder, id: string) {

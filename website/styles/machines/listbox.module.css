@@ -49,6 +49,45 @@
     }
   }
 
+  .DrillDown {
+    width: 16rem;
+    gap: 0;
+    padding: 0;
+
+    .Content {
+      width: auto;
+      border: 0;
+    }
+  }
+
+  .DrillDownHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--demo-border);
+  }
+
+  .DrillDownBack {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: -0.375rem;
+    border-radius: 4px;
+    color: var(--demo-fg-muted);
+    transition: background-color var(--demo-duration-fast) ease-out;
+
+    &:hover {
+      background: var(--demo-bg-control);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+    }
+  }
+
   .VirtualList {
     height: min(15rem, var(--total-size));
     overflow-y: auto;

@@ -46,3 +46,15 @@ test("moving the highlight stops it following the value", async () => {
   await setProps({ value: ["avocado"] })
   expect(api().highlightedValue).toBe("apricot")
 })
+
+test("autoHighlight passes over a disabled first match", async () => {
+  const { api, send, setProps } = await openOnSelection()
+  await send({ type: "INPUT.CHANGE", value: "a" })
+  await setProps({
+    collection: combobox.collection({
+      items: ["apple", "apricot", "avocado"],
+      isItemDisabled: (item) => item === "apple",
+    }),
+  })
+  await expect.poll(() => api().highlightedValue).toBe("apricot")
+})

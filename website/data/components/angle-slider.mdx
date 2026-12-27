@@ -4,6 +4,7 @@ description:
   Pick an angle by dragging around a circular dial, or step through it with the
   keyboard.
 package: "@zag-js/angle-slider"
+group: "Pickers & values"
 ---
 
 A circular dial for picking an angle in degrees, for controls like rotation or
@@ -113,8 +114,8 @@ const service = useMachine(angleSlider.machine, {
 Call `api.setValue` to change the angle from outside the slider, like a reset
 button. The change reports `reason: "script"`.
 
-```tsx
-<button onClick={() => api.setValue(0)}>Reset</button>
+```ts
+api.setValue(0)
 ```
 
 ### Read-only state
@@ -267,7 +268,8 @@ Markers get `data-state` relative to the value: `under-value`, `at-value` or
 ### Disabled, read-only and invalid
 
 The root, label, control and thumb get `data-disabled`, `data-readonly` and
-`data-invalid`. Markers get `data-disabled`.
+`data-invalid`. The thumb also gets the matching `aria-*` attributes. Markers
+get `data-disabled` and `data-invalid`, and the value text gets `data-invalid`.
 
 ```css
 [data-angle-slider-control] {

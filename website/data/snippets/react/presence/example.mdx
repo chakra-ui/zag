@@ -1,0 +1,15 @@
+```tsx
+import { useState } from "react"
+
+function Example() {
+  const [open, setOpen] = useState(true)
+  return (
+    <>
+      <button onClick={() => setOpen((c) => !c)}>Toggle</button>
+      <Presence present={open} unmountOnExit>
+        <div>Content</div>
+      </Presence>
+    </>
+  )
+}
+```

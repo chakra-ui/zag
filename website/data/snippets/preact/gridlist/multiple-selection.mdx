@@ -1,0 +1,20 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [value, setValue] = useState(["ada"])
+
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "multiple",
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+
+{
+  api.hasCheckbox && (
+    <button {...api.getItemCheckboxProps({ item })}>
+      <CheckIcon {...api.getItemIndicatorProps({ item })} />
+    </button>
+  )
+}
+```

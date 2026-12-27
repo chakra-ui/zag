@@ -1,0 +1,21 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const zoom = ref(1)
+  const rotation = ref(0)
+  const flip = ref({ horizontal: false, vertical: false })
+
+  const service = useMachine(
+    imageCropper.machine,
+    computed(() => ({
+      zoom: zoom.value,
+      rotation: rotation.value,
+      flip: flip.value,
+      onZoomChange: (details) => (zoom.value = details.zoom),
+      onRotationChange: (details) => (rotation.value = details.rotation),
+      onFlipChange: (details) => (flip.value = details.flip),
+    })),
+  )
+</script>
+```

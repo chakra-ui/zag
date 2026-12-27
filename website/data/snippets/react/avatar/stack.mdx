@@ -1,0 +1,12 @@
+```tsx
+<div className="avatar-group">
+  {team.map((member) => (
+    <button
+      key={member.name}
+      {...tooltipApi.getTriggerProps({ value: member.name })}
+    >
+      <Avatar src={member.src} name={member.name} />
+    </button>
+  ))}
+</div>
+```

@@ -1,0 +1,11 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(editable.machine, {
+    validate: ({ text }) => /^[a-z0-9_]{3,20}$/.test(text),
+  })
+</script>
+
+<template>
+  <input v-bind="api.getInputProps()" :aria-invalid="invalid" maxlength="20" />
+</template>
+```

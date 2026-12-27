@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const pageSize = ref(20)
+
+  const service = useMachine(
+    pagination.machine,
+    computed(() => ({
+      count: 500,
+      pageSize: pageSize.value,
+      onPageSizeChange(details) {
+        pageSize.value = details.pageSize
+      },
+    })),
+  )
+</script>
+```

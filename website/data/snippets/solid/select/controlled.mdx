@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal<string[]>([])
+
+const service = useMachine(select.machine, () => ({
+  collection,
+  value: value(),
+  onValueChange(details) {
+    setValue(details.value)
+  },
+}))
+```

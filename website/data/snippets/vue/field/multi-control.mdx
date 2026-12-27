@@ -1,0 +1,10 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(field.machine, { id: useId(), target: "amount" })
+</script>
+
+<template>
+  <select v-bind="api.getSelectProps({ item: 'currency' })" name="currency" />
+  <input v-bind="api.getInputProps({ item: 'amount' })" name="amount" />
+</template>
+```

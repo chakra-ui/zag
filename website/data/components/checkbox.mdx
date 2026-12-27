@@ -4,6 +4,7 @@ description:
   Mark an option as checked, unchecked or indeterminate, and submit it with a
   native form.
 package: "@zag-js/checkbox"
+group: "Inputs"
 ---
 
 A checkbox turns a single option on or off, with an optional indeterminate
@@ -82,17 +83,7 @@ when some are. Pressing it checks or clears them all.
 
 <Example id="CheckboxParent">
 
-```tsx
-const all = value.length === items.length
-const parentChecked = all ? true : value.length ? "indeterminate" : false
-
-const parent = useMachine(checkbox.machine, {
-  checked: parentChecked,
-  onCheckedChange() {
-    setValue(all ? [] : items.map((item) => item.value))
-  },
-})
-```
+<CodeSnippet id="checkbox/parent.mdx" />
 
 </Example>
 
@@ -113,14 +104,7 @@ Set `name` and render the hidden input. A checked checkbox submits `value`,
 which defaults to `"on"`; an unchecked one submits nothing. Set `form` if the
 form element is elsewhere.
 
-```tsx {2-3}
-const service = useMachine(checkbox.machine, {
-  name: "newsletter",
-  value: "subscribed",
-})
-
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="checkbox/form.mdx" />
 
 ## Styling
 

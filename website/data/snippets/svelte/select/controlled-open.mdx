@@ -1,0 +1,13 @@
+```svelte {6-9}
+<script lang="ts">
+  let open = $state(false)
+
+  const service = useMachine(select.machine, () => ({
+    collection,
+    open,
+    onOpenChange(details) {
+      open = details.open
+    },
+  }))
+</script>
+```

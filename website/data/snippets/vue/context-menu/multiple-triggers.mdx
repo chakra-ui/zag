@@ -1,0 +1,19 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(menu.machine, {
+    onSelect(details) {
+      console.log(details.value, api.value.triggerValue)
+    },
+  })
+</script>
+
+<template>
+  <div
+    v-for="file in files"
+    :key="file.id"
+    v-bind="api.getContextTriggerProps({ value: file.id })"
+  >
+    {{ file.name }}
+  </div>
+</template>
+```

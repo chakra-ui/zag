@@ -1,0 +1,16 @@
+```html
+<form @reset="api.clearValue()">
+  <div v-bind="api.getRootProps()"><!-- label, content, items --></div>
+
+  <input
+    v-for="value in api.value"
+    :key="value"
+    type="hidden"
+    name="frameworks"
+    :value="value"
+  />
+
+  <button type="reset">Reset</button>
+  <button type="submit">Submit</button>
+</form>
+```

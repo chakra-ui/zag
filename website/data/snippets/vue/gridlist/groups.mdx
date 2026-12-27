@@ -1,0 +1,25 @@
+```html
+<script setup lang="ts">
+  const collection = gridlist.collection({
+    items: people,
+    groupBy: (item) => item.team,
+  })
+</script>
+
+<template>
+  <div
+    v-for="[team, items] in collection.group()"
+    :key="team"
+    v-bind="api.getItemGroupProps({ id: team })"
+  >
+    <div v-bind="api.getItemGroupLabelProps({ htmlFor: team })">{{ team }}</div>
+    <div
+      v-for="item in items"
+      :key="item.id"
+      v-bind="api.getItemProps({ item })"
+    >
+      ...
+    </div>
+  </div>
+</template>
+```

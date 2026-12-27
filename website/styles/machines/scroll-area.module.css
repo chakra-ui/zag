@@ -159,6 +159,11 @@
     & li {
       padding-block: 0.25rem;
     }
+
+    & time {
+      margin-inline-end: 0.5rem;
+      color: var(--demo-fg-faint);
+    }
   }
 
   .Jump {

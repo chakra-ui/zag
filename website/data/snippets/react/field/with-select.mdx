@@ -1,0 +1,14 @@
+```tsx
+const selectService = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  name: "country",
+  field: fieldApi,
+})
+
+<select {...selectApi.getHiddenSelectProps()}>
+  {collection.items.map((item) => (
+    <option key={item.value} value={item.value}>{item.label}</option>
+  ))}
+</select>
+```

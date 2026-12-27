@@ -1,0 +1,9 @@
+```html
+<template>
+  <li v-bind="api.getItemProps({ item })">
+    <Icon aria-hidden="true" />
+    <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
+    <span aria-hidden="true">{{ item.description }}</span>
+  </li>
+</template>
+```

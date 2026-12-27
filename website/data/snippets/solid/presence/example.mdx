@@ -1,0 +1,15 @@
+```tsx
+import { createSignal } from "solid-js"
+
+function Example() {
+  const [open, setOpen] = createSignal(true)
+  return (
+    <>
+      <button onClick={() => setOpen((c) => !c)}>Toggle</button>
+      <Presence present={open()} unmountOnExit>
+        <div>Content</div>
+      </Presence>
+    </>
+  )
+}
+```

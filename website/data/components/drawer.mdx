@@ -4,6 +4,7 @@ description:
   Slide a panel in from the screen edge, with swipe to dismiss and snap points
   for sheets.
 package: "@zag-js/drawer"
+group: "Overlays & menus"
 ---
 
 A drawer is a panel that slides in from an edge of the screen. Swipe it away, or
@@ -165,13 +166,7 @@ example to set it from your own buttons.
 
 <Example id="DrawerControlledSnapPoint">
 
-```tsx
-const service = useMachine(drawer.machine, {
-  snapPoints: [0.3, 0.5, 1],
-  snapPoint,
-  onSnapPointChange: (details) => setSnapPoint(details.snapPoint),
-})
-```
+<CodeSnippet id="drawer/controlled-snap-point.mdx" />
 
 </Example>
 
@@ -497,29 +492,57 @@ Scale it back and dim it:
 }
 ```
 
+To match the height of the drawer in front, use `--drawer-frontmost-height`. CSS
+can't transition from a fixed height back to `auto`, so use `--drawer-height`
+while `data-nested-drawer-present` is set. The attribute stays until the drawer
+is back to its own height:
+
+```css
+[data-drawer-content] {
+  & > .popup {
+    height: auto;
+    transition: height 450ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  &[data-nested-drawer-present] > .popup {
+    height: var(--drawer-height);
+  }
+
+  &[data-nested-drawer-open] > .popup {
+    height: var(--drawer-frontmost-height);
+  }
+}
+```
+
+To make the drawers behind follow a drag, use `--drawer-swipe-progress`. On the
+content, it goes from `0` to `1` as the drawer in front is swiped closed.
+
 ### Motion variables
 
 The content gets these while it moves:
 
-| Variable                       | Description                     |
-| ------------------------------ | ------------------------------- |
-| `--drawer-translate-x`         | Horizontal offset               |
-| `--drawer-translate-y`         | Vertical offset                 |
-| `--drawer-snap-point-offset-x` | Snap point offset on the x axis |
-| `--drawer-snap-point-offset-y` | Snap point offset on the y axis |
-| `--drawer-swipe-movement-x`    | Swipe distance on the x axis    |
-| `--drawer-swipe-movement-y`    | Swipe distance on the y axis    |
-| `--drawer-swipe-strength`      | How hard it was flicked         |
+| Variable                       | Description                             |
+| ------------------------------ | --------------------------------------- |
+| `--drawer-translate-x`         | Horizontal offset                       |
+| `--drawer-translate-y`         | Vertical offset                         |
+| `--drawer-snap-point-offset-x` | Snap point offset on the x axis         |
+| `--drawer-snap-point-offset-y` | Snap point offset on the y axis         |
+| `--drawer-swipe-movement-x`    | Swipe distance on the x axis            |
+| `--drawer-swipe-movement-y`    | Swipe distance on the y axis            |
+| `--drawer-swipe-strength`      | How hard it was flicked                 |
+| `--nested-drawers`             | Drawers open in front                   |
+| `--drawer-height`              | Its own height, kept while it's stacked |
+| `--drawer-frontmost-height`    | Height of the frontmost drawer          |
 
 The content and backdrop also get these, from `0` to `1`:
 
-| Variable                  | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `--drawer-progress`       | `0` closed, `1` at the largest snap point                |
-| `--drawer-dim`            | Backdrop dimming: `1` at rest, `0` swiped closed         |
-| `--drawer-expand`         | `0` at the second-largest snap point, `1` at the largest |
-| `--drawer-stack`          | Drawers open on top of this one                          |
-| `--drawer-swipe-progress` | How far it's swiped toward closed (backdrop only)        |
+| Variable                  | Description                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `--drawer-progress`       | `0` closed, `1` at the largest snap point                                         |
+| `--drawer-dim`            | Backdrop dimming: `1` at rest, `0` swiped closed                                  |
+| `--drawer-expand`         | `0` at the second-largest snap point, `1` at the largest                          |
+| `--drawer-stack`          | Drawers open on top of this one                                                   |
+| `--drawer-swipe-progress` | How far it's swiped toward closed. On the content, how far the drawer in front is |
 
 Fade the backdrop with the swipe:
 

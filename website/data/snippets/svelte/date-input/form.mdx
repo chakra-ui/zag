@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(dateInput.machine, {
+    name: "birthDate",
+    defaultValue: [dateInput.parse("1990-07-04")],
+  })
+</script>
+
+<input {...api.getHiddenInputProps()} />
+```

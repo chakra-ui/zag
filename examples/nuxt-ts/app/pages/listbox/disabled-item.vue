@@ -27,11 +27,7 @@ const api = computed(() => listbox.connect(service, normalizeProps))
       <label v-bind="api.getLabelProps()">Shipping method</label>
       <div v-bind="api.getContentProps()">
         <ul v-bind="api.getListProps()">
-          <li
-            v-for="item in listboxData.shippingMethods"
-            :key="item.value"
-            v-bind="api.getItemProps({ item, highlightOnHover: true })"
-          >
+          <li v-for="item in listboxData.shippingMethods" :key="item.value" v-bind="api.getItemProps({ item })">
             <div class="listbox-item-body">
               <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
               <span class="listbox-item-description">{{ item.description }}</span>

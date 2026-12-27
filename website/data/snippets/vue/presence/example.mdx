@@ -1,0 +1,14 @@
+```html
+<script setup lang="ts">
+  import { ref } from "vue"
+
+  const open = ref(true)
+</script>
+
+<template>
+  <button @click="open = !open">Toggle</button>
+  <Presence :present="open" unmount-on-exit>
+    <div>Content</div>
+  </Presence>
+</template>
+```

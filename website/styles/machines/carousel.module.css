@@ -91,7 +91,7 @@
     font-size: 0.875rem;
     transition: border-color var(--demo-duration-fast) ease-out;
 
-    &:hover:not(:disabled) {
+    &:hover:not([data-disabled]) {
       border-color: var(--demo-border-strong);
     }
 
@@ -100,7 +100,7 @@
       outline-offset: 1px;
     }
 
-    &:disabled {
+    &[data-disabled] {
       color: var(--demo-fg-subtle);
       opacity: 0.5;
     }

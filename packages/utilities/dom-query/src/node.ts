@@ -1,4 +1,5 @@
 import { isObject } from "@zag-js/utils/guard"
+import { getComputedStyle } from "./style"
 
 const ELEMENT_NODE: typeof Node.ELEMENT_NODE = 1
 const DOCUMENT_NODE: typeof Node.DOCUMENT_NODE = 9
@@ -35,6 +36,18 @@ export const isInputElement = (el: any): el is HTMLInputElement => isHTMLElement
 
 export const isFileInputElement = (el: any): el is HTMLInputElement => isInputElement(el) && el.type === "file"
 
+// Also counts `aria-disabled` and `data-disabled`, which keep the element focusable
+export const isElementDisabled = (el: EventTarget | null): boolean => {
+  if (!isHTMLElement(el)) return false
+  const dataDisabled = el.getAttribute("data-disabled")
+  return (
+    el.hasAttribute("disabled") ||
+    dataDisabled === "" ||
+    dataDisabled === "true" ||
+    el.getAttribute("aria-disabled") === "true"
+  )
+}
+
 export const isAnchorElement = (el: HTMLElement | null | undefined): el is HTMLAnchorElement => !!el?.matches("a[href]")
 
 export const isElementVisible = (el: Node) => {
@@ -43,11 +56,16 @@ export const isElementVisible = (el: Node) => {
 }
 
 /** Whether the page hides it from the user: `hidden`, `display: none`, `visibility: hidden` or `inert` */
-export function isElementHidden(el: Element) {
+export function isElementHidden(el: Element): boolean {
   if (el.closest("[inert]")) return true
   // Without `checkVisibility` (older Safari, jsdom), only the `hidden` attribute is seen
-  if (el.checkVisibility) return !el.checkVisibility({ visibilityProperty: true })
-  return !!el.closest("[hidden]")
+  if (!el.checkVisibility) return !!el.closest("[hidden]")
+  // `checkVisibility` is false for `display: contents` (no box), so ask the parent
+  if (getComputedStyle(el).display === "contents") {
+    const parent = getParentElement(el)
+    return parent ? isElementHidden(parent) : false
+  }
+  return !el.checkVisibility({ visibilityProperty: true })
 }
 
 const TEXTAREA_SELECT_REGEX = /^(textarea|select)$/

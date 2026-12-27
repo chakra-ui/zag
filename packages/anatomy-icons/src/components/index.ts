@@ -2,7 +2,6 @@ import { AccordionAnatomy } from "./accordion"
 import { AngleSliderAnatomy } from "./angle-slider"
 import { AvatarAnatomy } from "./avatar"
 import { CarouselAnatomy } from "./carousel"
-import { CascadeSelectAnatomy } from "./cascade-select"
 import { CheckboxAnatomy } from "./checkbox"
 import { CircularProgressAnatomy } from "./circular-progress"
 import { ClipboardAnatomy } from "./clipboard"
@@ -55,7 +54,6 @@ import { TreeViewAnatomy } from "./tree-view"
 
 export const allComponents = {
   "angle-slider": AngleSliderAnatomy,
-  "cascade-select": CascadeSelectAnatomy,
   collapsible: CollapsibleAnatomy,
   drawer: DrawerAnatomy,
   "image-cropper": ImageCropperAnatomy,

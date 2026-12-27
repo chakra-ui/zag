@@ -1,0 +1,10 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [size, setSize] = createSignal({ width: 320, height: 200 })
+
+const service = useMachine(floatingPanel.machine, () => ({
+  size: size(),
+  onSizeChange: (details) => setSize(details.size),
+}))
+```

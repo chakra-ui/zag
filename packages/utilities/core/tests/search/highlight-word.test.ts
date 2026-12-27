@@ -598,6 +598,34 @@ describe("highlightWord / Multiple Occurrences", () => {
   })
 })
 
+describe("highlightWord / overlapping queries", () => {
+  test("highlights the longest query when a shorter prefix is listed first", () => {
+    const result = highlightWord({ text: "quick quickly", query: ["quick", "quickly"] })
+    expect(result).toEqual([
+      { text: "quick", match: true },
+      { text: " ", match: false },
+      { text: "quickly", match: true },
+    ])
+  })
+
+  test("highlights the longest query regardless of query order", () => {
+    const result = highlightWord({ text: "react re", query: ["re", "react"] })
+    expect(result).toEqual([
+      { text: "react", match: true },
+      { text: " ", match: false },
+      { text: "re", match: true },
+    ])
+  })
+
+  test("highlights the longest query when matchAll is false", () => {
+    const result = highlightWord({ text: "quickly quick", query: ["quick", "quickly"], matchAll: false })
+    expect(result).toEqual([
+      { text: "quickly", match: true },
+      { text: " quick", match: false },
+    ])
+  })
+})
+
 describe("highlightWord / exactMatch word boundaries", () => {
   const matches = (
     text: string,

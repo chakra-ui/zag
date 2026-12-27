@@ -1,0 +1,10 @@
+```svelte {3-4}
+<script lang="ts">
+  const service = useMachine(checkbox.machine, {
+    name: "newsletter",
+    value: "subscribed",
+  })
+</script>
+
+<input {...api.getHiddenInputProps()} />
+```

@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref<datePicker.DateValue[]>([])
+
+  const service = useMachine(
+    datePicker.machine,
+    computed(() => ({
+      value: value.value,
+      onValueChange(details) {
+        // details => { value, valueAsString, view, reason }
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

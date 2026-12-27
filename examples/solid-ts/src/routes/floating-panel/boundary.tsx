@@ -2,6 +2,7 @@ import * as floatingPanel from "@zag-js/floating-panel"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { ArrowDownLeft, Maximize2, Minus, XIcon } from "lucide-solid"
 import { For, createMemo, createSignal, createUniqueId } from "solid-js"
+import "@styles/floating-panel.css"
 
 export default function Page() {
   let boundaryRef: HTMLDivElement | undefined

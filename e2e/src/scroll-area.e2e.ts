@@ -270,6 +270,20 @@ test.describe("thumb", () => {
     await expect.poll(scrollLeft).toBeLessThan(0)
   })
 
+  test("should scroll from the start when wheeling over the scrollbar in right-to-left layouts", async ({
+    page,
+    controls,
+  }) => {
+    await controls.select("dir", "rtl")
+    await page.locator("[data-scroll-area-thumb][data-orientation=horizontal]").hover()
+
+    await page.mouse.wheel(-60, 0)
+    await expect.poll(scrollLeft).toBe(-60)
+
+    await page.mouse.wheel(60, 0)
+    await expect.poll(scrollLeft).toBe(0)
+  })
+
   test("should end the drag when the release was missed", async ({ page }) => {
     await startThumbDrag(page)
     await I.seeThumbIsDragging()

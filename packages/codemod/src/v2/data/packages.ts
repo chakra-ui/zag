@@ -65,6 +65,7 @@ export interface PackageMove {
 
 /** Utility packages folded into `@zag-js/utils` and `@zag-js/dom-query` entrypoints. */
 export const PACKAGE_MOVES: Record<string, PackageMove> = {
+  anatomy: { to: "@zag-js/utils/anatomy" },
   "aria-hidden": { to: "@zag-js/dom-query/inert", renames: [{ from: "ariaHidden", to: "inertOutside" }] },
   "auto-resize": { to: "@zag-js/dom-query/auto-resize" },
   "color-utils": { to: "@zag-js/utils/color" },
@@ -94,4 +95,10 @@ export const PACKAGE_MOVES: Record<string, PackageMove> = {
   "remove-scroll": { to: "@zag-js/dom-query/scroll-lock", renames: [{ from: "preventBodyScroll", to: "lockScroll" }] },
   "safe-area": { to: "@zag-js/dom-query/safe-area", renames: [{ from: "SafeAreaState", to: "SafeAreaPhase" }] },
   "scroll-snap": { to: "@zag-js/dom-query/scroll-snap" },
+}
+
+/** Packages with no v2 version, and what to use instead */
+export const REMOVED_PACKAGES: Record<string, string> = {
+  "cascade-select":
+    "`@zag-js/cascade-select` is removed in v2. Use one select per level, or a listbox that shows one level at a time.",
 }

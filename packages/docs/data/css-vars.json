@@ -33,23 +33,6 @@
       "--slide-item-size": "The calculated size of each slide item"
     }
   },
-  "cascade-select": {
-    "Positioner": {
-      "--transform-origin": "The transform origin for animations",
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the reference element",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested cascade-selects"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested cascade-selects"
-    }
-  },
   "collapsible": {
     "Content": {
       "--height": "The height of the element",
@@ -163,6 +146,7 @@
       "--drawer-snap-point-offset-y": "The offset position for drawer snap point",
       "--drawer-swipe-movement-x": "The drawer swipe movement x value for the Content",
       "--drawer-swipe-movement-y": "The drawer swipe movement y value for the Content",
+      "--drawer-swipe-progress": "Swipe toward closed, 0 to 1",
       "--drawer-swipe-strength": "The drawer swipe strength value for the Content",
       "--nested-drawers": "The nested drawers value for the Content",
       "--drawer-height": "The height of the Content",

@@ -68,7 +68,11 @@ export function getNavLinks(tabs: DocsTab[]): NavLink[] {
     docsLink(tabs, "overview", "Docs"),
     docsLink(tabs, "components", "Components"),
     docsLink(tabs, "utilities", "Utilities"),
-    docsLink(tabs, "agents", "Agents"),
+    {
+      href: "/examples",
+      label: "Examples",
+      isActive: (pathname) => pathname.startsWith("/examples"),
+    },
     {
       href: "/blog",
       label: "Blog",

@@ -18,3 +18,19 @@ test.describe("file-upload / validation", () => {
     await I.seeRejections(["a.txt: DUPLICATE_NAME"])
   })
 })
+
+test.describe("file-upload / accept list", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new FileUploadModel({ page })
+    await page.goto("/file-upload/with-rejections")
+  })
+
+  test("only files that match a wildcard type are accepted", async ({ page }) => {
+    await uploadFiles(page, [
+      { name: "a.woff2", type: "font/woff2" },
+      { name: "b.pdf", type: "application/pdf" },
+    ])
+    await I.seeItems(["a.woff2"])
+    await I.seeRejections(["b.pdf: FILE_INVALID_TYPE"])
+  })
+})

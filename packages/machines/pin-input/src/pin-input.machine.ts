@@ -330,7 +330,9 @@ export const machine = createMachine({
       },
       clampFocusedIndex({ context, computed }) {
         const maxIndex = Math.min(computed("filledLength"), computed("valueLength") - 1)
-        if (context.get("focusedIndex") > maxIndex) context.set("focusedIndex", maxIndex)
+        if (context.get("focusedIndex") <= maxIndex) return
+        // Called from a watcher, where a synced value can't flush
+        queueMicrotask(() => context.set("focusedIndex", maxIndex))
       },
       setPreviousFocusedIndex({ context }) {
         context.set("focusedIndex", Math.max(context.get("focusedIndex") - 1, 0))

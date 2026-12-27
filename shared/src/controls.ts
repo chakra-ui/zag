@@ -16,22 +16,6 @@ export const accordionControls = defineControls({
   orientation: { type: "select", options: ["horizontal", "vertical"] as const, defaultValue: "vertical" },
 })
 
-export const cascadeSelectControls = defineControls({
-  disabled: { type: "boolean", defaultValue: false },
-  readOnly: { type: "boolean", defaultValue: false },
-  loopFocus: { type: "boolean", defaultValue: false },
-  multiple: { type: "boolean", defaultValue: false },
-  dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
-  closeOnSelect: { type: "boolean", defaultValue: true },
-  modal: { type: "boolean", defaultValue: false },
-  allowParentSelection: { type: "boolean", defaultValue: false },
-  highlightTrigger: {
-    type: "select",
-    options: ["click", "hover"] as const,
-    defaultValue: "click",
-  },
-})
-
 export const checkboxControls = defineControls({
   name: { type: "string", defaultValue: "checkbox" },
   disabled: { type: "boolean", defaultValue: false },
@@ -61,6 +45,7 @@ export const comboboxControls = defineControls({
   required: { type: "boolean", defaultValue: false },
   multiple: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: true },
+  highlightOnHover: { type: "boolean", defaultValue: true },
   openOnClick: { type: "boolean", defaultValue: false },
   allowCustomValue: { type: "boolean", defaultValue: false },
   modal: { type: "boolean", defaultValue: false },
@@ -71,6 +56,7 @@ export const autocompleteControls = defineControls({
   autoHighlight: { type: "boolean", defaultValue: false },
   openOnClick: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: true },
+  highlightOnHover: { type: "boolean", defaultValue: true },
   submitOnSelect: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
@@ -89,8 +75,11 @@ export const editableControls = defineControls({
 export const menuControls = defineControls({
   closeOnSelect: { type: "boolean", defaultValue: true },
   loopFocus: { type: "boolean", defaultValue: false },
+  highlightOnHover: { type: "boolean", defaultValue: true },
   modal: { type: "boolean", defaultValue: false },
   dismissable: { type: "boolean", defaultValue: true },
+  virtualFocus: { type: "boolean", defaultValue: true },
+  dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
 export const hoverCardControls = defineControls({
@@ -116,6 +105,7 @@ export const numberFlowControls = defineControls({
 
 export const tooltipControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
+  closeOnClick: { type: "boolean", defaultValue: true },
 })
 
 export const numberInputControls = defineControls({
@@ -196,6 +186,7 @@ export const segmentControls = defineControls({
 export const sliderControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   orientation: { type: "select", options: ["horizontal", "vertical"] as const, defaultValue: "horizontal" },
   thumbAlignment: { type: "select", options: ["contain", "center"] as const, defaultValue: "contain" },
   thumbCollisionBehavior: { type: "select", options: ["none", "push", "swap"] as const, defaultValue: "none" },
@@ -255,10 +246,12 @@ export const selectControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   required: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: true },
+  highlightOnHover: { type: "boolean", defaultValue: true },
   readOnly: { type: "boolean", defaultValue: false },
   deselectable: { type: "boolean", defaultValue: false },
   closeOnSelect: { type: "boolean", defaultValue: true },
   modal: { type: "boolean", defaultValue: false },
+  virtualFocus: { type: "boolean", defaultValue: true },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
@@ -271,6 +264,8 @@ export const listboxControls = defineControls({
   deselectable: { type: "boolean", defaultValue: true },
   disabled: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: false },
+  highlightOnHover: { type: "boolean", defaultValue: true },
+  virtualFocus: { type: "boolean", defaultValue: true },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
@@ -289,6 +284,7 @@ export const gridListControls = defineControls({
 
 export const datePickerControls = defineControls({
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   startOfWeek: { type: "number", defaultValue: 0 },
@@ -363,6 +359,7 @@ export const carouselControls = defineControls({
 export const colorPickerControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   format: {
     type: "select",
     options: ["hsba", "hsla", "rgba", "oklab", "oklch"] as const,
@@ -398,6 +395,7 @@ export const fileUploadControls = defineControls({
   },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   dropzone: { type: "boolean", defaultValue: true },
 })
 
@@ -494,6 +492,7 @@ export const tocControls = defineControls({
 export const angleSliderControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   step: { type: "number", defaultValue: 1 },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
@@ -502,6 +501,7 @@ export const navigationMenuControls = defineControls({
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   openDelay: { type: "number", defaultValue: 50 },
   closeDelay: { type: "number", defaultValue: 50 },
+  disablePointerLeaveClose: { type: "boolean", defaultValue: false },
 })
 
 export const passwordInputControls = defineControls({

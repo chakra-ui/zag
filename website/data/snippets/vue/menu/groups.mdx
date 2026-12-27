@@ -1,0 +1,10 @@
+```html
+<hr v-bind="api.getSeparatorProps()" />
+<div v-bind="api.getItemGroupLabelProps({ htmlFor: 'accounts' })">
+  Switch account
+</div>
+<div v-bind="api.getItemGroupProps({ id: 'accounts' })">
+  <div v-bind="api.getItemProps({ value: 'personal' })">Personal</div>
+  <div v-bind="api.getItemProps({ value: 'work' })">Work</div>
+</div>
+```

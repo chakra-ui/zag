@@ -4,6 +4,7 @@ description:
   Pick a date or a range from a calendar, or type it in, within the min and max
   you set.
 package: "@zag-js/date-picker"
+group: "Pickers & values"
 ---
 
 A date picker lets users type a date or pick one from a calendar, as a single
@@ -72,15 +73,7 @@ the first ones. `details.reason` says what changed the value.
 
 <Example id="DatePickerControlled">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  value,
-  onValueChange(details) {
-    // details => { value, valueAsString, view, reason }
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="date-picker/controlled.mdx" />
 
 </Example>
 
@@ -111,14 +104,7 @@ open.
 
 <Example id="DatePickerControlledOpen">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="date-picker/controlled-open.mdx" />
 
 </Example>
 

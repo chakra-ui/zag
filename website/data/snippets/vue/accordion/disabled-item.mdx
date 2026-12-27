@@ -1,0 +1,23 @@
+```html
+<template>
+  <!-- ... -->
+  <div v-bind="api.getItemProps({ value: 'item', disabled: true })">
+    <h3 v-bind="api.getItemHeaderProps({ value: 'item', disabled: true })">
+      <button
+        v-bind="api.getItemTriggerProps({ value: 'item', disabled: true })"
+      >
+        Trigger
+        <span
+          v-bind="api.getItemIndicatorProps({ value: 'item', disabled: true })"
+        >
+          ▾
+        </span>
+      </button>
+    </h3>
+    <div v-bind="api.getItemContentProps({ value: 'item', disabled: true })">
+      Content
+    </div>
+  </div>
+  <!-- ... -->
+</template>
+```

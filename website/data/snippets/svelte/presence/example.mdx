@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let open = $state(true)
+</script>
+
+<button onclick={() => (open = !open)}>Toggle</button>
+<Presence present={open} unmountOnExit>
+  <div>Content</div>
+</Presence>
+```

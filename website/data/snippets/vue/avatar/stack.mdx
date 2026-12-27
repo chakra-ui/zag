@@ -1,0 +1,11 @@
+```html
+<div class="avatar-group">
+  <button
+    v-for="member in team"
+    :key="member.name"
+    v-bind="tooltipApi.getTriggerProps({ value: member.name })"
+  >
+    <Avatar :src="member.src" :name="member.name" />
+  </button>
+</div>
+```

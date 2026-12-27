@@ -19,8 +19,8 @@
     {
       "from": "*",
       "to": null,
-      "event": "ITEMS.CHANGE",
-      "guard": null
+      "event": "ITEMS.MUTATE",
+      "guard": "itemHasTabStop && !hasReachableTabStop"
     },
     {
       "from": "*",
@@ -123,23 +123,11 @@
         {
           "from": "idle",
           "to": "focused",
-          "events": [
-            "ROOT.FOCUS",
-            "TOGGLE.FOCUS"
-          ],
-          "lines": [
-            "ROOT.FOCUS",
-            "TOGGLE.FOCUS"
-          ],
+          "events": ["ROOT.FOCUS", "TOGGLE.FOCUS"],
+          "lines": ["ROOT.FOCUS", "TOGGLE.FOCUS"],
           "points": [
-            [
-              126,
-              54
-            ],
-            [
-              441,
-              54
-            ]
+            [126, 54],
+            [441, 54]
           ],
           "label": {
             "x": 236,
@@ -171,23 +159,11 @@
         {
           "from": "idle",
           "to": "focused",
-          "events": [
-            "ROOT.FOCUS",
-            "TOGGLE.FOCUS"
-          ],
-          "lines": [
-            "ROOT.FOCUS",
-            "TOGGLE.FOCUS"
-          ],
+          "events": ["ROOT.FOCUS", "TOGGLE.FOCUS"],
+          "lines": ["ROOT.FOCUS", "TOGGLE.FOCUS"],
           "points": [
-            [
-              149,
-              76
-            ],
-            [
-              149,
-              336
-            ]
+            [149, 76],
+            [149, 336]
           ],
           "label": {
             "x": 48,

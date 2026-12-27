@@ -13,6 +13,9 @@ const IGNORED_DIRS = new Set([
   ".svelte-kit",
   ".output",
   "coverage",
+  // Elixir
+  "deps",
+  "_build",
 ])
 
 /** Supported files under `paths`, sorted. Skips dependencies, build output and dot folders */

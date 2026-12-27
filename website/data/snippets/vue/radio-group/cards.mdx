@@ -1,0 +1,10 @@
+```html
+<label v-bind="api.getItemProps({ value: 'pro' })">
+  <span v-bind="api.getItemTextProps({ value: 'pro' })">
+    Pro
+    <span>$20 a month, for one team</span>
+  </span>
+  <input v-bind="api.getItemHiddenInputProps({ value: 'pro' })" />
+  <div v-bind="api.getItemControlProps({ value: 'pro' })" />
+</label>
+```

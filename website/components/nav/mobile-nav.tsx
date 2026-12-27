@@ -116,6 +116,15 @@ export function MobileNav(props: { className?: string }) {
 
                 <nav aria-label="Project" className={styles.projectLinks}>
                   <Link
+                    href="/examples"
+                    className={styles.projectLink}
+                    aria-current={
+                      pathname.startsWith("/examples") ? "page" : undefined
+                    }
+                  >
+                    Examples
+                  </Link>
+                  <Link
                     href="/blog"
                     className={styles.projectLink}
                     aria-current={

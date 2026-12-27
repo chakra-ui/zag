@@ -1,0 +1,23 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(listbox.machine, {
+    collection,
+    scrollToIndexFn(details) {
+      virtualizer.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+</script>
+
+<div bind:this={rootEl} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {#each virtualizer.getVirtualItems() as virtualItem (items[virtualItem.index].value)}
+      {@const item = items[virtualItem.index]}
+      <div {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
+        {item.label}
+      </div>
+    {/each}
+  </div>
+</div>
+```

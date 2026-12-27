@@ -3,6 +3,7 @@ title: Toggle Group
 description:
   A set of toggle buttons for related options, like text style or alignment.
 package: "@zag-js/toggle-group"
+group: "Selection"
 ---
 
 A toggle group is a set of toggle buttons for related options, like text style
@@ -161,9 +162,9 @@ Left then moves to the next item.
 
 ### In a toolbar
 
-Inside a [toolbar](/components/react/toolbar#toggle-groups), the toggle group
-joins the toolbar's arrow-key navigation. The toolbar holds the only tab stop
-and handles Home and End, and the group's `loopFocus` is ignored.
+Pass the toolbar's api as `toolbar`, and merge the toolbar's `getItemProps` on
+each item. See
+[toolbar](/components/react/toolbar#toggle-groups-and-segmented-controls).
 
 ## Styling
 

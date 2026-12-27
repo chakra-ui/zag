@@ -169,23 +169,26 @@ export const machine = createMachine<PopoverSchema>({
       isNewTriggerValue: ({ context, event }) => event.value !== context.get("triggerValue"),
     },
     effects: {
-      trackPositioning({ context, prop, scope, refs }) {
+      trackPositioning({ context, prop, scope, refs, watchEffect }) {
         context.set("currentPlacement", prop("positioning").placement)
         const anchorEl = dom.getAnchorEl(scope)
-        const getPositionerEl = () => dom.getPositionerEl(scope)
-        const getTriggerEl = () => anchorEl ?? dom.getTriggerEl(scope, context.get("triggerValue"))
-        const positioning = prop("positioning")
-        return getPlacement(getTriggerEl, getPositionerEl, {
-          getArrowElement: () => dom.getArrowEl(scope),
-          ...positioning,
-          updatePosition(data) {
-            if (refs.get("awaitingViewportSize")) return
-            return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
-          },
-          defer: true,
-          onComplete(data) {
-            context.set("currentPlacement", data.placement)
-          },
+        return watchEffect([() => context.get("triggerValue")], () => {
+          const triggerValue = context.get("triggerValue")
+          const getPositionerEl = () => dom.getPositionerEl(scope)
+          const getTriggerEl = () => anchorEl ?? dom.getTriggerEl(scope, triggerValue)
+          const positioning = prop("positioning")
+          return getPlacement(getTriggerEl, getPositionerEl, {
+            getArrowElement: () => dom.getArrowEl(scope),
+            ...positioning,
+            updatePosition(data) {
+              if (refs.get("awaitingViewportSize")) return
+              return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
+            },
+            defer: true,
+            onComplete(data) {
+              context.set("currentPlacement", data.placement)
+            },
+          })
         })
       },
 

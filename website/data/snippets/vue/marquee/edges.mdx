@@ -1,0 +1,9 @@
+```html
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getEdgeProps({ side: 'start' })" />
+    <div v-bind="api.getViewportProps()"><!-- content --></div>
+    <div v-bind="api.getEdgeProps({ side: 'end' })" />
+  </div>
+</template>
+```

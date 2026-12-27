@@ -543,6 +543,27 @@ const service = useMachine(accordion.machine, {
     expect(result.notes.map((n) => n.message).join()).toContain("Pass `collapsible: false` to keep the v1 behavior")
   })
 
+  test("reports a tour step offset that moved into positioning", () => {
+    const code = `
+import * as tour from "@zag-js/tour"
+const steps = [{ id: "zoom", target, placement: "top", offset: { mainAxis: 16 } }]
+`
+    expect(messages(code)).toContain(
+      "tour: a step's `offset` moved into `positioning`. Write `positioning: { offset: { mainAxis: 16 } }`.",
+    )
+  })
+
+  test("reports that listbox items highlight on hover by default", () => {
+    const code = `
+import * as listbox from "@zag-js/listbox"
+const service = useMachine(listbox.machine, { id: "1", collection })
+`
+    const result = run(code)
+    expect(result.notes.map((n) => n.message).join()).toContain(
+      "Pass `highlightOnHover: false` to keep the v1 behavior",
+    )
+  })
+
   test("removes tooltip closeOnPointerDown and reports the interactive default", () => {
     const code = `
 import * as tooltip from "@zag-js/tooltip"
@@ -1081,6 +1102,9 @@ describe("package moves", () => {
     expect(out(`import type { JsonNode } from "@zag-js/json-tree-utils"`)).toBe(
       `import type { JsonNode } from "@zag-js/utils/json-tree"`,
     )
+    expect(out(`import { createAnatomy } from "@zag-js/anatomy"`)).toBe(
+      `import { createAnatomy } from "@zag-js/utils/anatomy"`,
+    )
   })
 
   test("splits an import whose names moved to different places", () => {
@@ -1104,9 +1128,108 @@ describe("package moves", () => {
     )
   })
 
+  test("notes a package with no v2 version and leaves its import alone", () => {
+    const input = `import * as cascadeSelect from "@zag-js/cascade-select"`
+    expect(out(input)).toBe(input)
+    expect(messages(input).join()).toContain("`@zag-js/cascade-select` is removed in v2.")
+  })
+
   test("notes split names a namespace import can't follow", () => {
     const result = run(`import * as rect from "@zag-js/rect-utils"`)
     expect(result.code).toBe(`import * as rect from "@zag-js/utils/geometry"`)
     expect(result.notes.map((n) => n.message).join()).toContain("getElementRect")
+  })
+})
+
+describe("elixir", () => {
+  test("merges data-scope and data-part map entries in connect.ex", () => {
+    const ex = [
+      `    %{`,
+      `      "data-scope" => "select",`,
+      `      "data-part" => "root",`,
+      `      "data-orientation" => orientation`,
+      `    }`,
+      `    %{"data-part" => "prev-trigger", "data-scope" => "carousel"}`,
+    ].join("\n")
+    expect(out(ex, "connect.ex")).toBe(
+      [
+        `    %{`,
+        `      "data-select-root" => "",`,
+        `      "data-orientation" => orientation`,
+        `    }`,
+        `    %{"data-carousel-previous-trigger" => ""}`,
+      ].join("\n"),
+    )
+  })
+
+  test("merges data-scope and data-part attributes in HEEx", () => {
+    const heex = [
+      `<div data-scope="dialog" data-part="backdrop" hidden />`,
+      `<button`,
+      `  type="button"`,
+      `  data-scope="accordion"`,
+      `  class={if @open > 0, do: "a", else: "b"}`,
+      `  data-part="item-trigger"`,
+      `>`,
+    ].join("\n")
+    expect(out(heex, "page.html.heex")).toBe(
+      [
+        `<div data-dialog-backdrop hidden />`,
+        `<button`,
+        `  type="button"`,
+        `  data-accordion-item-trigger`,
+        `  class={if @open > 0, do: "a", else: "b"}`,
+        `>`,
+      ].join("\n"),
+    )
+  })
+
+  test("rewrites ~H templates and CSS in doc strings, but not other code", () => {
+    const ex = [
+      `  @moduledoc """`,
+      `  [data-scope="collapsible"][data-part="content"] {}`,
+      `  """`,
+      `  def render(assigns) do`,
+      `    ~H"""`,
+      `    <div data-scope="collapsible" data-part="root">{@inner}</div>`,
+      `    """`,
+      `  end`,
+      `  def lt(a, b), do: a <b and data-scope="x"`,
+    ].join("\n")
+    expect(out(ex, "collapsible.ex")).toBe(
+      [
+        `  @moduledoc """`,
+        `  [data-collapsible-content] {}`,
+        `  """`,
+        `  def render(assigns) do`,
+        `    ~H"""`,
+        `    <div data-collapsible-root>{@inner}</div>`,
+        `    """`,
+        `  end`,
+        `  def lt(a, b), do: a <b and data-scope="x"`,
+      ].join("\n"),
+    )
+  })
+
+  test("reports attributes it can't pair up, on the line they end up on", () => {
+    const heex = [
+      `<div data-scope="x" data-part="y" />`,
+      `<th`,
+      `  data-scope="data-table"`,
+      `  data-part={cell_part(index)}`,
+      `/>`,
+      `<span data-part="label" />`,
+    ].join("\n")
+    const result = run(heex, "table.heex")
+    expect(result.notes.map((n) => [n.line, n.message.split(".")[0]])).toEqual([
+      [3, "`data-scope`/`data-part` are computed here"],
+      [6, "`data-part` has no matching `data-scope` on this tag"],
+    ])
+    expect(messages(`%{"data-scope" => scope, "data-part" => "root"}`, "connect.ex")).toHaveLength(2)
+  })
+
+  test("leaves Elixir files without part attributes alone", () => {
+    const ex = `defmodule A do\n  def a(x) when x < 1, do: %{"data-state" => "open"}\nend\n`
+    expect(run(ex, "a.ex")).toEqual({ code: ex, changes: 0, notes: [] })
   })
 })

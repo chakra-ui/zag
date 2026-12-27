@@ -1,0 +1,12 @@
+```tsx
+<form onReset={() => api.clearValue()}>
+  <div {...api.getRootProps()}>{/* label, content, items */}</div>
+
+  {api.value.map((value) => (
+    <input key={value} type="hidden" name="frameworks" value={value} />
+  ))}
+
+  <button type="reset">Reset</button>
+  <button type="submit">Submit</button>
+</form>
+```

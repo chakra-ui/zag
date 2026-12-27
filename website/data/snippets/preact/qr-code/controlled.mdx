@@ -1,0 +1,10 @@
+```tsx {5-8}
+import { useState } from "preact/hooks"
+
+const [value, setValue] = useState("https://zagjs.com")
+
+const service = useMachine(qrCode.machine, {
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+```

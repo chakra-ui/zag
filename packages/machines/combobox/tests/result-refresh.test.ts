@@ -86,3 +86,15 @@ test("typing after arrow keys makes the highlight automatic again", async () => 
   await refresh(setProps, refreshed)
   expect(api().highlightedValue).toBe("avocado")
 })
+
+test("the chosen label survives results that don't include it", async () => {
+  const { api, act, send, setProps } = await setup()
+  await act(() => api().setValue(["apple"]))
+  expect(api().valueAsString).toBe("apple")
+
+  await send({ type: "INPUT.CHANGE", value: "av" })
+  await setProps({ collection: combobox.collection({ items: ["avocado"] }) })
+  expect(api().value).toEqual(["apple"])
+  expect(api().valueAsString).toBe("apple")
+  expect(api().selectedItems).toEqual(["apple"])
+})

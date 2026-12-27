@@ -4,7 +4,6 @@ function LinkPopover(props: { toolbarApi: toolbar.Api }) {
 
   const service = useMachine(popover.machine, {
     id: useId(),
-    ids: { trigger: toolbarApi.getItemId("link") },
   })
 
   const api = popover.connect(service, normalizeProps)

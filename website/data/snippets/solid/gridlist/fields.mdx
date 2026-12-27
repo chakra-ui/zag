@@ -1,0 +1,8 @@
+```tsx
+<div {...api().getItemProps({ item })}>
+  <div {...api().getCellProps()}>
+    <span {...api().getItemTextProps({ item })}>{item.name}</span>
+    <input type="number" aria-label={`${item.name} quantity`} />
+  </div>
+</div>
+```

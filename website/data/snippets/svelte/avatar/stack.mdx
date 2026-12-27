@@ -1,0 +1,9 @@
+```svelte
+<div class="avatar-group">
+  {#each team as member (member.name)}
+    <button {...tooltipApi.getTriggerProps({ value: member.name })}>
+      <Avatar src={member.src} name={member.name} />
+    </button>
+  {/each}
+</div>
+```

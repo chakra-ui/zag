@@ -2,5 +2,4 @@
 "@zag-js/drawer": patch
 ---
 
-- Close the drawer on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate
-  instead.
+- Fix the drawer closing before it's dragged halfway after `swipeDirection` changes to another axis while it's open.

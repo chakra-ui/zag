@@ -1,0 +1,9 @@
+```html
+<script setup lang="ts">
+  const progress = computed(() => api.value.getScrollProgress().y)
+</script>
+
+<template>
+  <div :style="{ transform: `scaleX(${progress})` }" />
+</template>
+```

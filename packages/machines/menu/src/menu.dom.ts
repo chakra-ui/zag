@@ -97,6 +97,8 @@ export const getElements = (ctx: Scope, triggerValue?: string | null) => {
   const selector = `[data-menu-item="${ownerId}"]:not([data-disabled])`
   const listEl = getListEl(ctx, getContentEl(ctx, triggerValue))
   const items = listEl ? Array.from(listEl.querySelectorAll<HTMLElement>(selector)) : []
+  // On open, the content can still be `hidden` for a render, which says nothing about its items
+  if (listEl && isElementHidden(listEl)) return items
   return items.filter((el) => !isElementHidden(el))
 }
 
@@ -114,10 +116,6 @@ export const getElemByKey = (
     activeIndex: items.findIndex((el) => isMatch(el, opts.value)),
     itemToString: getElementText,
   })
-}
-
-export const isTargetDisabled = (v: EventTarget | null) => {
-  return isHTMLElement(v) && (v.dataset.disabled === "" || v.hasAttribute("disabled"))
 }
 
 export const isTriggerItem = (el: HTMLElement | null) => {

@@ -1,0 +1,12 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [acceptedFiles, setAcceptedFiles] = createSignal<File[]>([])
+
+const service = useMachine(fileUpload.machine, () => ({
+  acceptedFiles: acceptedFiles(),
+  onFileChange(details) {
+    setAcceptedFiles(details.acceptedFiles)
+  },
+}))
+```

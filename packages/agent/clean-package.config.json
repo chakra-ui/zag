@@ -54,16 +54,6 @@
           "default": "./dist/components/carousel.js"
         }
       },
-      "./cascade-select": {
-        "import": {
-          "types": "./dist/components/cascade-select.d.mts",
-          "default": "./dist/components/cascade-select.mjs"
-        },
-        "require": {
-          "types": "./dist/components/cascade-select.d.ts",
-          "default": "./dist/components/cascade-select.js"
-        }
-      },
       "./checkbox": {
         "import": {
           "types": "./dist/components/checkbox.d.mts",

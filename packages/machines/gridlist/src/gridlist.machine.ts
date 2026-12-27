@@ -1,7 +1,7 @@
 import type { CollectionItem } from "@zag-js/collection"
 import { Selection, createSelectedItemMap, deriveSelectionState, resolveSelectedItems } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
-import { AnimationFrame, contains, tryFocusElement, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside, tryFocusElement, whenNode } from "@zag-js/dom-query"
 import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView } from "@zag-js/dom-query/scroll"
@@ -329,13 +329,14 @@ export const machine = createMachine({
         setFocusedValue({ context, refs }, event.value, "pointer")
       },
 
-      focusMatchingItem({ context, prop, event, refs }) {
+      focusMatchingItem(params) {
+        const { context, prop, event, refs } = params
         const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
           activeValue: context.get("focusedValue"),
         })
 
         if (value == null) return
-        setFocusedValue({ context, refs }, value, "typeahead")
+        focusItemEl({ ...params, event: { ...event, value } }, "typeahead")
       },
 
       setFocusedItem(params) {
@@ -395,11 +396,10 @@ export const machine = createMachine({
       },
 
       syncFocusedValue({ context, prop }) {
-        const collection = prop("collection")
         const focusedValue = context.get("focusedValue")
-        if (focusedValue != null && !collection.has(focusedValue)) {
-          context.set("focusedValue", null)
-        }
+        if (focusedValue == null || prop("collection").has(focusedValue)) return
+        // Called from a watcher, where a synced value can't flush
+        queueMicrotask(() => context.set("focusedValue", null))
       },
 
       setFocused({ context }) {
@@ -409,7 +409,11 @@ export const machine = createMachine({
       focusCurrentItem({ context, scope, refs }) {
         const focusedValue = context.get("focusedValue")
         if (focusedValue) {
+          const focusedEl = scope.getActiveElement()
+          const containers = [dom.getRootEl(scope)]
           refs.get("focusFrame").request(() => {
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
             const itemEl = dom.getItemEl(scope, focusedValue)
             itemEl?.focus({ preventScroll: true })
           })

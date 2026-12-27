@@ -43,7 +43,6 @@ const fontService = useMachine(
   select.machine as select.Machine<Font>,
   computed(() => ({
     id: fontId,
-    ids: { trigger: api.value.getItemId("font") },
     collection: select.collection({ items: fonts }),
     disabled: api.value.disabled,
     defaultValue: ["sans-serif"],
@@ -59,7 +58,6 @@ const sizeService = useMachine(
   numberInput.machine,
   computed(() => ({
     id: sizeId,
-    ids: { input: api.value.getItemId("font-size") },
     disabled: api.value.disabled,
     defaultValue: 16,
     min: 8,
@@ -76,8 +74,7 @@ const formatService = useMachine(
   toggleGroup.machine,
   computed(() => ({
     id: formatId,
-    disabled: api.value.disabled,
-    orientation: api.value.orientation,
+    toolbar: api.value,
     multiple: true,
     defaultValue: [],
     onValueChange(details) {
@@ -92,8 +89,7 @@ const alignService = useMachine(
   toggleGroup.machine,
   computed(() => ({
     id: alignId,
-    disabled: api.value.disabled,
-    orientation: api.value.orientation,
+    toolbar: api.value,
     defaultValue: ["left"],
     onValueChange(details: toggleGroup.ValueChangeDetails) {
       if (details.value[0]) align.value = details.value[0]
@@ -137,9 +133,24 @@ const alignApi = computed(() => toggleGroup.connect(alignService, normalizeProps
         <div v-bind="api.getSeparatorProps()" />
 
         <div v-bind="formatApi.getRootProps()">
-          <button v-bind="formatApi.getItemProps({ value: 'bold' })" aria-label="Bold"><BoldIcon /></button>
-          <button v-bind="formatApi.getItemProps({ value: 'italic' })" aria-label="Italic"><ItalicIcon /></button>
-          <button v-bind="formatApi.getItemProps({ value: 'underline' })" aria-label="Underline">
+          <button
+            v-bind="mergeProps(formatApi.getItemProps({ value: 'bold' }), api.getItemProps({ value: 'bold' }))"
+            aria-label="Bold"
+          >
+            <BoldIcon />
+          </button>
+          <button
+            v-bind="mergeProps(formatApi.getItemProps({ value: 'italic' }), api.getItemProps({ value: 'italic' }))"
+            aria-label="Italic"
+          >
+            <ItalicIcon />
+          </button>
+          <button
+            v-bind="
+              mergeProps(formatApi.getItemProps({ value: 'underline' }), api.getItemProps({ value: 'underline' }))
+            "
+            aria-label="Underline"
+          >
             <UnderlineIcon />
           </button>
         </div>
@@ -147,11 +158,22 @@ const alignApi = computed(() => toggleGroup.connect(alignService, normalizeProps
         <div v-bind="api.getSeparatorProps()" />
 
         <div v-bind="alignApi.getRootProps()">
-          <button v-bind="alignApi.getItemProps({ value: 'left' })" aria-label="Align left"><AlignLeftIcon /></button>
-          <button v-bind="alignApi.getItemProps({ value: 'center' })" aria-label="Align center">
+          <button
+            v-bind="mergeProps(alignApi.getItemProps({ value: 'left' }), api.getItemProps({ value: 'left' }))"
+            aria-label="Align left"
+          >
+            <AlignLeftIcon />
+          </button>
+          <button
+            v-bind="mergeProps(alignApi.getItemProps({ value: 'center' }), api.getItemProps({ value: 'center' }))"
+            aria-label="Align center"
+          >
             <AlignCenterIcon />
           </button>
-          <button v-bind="alignApi.getItemProps({ value: 'right' })" aria-label="Align right">
+          <button
+            v-bind="mergeProps(alignApi.getItemProps({ value: 'right' }), api.getItemProps({ value: 'right' }))"
+            aria-label="Align right"
+          >
             <AlignRightIcon />
           </button>
         </div>

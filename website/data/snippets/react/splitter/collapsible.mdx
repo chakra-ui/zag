@@ -1,0 +1,16 @@
+```tsx {3,9-14}
+const service = useMachine(splitter.machine, {
+  panels: [
+    { id: "a", collapsible: true, collapsedSize: 6, minSize: 20 },
+    { id: "b", minSize: 50 },
+  ],
+})
+
+const collapsed = api.isPanelCollapsed("a")
+<button
+  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+  onClick={() => (collapsed ? api.expandPanel("a") : api.collapsePanel("a"))}
+>
+  {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+</button>
+```

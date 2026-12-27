@@ -4,6 +4,7 @@ description:
   Resize panels by dragging the handle between them, or move the handle with the
   keyboard.
 package: "@zag-js/splitter"
+group: "Navigation & layout"
 ---
 
 A splitter divides a layout into panels that users resize by dragging the handle
@@ -188,22 +189,7 @@ toggle.
 
 <Example id="SplitterCollapsible">
 
-```tsx {3,9-14}
-const service = useMachine(splitter.machine, {
-  panels: [
-    { id: "a", collapsible: true, collapsedSize: 6, minSize: 20 },
-    { id: "b", minSize: 50 },
-  ],
-})
-
-const collapsed = api.isPanelCollapsed("a")
-<button
-  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-  onClick={() => (collapsed ? api.expandPanel("a") : api.collapsePanel("a"))}
->
-  {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-</button>
-```
+<CodeSnippet id="splitter/collapsible.mdx" />
 
 </Example>
 

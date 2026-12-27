@@ -1,5 +1,6 @@
 import { PopoverModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
+import { dropFocusedElement } from "../../_utils"
 
 const link = (page: Page) => page.getByRole("link", { name: /link/i })
 
@@ -208,5 +209,28 @@ test.describe("popover / lazy mount", () => {
     await I.clickTrigger()
     await I.seeContent()
     await I.seeContentIsLabelled()
+  })
+})
+
+test.describe("popover / focus recovery", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new PopoverModel({ page })
+    await page.goto("/popover/basic")
+  })
+
+  test("removing the focused element keeps focus in the popover", async ({ page }) => {
+    await I.clickTrigger()
+    await expect(link(page)).toBeFocused()
+    await dropFocusedElement(page, "remove")
+    await I.seeContent()
+    await I.seeContentIsFocused()
+  })
+
+  test("hiding the focused element keeps focus in the popover", async ({ page }) => {
+    await I.clickTrigger()
+    await expect(link(page)).toBeFocused()
+    await dropFocusedElement(page, "hide")
+    await I.seeContent()
+    await I.seeContentIsFocused()
   })
 })

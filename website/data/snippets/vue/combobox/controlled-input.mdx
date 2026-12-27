@@ -1,0 +1,19 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const inputValueRef = ref("")
+
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      collection,
+      inputValue: inputValueRef.value,
+      onInputValueChange(details) {
+        // details => { inputValue: string; reason?: InputValueChangeReason }
+        inputValueRef.value = details.inputValue
+      },
+    })),
+  )
+</script>
+```

@@ -7,6 +7,7 @@ import {
   getEventTarget,
   isLeftClick,
 } from "@zag-js/dom-query"
+import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { isFocusable } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -50,7 +51,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
   const page = context.get("page")
   const activePage = pageSnapPoints.length ? clampValue(page, 0, pageSnapPoints.length - 1) : 0
   const slidesPerPage = prop("slidesPerPage")
-  const perMove = getSlidesPerMove(prop("slidesPerMove"), slidesPerPage)
+  const perMove = getSlidesPerMove({ slidesPerMove: prop("slidesPerMove"), slidesPerPage })
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
@@ -66,7 +67,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
     return {
       flex: "0 0 auto",
       [horizontal ? "maxWidth" : "maxHeight"]: "100%",
-      scrollSnapAlign: isSnapTarget(props.index, perMove) ? (props.snapAlign ?? "start") : undefined,
+      scrollSnapAlign: isSnapTarget({ index: props.index, perMove }) ? (props.snapAlign ?? "start") : undefined,
     }
   }
 
@@ -150,9 +151,22 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "data-dragging": dataAttr(isDragging),
         dir: prop("dir"),
         "aria-live": isPlaying ? "off" : "polite",
+        // A tab stop for the arrow keys, unless a control in the slides already is one
+        tabIndex: context.get("hasTabbables") ? -1 : 0,
         onFocus(event) {
-          if (!contains(event.currentTarget, getEventTarget(event))) return
+          const target = getEventTarget<HTMLElement>(event)
+          if (!contains(event.currentTarget, target)) return
           send({ type: "VIEWPORT.FOCUS" })
+
+          // Tab can reach a slide out of view. A press can't move the page, or its click would miss
+          if (!isFocusVisible()) return
+          const slide = dom.getClosestItemEl(scope, target)
+          if (!slide) return
+
+          const index = Number(slide.dataset.index)
+          if (getItemState({ index }).inView) return
+
+          send({ type: "INDEX.SET", index, src: "keyboard", instant: true })
         },
         onBlur(event) {
           if (contains(event.currentTarget, event.relatedTarget)) return
@@ -170,7 +184,9 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
           send({ type: "DRAGGING.START", point: getEventPoint(event) })
         },
         onWheel(event) {
-          const delta = horizontal ? event.deltaX : event.deltaY
+          // In RTL, the next page is on the left
+          const deltaX = computed("isRtl") ? -event.deltaX : event.deltaX
+          const delta = horizontal ? deltaX : event.deltaY
           if (delta < 0 && !canScrollPrevious) return
           if (delta > 0 && !canScrollNext) return
           send({ type: "USER.SCROLL" })
@@ -224,7 +240,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
     getClones(props) {
       if (!prop("loop") || !context.get("mounted")) return []
       const count = prop("count")
-      const size = getCloneCount(count, slidesPerPage, perMove)
+      const size = getCloneCount({ count, slidesPerPage, perMove })
       const indexes = Array.from({ length: size }, (_, i) => i)
       return props.type === "before" ? indexes.map((i) => count - size + i) : indexes
     },
@@ -241,13 +257,15 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         ...parts.previousTrigger.attrs(scope.id),
         id: dom.getPreviousTriggerId(scope),
         type: "button",
-        disabled: !canScrollPrevious,
+        // Focusable at the ends, so paging with the keyboard never drops focus
+        "aria-disabled": ariaAttr(!canScrollPrevious),
+        "data-disabled": dataAttr(!canScrollPrevious),
         dir: prop("dir"),
         "aria-label": translations.previousTrigger,
         "data-orientation": prop("orientation"),
         "aria-controls": dom.getViewportId(scope),
         onClick(event) {
-          if (event.defaultPrevented) return
+          if (event.defaultPrevented || !canScrollPrevious) return
           send({ type: "PAGE.PREV", src: "trigger-click" })
         },
       })
@@ -262,9 +280,10 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "aria-label": translations.nextTrigger,
         "data-orientation": prop("orientation"),
         "aria-controls": dom.getViewportId(scope),
-        disabled: !canScrollNext,
+        "aria-disabled": ariaAttr(!canScrollNext),
+        "data-disabled": dataAttr(!canScrollNext),
         onClick(event) {
-          if (event.defaultPrevented) return
+          if (event.defaultPrevented || !canScrollNext) return
           send({ type: "PAGE.NEXT", src: "trigger-click" })
         },
       })

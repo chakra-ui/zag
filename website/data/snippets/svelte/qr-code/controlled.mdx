@@ -1,0 +1,12 @@
+```svelte {4-9}
+<script lang="ts">
+  let value = $state("https://zagjs.com")
+
+  const service = useMachine(qrCode.machine, () => ({
+    value,
+    onValueChange: (details) => {
+      value = details.value
+    },
+  }))
+</script>
+```

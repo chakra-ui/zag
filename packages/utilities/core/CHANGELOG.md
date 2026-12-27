@@ -1,5 +1,46 @@
 # @zag-js/utils
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `accept` ignoring `application/*` and `font/*` in a
+  list, and rejecting every file for `*/*`.
+  - Fix `accept` letting in files of an unknown type when it has a blank entry, like a trailing comma.
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add file types for `docm`, `key`, `msg`, `numbers`,
+  `pages`, `pptm`, `sql`, `vcf` and `xlsm` files, used when the browser reports none.
+
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add the `@zag-js/utils/anatomy` entrypoint with
+  `createAnatomy`, which replaces the removed `@zag-js/anatomy` package. The codemod rewrites the import.
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Export `colorFormats`, the supported color formats, so
+  format selects don't hard-code them.
+
+  - Accept pasted grouped numbers like `1,234.56` when `useGrouping` is `false`.
+
+  - Accept pasted numbers in currency fields whose locale uses other separators, like `1.234,5` in `en-DE`.
+
+  - Accept a pasted minus sign in accounting currency fields.
+
+  - Reject numbers that mix spaces with another group mark, like `1 234,5` in `en-US`.
+
+  - Fix `isEqual` treating different dates, maps, sets and files as equal.
+
 ## 2.0.0-next.7
 
 ### Patch Changes

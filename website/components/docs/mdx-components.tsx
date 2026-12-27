@@ -6,6 +6,8 @@ import {
   snippets as allSnippets,
   utilities as allUtilities,
   getSnippetBody,
+  type Doc,
+  type PackageDoc,
   type Snippet,
 } from "lib/source"
 import Image from "next/image"
@@ -15,10 +17,12 @@ import { cx } from "styled-system/css"
 import { Box, styled } from "styled-system/jsx"
 import { Showcase } from "../../demos"
 import { FRAMEWORKS } from "../../lib/framework-utils"
+import { getExampleGroup } from "../../lib/examples-index"
 import { parseInstallBlock } from "../../lib/package-manager"
 import { CodeBlock } from "./code-block"
 import { Changelog } from "./changelog"
 import { CodeSnippet, type SnippetPanel } from "./code-snippet"
+import { ContributorGrid } from "./contributor-grid"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
@@ -34,6 +38,7 @@ import { DataFlow } from "./data-flow"
 import { EffectFlow } from "./effect-flow"
 import { EventFlow } from "./event-flow"
 import { GuardFlow } from "./guard-flow"
+import { HolidayMark } from "./holiday-mark"
 import { HowItFits } from "./how-it-fits"
 import { Statechart } from "./statechart"
 import { FileTabs } from "./file-tabs"
@@ -45,7 +50,9 @@ import { Steps } from "./mdx/steps"
 import { Prompt } from "./prompt-block"
 import { OptionsTable, PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
+import { StatGrid } from "./stat-grid"
 import { TabIndex } from "./tab-index"
+import { YearCompare } from "./year-compare"
 
 function snippetPanel(snippet: Snippet): SnippetPanel {
   const Body = getSnippetBody(snippet.key)
@@ -93,6 +100,10 @@ const components: Record<string, FC<any>> = {
   AgentFlow,
   AgentSequence,
   AgentToolsCompare,
+  ContributorGrid,
+  HolidayMark,
+  StatGrid,
+  YearCompare,
   DataFlow,
   EffectFlow,
   EventFlow,
@@ -116,7 +127,16 @@ const components: Record<string, FC<any>> = {
       allComponents.find((c) => c.package === props.pkg) ??
       allUtilities.find((u) => u.package === props.pkg)
     if (!item) return null
-    return <ResourceLinkGroup pkg={props.pkg} item={item} />
+    const examplesHref = getExampleGroup(item.slug)
+      ? `/examples/${item.slug}`
+      : undefined
+    return (
+      <ResourceLinkGroup
+        pkg={props.pkg}
+        item={item}
+        examplesHref={examplesHref}
+      />
+    )
   },
   blockquote(props) {
     return <Blockquote {...props} />
@@ -240,3 +260,18 @@ const components: Record<string, FC<any>> = {
 }
 
 export { components as mdxComponents }
+
+/** `<Resources>` for the page being rendered, since utility pages share packages */
+export function DocResources({ doc }: { doc: Doc }) {
+  if (!doc.package || !doc.sourceUrl) return null
+  const examplesHref = getExampleGroup(doc.slug)
+    ? `/examples/${doc.slug}`
+    : undefined
+  return (
+    <ResourceLinkGroup
+      pkg={doc.package}
+      item={doc as PackageDoc}
+      examplesHref={examplesHref}
+    />
+  )
+}

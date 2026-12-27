@@ -1,7 +1,7 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { DismissableOptions } from "@zag-js/dom-query/dismissable"
-import type { Placement, PlacementAlign, PlacementSide } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { Point, Rect, Size } from "./utils/rect"
 
@@ -66,9 +66,9 @@ export interface StepBaseDetails {
    */
   placement?: StepPlacement | undefined
   /**
-   * The offset between the content and the target
+   * How a tooltip step is positioned against its target. Other step types ignore it.
    */
-  offset?: { mainAxis?: number | undefined; crossAxis?: number | undefined } | undefined
+  positioning?: StepPositioningOptions | undefined
   /**
    * Additional metadata of the step
    */
@@ -86,6 +86,11 @@ export interface StepBaseDetails {
    */
   actions?: StepAction[] | undefined
 }
+
+export type StepPositioningOptions = Pick<
+  PositioningOptions,
+  "offset" | "gutter" | "shift" | "overflowPadding" | "arrowPadding" | "flip" | "slide" | "overlap" | "boundary"
+>
 
 export interface ScrollToTargetDetails {
   target: HTMLElement

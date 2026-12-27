@@ -1,0 +1,10 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal<string | null>("standard")
+
+const service = useMachine(radio.machine, () => ({
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+```

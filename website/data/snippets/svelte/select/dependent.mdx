@@ -1,0 +1,40 @@
+```svelte {8-11,29}
+<script lang="ts">
+  import * as select from "@zag-js/select"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let country = $state<string | null>(null)
+  let city = $state<string | null>(null)
+
+  const changeCountry = (value: string | null) => {
+    country = value
+    city = null
+  }
+
+  const id = $props.id()
+  const countryService = useMachine(select.machine, () => ({
+    id: `${id}-country`,
+    collection: select.collection({ items: countries }),
+    value: country ? [country] : [],
+    onValueChange: (details: select.ValueChangeDetails) =>
+      changeCountry(details.value[0] ?? null),
+  }))
+
+  const cities = $derived(
+    countries.find((item) => item.value === country)?.cities ?? [],
+  )
+
+  const cityService = useMachine(select.machine, () => ({
+    id: `${id}-city`,
+    collection: select.collection({ items: cities }),
+    disabled: cities.length === 0,
+    value: city ? [city] : [],
+    onValueChange(details: select.ValueChangeDetails) {
+      city = details.value[0] ?? null
+    },
+  }))
+
+  const countryApi = $derived(select.connect(countryService, normalizeProps))
+  const cityApi = $derived(select.connect(cityService, normalizeProps))
+</script>
+```

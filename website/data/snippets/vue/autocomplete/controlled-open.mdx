@@ -1,0 +1,19 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const openRef = ref(false)
+
+  const service = useMachine(
+    autocomplete.machine,
+    computed(() => ({
+      id: useId(),
+      collection: collection.value,
+      open: openRef.value,
+      onOpenChange(details) {
+        openRef.value = details.open
+      },
+    })),
+  )
+</script>
+```

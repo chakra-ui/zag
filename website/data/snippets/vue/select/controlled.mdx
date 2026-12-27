@@ -1,0 +1,18 @@
+```html {10-13}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const valueRef = ref<string[]>([])
+
+  const service = useMachine(
+    select.machine,
+    computed(() => ({
+      collection,
+      value: valueRef.value,
+      onValueChange(details) {
+        valueRef.value = details.value
+      },
+    })),
+  )
+</script>
+```

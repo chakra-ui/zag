@@ -1,0 +1,9 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(field.machine, { id, required: true })
+</script>
+
+<label {...api.getLabelProps()}>
+  Email <span {...api.getIndicatorProps({ type: "required" })}>*</span>
+</label>
+```

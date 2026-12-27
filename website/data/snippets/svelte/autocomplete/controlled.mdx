@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  let value = $state("")
+
+  const service = useMachine(autocomplete.machine, () => ({
+    id,
+    collection,
+    value,
+    onValueChange(details) {
+      // details => { value: string; reason?: ValueChangeReason }
+      if (details.value.length > 12) return
+      value = details.value
+    },
+  }))
+</script>
+```

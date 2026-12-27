@@ -5,12 +5,12 @@ import { createMemo, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar as ControlsPanel } from "~/components/toolbar"
 import "@styles/toolbar.css"
+import "@styles/checkbox.css"
 
 function TrackChangesToggle(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
   const service = useMachine(checkbox.machine, () => ({
     id,
-    ids: { hiddenInput: props.api().getItemId("track-changes") },
     disabled: props.api().disabled,
   }))
   const checkboxApi = createMemo(() => checkbox.connect(service, normalizeProps))
@@ -19,8 +19,7 @@ function TrackChangesToggle(props: { api: () => toolbar.Api }) {
     <label {...checkboxApi().getRootProps()} class="toolbar-checkbox">
       <div {...checkboxApi().getControlProps()} />
       <input
-        {...mergeProps(checkboxApi().getHiddenInputProps(), props.api().getItemProps({ value: "track-changes" }))}
-        type="checkbox"
+        {...mergeProps(checkboxApi().getHiddenInputProps(), props.api().getInputProps({ value: "track-changes" }))}
       />
       <span {...checkboxApi().getLabelProps()}>Track changes</span>
     </label>

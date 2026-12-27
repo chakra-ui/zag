@@ -2,6 +2,11 @@ import { describe, expect, test } from "vitest"
 import { clampAngle, constrainAngle, getDisplayAngle, snapAngleToStep } from "../src/angle-slider.utils"
 
 describe("@zag-js/angle-slider constrainAngle", () => {
+  test("stays on a step that doesn't divide 360 evenly", () => {
+    expect(constrainAngle(359, 100)).toBe(300)
+    expect(constrainAngle(359, 7)).toBe(357)
+  })
+
   test("snaps to the nearest step (not the ceiling step)", () => {
     // regression: previously always rounded up (Math.ceil), biasing the value upward
     expect(constrainAngle(12, 5)).toBe(10) // 2.4 → 2, not 3

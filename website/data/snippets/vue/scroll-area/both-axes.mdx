@@ -1,0 +1,11 @@
+```html
+<template>
+  <div v-bind="api.getScrollbarProps({ orientation: 'vertical' })">
+    <div v-bind="api.getThumbProps({ orientation: 'vertical' })" />
+  </div>
+  <div v-bind="api.getScrollbarProps({ orientation: 'horizontal' })">
+    <div v-bind="api.getThumbProps({ orientation: 'horizontal' })" />
+  </div>
+  <div v-bind="api.getCornerProps()" />
+</template>
+```

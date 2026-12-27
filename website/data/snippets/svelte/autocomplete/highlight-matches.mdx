@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  import { highlightWord } from "@zag-js/utils/search"
+</script>
+
+<span {...api.getItemTextProps({ item })}>
+  {#each highlightWord({ text: item.label, query: api.value, ignoreCase: true }) as chunk}
+    {#if chunk.match}<mark>{chunk.text}</mark>{:else}{chunk.text}{/if}
+  {/each}
+</span>
+```

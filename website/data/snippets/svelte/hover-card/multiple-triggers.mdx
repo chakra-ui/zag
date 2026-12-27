@@ -1,0 +1,10 @@
+```svelte
+{#each users as user (user.id)}
+  <a href={user.url} {...api.getTriggerProps({ value: user.id })}>
+    {user.name}
+  </a>
+{/each}
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>{getUser(api.triggerValue)?.bio}</div>
+</div>
+```

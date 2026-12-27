@@ -4,6 +4,7 @@ description:
   Enter a one-time code or PIN with one field per character, and paste it all at
   once.
 package: "@zag-js/pin-input"
+group: "Inputs"
 ---
 
 A pin input takes a code one character per field and moves focus to the next
@@ -211,21 +212,7 @@ the code.
 
 <Example id="PinInputInvalid">
 
-```tsx {5-8}
-const [invalid, setInvalid] = useState(false)
-
-const service = useMachine(pinInput.machine, {
-  count: 6,
-  invalid,
-  onValueChange() {
-    setInvalid(false)
-  },
-  async onValueComplete(details) {
-    const ok = await verify(details.valueAsString)
-    setInvalid(!ok)
-  },
-})
-```
+<CodeSnippet id="pin-input/invalid.mdx" />
 
 </Example>
 

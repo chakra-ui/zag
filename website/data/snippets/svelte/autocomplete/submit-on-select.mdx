@@ -1,0 +1,19 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(autocomplete.machine, () => ({
+    id,
+    collection,
+    name: "q",
+    submitOnSelect: true,
+  }))
+</script>
+
+<form role="search" onsubmit={search}>
+  <div {...api.getRootProps()}>
+    <label {...api.getLabelProps()}>Search docs</label>
+    <div {...api.getControlProps()}>
+      <input {...api.getInputProps()} type="search" />
+    </div>
+  </div>
+</form>
+```

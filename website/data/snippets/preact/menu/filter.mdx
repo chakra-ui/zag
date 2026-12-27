@@ -1,0 +1,12 @@
+```tsx
+const service = useMachine(menu.machine, {
+  popupType: "dialog",
+  autoHighlight: true,
+})
+
+<div {...api.getContentProps()}>
+  <input {...api.getInputProps()} value={query} onChange={...} />
+  <div {...api.getEmptyProps()}>{matches.length === 0 && "No results"}</div>
+  <div {...api.getListProps()}>{/* matches */}</div>
+</div>
+```

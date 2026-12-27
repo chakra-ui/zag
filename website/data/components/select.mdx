@@ -4,6 +4,7 @@ description:
   Pick one or more options from a popup list, with keyboard navigation and
   typeahead.
 package: "@zag-js/select"
+group: "Selection"
 ---
 
 A select lets the user pick one or more values from a list of options.
@@ -79,15 +80,7 @@ Use `value` and `onValueChange`.
 
 <Example id="SelectControlled">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="select/controlled.mdx" />
 
 </Example>
 
@@ -280,15 +273,7 @@ Use `open` and `onOpenChange`, or `defaultOpen`. The details include a `reason`.
 
 <Example id="SelectControlledOpen">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="select/controlled-open.mdx" />
 
 </Example>
 
@@ -311,16 +296,7 @@ Use `highlightedValue` and `onHighlightChange`.
 
 <Example id="SelectControlledHighlight">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  highlightedValue,
-  onHighlightChange(details) {
-    // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
-    setHighlightedValue(details.highlightedValue)
-  },
-})
-```
+<CodeSnippet id="select/controlled-highlight.mdx" />
 
 </Example>
 
@@ -334,6 +310,23 @@ Set `loopFocus` to wrap the arrow keys around.
 const service = useMachine(select.machine, {
   collection,
   loopFocus: true,
+})
+```
+
+</Example>
+
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. A select with a search input keeps focus in the input.
+
+<Example id="SelectVirtualFocus">
+
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection,
+  virtualFocus: false,
 })
 ```
 
@@ -399,6 +392,35 @@ Put an input in the content and set `popupType: "dialog"`. Focus it with
 
 For a text field that filters as you type, use a
 [combobox](/components/combobox).
+
+### Dependent selects
+
+When one choice decides the next, like a country and its cities, use a select
+for each. Build the second collection from the first value, and clear the second
+value when the first changes.
+
+```ts
+const countries = [
+  {
+    label: "Canada",
+    value: "ca",
+    cities: [
+      { label: "Montreal", value: "montreal" },
+      { label: "Toronto", value: "toronto" },
+    ],
+  },
+  // ...
+]
+```
+
+<Example id="SelectDependent">
+
+<CodeSnippet id="select/dependent.mdx" />
+
+</Example>
+
+For levels that vary in depth, use a
+[drill-down listbox](/components/listbox#drill-down).
 
 ### Large lists
 
@@ -498,6 +520,35 @@ all can also be `"indeterminate"`.
 ```
 
 The item indicator hides unless its item is selected.
+
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="SelectKeyboardHighlight">
+
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection,
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-select-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
 
 ### Field states
 

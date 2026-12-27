@@ -1,0 +1,34 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(listbox.machine, {
+    collection,
+    scrollToIndexFn(details) {
+      virtualizer.value.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+</script>
+
+<template>
+  <div
+    :ref="rootRef"
+    v-bind="mergeProps(virtualizer.getRootProps(), api.getListProps())"
+  >
+    <div v-bind="virtualizer.getContentProps()">
+      <div
+        v-for="virtualItem in virtualizer.getVirtualItems()"
+        :key="items[virtualItem.index].value"
+        v-bind="
+          mergeProps(
+            virtualizer.getItemProps(virtualItem),
+            api.getItemProps({ item: items[virtualItem.index] }),
+          )
+        "
+      >
+        {{ items[virtualItem.index].label }}
+      </div>
+    </div>
+  </div>
+</template>
+```

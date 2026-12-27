@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  const schema = z
+    .string()
+    .min(8, "At least 8 characters")
+    .regex(/[0-9]/, "One number")
+
+  const service = useMachine(field.machine, {
+    id: useId(),
+    validate: ({ value }) =>
+      schema.safeParse(value).error?.issues.map((issue) => issue.message),
+  })
+</script>
+
+<template>
+  <div v-bind="api.getErrorTextProps()">
+    <div v-for="error in api.errors" :key="error">{{ error }}</div>
+  </div>
+</template>
+```

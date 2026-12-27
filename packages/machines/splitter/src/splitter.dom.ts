@@ -1,6 +1,6 @@
 import type { Scope } from "@zag-js/core"
 import { escapeSelectorValue, isHTMLElement } from "@zag-js/dom-query"
-import type { Style } from "@zag-js/types"
+import type { Direction, Style } from "@zag-js/types"
 import { parts } from "./splitter.anatomy"
 import type { CursorState, PanelData, ResizeTriggerId } from "./splitter.types"
 import { splitResizeTriggerId } from "./utils/panel"
@@ -57,10 +57,11 @@ export const resolveResizeTriggerId = (
   return resolvedBeforeId && resolvedAfterId ? `${resolvedBeforeId}:${resolvedAfterId}` : null
 }
 
-export const getCursor = (state: CursorState, x: boolean) => {
+export const getCursor = (state: CursorState, x: boolean, dir?: Direction) => {
+  const isRtl = dir === "rtl"
   let cursor: Style["cursor"] = x ? "col-resize" : "row-resize"
-  if (state.isAtMin) cursor = x ? "e-resize" : "s-resize"
-  if (state.isAtMax) cursor = x ? "w-resize" : "n-resize"
+  if (state.isAtMin) cursor = x ? (isRtl ? "w-resize" : "e-resize") : "s-resize"
+  if (state.isAtMax) cursor = x ? (isRtl ? "e-resize" : "w-resize") : "n-resize"
   return cursor
 }
 
@@ -72,9 +73,17 @@ export const getGlobalCursorEl = (ctx: Scope) => {
   return ctx.getDoc().getElementById(getGlobalCursorId(ctx))
 }
 
-export const setupGlobalCursor = (ctx: Scope, state: CursorState, x: boolean, nonce?: string) => {
+interface GlobalCursorOptions {
+  state: CursorState
+  horizontal: boolean
+  dir?: Direction | undefined
+  nonce?: string | undefined
+}
+
+export const setupGlobalCursor = (ctx: Scope, options: GlobalCursorOptions) => {
+  const { state, horizontal, dir, nonce } = options
   const styleEl = getGlobalCursorEl(ctx)
-  const textContent = `* { cursor: ${getCursor(state, x)} !important; }`
+  const textContent = `* { cursor: ${getCursor(state, horizontal, dir)} !important; }`
   if (styleEl) {
     if (styleEl.textContent !== textContent) styleEl.textContent = textContent
   } else {

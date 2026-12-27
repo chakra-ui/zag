@@ -54,9 +54,9 @@ Pass `groupBy`, and optionally `groupSort`, then render `collection.group()`, wh
 
 ## Other collections
 
-| Need                                                   | Use                                                                                                                | Docs                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Tree view, cascade select                              | `treeView.collection({ rootNode, nodeToValue, nodeToString, nodeToChildren })`, or `cascadeSelect.collection(...)` | `{docs}/components/{framework}/tree-view.md` |
-| Items loaded from a server, with sorting and filtering | `@zag-js/async-list`                                                                                               | `{docs}/utilities/async-list.md`             |
-| Thousands of items                                     | `@zag-js/virtualizer`, with the machine's `scrollToIndexFn`                                                        | `{docs}/utilities/virtualizer.md`            |
-| Grid layouts (listbox)                                 | `listbox.gridCollection(...)`                                                                                      | `{docs}/utilities/grid-collection.md`        |
+| Need                                                   | Use                                                                            | Docs                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ | -------------------------------------------- |
+| Tree view                                              | `treeView.collection({ rootNode, nodeToValue, nodeToString, nodeToChildren })` | `{docs}/components/{framework}/tree-view.md` |
+| Items loaded from a server, with sorting and filtering | `@zag-js/async-list`                                                           | `{docs}/utilities/async-list.md`             |
+| Thousands of items                                     | `@zag-js/virtualizer`, with the machine's `scrollToIndexFn`                    | `{docs}/utilities/virtualizer.md`            |
+| Grid layouts (listbox)                                 | `listbox.gridCollection(...)`                                                  | `{docs}/utilities/grid-collection.md`        |

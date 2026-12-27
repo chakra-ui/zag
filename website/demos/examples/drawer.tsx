@@ -573,7 +573,7 @@ export function DrawerStack() {
           <Trigger api={api} label="Compose" />
         </div>
         <ul className={styles.list}>
-          {messages.slice(0, 5).map(([subject, from]) => (
+          {messages.slice(0, 4).map(([subject, from]) => (
             <li key={subject}>
               <div>
                 {subject}

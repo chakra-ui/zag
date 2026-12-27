@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-solid"
 import { For, Show, createMemo, createSignal, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
+import "@styles/signature-pad.css"
 
 export default function Page() {
   const [paths, setPaths] = createSignal<string[]>([])
@@ -47,6 +48,8 @@ export default function Page() {
           <button {...api().getClearTriggerProps()}>
             <RotateCcw />
           </button>
+
+          <input {...api().getHiddenInputProps({ value: url() })} />
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem", "margin-top": "0.5rem" }}>

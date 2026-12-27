@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let position = $state({ x: 40, y: 120 })
+
+  const service = useMachine(floatingPanel.machine, () => ({
+    position,
+    onPositionChange: (details) => (position = details.position),
+  }))
+</script>
+```

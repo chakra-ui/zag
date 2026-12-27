@@ -33,7 +33,7 @@
     <div {...api.getContentProps()}>
       <ul {...api.getListProps()}>
         {#each selectData as item (item.value)}
-          <li {...api.getItemProps({ item, highlightOnHover: true })}>
+          <li {...api.getItemProps({ item })}>
             <span {...api.getItemTextProps({ item })}>{item.label}</span>
             <span {...api.getItemIndicatorProps({ item })}>✓</span>
           </li>

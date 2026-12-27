@@ -5,6 +5,7 @@ description:
   Pick a value by scrolling a list, like the pickers on phones, or type to jump
   to one.
 package: "@zag-js/scroll-picker"
+group: "Selection"
 ---
 
 A scroll picker shows a short window of a list and selects the item that comes
@@ -65,7 +66,6 @@ const collection = scrollPicker.collection({
 })
 
 const service = useMachine(scrollPicker.machine, {
-  id: useId(),
   collection,
 })
 ```
@@ -79,9 +79,8 @@ picker starts on the first enabled item.
 
 <Example>
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(scrollPicker.machine, {
-  id: useId(),
   collection,
   defaultValue: "md",
 })
@@ -96,17 +95,7 @@ outside scrolls the picker to it.
 
 <Example id="ScrollPickerControlled">
 
-```tsx {5-8}
-const [value, setValue] = useState<string | null>("Mango")
-
-const service = useMachine(scrollPicker.machine, {
-  collection,
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="scroll-picker/controlled.mdx" />
 
 </Example>
 

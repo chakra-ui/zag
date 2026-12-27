@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const editingValue = ref<string | null>(null)
+  const triggerRef = ref<HTMLButtonElement | null>(null)
+
+  const service = useMachine(
+    editable.machine,
+    computed(() => ({
+      activationMode: "manual",
+      editingValue: editingValue.value,
+      onEditingValueChange: (details) => {
+        editingValue.value = details.editingValue
+      },
+      finalFocusEl: () => triggerRef.value,
+    })),
+  )
+
+  // the menu's Rename item
+  onSelect: ({ value }) => value === "rename" && (editingValue.value = "")
+</script>
+```

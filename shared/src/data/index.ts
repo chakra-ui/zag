@@ -2,13 +2,14 @@ import type { StepDetails } from "@zag-js/tour"
 import type { HandlePlacement } from "@zag-js/image-cropper"
 
 import { countryList } from "./country-list"
+export { locationData, type LocationNode } from "./locations"
 export { paginationData } from "./pagination"
-export { cascadeSelectData } from "./cascade-select"
 export { listboxData, type ListboxOption } from "./listbox"
 export * from "./scheduler"
 export * from "./json-tree"
 export * from "./marquee"
 export * from "./radio-group"
+export * from "./scroll-area"
 
 export const selectData = countryList.map((country) => ({
   label: `${country.name} (${country.code})`,

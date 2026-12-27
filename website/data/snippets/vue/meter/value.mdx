@@ -1,0 +1,14 @@
+```html {9}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const valueRef = ref(70)
+
+  const service = useMachine(
+    meter.machine,
+    computed(() => ({
+      value: valueRef.value,
+    })),
+  )
+</script>
+```

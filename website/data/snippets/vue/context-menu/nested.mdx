@@ -1,0 +1,14 @@
+```html
+<script setup lang="ts">
+  import { onMounted } from "vue"
+
+  onMounted(() => {
+    api.value.setChild(shareService)
+    share.value.setParent(service)
+  })
+</script>
+
+<template>
+  <div v-bind="api.getTriggerItemProps(share)">Share</div>
+</template>
+```

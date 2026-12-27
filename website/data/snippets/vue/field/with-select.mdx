@@ -1,0 +1,25 @@
+```html
+<script setup lang="ts">
+  const selectService = useMachine(
+    select.machine,
+    computed(() => ({
+      id: useId(),
+      collection,
+      name: "country",
+      field: fieldApi.value,
+    })),
+  )
+</script>
+
+<template>
+  <select v-bind="selectApi.getHiddenSelectProps()">
+    <option
+      v-for="item in collection.items"
+      :key="item.value"
+      :value="item.value"
+    >
+      {{ item.label }}
+    </option>
+  </select>
+</template>
+```

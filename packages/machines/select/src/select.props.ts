@@ -24,6 +24,8 @@ export const props = createProps<SelectProps>()([
   "finalFocusEl",
   "invalid",
   "loopFocus",
+  "highlightOnHover",
+  "virtualFocus",
   "multiple",
   "maxSelected",
   "modal",

@@ -85,11 +85,11 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const alignStyles = context.get("alignStyles")
   const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
-  const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
   const inputFocused = context.get("inputFocused")
+  const virtualFocus = prop("virtualFocus")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -115,6 +115,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     }
     itemStates.set(props.item, state)
     return state
+  }
+
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
   }
 
   let selectAllState: SelectAllState | undefined
@@ -353,13 +359,15 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.END", src: "keyboard" })
             },
             Enter() {
+              if (state.hasTag("open") && isHighlightedItemDisabled()) return
               send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key, src: "typeahead" })
               } else {
-                send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
+                keyMap.Enter?.(event)
               }
             },
           }
@@ -415,7 +423,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-highlighted": dataAttr(itemState.highlighted),
         "data-disabled": dataAttr(itemState.disabled),
         "aria-disabled": ariaAttr(itemState.disabled),
+        tabIndex: virtualFocus ? undefined : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: itemState.value })
+        },
         onPointerMove(event) {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled || event.pointerType !== "mouse") return
           // keyboard-driven scroll fires pointermove on the item that slid under the cursor
           if (getInteractionModality() !== "pointer") return
@@ -428,6 +442,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.CLICK", src: "item-select", value: itemState.value })
         },
         onPointerLeave(event) {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled) return
           if (props.persistFocus) return
           if (event.pointerType !== "mouse") return
@@ -462,7 +477,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-highlighted": dataAttr(selectAllState.highlighted),
         "data-disabled": dataAttr(selectAllState.disabled),
         "aria-disabled": ariaAttr(selectAllState.disabled),
+        tabIndex: virtualFocus ? undefined : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: SELECT_ALL_VALUE })
+        },
         onPointerMove(event) {
+          if (!prop("highlightOnHover")) return
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           if (selectAllState.highlighted) return
@@ -473,6 +494,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.CLICK", src: "select-all", value: SELECT_ALL_VALUE })
         },
         onPointerLeave(event) {
+          if (!prop("highlightOnHover")) return
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           send({ type: "ITEM.POINTER_LEAVE" })
@@ -676,15 +698,17 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             },
             Enter(event) {
               event.preventDefault()
-              send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", src: getItemClickSrc(context.get("highlightedValue")) })
             },
             Space(event) {
               if (isEditableElement(target)) return
               event.preventDefault()
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
-                send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
+                keyMap.Enter?.(event)
               }
             },
           }
@@ -771,12 +795,17 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         ...parts.list.attrs(scope.id),
         id: dom.getListId(scope),
         role: "listbox",
-        tabIndex: inputFocused ? -1 : 0,
+        // Real focus: the focused item stands in for the list, so Tab leaves the select
+        tabIndex: inputFocused || !virtualFocus ? -1 : 0,
         dir: prop("dir"),
         "aria-labelledby": labelId,
-        "aria-activedescendant": inputFocused ? undefined : ariaActiveDescendant,
+        "aria-activedescendant": inputFocused || !virtualFocus ? undefined : ariaActiveDescendant,
         "aria-multiselectable": prop("multiple") ? true : undefined,
         "data-activedescendant": ariaActiveDescendant,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "LIST.FOCUS" })
+        },
       })
     },
   }

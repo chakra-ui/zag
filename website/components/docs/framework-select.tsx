@@ -7,7 +7,7 @@ import { useFramework } from "./framework"
 import * as styles from "./framework-select.css"
 
 export function FrameworkSelect(props: { id?: string }) {
-  const { framework, setFramework } = useFramework()
+  const { framework, setFramework, ready } = useFramework()
   const router = useRouter()
   const asPath = usePathname()
 
@@ -25,6 +25,9 @@ export function FrameworkSelect(props: { id?: string }) {
 
   const api = menu.connect(service, normalizeProps)
   const current = frameworks[framework]
+
+  // a placeholder until the saved framework is known, so React never flashes first
+  if (!ready) return <span className={styles.skeleton} aria-hidden />
 
   return (
     <>

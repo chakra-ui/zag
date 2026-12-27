@@ -5,6 +5,7 @@ description:
   Show a measurement within a known range, like disk usage or the level of a
   battery.
 package: "@zag-js/meter"
+group: "Pickers & values"
 ---
 
 A meter shows a measurement within a known range, like storage used or battery
@@ -51,13 +52,7 @@ own state and pass the new one when it changes. Without `value`, the meter shows
 
 <Example id="MeterValue">
 
-```tsx {4}
-const [value, setValue] = useState(70)
-
-const service = useMachine(meter.machine, {
-  value,
-})
-```
+<CodeSnippet id="meter/value.mdx" />
 
 </Example>
 

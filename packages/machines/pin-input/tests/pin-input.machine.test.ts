@@ -48,6 +48,14 @@ describe("@zag-js/pin-input", () => {
     expect((setup({ inputMode: "tel" }).api().getInputProps({ index: 0 }) as any).inputmode).toBe("tel")
   })
 
+  test("focus moves back to the first empty input when the value shrinks", async () => {
+    const { send, setProps, service } = setup({ value: ["1", "2", "3", ""] })
+    await send({ type: "INPUT.FOCUS", index: 3 })
+    expect(service.context.get("focusedIndex")).toBe(3)
+    await setProps({ value: ["1", "", "", ""] })
+    expect(service.context.get("focusedIndex")).toBe(1)
+  })
+
   test("a form reset reports form-reset", async () => {
     const form = document.createElement("form")
     const hiddenInput = document.createElement("input")

@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let value = $state(4)
+
+  const service = useMachine(rating.machine, () => ({
+    value,
+    onValueChange: (details) => {
+      value = details.value
+    },
+  }))
+</script>
+```

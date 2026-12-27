@@ -4,7 +4,6 @@
 import * as angleSlider from "@zag-js/angle-slider"
 import * as autocomplete from "@zag-js/autocomplete"
 import * as carousel from "@zag-js/carousel"
-import * as cascadeSelect from "@zag-js/cascade-select"
 import * as clipboard from "@zag-js/clipboard"
 import * as collapsible from "@zag-js/collapsible"
 import * as colorPicker from "@zag-js/color-picker"
@@ -424,50 +423,6 @@ function Gridlist() {
             </div>
           </div>
         ))}
-      </div>
-    </div>
-  )
-}
-
-interface Place {
-  label: string
-  value: string
-  children?: Place[]
-}
-
-const places = cascadeSelect.collection<Place>({
-  nodeToValue: (node) => node.value,
-  nodeToString: (node) => node.label,
-  nodeToChildren: (node) => node.children,
-  rootNode: {
-    label: "",
-    value: "ROOT",
-    children: [
-      {
-        label: "France",
-        value: "fr",
-        children: [
-          { label: "Paris", value: "paris" },
-          { label: "Lyon", value: "lyon" },
-        ],
-      },
-      { label: "Japan", value: "jp", children: [{ label: "Kyoto", value: "kyoto" }] },
-    ],
-  },
-})
-
-function CascadeSelect() {
-  const api = cascadeSelect.connect(
-    useMachine(cascadeSelect.machine, { id: React.useId(), collection: places }),
-    normalizeProps,
-  )
-  return (
-    <div {...api.getRootProps()}>
-      <label {...api.getLabelProps()}>Location</label>
-      <div {...api.getControlProps()}>
-        <button {...api.getTriggerProps()}>
-          <span {...api.getValueTextProps()}>{api.valueAsString || "Pick a city"}</span>
-        </button>
       </div>
     </div>
   )
@@ -893,7 +848,6 @@ function Screen() {
       <Combobox />
       <Listbox />
       <Gridlist />
-      <CascadeSelect />
       <DatePicker />
       <DatePicker label="Stay" selectionMode="range" />
       <DateInput />

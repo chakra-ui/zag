@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(floatingPanel.machine, {
+  closeOnEscape: true,
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

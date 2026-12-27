@@ -1,0 +1,19 @@
+```tsx
+const collection = gridlist.collection({
+  items: people,
+  groupBy: (item) => item.team,
+})
+
+{
+  collection.group().map(([team, items]) => (
+    <div key={team} {...api.getItemGroupProps({ id: team })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: team })}>{team}</div>
+      {items.map((item) => (
+        <div key={item.id} {...api.getItemProps({ item })}>
+          ...
+        </div>
+      ))}
+    </div>
+  ))
+}
+```

@@ -1,17 +1,19 @@
 ---
-title: Run the model on your server
-label: Server and browser
+title: Server and WebMCP
 description:
-  Call the model from your server, and run its tool calls on the page.
+  Run the model on your server, or hand the tools to the browser's own agent.
 ---
 
-The model needs your API key, so it runs on your server. The tools need the
-page, so they run in the browser.
+The tools always run in the browser, beside the page. The model runs either on
+your server, behind your own chat, or in the browser's own agent.
 
-The browser sends the conversation. The server asks the model and returns its
-reply. When the reply has tool calls, the browser runs them and asks again.
+## Your server
 
-## The server
+The model needs your API key, so it runs on your server. The browser sends the
+conversation, the server asks the model, and the browser runs any tool calls in
+the reply and asks again.
+
+### The route
 
 One route that calls Claude with the tool definitions. It keeps no state: each
 request carries the whole conversation.
@@ -46,7 +48,7 @@ export async function POST(request: Request) {
 
 `toolDefinitions` are plain data, so they import on the server.
 
-## The browser
+### The browser
 
 Run each tool call with its tool's `execute`, then send the results back. Stop
 when the reply has no more tool calls.
@@ -90,7 +92,7 @@ export async function ask(messages: Anthropic.MessageParam[], text: string) {
 Run the calls one at a time: two `ui_run_steps` calls at once would change the
 page under each other. Send all the results back in one message.
 
-## Ask
+### Ask
 
 ```ts
 const messages: Anthropic.MessageParam[] = []
@@ -100,5 +102,88 @@ const reply = await ask(messages, "Switch to the yearly plan and save")
 The model plans the whole task into one `ui_run_steps`, then answers in text.
 Keep `messages` to carry on the conversation.
 
-[Permissions](/agents/permissions) still apply: `allow` runs in the browser,
-where the user can answer it.
+[Permissions](/agents/run-steps#permissions) still apply: `allow` runs in the
+browser, where the user can answer it.
+
+## WebMCP
+
+Browsers are getting agents of their own.
+[WebMCP](https://webmachinelearning.github.io/webmcp/) lets a page register
+tools with `document.modelContext`, so that agent uses your components instead
+of clicking.
+
+The tools from `createTools` are WebMCP tools already. `registerTools` registers
+them for you:
+
+```ts
+import { registerTools } from "@zag-js/agent"
+
+const unregister = registerTools(agent, {
+  allow: (step) => !step.confirm || window.confirm(step.confirm),
+})
+```
+
+It does nothing in a browser without `document.modelContext`.
+
+### Decide each step
+
+You didn't write that agent, so `allow` is required. It's asked for every step,
+and for every tab or section a step opens, as `action: "open"`.
+
+Its second argument has a `signal`. When the browser cancels the call, the
+signal aborts, your prompt can close, and no later step runs.
+
+### What it gets
+
+The same four tools your own model gets: `ui_run_steps`, `ui_list_components`,
+`ui_find_components`, and `ui_get_user_changes`, so it catches up on what the
+user did since its last call.
+
+Errors come back as results, since the browser's agent can't read a thrown one.
+Calling `unregister` aborts the registration signal, which is how WebMCP removes
+a tool.
+
+### Annotations
+
+| Tool                                        | Annotation                                              |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `ui_list_components`, `ui_get_user_changes` | `readOnlyHint`                                          |
+| `ui_run_steps`                              | `consequentialHint`: the browser may confirm first      |
+| All                                         | `untrustedContentHint`: results hold text from the page |
+
+`ui_find_components` isn't read-only: `includeClosed` opens tabs and sections
+for a moment.
+
+```ts
+registerTools(agent, {
+  allow,
+  // For tests and dev tools: a user's own agent can skip them
+  debugging: true,
+  // Other secure origins that may call them, like a site embedding this page
+  exposedTo: ["https://example.com"],
+})
+```
+
+### Two agents on one page
+
+WebMCP keeps one tool per name. To register a second agent's tools, say for an
+embedded widget, give it a `prefix` in place of `ui_`:
+
+```ts
+registerTools(agent, { allow, prefix: "billing_" })
+// billing_run_steps, billing_list_components, …
+```
+
+### Try it in Chrome
+
+Start Chrome with `--enable-features=WebMCP`. Then call the tools the way the
+browser's agent does, no model needed:
+
+```ts
+const tools = await document.modelContext.getTools()
+const run = tools.find((tool) => tool.name === "ui_run_steps")
+
+await document.modelContext.executeTool(run, {
+  steps: [{ ref: "Plan", action: "setValue", value: "Pro" }],
+})
+```

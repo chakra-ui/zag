@@ -1,20 +1,20 @@
-import { createMachine } from "@zag-js/core"
-import type { Params } from "@zag-js/core"
+import { createMachine, type Params } from "@zag-js/core"
 import {
   addDomEvent,
   addGlobalEvent,
   AnimationFrame,
+  getEventKey,
+  getEventTarget,
+  isEditableElement,
+  isElementVisible,
+  isFocusOutside,
   Microtask,
   prefersReducedMotion,
-  raf,
   Timeout,
 } from "@zag-js/dom-query"
 import { trackDrag } from "@zag-js/dom-query/drag"
-import {
-  createSharedIntersectionObserver,
-  createSharedMutationObserver,
-  resizeObserverBorderBox,
-} from "@zag-js/dom-query/observe"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { createSharedIntersectionObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackScrollEnd } from "@zag-js/dom-query/scroll"
 import {
   findSnapPoint,
@@ -37,8 +37,7 @@ import {
 } from "./carousel.utils"
 import { Countdown } from "./utils/countdown"
 import { getClosestLoopPage, getLapOffset, getLoopTarget } from "./utils/loop"
-
-const slideListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
+import { observeSlides, slideListObserver } from "./utils/observe-slides"
 
 const DRIFT_THRESHOLD = 1
 
@@ -93,12 +92,19 @@ export const machine = createMachine<CarouselSchema>({
         // Variable widths start from the slide indices until measured
         defaultValue: prop("autoSize")
           ? Array.from({ length: prop("count") }, (_, i) => i)
-          : getPageSnapPoints(prop("count"), prop("slidesPerMove"), prop("slidesPerPage")),
+          : getPageSnapPoints({
+              count: prop("count"),
+              slidesPerMove: prop("slidesPerMove"),
+              slidesPerPage: prop("slidesPerPage"),
+            }),
       })),
       slidesInView: bindable<number[]>(() => ({
         defaultValue: [],
       })),
       mounted: bindable<boolean>(() => ({
+        defaultValue: false,
+      })),
+      hasTabbables: bindable<boolean>(() => ({
         defaultValue: false,
       })),
     }
@@ -174,7 +180,7 @@ export const machine = createMachine<CarouselSchema>({
     },
   },
 
-  effects: ["trackSlideMutation", "trackSlideIntersections", "trackSlideResize", "trackLoopJump"],
+  effects: ["trackFocusVisible", "trackSlideMutation", "trackSlideIntersections", "trackSlideResize", "trackLoopJump"],
 
   // Align before the first paint, so a loop doesn't show its copies first
   entry: ["measureSnapPoints", "setPage", "scrollToPageIfDrifted", "setMounted", "skipAutoplayForReducedMotion"],
@@ -428,13 +434,17 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     effects: {
-      trackSlideMutation({ scope, send }) {
+      trackFocusVisible({ scope }) {
+        return trackFocusVisible({ root: scope.getRootNode?.() })
+      },
+
+      trackSlideMutation({ scope, send, context }) {
         const el = dom.getViewportEl(scope)
         if (!el) return
 
         const sync = () => {
           dom.syncCloneTabIndex(scope)
-          dom.syncTabIndex(scope)
+          context.set("hasTabbables", dom.hasTabbables(scope))
         }
 
         // One measure for a burst of mutations, before the browser paints
@@ -456,18 +466,30 @@ export const machine = createMachine<CarouselSchema>({
 
         // The observer reports each slide on its own; measure once for all of them
         const microtask = Microtask.create()
-        const refresh = () => microtask.request(() => send({ type: "SNAP.REFRESH" }))
+        let visible = isElementVisible(el)
+
+        const refresh = () => {
+          microtask.request(() => {
+            const wasVisible = visible
+            visible = isElementVisible(el)
+
+            send({ type: "SNAP.REFRESH" })
+            // Hiding resets the scroll position, so go back to the page
+            if (visible && !wasVisible) send({ type: "PAGE.SCROLL", instant: true })
+          })
+        }
 
         // Measure after the first layout, then place the track on the page
-        const cancelInitialSync = raf(() => {
+        const frame = AnimationFrame.create()
+        frame.request(() => {
           send({ type: "SNAP.REFRESH" })
-          return raf(() => send({ type: "PAGE.SCROLL", instant: true }))
+          frame.request(() => send({ type: "PAGE.SCROLL", instant: true }))
         })
 
         return callAll(
           resizeObserverBorderBox.observe(el, refresh),
-          ...dom.getItemEls(scope).map((itemEl) => resizeObserverBorderBox.observe(itemEl, refresh)),
-          cancelInitialSync,
+          observeSlides(scope, (slide) => resizeObserverBorderBox.observe(slide, refresh)),
+          frame.cancel,
           microtask.cancel,
         )
       },
@@ -480,14 +502,12 @@ export const machine = createMachine<CarouselSchema>({
           const index = Number((entry.target as HTMLElement).dataset.index ?? "-1")
           if (Number.isNaN(index) || index === -1) return
 
-          const slidesInView = context.get("slidesInView")
-          const next = entry.isIntersecting
-            ? Array.from(new Set([...slidesInView, index]))
-            : slidesInView.filter((i) => i !== index)
-          context.set("slidesInView", next)
+          // A removed slide never reports leaving, so drop it here
+          const others = context.get("slidesInView").filter((i) => i !== index && i < prop("count"))
+          context.set("slidesInView", entry.isIntersecting ? [...others, index] : others)
         }
 
-        return callAll(...dom.getItemEls(scope).map((slide) => slideObserver.observe(slide, onChange)))
+        return observeSlides(scope, (slide) => slideObserver.observe(slide, onChange))
       },
 
       trackScrollEnd({ send, refs, scope }) {
@@ -522,11 +542,11 @@ export const machine = createMachine<CarouselSchema>({
             if (!length || start == null) return
 
             const horizontal = computed("isHorizontal")
-            const position = horizontal ? el.scrollLeft : el.scrollTop
-            const laps = getLapOffset(position, start, length)
+            const position = dom.getScrollPosition(el, horizontal)
+            const laps = getLapOffset({ position, start, length })
             if (!laps) return
 
-            el.scrollTo({ [horizontal ? "left" : "top"]: position - laps * length, behavior: "instant" })
+            dom.scrollToPosition(el, { horizontal, position: position - laps * length, behavior: "instant" })
           })
         })
       },
@@ -541,15 +561,19 @@ export const machine = createMachine<CarouselSchema>({
             send({ type: "DRAGGING.MOVE", left: -delta.x, top: -delta.y })
           },
           onEnd({ offset, velocity, cancelled }) {
-            const flick = cancelled ? 0 : getFlickVelocity(-velocity[axis()], -offset[axis()])
+            const flick = cancelled ? 0 : getFlickVelocity({ velocity: -velocity[axis()], distance: -offset[axis()] })
             send({ type: "DRAGGING.END", velocity: flick })
           },
         })
       },
 
-      trackKeyboardPaging({ scope, send, context }) {
+      trackKeyboardPaging({ scope, send, context, prop }) {
         const onKeyDown = (event: KeyboardEvent) => {
-          switch (event.key) {
+          // Leave the keys to the text fields inside a slide
+          if (isEditableElement(getEventTarget(event))) return
+
+          const key = getEventKey(event, { dir: prop("dir"), orientation: prop("orientation") })
+          switch (key) {
             case "ArrowRight":
               event.preventDefault()
               send({ type: "PAGE.NEXT", src: "keyboard" })
@@ -565,6 +589,7 @@ export const machine = createMachine<CarouselSchema>({
             case "End":
               event.preventDefault()
               send({ type: "PAGE.SET", index: context.get("pageSnapPoints").length - 1, src: "keyboard" })
+              break
           }
         }
 
@@ -583,7 +608,8 @@ export const machine = createMachine<CarouselSchema>({
     actions: {
       measureSnapPoints({ context, computed, scope, refs }) {
         const el = dom.getViewportEl(scope)
-        if (!el) return
+        // Every slide measures 0 while hidden
+        if (!el || !isElementVisible(el)) return
 
         const horizontal = computed("isHorizontal")
         const axis = horizontal ? "x" : "y"
@@ -598,7 +624,7 @@ export const machine = createMachine<CarouselSchema>({
         refs.set("loop", looping ? { length, snapPoints } : { length: 0, snapPoints: [] })
 
         const pageSnapPoints = looping
-          ? snapPoints.filter((point) => getLapOffset(point, start, length) === 0)
+          ? snapPoints.filter((point) => getLapOffset({ position: point, start, length }) === 0)
           : snapPoints
         context.set("pageSnapPoints", pageSnapPoints)
         if (!pageSnapPoints.length) return
@@ -609,7 +635,9 @@ export const machine = createMachine<CarouselSchema>({
         if (index !== page) context.set("page", index)
 
         // Copies just went in before the slides: shift by their width before the browser paints
-        if (copiesAdded) el.scrollTo({ [horizontal ? "left" : "top"]: pageSnapPoints[index], behavior: "instant" })
+        if (copiesAdded) {
+          dom.scrollToPosition(el, { horizontal, position: pageSnapPoints[index], behavior: "instant" })
+        }
       },
 
       setMounted({ context }) {
@@ -644,8 +672,11 @@ export const machine = createMachine<CarouselSchema>({
 
         let page = snapPoint == null ? -1 : pageSnapPoints.findIndex((point) => Math.abs(point - snapPoint) < 1)
         if (page === -1) {
-          const perMove = getSlidesPerMove(prop("slidesPerMove"), prop("slidesPerPage"))
-          page = getPageForIndex(event.index, perMove, pageSnapPoints.length) ?? -1
+          const perMove = getSlidesPerMove({
+            slidesPerMove: prop("slidesPerMove"),
+            slidesPerPage: prop("slidesPerPage"),
+          })
+          page = getPageForIndex({ index: event.index, perMove, pageCount: pageSnapPoints.length }) ?? -1
         }
         if (page === -1) return
 
@@ -655,15 +686,15 @@ export const machine = createMachine<CarouselSchema>({
 
       setClosestPage({ context, scope, computed, refs }) {
         const el = dom.getViewportEl(scope)
-        if (!el) return
+        if (!el || !isElementVisible(el)) return
 
         const snapPoints = context.get("pageSnapPoints")
         if (!snapPoints.length) return
 
-        const position = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
+        const position = dom.getScrollPosition(el, computed("isHorizontal"))
         const { length } = refs.get("loop")
         const page = length
-          ? getClosestLoopPage(snapPoints, position, length)
+          ? getClosestLoopPage({ pageSnapPoints: snapPoints, position, length })
           : getClosestSnapIndex(snapPoints, position)
 
         refs.set("pageDirection", 0)
@@ -676,42 +707,52 @@ export const machine = createMachine<CarouselSchema>({
 
         // `INDEX.SET` carries a slide index, not a page
         const index = clampValue(context.get("page"), 0, context.get("pageSnapPoints").length - 1)
-        const behavior = event.instant ? "instant" : "smooth"
+        const behavior = event.instant ? "instant" : dom.getScrollBehavior(scope)
         const horizontal = computed("isHorizontal")
-        const axis = horizontal ? "left" : "top"
 
         const direction = refs.get("pageDirection")
         refs.set("pageDirection", 0)
+
+        // A pending realign would cut this scroll short
+        refs.get("scrollFrame").cancel()
 
         flush(() => {
           const target = context.get("pageSnapPoints")[index]
           const { length, snapPoints } = refs.get("loop")
 
           if (!length || event.instant) {
-            el.scrollTo({ [axis]: target, behavior })
+            dom.scrollToPosition(el, { horizontal, position: target, behavior })
             return
           }
 
           // Looping, a move keeps its direction, so the last page moves on to the first
-          const position = horizontal ? el.scrollLeft : el.scrollTop
-          const loopTarget = getLoopTarget(target, position, length, snapPoints, direction)
-          if (loopTarget.jump) el.scrollTo({ [axis]: position + loopTarget.jump, behavior: "instant" })
-          el.scrollTo({ [axis]: loopTarget.target, behavior })
+          const position = dom.getScrollPosition(el, horizontal)
+          const loopTarget = getLoopTarget({ target, position, length, snapPoints, direction })
+          if (loopTarget.jump) {
+            dom.scrollToPosition(el, { horizontal, position: position + loopTarget.jump, behavior: "instant" })
+          }
+          dom.scrollToPosition(el, { horizontal, position: loopTarget.target, behavior })
         })
       },
 
-      scrollToPageIfDrifted({ context, scope, computed }) {
+      scrollToPageIfDrifted({ context, scope, computed, refs }) {
         const el = dom.getViewportEl(scope)
         if (!el) return
 
-        const snapPoint = context.get("pageSnapPoints")[context.get("page")]
-        if (snapPoint == null) return
+        const realign = () => {
+          const snapPoint = context.get("pageSnapPoints")[context.get("page")]
+          if (snapPoint == null) return
 
-        const horizontal = computed("isHorizontal")
-        const position = horizontal ? el.scrollLeft : el.scrollTop
-        if (Math.abs(position - snapPoint) <= DRIFT_THRESHOLD) return
+          const horizontal = computed("isHorizontal")
+          const position = dom.getScrollPosition(el, horizontal)
+          if (Math.abs(position - snapPoint) <= DRIFT_THRESHOLD) return
 
-        el.scrollTo({ [horizontal ? "left" : "top"]: snapPoint, behavior: "instant" })
+          dom.scrollToPosition(el, { horizontal, position: snapPoint, behavior: "instant" })
+        }
+
+        realign()
+        // Chrome adds the last step of an interrupted smooth scroll a frame later
+        refs.get("scrollFrame").request(realign)
       },
 
       scrollByDrag({ scope, event }) {
@@ -729,23 +770,32 @@ export const machine = createMachine<CarouselSchema>({
         if (!snapPoints.length) return
 
         const horizontal = computed("isHorizontal")
-        const position = horizontal ? el.scrollLeft : el.scrollTop
-        const target = snapPoints[getReleaseSnapIndex(snapPoints, position, event.velocity)]
+        const index = getReleaseSnapIndex(snapPoints, dom.getScrollPosition(el, horizontal), event.velocity)
 
         refs.get("scrollFrame").request(() => {
-          el.scrollTo({
-            left: horizontal ? target : el.scrollLeft,
-            top: horizontal ? el.scrollTop : target,
-            behavior: "smooth",
+          dom.scrollToPosition(el, {
+            horizontal,
+            position: snapPoints[index],
+            behavior: dom.getScrollBehavior(scope),
           })
         })
       },
 
       focusIndicator({ context, event, scope, refs }) {
         if (!event.focusIndicator) return
+
         const el = dom.getIndicatorEl(scope, context.get("page"))
         if (!el) return
-        refs.get("focusFrame").request(() => el.focus({ preventScroll: true }))
+
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
+
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          // Focus moved out of the carousel in the meantime
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          el.focus({ preventScroll: true })
+        })
       },
 
       resumeAutoplayCountdown({ refs, computed, send }) {

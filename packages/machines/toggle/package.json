@@ -1,6 +1,6 @@
 {
   "name": "@zag-js/toggle",
-  "version": "2.0.0-next.7",
+  "version": "2.0.0-next.9",
   "description": "Core logic for the toggle widget implemented as a state machine",
   "keywords": [
     "js",
@@ -24,6 +24,7 @@
   "scripts": {
     "build": "tsdown",
     "lint": "oxlint src",
+    "test": "vitest",
     "typecheck": "tsc --noEmit",
     "prepack": "clean-package",
     "postpack": "clean-package restore"
@@ -35,13 +36,13 @@
     "url": "https://github.com/chakra-ui/zag/issues"
   },
   "dependencies": {
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/core": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/types": "workspace:*"
   },
   "devDependencies": {
+    "@zag-js/testing": "workspace:*",
     "clean-package": "2.2.0"
   },
   "clean-package": "./clean-package.config.json"

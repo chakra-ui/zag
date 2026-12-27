@@ -1,0 +1,19 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const page = ref(1)
+
+  const service = useMachine(
+    pagination.machine,
+    computed(() => ({
+      count: 500,
+      pageSize: 20,
+      page: page.value,
+      onPageChange(details) {
+        page.value = details.page
+      },
+    })),
+  )
+</script>
+```

@@ -1,0 +1,12 @@
+```html {3-4}
+<script setup lang="ts">
+  const service = useMachine(checkbox.machine, {
+    name: "newsletter",
+    value: "subscribed",
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

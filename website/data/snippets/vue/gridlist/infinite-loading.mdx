@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  const collection = computed(() =>
+    gridlist.collection({ items: issues.slice(0, count.value) }),
+  )
+
+  function onScroll(event: Event) {
+    const el = event.currentTarget as HTMLElement
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) loadMore()
+  }
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()" @scroll="onScroll">...</div>
+</template>
+```

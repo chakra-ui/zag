@@ -25,7 +25,7 @@ export const getAccessibleDescription = (node: JsonNode, opts?: JsonNodePreviewO
   }
 
   if (isPrimitive(node)) {
-    if (key === "stack") {
+    if (key === "stack" && typeof node.value === "string") {
       return format(node.value.split("\n")[1]?.trim() || "trace")
     }
 

@@ -1,0 +1,11 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(field.machine, { id: useId(), required: true })
+</script>
+
+<template>
+  <label v-bind="api.getLabelProps()">
+    Email <span v-bind="api.getIndicatorProps({ type: 'required' })">*</span>
+  </label>
+</template>
+```

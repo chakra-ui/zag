@@ -1,5 +1,5 @@
 import { createMachine, type Scope } from "@zag-js/core"
-import { addGlobalEvent, AnimationFrame, getEventTarget } from "@zag-js/dom-query"
+import { addGlobalEvent, AnimationFrame, getEventTarget, isFocusOutside } from "@zag-js/dom-query"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import * as dom from "./editable.dom"
 import type { EditableSchema, EditReason } from "./editable.types"
@@ -214,7 +214,11 @@ export const machine = createMachine<EditableSchema>({
       },
       focusInput({ scope, refs, event }) {
         const typed = (event.text ?? event.previousEvent?.text) != null
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getInputEl(scope), dom.getPreviewEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const inputEl = dom.getInputEl(scope)
           if (!inputEl) return
           if (typed) {
@@ -241,7 +245,11 @@ export const machine = createMachine<EditableSchema>({
         refs.set("originEl", null)
         // with "manual", the preview isn't focusable
         const previewTakesFocus = prop("activationMode") !== "manual"
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getInputEl(scope), dom.getPreviewEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const finalEl =
             prop("finalFocusEl")?.() ??
             (isFocusTarget(originEl, scope) ? originEl : null) ??

@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import type { ToggleSchema } from "./toggle.types"
+import type { PressedState, ToggleSchema } from "./toggle.types"
 
 export const machine = createMachine<ToggleSchema>({
   props({ props }) {
@@ -11,11 +11,12 @@ export const machine = createMachine<ToggleSchema>({
 
   context({ prop, bindable }) {
     return {
-      pressed: bindable<boolean>(() => ({
+      pressed: bindable<PressedState>(() => ({
         value: prop("pressed"),
         defaultValue: prop("defaultPressed"),
         onChange(value) {
-          prop("onPressedChange")?.({ pressed: value })
+          // only a press or `setPressed` changes it, so it's never mixed here
+          prop("onPressedChange")?.({ pressed: value === true })
         },
       })),
     }
@@ -41,7 +42,8 @@ export const machine = createMachine<ToggleSchema>({
   implementations: {
     actions: {
       togglePressed({ context }) {
-        context.set("pressed", !context.get("pressed"))
+        // a mixed toggle becomes pressed
+        context.set("pressed", context.get("pressed") !== true)
       },
       setPressed({ context, event }) {
         context.set("pressed", event.value)

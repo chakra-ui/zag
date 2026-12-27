@@ -1,0 +1,22 @@
+```tsx
+const collection = autocomplete.collection({
+  items,
+  groupBy: (item) => item.type,
+})
+
+<div {...api.getListProps()}>
+  {collection.group().map(([type, items], index) => (
+    <Fragment key={type}>
+      {index > 0 && <hr {...api.getSeparatorProps()} />}
+      <div {...api.getItemGroupProps({ id: type })}>
+        <div {...api.getItemGroupLabelProps({ htmlFor: type })}>{type}</div>
+        {items.map((item) => (
+          <div key={item.value} {...api.getItemProps({ item })}>
+            <span {...api.getItemTextProps({ item })}>{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </Fragment>
+  ))}
+</div>
+```

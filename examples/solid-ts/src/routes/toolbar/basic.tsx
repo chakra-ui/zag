@@ -28,18 +28,23 @@ function AlignmentGroup(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
   const service = useMachine(toggleGroup.machine, () => ({
     id,
-    disabled: props.api().disabled,
-    orientation: props.api().orientation,
+    toolbar: props.api(),
     defaultValue: ["left"],
   }))
   const api = createMemo(() => toggleGroup.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>
-      <button {...api().getItemProps({ value: "left" })} aria-label="Align left">
+      <button
+        {...mergeProps(api().getItemProps({ value: "left" }), props.api().getItemProps({ value: "left" }))}
+        aria-label="Align left"
+      >
         <AlignLeftIcon />
       </button>
-      <button {...api().getItemProps({ value: "right" })} aria-label="Align right">
+      <button
+        {...mergeProps(api().getItemProps({ value: "right" }), props.api().getItemProps({ value: "right" }))}
+        aria-label="Align right"
+      >
         <AlignRightIcon />
       </button>
     </div>
@@ -58,11 +63,9 @@ function ClipboardGroup(props: { api: () => toolbar.Api }) {
 
 function FontPicker(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
-  const triggerId = createMemo(() => props.api().getItemId("font"))
 
   const service = useMachine(select.machine, () => ({
     id,
-    ids: { trigger: triggerId() },
     collection: select.collection({ items: fonts }),
     disabled: props.api().disabled,
     defaultValue: ["helvetica"],

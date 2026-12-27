@@ -1,0 +1,10 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal<string | null>("30d")
+
+const service = useMachine(segmentedControl.machine, () => ({
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+```

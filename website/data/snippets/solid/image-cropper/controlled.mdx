@@ -1,0 +1,16 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [zoom, setZoom] = createSignal(1)
+const [rotation, setRotation] = createSignal(0)
+const [flip, setFlip] = createSignal({ horizontal: false, vertical: false })
+
+const service = useMachine(imageCropper.machine, () => ({
+  zoom: zoom(),
+  rotation: rotation(),
+  flip: flip(),
+  onZoomChange: (details) => setZoom(details.zoom),
+  onRotationChange: (details) => setRotation(details.rotation),
+  onFlipChange: (details) => setFlip(details.flip),
+}))
+```

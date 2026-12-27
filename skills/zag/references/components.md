@@ -12,7 +12,6 @@ is `react`, `vue`, `svelte` or `solid`. Preact uses the React page.
 | Autocomplete      | `autocomplete`      | `@zag-js/autocomplete`    | An accessible autocomplete: a text input that suggests completions as you type, with keyboard navigation and inline completion.    |
 | Avatar            | `avatar`            | `@zag-js/avatar`          | An avatar that shows a user's image and falls back to initials or an icon while the image loads or when it fails.                  |
 | Carousel          | `carousel`          | `@zag-js/carousel`        | An accessible carousel built on CSS scroll snap, with slide indicators, autoplay, looping and multiple slides per view.            |
-| Cascade Select    | `cascade-select`    | `@zag-js/cascade-select`  | A select for hierarchical data, where users pick a value by drilling through nested levels of options with mouse or keyboard.      |
 | Checkbox          | `checkbox`          | `@zag-js/checkbox`        | An accessible checkbox with checked, unchecked and indeterminate states that works with native forms.                              |
 | Clipboard         | `clipboard`         | `@zag-js/clipboard`       | Copy text to the clipboard with a button, and show a copied status that resets after a timeout.                                    |
 | Collapsible       | `collapsible`       | `@zag-js/collapsible`     | A collapsible panel that expands and collapses its content, with animated height and an accessible trigger.                        |

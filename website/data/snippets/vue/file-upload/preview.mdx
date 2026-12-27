@@ -1,0 +1,21 @@
+```html
+<!-- Thumbnail.vue -->
+<script setup lang="ts">
+  import { ref, watch } from "vue"
+
+  const props = defineProps<{ api: fileUpload.Api; file: File }>()
+  const url = ref("")
+
+  watch(
+    () => props.file,
+    (file, _prev, onCleanup) => {
+      onCleanup(props.api.createFileUrl(file, (value) => (url.value = value)))
+    },
+    { immediate: true },
+  )
+</script>
+
+<template>
+  <img v-if="url" v-bind="api.getItemPreviewImageProps({ file, url })" />
+</template>
+```

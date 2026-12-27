@@ -4,6 +4,7 @@ description:
   Enter a number by typing, stepping with buttons or keys, or scrubbing with the
   pointer.
 package: "@zag-js/number-input"
+group: "Inputs"
 ---
 
 The number input provides controls for editing, incrementing or decrementing
@@ -284,14 +285,7 @@ the formatted text. The hidden input also lets the browser validate `min` and
 
 <Example>
 
-```tsx {2,6}
-const service = useMachine(numberInput.machine, {
-  name: "quantity",
-})
-
-// inside the root
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="number-input/form.mdx" />
 
 </Example>
 

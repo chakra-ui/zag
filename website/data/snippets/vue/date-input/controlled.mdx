@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref<dateInput.DateValue[]>([])
+
+  const service = useMachine(
+    dateInput.machine,
+    computed(() => ({
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

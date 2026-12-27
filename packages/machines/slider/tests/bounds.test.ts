@@ -21,4 +21,15 @@ describe("@zag-js/slider bounds", () => {
   test("keeps the gap between thumbs when it fits", () => {
     expect(getDefaultValue({ defaultValue: [70, 90], max: 40, minStepsBetweenThumbs: 5 })).toEqual([35, 40])
   })
+
+  test("moves only the later thumb when two are too close", () => {
+    expect(getDefaultValue({ defaultValue: [0, 2], minStepsBetweenThumbs: 5 })).toEqual([0, 5])
+    expect(getDefaultValue({ defaultValue: [50, 52], minStepsBetweenThumbs: 5 })).toEqual([50, 55])
+  })
+
+  test("throws when the thumbs can't fit", () => {
+    expect(() => getDefaultValue({ defaultValue: [0, 10], max: 10, minStepsBetweenThumbs: 11 })).toThrow(
+      "values are invalid",
+    )
+  })
 })

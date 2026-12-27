@@ -2,6 +2,7 @@ import { getOverviewDoc } from "lib/source"
 import { createPageMetadata } from "lib/seo"
 import type { Metadata } from "next"
 import { DocPage } from "components/docs/doc-page"
+import { ExamplesLink } from "components/docs/mdx/resource-link"
 
 const doc = getOverviewDoc("components")
 
@@ -15,5 +16,11 @@ export const metadata: Metadata = doc
   : {}
 
 export default function ComponentsPage() {
-  return <DocPage category="overview" doc={doc} />
+  return (
+    <DocPage
+      category="overview"
+      doc={doc}
+      actions={<ExamplesLink href="/examples" label="Browse examples" />}
+    />
+  )
 }

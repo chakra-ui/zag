@@ -22,7 +22,6 @@ import {
   getTodayDate,
   getUnitDuration,
   getWeekDays,
-  getWeekOfYear,
   getDefaultYearRange,
   getYearsRange,
   isDateOutsideRange,
@@ -60,6 +59,7 @@ import {
   defaultTranslations,
   getInputPlaceholder,
   getNextView,
+  getWeekNumber,
   getTimeZone,
   isDateWithinRange,
   isSelectionAvailable,
@@ -384,8 +384,7 @@ export function connect<T extends PropTypes>(
       return getDateRangePreset(preset, locale, timeZone, startOfWeek)
     },
     getWeekNumber(week: DateValue[]) {
-      const firstDay = week[0]
-      return firstDay ? getWeekOfYear(firstDay, locale) : 0
+      return getWeekNumber(week, locale)
     },
     getDaysInWeek(week, from = startValue) {
       return getDaysInWeek(week, from, locale, startOfWeek)
@@ -707,7 +706,7 @@ export function connect<T extends PropTypes>(
 
     getWeekNumberCellProps(props: WeekNumberCellProps) {
       const { weekIndex, week } = props
-      const weekNumber = week[0] ? getWeekOfYear(week[0], locale) : 0
+      const weekNumber = getWeekNumber(week, locale)
       return normalize.element({
         ...parts.tableCell.attrs(scope.id),
         role: "rowheader",
@@ -957,6 +956,7 @@ export function connect<T extends PropTypes>(
         "aria-expanded": triggerState.open,
         "data-state": triggerState.open ? "open" : "closed",
         "data-placeholder-shown": dataAttr(triggerState.empty),
+        "data-invalid": dataAttr(triggerState.invalid),
         "aria-haspopup": "grid",
         disabled: triggerState.disabled,
         onClick(event) {

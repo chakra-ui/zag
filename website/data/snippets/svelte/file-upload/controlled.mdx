@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let acceptedFiles = $state<File[]>([])
+
+  const service = useMachine(fileUpload.machine, () => ({
+    acceptedFiles,
+    onFileChange(details) {
+      acceptedFiles = details.acceptedFiles
+    },
+  }))
+</script>
+```

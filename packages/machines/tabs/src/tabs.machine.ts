@@ -1,5 +1,5 @@
 import { setup } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, isAnchorElement, whenNode } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isAnchorElement, isFocusOutside, whenNode } from "@zag-js/dom-query"
 import { getFocusables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { isScrollable, scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -389,10 +389,14 @@ export const machine = createMachine({
 })
 
 function focusTrigger(params: Params<TabsSchema>, getTriggerEl: () => HTMLElement | null | undefined) {
-  const { context, prop, refs } = params
+  const { context, prop, refs, scope } = params
+  const focusedEl = scope.getActiveElement()
+  const listEl = dom.getListEl(scope)
   refs.get("focusFrame").request(() => {
     const triggerEl = getTriggerEl()
     if (!prop("virtualFocus")) {
+      const activeEl = scope.getActiveElement()
+      if (activeEl !== focusedEl && isFocusOutside(activeEl, [listEl])) return
       triggerEl?.focus()
       return
     }

@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import * as menu from "@zag-js/menu"
-import { menuData } from "@zag-js/shared"
+import { menuControls, menuData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/menu.css"
 
-const service = useMachine(menu.machine, { id: useId() })
+const controls = useControls(menuControls)
+
+const service = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id: useId() }))
 const root = computed(() => menu.connect(service, normalizeProps))
 
-const subService = useMachine(menu.machine, { id: useId() })
+const subService = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id: useId() }))
 const sub = computed(() => menu.connect(subService, normalizeProps))
 
-const sub2Service = useMachine(menu.machine, { id: useId() })
+const sub2Service = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id: useId() }))
 const sub2 = computed(() => menu.connect(sub2Service, normalizeProps))
 
 onMounted(() => {
@@ -85,6 +87,9 @@ const [level1, level2, level3] = menuData
   </main>
 
   <Toolbar>
+    <template #controls>
+      <Controls :control="controls" />
+    </template>
     <StateVisualizer :state="service" label="Root Machine" />
     <StateVisualizer :state="subService" label="Sub Machine" />
     <StateVisualizer :state="sub2Service" label="Sub2 Machine" />

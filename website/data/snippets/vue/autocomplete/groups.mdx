@@ -1,0 +1,28 @@
+```html
+<script setup lang="ts">
+  const collection = autocomplete.collection({
+    items,
+    groupBy: (item) => item.type,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <template v-for="([type, items], index) in collection.group()" :key="type">
+      <hr v-if="index > 0" v-bind="api.getSeparatorProps()" />
+      <div v-bind="api.getItemGroupProps({ id: type })">
+        <div v-bind="api.getItemGroupLabelProps({ htmlFor: type })">
+          {{ type }}
+        </div>
+        <div
+          v-for="item in items"
+          :key="item.value"
+          v-bind="api.getItemProps({ item })"
+        >
+          <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+```

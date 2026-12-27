@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(dateInput.machine, {
+    selectionMode: "range",
+  })
+</script>
+
+<div {...api.getControlProps()}>
+  <div {...api.getSegmentGroupProps({ index: 0 })}>
+    {#each api.getSegments({ index: 0 }) as segment, i (i)}
+      <span {...api.getSegmentProps({ segment, index: 0 })}>{segment.text}</span>
+    {/each}
+  </div>
+  –
+  <div {...api.getSegmentGroupProps({ index: 1 })}><!-- ... --></div>
+</div>
+```

@@ -174,6 +174,17 @@ export class ListboxModel extends Model {
     })
   }
 
+  seeItemIsFocused(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.item(label, options))
+        return { pass: !!el?.focused, actual: el ? "item is not focused" : "item not found" }
+      },
+    })
+  }
+
   dontSeeHighlightedItem() {
     return this.see({
       name: "dontSeeHighlightedItem",
@@ -208,6 +219,17 @@ export class ListboxModel extends Model {
           pass: !!el && el.attrs["aria-selected"] !== "true",
           actual: el ? "item is selected" : "item is not rendered",
         }
+      },
+    })
+  }
+
+  seeItemIsDisabled(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsDisabled",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.item(label, options))
+        return { pass: el?.attrs["aria-disabled"] === "true", actual: el ? "item is enabled" : "item is not rendered" }
       },
     })
   }

@@ -1,0 +1,13 @@
+```svelte {6-9}
+<script lang="ts">
+  let value = $state<string[]>([])
+
+  const service = useMachine(select.machine, () => ({
+    collection,
+    value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

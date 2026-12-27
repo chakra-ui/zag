@@ -7,6 +7,7 @@
 
   const id = $props.id()
   let open = $state(false)
+  let keepOpen = $state(false)
   let size = $state({ width: 360, height: 260 })
   let position = $state({ x: 120, y: 240 })
   let observedSize = $state({ width: 0, height: 0 })
@@ -34,6 +35,7 @@
     size,
     position,
     onOpenChange(details) {
+      if (!details.open && keepOpen) return
       open = details.open
     },
     onSizeChange(details) {
@@ -62,6 +64,10 @@
     >
       Reset rect
     </button>
+    <label>
+      <input type="checkbox" bind:checked={keepOpen} />
+      Keep open
+    </label>
   </div>
 
   <div style="margin-bottom: 1rem;">

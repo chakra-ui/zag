@@ -25,9 +25,9 @@ const columns: FooterColumn[] = [
     title: "Learn",
     links: [
       { title: "Styling", href: "/guides/styling" },
-      { title: "Custom machines", href: "/overview/custom-machine" },
+      { title: "Custom machines", href: "/blog/build-a-custom-machine" },
       { title: "Migration guide", href: "/overview/migration" },
-      { title: "LLMs.txt", href: "/agents/llms-txt" },
+      { title: "LLMs.txt", href: "/agents/overview#llmstxt-and-markdown" },
     ],
   },
   {

@@ -2,7 +2,7 @@
 
 ## Adding a New Component
 
-1. Use `pnpm generate-machine` to scaffold the package structure
+1. Copy a small machine package, like `packages/machines/toggle`, and rename it
 2. Implement the state machine in `{component}.machine.ts`
 3. Add framework connections in `{component}.connect.ts`
 4. Create E2E tests in `e2e/src/{component}.e2e.ts` (or `e2e/src/{component}/{case}.e2e.ts` when it has several)
@@ -26,8 +26,7 @@
 
 ## Adding Utilities
 
-1. Use `pnpm generate-util` for scaffolding
-2. Place in appropriate category under `packages/utilities/`
-3. Ensure TypeScript types are exported
-4. Add unit tests
-5. Update documentation
+1. Add pure helpers as an entrypoint of `@zag-js/utils`, and DOM helpers as one of `@zag-js/dom-query`
+2. Export the entrypoint in the package's `package.json` and `clean-package.config.json`
+3. Add unit tests
+4. Update documentation

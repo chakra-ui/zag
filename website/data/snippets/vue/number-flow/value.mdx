@@ -1,0 +1,14 @@
+```html {9}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const priceRef = ref(12)
+
+  const service = useMachine(
+    numberFlow.machine,
+    computed(() => ({
+      value: priceRef.value,
+    })),
+  )
+</script>
+```

@@ -1,0 +1,17 @@
+```html {6-14}
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref("https://zagjs.com")
+
+  const service = useMachine(
+    qrCode.machine,
+    computed(() => ({
+      value: value.value,
+      onValueChange: (details) => {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

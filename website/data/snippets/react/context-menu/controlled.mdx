@@ -1,0 +1,12 @@
+```tsx
+import { useState } from "react"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(menu.machine, {
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

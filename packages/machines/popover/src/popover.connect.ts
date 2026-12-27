@@ -1,5 +1,5 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { ariaAttr, dataAttr, isLeftClick, isSafari } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, isElementDisabled, isLeftClick, isSafari } from "@zag-js/dom-query"
 import { getPlacementDetails, getPlacementStyles, type PlacementSide } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -49,7 +49,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
   function getTriggerState(props: TriggerProps = {}): TriggerState {
     const { value } = props
     const current = value == null ? false : triggerValue === value
-    return { value, current, open: value == null ? open : open && current }
+    return { value, current, open: value == null ? open : open && current, disabled: !!props.disabled }
   }
 
   function getPositionerState(): PositionerState {
@@ -147,18 +147,22 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
         "data-align": currentPlacementAlign,
         "data-value": value,
         "data-current": dataAttr(current),
+        disabled: triggerState.disabled || undefined,
+        "data-disabled": dataAttr(triggerState.disabled),
         "aria-haspopup": "dialog",
         "aria-expanded": triggerState.open,
         "data-state": open ? "open" : "closed",
         "aria-controls": dom.getContentId(scope, viewportRendered ? value : null),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
+          if (isElementDisabled(event.currentTarget)) return
           if (isSafari()) {
             event.currentTarget.focus()
           }
         },
         onClick(event) {
           if (event.defaultPrevented) return
+          if (isElementDisabled(event.currentTarget)) return
           const shouldSwitch = open && value != null && !current
           const instant = event.detail === 0 ? "click" : null
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : "TOGGLE", value, instant, src: "trigger-click" })

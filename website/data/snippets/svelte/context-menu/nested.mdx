@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  import { onMount } from "svelte"
+
+  onMount(() => {
+    api.setChild(shareService)
+    share.setParent(service)
+  })
+</script>
+
+<div {...api.getTriggerItemProps(share)}>Share</div>
+```

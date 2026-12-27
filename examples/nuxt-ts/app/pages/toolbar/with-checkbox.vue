@@ -13,7 +13,6 @@ const checkboxService = useMachine(
   checkbox.machine,
   computed(() => ({
     id: checkboxId,
-    ids: { hiddenInput: api.value.getItemId("track-changes") },
     disabled: api.value.disabled,
   })),
 )
@@ -28,10 +27,7 @@ const checkboxApi = computed(() => checkbox.connect(checkboxService, normalizePr
       <div v-bind="api.getSeparatorProps()" />
       <label v-bind="checkboxApi.getRootProps()" class="toolbar-checkbox">
         <div v-bind="checkboxApi.getControlProps()" />
-        <input
-          v-bind="mergeProps(checkboxApi.getHiddenInputProps(), api.getItemProps({ value: 'track-changes' }))"
-          type="checkbox"
-        />
+        <input v-bind="mergeProps(checkboxApi.getHiddenInputProps(), api.getInputProps({ value: 'track-changes' }))" />
         <span v-bind="checkboxApi.getLabelProps()">Track changes</span>
       </label>
     </div>

@@ -1,0 +1,10 @@
+```tsx {2,7}
+const service = useMachine(segmentedControl.machine, {
+  name: "digest",
+})
+
+<div {...api().getRootProps()}>
+  {/* items */}
+  <input {...api().getHiddenInputProps()} />
+</div>
+```

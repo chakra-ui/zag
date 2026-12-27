@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  let paths = $state<string[]>([])
+
+  const service = useMachine(signaturePad.machine, () => ({
+    paths,
+    onDraw(details) {
+      paths = details.paths
+    },
+  }))
+
+  const undo = () => {
+    paths = paths.slice(0, -1)
+  }
+</script>
+```

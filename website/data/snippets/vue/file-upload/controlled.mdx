@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const acceptedFiles = ref<File[]>([])
+
+  const service = useMachine(
+    fileUpload.machine,
+    computed(() => ({
+      acceptedFiles: acceptedFiles.value,
+      onFileChange(details) {
+        acceptedFiles.value = details.acceptedFiles
+      },
+    })),
+  )
+</script>
+```

@@ -398,7 +398,7 @@ export function connect<T extends PropTypes>(
           })
         },
         style: {
-          cursor: disabled ? undefined : direction === "vertical" ? "ns-resize" : "ew-resize",
+          cursor: disabled || readOnly ? undefined : direction === "vertical" ? "ns-resize" : "ew-resize",
           "--scrubber-x": point ? toPx(point.x) : undefined,
           "--scrubber-y": point ? toPx(point.y) : undefined,
           "--scrubber-scale": `${1 / context.get("visualScale")}`,

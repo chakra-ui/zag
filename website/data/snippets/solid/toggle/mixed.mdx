@@ -1,0 +1,20 @@
+```tsx {1-6,10-13}
+// `selection` is the words the cursor covers
+const pressed = () => {
+  const bold = selection().filter((word) => word.bold)
+  return bold.length === selection().length
+    ? true
+    : bold.length
+      ? "mixed"
+      : false
+}
+
+const id = createUniqueId()
+const service = useMachine(toggle.machine, () => ({
+  id,
+  pressed: pressed(),
+  onPressedChange(details) {
+    setBold(selection(), details.pressed)
+  },
+}))
+```

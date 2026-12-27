@@ -4,7 +4,6 @@ function FontSize(props: { toolbarApi: toolbar.Api }) {
 
   const service = useMachine(numberInput.machine, {
     id: useId(),
-    ids: { input: toolbarApi.getItemId("font-size") },
     defaultValue: 14,
     min: 8,
     max: 72,

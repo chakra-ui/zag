@@ -1,0 +1,19 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const openRef = ref(false)
+
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      collection,
+      open: openRef.value,
+      onOpenChange(details) {
+        // details => { open: boolean; reason?: OpenChangeReason; value: string[] }
+        openRef.value = details.open
+      },
+    })),
+  )
+</script>
+```

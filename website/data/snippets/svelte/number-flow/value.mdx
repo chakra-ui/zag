@@ -1,0 +1,9 @@
+```svelte {5}
+<script lang="ts">
+  let price = $state(12)
+
+  const service = useMachine(numberFlow.machine, () => ({
+    value: price,
+  }))
+</script>
+```

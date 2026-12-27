@@ -32,6 +32,12 @@
       color: var(--demo-fg);
     }
 
+    &[data-mixed] {
+      border-style: dashed;
+      border-color: var(--demo-border-strong);
+      color: var(--demo-fg);
+    }
+
     &[data-disabled] {
       opacity: 0.45;
       cursor: not-allowed;
@@ -51,6 +57,19 @@
   .IconOnly {
     width: var(--demo-size-control);
     padding-inline: 0;
+  }
+
+  /* Text whose selected words are highlighted, for the mixed demo */
+  .Text {
+    display: flex;
+    gap: 0.25em;
+    margin: 0;
+    color: var(--demo-fg);
+
+    & [data-selected] {
+      border-radius: var(--demo-radius-control);
+      background: var(--demo-bg-selected);
+    }
   }
 
   .Indicator {

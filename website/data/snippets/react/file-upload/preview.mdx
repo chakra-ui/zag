@@ -1,0 +1,9 @@
+```tsx
+import { useEffect, useState } from "react"
+
+function Thumbnail({ api, file }) {
+  const [url, setUrl] = useState("")
+  useEffect(() => api.createFileUrl(file, setUrl), [file])
+  return url ? <img {...api.getItemPreviewImageProps({ file, url })} /> : null
+}
+```

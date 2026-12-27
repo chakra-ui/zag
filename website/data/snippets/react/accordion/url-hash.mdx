@@ -1,0 +1,20 @@
+```tsx
+import { useEffect, useState } from "react"
+
+const [value, setValue] = useState<string[]>([])
+
+useEffect(() => {
+  const open = () => setValue([location.hash.slice(1)])
+  open()
+  window.addEventListener("hashchange", open)
+  return () => window.removeEventListener("hashchange", open)
+}, [])
+
+const service = useMachine(accordion.machine, {
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+    history.replaceState(null, "", `#${details.value[0] ?? ""}`)
+  },
+})
+```

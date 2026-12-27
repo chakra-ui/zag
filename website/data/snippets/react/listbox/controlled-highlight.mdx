@@ -1,0 +1,23 @@
+```tsx
+import { useState } from "react"
+
+const [highlightedValue, setHighlightedValue] = useState<string | null>(null)
+
+const service = useMachine(listbox.machine, {
+  collection,
+  highlightedValue,
+  onHighlightChange(details) {
+    // { highlightedValue, highlightedItem, highlightedIndex, reason }
+    setHighlightedValue(details.highlightedValue)
+  },
+})
+
+<button
+  onClick={() => {
+    setHighlightedValue("svelte")
+    api.focus()
+  }}
+>
+  Highlight Svelte
+</button>
+```

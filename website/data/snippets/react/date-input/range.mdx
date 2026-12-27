@@ -1,0 +1,17 @@
+```tsx
+const service = useMachine(dateInput.machine, {
+  selectionMode: "range",
+})
+
+<div {...api.getControlProps()}>
+  <div {...api.getSegmentGroupProps({ index: 0 })}>
+    {api.getSegments({ index: 0 }).map((segment, i) => (
+      <span key={i} {...api.getSegmentProps({ segment, index: 0 })}>
+        {segment.text}
+      </span>
+    ))}
+  </div>
+  –
+  <div {...api.getSegmentGroupProps({ index: 1 })}>{/* ... */}</div>
+</div>
+```

@@ -79,6 +79,23 @@ export class Ui {
     return this.step(title("resizeWindow", size), async () => this.page.setViewportSize(size))
   }
 
+  watchScroll() {
+    return this.step(title("watchScroll"), async () =>
+      this.page.evaluate(() => {
+        ;(window as any).__scrolled = false
+        document.addEventListener("scroll", () => ((window as any).__scrolled = true), { capture: true, once: true })
+      }),
+    )
+  }
+
+  /** Nothing on the page scrolled since `watchScroll` */
+  dontSeeScroll() {
+    return this.step(title("dontSeeScroll"), async () => {
+      await this.page.waitForTimeout(200)
+      expect(await this.page.evaluate(() => (window as any).__scrolled)).toBe(false)
+    })
+  }
+
   wait(ms: number) {
     return this.step(title("wait", ms), async () => this.page.waitForTimeout(ms))
   }

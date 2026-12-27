@@ -1,0 +1,31 @@
+```svelte
+<script lang="ts">
+  import { trackStickToBottom, type StickToBottom } from "@zag-js/dom-query/scroll"
+
+  let viewportEl: HTMLElement
+  let contentEl: HTMLElement
+  let tracker: StickToBottom | undefined
+  let sticky = $state({ following: true, atBottom: true, unseen: false })
+
+  $effect(() => {
+    tracker = trackStickToBottom(viewportEl, {
+      content: contentEl,
+      onChange: (details) => (sticky = details),
+    })
+    return tracker.cleanup
+  })
+</script>
+
+<div {...api.getRootProps()}>
+  <div {...api.getViewportProps()} bind:this={viewportEl}>
+    <div {...api.getContentProps()} bind:this={contentEl}>
+      {#each messages as message (message.id)}
+        <p>{message.text}</p>
+      {/each}
+    </div>
+  </div>
+  {#if sticky.unseen}
+    <button onclick={() => tracker?.scrollToBottom({ behavior: "smooth" })}>Jump to latest</button>
+  {/if}
+</div>
+```

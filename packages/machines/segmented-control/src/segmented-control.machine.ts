@@ -20,10 +20,10 @@ const itemsObserver = /* @__PURE__ */ createSharedMutationObserver({
 export const machine = createMachine<SegmentedControlSchema>({
   props({ props }) {
     return {
-      orientation: "horizontal",
       loopFocus: true,
       ...props,
-      disabled: props.disabled || props.field?.disabled,
+      orientation: props.orientation ?? props.toolbar?.orientation ?? "horizontal",
+      disabled: props.disabled || props.field?.disabled || props.toolbar?.disabled,
       invalid: props.invalid || props.field?.invalid,
       required: props.required || props.field?.required,
       readOnly: props.readOnly || props.field?.readOnly,
@@ -146,7 +146,7 @@ export const machine = createMachine<SegmentedControlSchema>({
     "ITEM.BLUR": {
       actions: ["clearFocusedValue"],
     },
-    "ITEMS.CHANGE": {
+    "ITEMS.MUTATE": {
       actions: ["snapIndicator", "syncIndicatorRect", "syncTabStopValue"],
     },
     "INDICATOR.RESIZE": [
@@ -179,7 +179,7 @@ export const machine = createMachine<SegmentedControlSchema>({
       trackItems({ scope, send }) {
         return whenNode(
           () => dom.getRootEl(scope),
-          (el) => itemsObserver.observe(el, () => send({ type: "ITEMS.CHANGE" })),
+          (el) => itemsObserver.observe(el, () => send({ type: "ITEMS.MUTATE" })),
         )
       },
 

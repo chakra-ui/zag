@@ -1,0 +1,28 @@
+```tsx
+const collection = autocomplete.collection({
+  items,
+  groupBy: (item) => item.type,
+})
+
+<div {...api().getListProps()}>
+  <For each={collection.group()}>
+    {([type, items], index) => (
+      <>
+        <Show when={index() > 0}>
+          <hr {...api().getSeparatorProps()} />
+        </Show>
+        <div {...api().getItemGroupProps({ id: type })}>
+          <div {...api().getItemGroupLabelProps({ htmlFor: type })}>{type}</div>
+          <For each={items}>
+            {(item) => (
+              <div {...api().getItemProps({ item })}>
+                <span {...api().getItemTextProps({ item })}>{item.label}</span>
+              </div>
+            )}
+          </For>
+        </div>
+      </>
+    )}
+  </For>
+</div>
+```

@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  let value = $state("")
+
+  const showRecent = $derived(value.trim() === "")
+  const items = $derived(
+    showRecent ? recent : topics.filter((t) => contains(t, value)),
+  )
+
+  const service = useMachine(autocomplete.machine, () => ({
+    id,
+    collection: autocomplete.collection({ items }),
+    openOnClick: true,
+    value,
+    onValueChange: (details) => (value = details.value),
+  }))
+</script>
+```

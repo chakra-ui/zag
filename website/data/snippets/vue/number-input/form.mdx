@@ -1,0 +1,12 @@
+```html {3,9}
+<script setup lang="ts">
+  const service = useMachine(numberInput.machine, {
+    name: "quantity",
+  })
+</script>
+
+<template>
+  <!-- inside the root -->
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

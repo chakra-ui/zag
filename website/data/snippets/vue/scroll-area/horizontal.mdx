@@ -1,0 +1,13 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(scrollArea.machine, {
+    orientation: "horizontal",
+  })
+</script>
+
+<template>
+  <div v-bind="api.getScrollbarProps({ orientation: 'horizontal' })">
+    <div v-bind="api.getThumbProps({ orientation: 'horizontal' })" />
+  </div>
+</template>
+```

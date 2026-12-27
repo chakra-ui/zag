@@ -1,0 +1,39 @@
+```tsx {8-11,29}
+import * as select from "@zag-js/select"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createSignal, createUniqueId } from "solid-js"
+
+const [country, setCountry] = createSignal<string | null>(null)
+const [city, setCity] = createSignal<string | null>(null)
+
+const changeCountry = (value: string | null) => {
+  setCountry(value)
+  setCity(null)
+}
+
+const countryId = createUniqueId()
+const countryService = useMachine(select.machine, () => ({
+  id: countryId,
+  collection: select.collection({ items: countries }),
+  value: country() ? [country()!] : [],
+  onValueChange: (details) => changeCountry(details.value[0] ?? null),
+}))
+
+const cities = createMemo(
+  () => countries.find((item) => item.value === country())?.cities ?? [],
+)
+
+const cityId = createUniqueId()
+const cityService = useMachine(select.machine, () => ({
+  id: cityId,
+  collection: select.collection({ items: cities() }),
+  disabled: cities().length === 0,
+  value: city() ? [city()!] : [],
+  onValueChange: (details) => setCity(details.value[0] ?? null),
+}))
+
+const countryApi = createMemo(() =>
+  select.connect(countryService, normalizeProps),
+)
+const cityApi = createMemo(() => select.connect(cityService, normalizeProps))
+```

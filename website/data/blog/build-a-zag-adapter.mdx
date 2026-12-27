@@ -24,7 +24,8 @@ TypeScript. The only framework-specific code is the adapter, and it's smaller
 than you'd think.
 
 This post walks through what an adapter does, using code from the official
-adapters, so you can build one for the framework you use.
+adapters, so you can build one for the framework you use. For a complete adapter
+in one place, see [Build a Lit adapter](/blog/build-a-lit-adapter).
 
 ## What an adapter does
 
@@ -38,15 +39,27 @@ machine + user props
   -> element props
 ```
 
-The adapter owns three steps of it:
+The adapter owns four steps of it:
 
 1. **Run the machine** with your framework's reactivity, and return a service.
 2. **Normalize props** so the props `connect` returns match what your framework
    expects.
-3. **Apply props** to elements, if your framework can't spread an object onto an
+3. **Merge props** so users can add their own handlers and classes.
+4. **Apply props** to elements, if your framework can't spread an object onto an
    element.
 
-Everything else, like the machine definitions and `connect`, is shared.
+Everything else, like the machine definitions and `connect`, is shared. Every
+official adapter has the same files:
+
+```text
+src/
+  bindable.ts        # reactive values the machine reads and writes
+  refs.ts            # mutable values that never re-render
+  track.ts           # maps `track` to the framework's effect primitive
+  machine.ts         # useMachine: the runtime and lifecycle
+  normalize-props.ts # converts prop names to the framework's format
+  index.ts           # exports useMachine, normalizeProps, mergeProps
+```
 
 ## Start from the closest adapter
 
@@ -69,8 +82,67 @@ of this post points at it.
 
 ## Step 1: run the machine
 
-The runtime in each adapter is built from a few small contracts. Each one maps a
-machine concept to a framework primitive.
+`useMachine(machine, props)` returns a `Service`. Every `connect` function reads
+from it.
+
+| Member        | What it does                                                           |
+| ------------- | ---------------------------------------------------------------------- |
+| `state`       | The current state. Has `get()`, `matches(...states)` and `hasTag(tag)` |
+| `context`     | Reactive machine values: `get`, `set`, `initial`, `hash`               |
+| `prop(key)`   | Reads a user prop after the machine's defaults are applied             |
+| `refs`        | Non-reactive values: `get`, `set`                                      |
+| `computed`    | Derived values, computed on read                                       |
+| `scope`       | DOM lookups bound to the machine id and root node                      |
+| `send(event)` | Dispatches an event                                                    |
+| `event`       | The last event, plus `current()` and `previous()`                      |
+| `getStatus()` | `MachineStatus.NotStarted`, `Started` or `Stopped`                     |
+
+Most of the runtime is framework-free and comes from `@zag-js/core`. Import
+these helpers instead of rewriting them:
+
+```ts
+import {
+  createScope,
+  createReplaceTracker,
+  findTransition,
+  getExitEnterStates,
+  resolveStateValue,
+  matchesState,
+  hasTag,
+  isWatchEffect,
+  watchEffect,
+  INIT_STATE,
+  MachineStatus,
+} from "@zag-js/core"
+```
+
+What's left is a few small contracts. Each one maps a machine concept to a
+framework primitive.
+
+### Props and scope
+
+Read user props through a function, so the machine always sees current values.
+Apply the machine's defaults on every read:
+
+```ts
+import { compact } from "@zag-js/utils"
+
+const prop = (key) => {
+  const props =
+    machine.props?.({ props: compact(userProps), scope }) ?? userProps
+  return props[key]
+}
+```
+
+Create the scope from `id`, `ids` and `getRootNode`. Machines use it to find
+their elements:
+
+```ts
+const scope = createScope({ id, ids, getRootNode })
+```
+
+If your framework renders into shadow DOM, default `getRootNode` to the shadow
+root. Machines then find their elements inside it instead of the document.
 
 ### Bindable: controlled and uncontrolled values
 
@@ -116,6 +188,15 @@ Two details matter:
 - **Only call `onChange` when the value changes.** Otherwise a controlled
   component loops.
 
+The elided part is two more methods: `invoke(next, prev)` calls `onChange`
+directly, and `hash(value)` returns `props().hash?.(value) ?? String(value)`.
+The function also carries two helpers. Map `bindable.cleanup(fn)` to your
+unmount hook. `bindable.ref(defaultValue)` returns a plain `{ get, set }` box.
+
+The machine's current state is a bindable too. Its `onChange` runs the
+transition: exit effects, exit actions, transition actions, enter effects, then
+entry actions. Copy that function as it is.
+
 ### Refs: values that don't render
 
 Some machine data, like timers or the last pointer position, changes often and
@@ -133,6 +214,13 @@ export function createRefs<T>(refs: T) {
 }
 ```
 
+### Computed
+
+`computed(key)` calls `machine.computed[key]` with `context`, `event`, `prop`,
+`refs`, `scope` and `computed`. React and the vanilla adapter compute on every
+read. You can memoize with your framework's computed primitive, but reading
+fresh is always correct.
+
 ### Track: reacting to prop changes
 
 Machines watch values and run actions when they change:
@@ -145,16 +233,62 @@ watch({ track, prop, action }) {
 }
 ```
 
-Map `track` to your framework's effect primitive: `useEffect` in React, `watch`
-in Vue, `createEffect` in Solid. The dependencies always return primitives, so a
-shallow comparison is enough.
+The dependencies always return primitives, so a shallow comparison is enough.
+Here's how each official adapter maps bindable storage, `track` and re-renders:
+
+| Adapter | Bindable storage      | `track`                   | Re-render trigger               |
+| ------- | --------------------- | ------------------------- | ------------------------------- |
+| React   | `useState` + `useRef` | `useEffect` with deps     | state setter                    |
+| Preact  | `useState` + `useRef` | `useEffect` with deps     | state setter                    |
+| Solid   | `createSignal`        | `createEffect`            | signal reads                    |
+| Vue     | `shallowRef`          | `watch`                   | ref reads                       |
+| Svelte  | `$state`              | `$effect`                 | rune reads                      |
+| Vanilla | plain value cells     | dep check on each publish | `subscribe` callbacks, per tick |
+
+`flush(fn)` lets a machine apply an update synchronously. React and Svelte wrap
+it in `flushSync`, and Vue waits for `nextTick`. If your framework has no sync
+flush, run `fn` in a microtask.
+
+### Events and effects
+
+`send` queues the event in a microtask, then finds and runs the transition:
+
+```ts
+const send = (event) => {
+  if (status !== MachineStatus.Started) return
+  queueMicrotask(() => {
+    const current = state.get()
+    const { transitions, source } = findTransition(machine, current, event.type)
+    const transition = choose(transitions)
+    if (!transition) return
+    transitionRef = transition
+    const target = resolveStateValue(
+      machine,
+      transition.target ?? current,
+      source,
+    )
+    if (target !== current) state.set(target)
+    else if (transition.reenter) state.invoke(current, current)
+    else action(transition.actions)
+  })
+}
+```
+
+Events may set `replaces`. A later event with the same key drops an earlier one
+that hasn't run yet. `createReplaceTracker()` handles this.
+
+Effects run while a state is active and clean up when it exits. Keep one record
+per effect invocation, keyed by an id, not by state path. An effect can return a
+cleanup function or a `watchEffect(deps, setup)`. A watch effect re-runs `setup`
+when its deps change, without leaving the state. After each update, compare the
+deps and restart the ones that changed. The `reconcileEffects` function in each
+adapter does this.
 
 ### useMachine: the lifecycle
 
 `useMachine` ties it together. It creates the bindables and refs, starts the
 machine when the component mounts, re-renders when state changes, and stops the
-machine when the component unmounts. It returns the service that `connect`
-reads.
+machine when the component unmounts.
 
 The vanilla adapter shows that lifecycle without any framework in the way:
 
@@ -177,13 +311,34 @@ render()
 machine.stop()
 ```
 
-Your `useMachine` does the same three things at your framework's mount, update
-and unmount points. Keep Zag's transition helpers and effect ordering exactly as
-the adapter you ported has them. That's where subtle bugs come from.
+Start the machine once its elements are in the DOM, because effects query them
+right away. Starting and stopping come down to this:
 
-If your framework renders into shadow DOM, pass `getRootNode` in the machine
-props. Machines look up their elements through it, so they find them inside the
-shadow root instead of the document.
+```ts
+// on mount
+status = MachineStatus.Started
+state.invoke(state.initial!, INIT_STATE)
+
+// on unmount
+status = MachineStatus.Stopped
+effects.forEach((record) => record.cleanup?.("exit"))
+effects.clear()
+action(machine.exit)
+```
+
+| Adapter | Start                               | Stop                     |
+| ------- | ----------------------------------- | ------------------------ |
+| React   | `useLayoutEffect`, then a microtask | the layout effect return |
+| Solid   | `onMount`                           | `onCleanup`              |
+| Vue     | `onMounted`                         | `onBeforeUnmount`        |
+| Svelte  | `onMount`                           | `onDestroy`              |
+| Vanilla | `machine.start()`                   | `machine.stop()`         |
+
+Vue also buffers events sent before mount, because children mount before their
+parent.
+
+Keep Zag's transition helpers and effect ordering exactly as the adapter you
+ported has them. That's where subtle bugs come from.
 
 ## Step 2: normalize props
 
@@ -222,10 +377,39 @@ Some of these mappings are about behavior, not spelling:
   like the DOM's `input` event. The DOM's `change` event only fires on blur.
 - **`onFocus` becomes `onFocusin`.** React's focus events bubble. The DOM's
   `focus` doesn't, `focusin` does.
+- **`defaultValue` and `defaultChecked` become `value` and `checked`.**
 - **Some SVG attributes keep their case**, like `viewBox`. Lowercasing them
   breaks the SVG.
+- **Style objects use camelCase keys** and `--custom` properties. Convert them
+  if your framework wants kebab-case or strings.
+- **`children` is a plain string** when present. Map it to text content or drop
+  it.
 
-## Step 3: apply props
+Here's what the official adapters change:
+
+| Adapter | Events                                 | Names                    | Style                   |
+| ------- | -------------------------------------- | ------------------------ | ----------------------- |
+| React   | unchanged                              | unchanged                | object                  |
+| Preact  | focus, blur, change, double-click      | unchanged                | object                  |
+| Solid   | focus, blur, change, double-click      | `class`, `for`           | kebab-case object       |
+| Vue     | `onX` to `onXxx`, focus, blur, change  | lowercase, SVG preserved | object                  |
+| Svelte  | lowercase `onxxx`, focus, blur, change | lowercase, SVG preserved | attachment per property |
+| Vanilla | lowercase `onxxx`, focus, blur, change | lowercase, SVG preserved | applied per property    |
+
+## Step 3: merge props
+
+Users merge their own handlers and classes with Zag's props. Re-export
+`mergeProps` from `@zag-js/core`:
+
+```ts
+export { mergeProps } from "@zag-js/core"
+```
+
+It chains `on*` handlers, joins `class` and `className`, merges style objects
+and strings, and lets later values win for everything else. Solid wraps it in a
+proxy so reactive props stay live. Svelte keeps symbol keys for attachments.
+
+## Step 4: apply props
 
 If your framework can spread an object onto an element, you're done:
 
@@ -244,9 +428,112 @@ adapter's `spreadProps` is a good reference. It handles what's easy to miss:
   like the positioning variables `--x` and `--y`. Replacing the whole `style`
   attribute would wipe them.
 
+You can also call it from your own helper:
+
+```ts
+import { spreadProps } from "@zag-js/vanilla"
+
+const cleanup = spreadProps(element, normalizedProps)
+```
+
+The [Lit adapter](/blog/build-a-lit-adapter#spread-props) wraps it in a Lit
+directive.
+
+## Type it
+
+Every machine is typed by a schema. Keep the schema generic in `useMachine`, and
+infer it from the machine argument:
+
+```ts
+import type { InputProps, Machine, MachineSchema, Service } from "@zag-js/core"
+
+export function useMachine<T extends MachineSchema>(
+  machine: Machine<T>,
+  userProps: InputProps<T> = {} as InputProps<T>,
+): Service<T> {
+  // ...
+}
+```
+
+Use `InputProps<T>`, not `Partial<T["props"]>`. Machines that declare
+`defaultPropKey` mark some props as required, like `id`, and `InputProps` keeps
+them required. If your framework passes props as getters or refs, widen the
+parameter. Solid accepts `Accessor<InputProps<T>>`, and Vue accepts
+`MaybeRef<InputProps<T>>`.
+
+Machines receive `bindable` as a `BindableFn`. A function declaration with the
+two helpers attached satisfies it:
+
+```ts
+import type { Bindable, BindableFn, BindableParams } from "@zag-js/core"
+
+function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
+  // ...
+}
+
+bindable.cleanup = (fn: VoidFunction) => {
+  // register fn with your unmount hook
+}
+
+bindable.ref = <T>(defaultValue: T) => {
+  let value = defaultValue
+  return {
+    get: () => value,
+    set: (next: T) => {
+      value = next
+    },
+  }
+}
+
+bindable satisfies BindableFn
+```
+
+`connect` is generic over the props your framework accepts. `PropTypes` from
+`@zag-js/types` maps each element kind, like `button`, `input` or `element`, to
+a prop type. If your framework has JSX types, build `PropTypes` from its
+intrinsic elements:
+
+```ts
+import type { JSX, CSSProperties, HTMLAttributes } from "react"
+
+type WithoutRef<T> = Omit<T, "ref">
+
+type ElementsWithoutRef = {
+  [K in keyof JSX.IntrinsicElements]: WithoutRef<JSX.IntrinsicElements[K]>
+}
+
+export type PropTypes = ElementsWithoutRef & {
+  element: WithoutRef<HTMLAttributes<HTMLElement>>
+  style: CSSProperties
+}
+```
+
+Remove anything a prop getter never returns. React drops `ref`, so spreading the
+props never overrides a user's ref. If your framework has no element types, like
+plain DOM, use the default `PropTypes`. Every getter then returns
+`Record<string, any>`.
+
+Pass your `PropTypes` to `createNormalizer`, and every getter returns your
+framework's type:
+
+```ts
+export const normalizeProps = createNormalizer<PropTypes>((props) => {
+  // ...
+})
+
+const api = zagSwitch.connect(service, normalizeProps)
+api.getRootProps() // PropTypes["label"]
+```
+
+Export `PropTypes` from your adapter, so users can type the API in their own
+components with `zagSwitch.Api<PropTypes>`.
+
 ## Test it
 
-Three machines cover most of what can go wrong:
+Each official adapter has `machine.test.ts`, `nested-states.test.ts` and
+`watch-effect.test.ts` in its `tests` folder. Port them to your framework.
+
+Then check three machines in a browser. They cover most of what can go wrong:
 
 - **Checkbox** for controlled and uncontrolled state.
 - **Tooltip** for effects, timers and cleanup.
@@ -271,5 +558,6 @@ libraries built on Zag. Open a pull request that adds yours to
 `website/lib/community.ts`, with a link to the source and a short description,
 and mention which Zag and framework versions it supports.
 
-The [framework adapters guide](/overview/custom-framework) has the full
-contract, including the exact types for each piece.
+To see every piece of this post in one adapter, read
+[Build a Lit adapter](/blog/build-a-lit-adapter). It ports the vanilla runtime
+to a Lit reactive controller and renders a switch with it.

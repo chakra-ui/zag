@@ -1,0 +1,15 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(signaturePad.machine, {
+    name: "signature",
+    required: true,
+    onDrawEnd(details) {
+      details.getDataUrl("image/svg+xml").then((url) => {
+        signature = url
+      })
+    },
+  })
+</script>
+
+<input {...api.getHiddenInputProps({ value: signature })} />
+```

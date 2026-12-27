@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref("")
+
+  const items = computed(() => {
+    const showRecent = value.value.trim() === ""
+    return showRecent ? recent : topics.filter((t) => contains(t, value.value))
+  })
+
+  const service = useMachine(
+    autocomplete.machine,
+    computed(() => ({
+      id: useId(),
+      collection: autocomplete.collection({ items: items.value }),
+      openOnClick: true,
+      value: value.value,
+      onValueChange: (details) => (value.value = details.value),
+    })),
+  )
+</script>
+```

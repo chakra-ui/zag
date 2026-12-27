@@ -1,6 +1,6 @@
 import { createRect, getPointAngle } from "@zag-js/utils/geometry"
 import type { Point } from "@zag-js/types"
-import { mod, roundToStepPrecision, snapValueToStep } from "@zag-js/utils/number"
+import { mod, snapValueToStep } from "@zag-js/utils/number"
 
 export const MIN_VALUE = 0
 export const MAX_VALUE = 359
@@ -50,9 +50,8 @@ export function clampAngle(degree: number) {
 }
 
 export function constrainAngle(degree: number, step: number) {
-  // Snap to the nearest step and wrap within [0, 360) so the control behaves
-  // as a true circle (e.g. dragging past 0°/360° wraps instead of sticking).
-  return roundToStepPrecision(mod(Math.round(degree / step) * step, 360), step)
+  // 360 is the same position as 0
+  return snapValueToStep(mod(degree, 360), 0, 360, step) % 360
 }
 
 export function snapAngleToStep(value: number, step: number) {

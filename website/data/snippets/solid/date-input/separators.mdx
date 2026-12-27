@@ -1,0 +1,9 @@
+```tsx
+<For each={api().getSegments()}>
+  {(segment) => (
+    <span {...api().getSegmentProps({ segment })}>
+      {segment.type === "literal" ? "–" : segment.text}
+    </span>
+  )}
+</For>
+```

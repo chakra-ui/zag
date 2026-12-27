@@ -1,5 +1,5 @@
 import { getPreviewOptions, keyPathToKey } from "./node-conversion"
-import { getNonEnumerableKeys, getProp, isObj, take, typeOf } from "./shared"
+import { getNonEnumerableKeys, getProp, isObj, take, toText, typeOf } from "./shared"
 import type {
   JsonDataTypeOptions,
   JsonNode,
@@ -82,12 +82,15 @@ const formatValueMini = (child: JsonNode): string => {
   }
 }
 
+// `toISOString` throws for an invalid date
+const formatDate = (date: Date) => (Number.isNaN(date.getTime()) ? String(date) : date.toISOString())
+
 const formatValue = (value: unknown): string => {
   if (value === null) return "null"
   if (value === undefined) return "undefined"
   if (typeof value === "string") return `"${value}"`
   if (typeof value === "number" || typeof value === "boolean") return String(value)
-  if (value instanceof Date) return value.toISOString()
+  if (value instanceof Date) return formatDate(value)
   if (value instanceof Set) return `Set(${value.size})`
   if (value instanceof Map) return `Map(${value.size})`
   if (Array.isArray(value)) return `Array(${value.length})`
@@ -137,7 +140,7 @@ function pairEntries(
   byIndex = false,
 ) {
   const children = entries.map(([key, value], index): JsonNode => {
-    const name = String(key)
+    const name = toText(key)
     const segment = byIndex ? index : name
     return {
       keyPath: [...keyPath, ENTRIES_KEY, index],
@@ -382,7 +385,7 @@ const TYPED_ARRAY_KEYS = ["length", "byteLength", "byteOffset", "buffer"]
 export const TypedArrayType = dataType<any>({
   type: (value) => TYPED_ARRAY_TYPES[value.constructor?.name],
   description: (node) => `${node.value.constructor.name}(${node.value.length})`,
-  check: (value) => isObj(value) && value.constructor?.name in TYPED_ARRAY_TYPES,
+  check: (value) => ArrayBuffer.isView(value) && value.constructor.name in TYPED_ARRAY_TYPES,
   previewElement(node) {
     const array = node.value
     const preview = Array.from(array.subarray(0, 5)).join(", ") + more(array.length > 5)
@@ -576,7 +579,7 @@ const REACT_ELEMENT_KEYS = ["$$typeof", "type", "key", "ref", "props"]
 function getElementTypeName(type: any): string {
   if (typeof type === "string") return type
   if (typeof type === "function") return type.displayName || type.name || "Component"
-  return type?.toString() || "Component"
+  return type ? toText(type) : "Component"
 }
 
 export const ReactElementType = dataType<any>({
@@ -586,11 +589,11 @@ export const ReactElementType = dataType<any>({
   previewElement(node, opts) {
     const el = node.value
     const name = getElementTypeName(el.type)
-    const props = Object.entries(el.props)
+    const props = Object.entries(el.props ?? {})
     const shown = props
       .slice(0, opts.maxPreviewItems)
       .filter(([key]) => key !== "children")
-      .map(([key, value]) => part(` ${key}=${typeof value === "string" ? `"${value}"` : `{${value}}`}`))
+      .map(([key, value]) => part(` ${key}=${typeof value === "string" ? `"${value}"` : `{${toText(value)}}`}`))
     return span({}, [
       txt(`<${name}`),
       ...shown,
@@ -611,7 +614,7 @@ export const DateType = dataType<Date>({
   type: "date",
   description: (node) => String(node.value),
   check: (value) => value instanceof Date,
-  previewElement: (node) => part(node.value.toISOString()),
+  previewElement: (node) => part(formatDate(node.value)),
   node: leaf("date"),
 })
 

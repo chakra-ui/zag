@@ -44,7 +44,6 @@ export default async function ({ open, check }) {
       "combobox",
       "listbox",
       "gridlist",
-      "cascade-select",
       "date-picker",
       "date-input",
       "color-picker",
@@ -136,11 +135,10 @@ export default async function ({ open, check }) {
     )
   })
 
-  await check("combobox, listbox, gridlist and cascade select pick by label", async () => {
+  await check("combobox, listbox and gridlist pick by label", async () => {
     await expectState("Fruit", [{ action: "setValue", value: "Banana" }], { value: "Banana" })
     await expectState("Office", [{ action: "setValue", value: "Oslo" }], { value: "Oslo" })
     await expectState("Mailboxes", [{ action: "setValue", value: "Archive" }], { value: "Archive" })
-    await expectState("Location", [{ action: "setValue", value: "Kyoto" }], { value: "Japan / Kyoto" })
   })
 
   await check("dates take ISO strings, and a color takes any CSS color", async () => {

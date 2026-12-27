@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { useState } from "react"
+
+const [value, setValue] = useState<string[]>([])
+
+const service = useMachine(select.machine, {
+  collection,
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```

@@ -39,9 +39,9 @@ hover cards and navigation menus out.
 | In the global store                      | Two copies of dom-query share one watcher, as they share the layer stack.                                                 |
 
 A layer opts in with `closeWatcher: true`. The machines set it; there's no prop. On: dialog, drawer, popover, menu,
-select, combobox, autocomplete, cascade-select, color-picker, date-picker and query-input. Off: hover-card and
-navigation-menu. A layer that's off is skipped, so Back closes the dialog under a hover card. A menu's submenu is the
-topmost layer, so Back steps out one level at a time.
+select, combobox, autocomplete, color-picker, date-picker and query-input. Off: hover-card and navigation-menu. A layer
+that's off is skipped, so Back closes the dialog under a hover card. A menu's submenu is the topmost layer, so Back
+steps out one level at a time.
 
 The reason is `"close-watcher"`, in `DismissReason` and each machine's `OpenChangeReason`. `isDismissedFromInside`
 counts it as inside, like Escape.

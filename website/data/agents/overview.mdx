@@ -1,21 +1,20 @@
 ---
-title: Agents
-label: Overview
+title: Build with AI
 new: true
 description:
   Help coding agents build with Zag, and let AI agents use the interfaces you
   build.
 ---
 
-Zag works with agents on both sides. Coding agents build your components, and AI
-agents in your app use them on the user's behalf.
+Coding agents build your components. AI agents in your app use them for the
+user. Zag supports both.
 
 <ArtCards
   items={[
     {
       title: "Build with agents",
       description: "The skill, the docs as text, and models to check the work.",
-      href: "#instructions",
+      href: "#the-zag-skill",
       art: "agent",
     },
     {
@@ -28,40 +27,197 @@ agents in your app use them on the user's behalf.
   ]}
 />
 
-Coding agents build Zag components well when they read the docs for your
-installed version instead of guessing from memory. Zag gives them three things:
-instructions, the docs as plain text, and models to check the result.
+An agent builds Zag components well when it reads the docs for your installed
+version, not its memory. This page covers how to give it those docs, and how it
+checks its work.
 
-## Instructions
+## The Zag skill
 
-The [Zag skill](/agents/skills) teaches an agent the pattern every component
-shares: `useMachine`, `connect`, prop getters, controlled and default state, and
-styling by data attribute. Install it once per project.
+The skill is a set of instructions your agent loads when a project uses
+`@zag-js/*`. It teaches the pattern every component shares, and points the agent
+at the docs for your version.
 
 ```bash
 npx skills@latest add chakra-ui/zag --skill zag
 ```
 
-For a bigger task, start from a [prompt](/agents/prompts): building a machine, a
-design system, or replacing a component.
+The [skills](https://skills.sh) CLI installs it for each agent you use, like
+Claude Code, Cursor or Codex. To install it by hand, copy
+[`skills/zag`](https://github.com/chakra-ui/zag/tree/main/skills/zag) into your
+agent's skills folder, such as `.claude/skills/zag`.
 
-## Docs as text
+### Use it
 
-- [LLMs.txt](/agents/llms-txt): every page as plain text, in one file or one per
-  framework
-- Markdown pages: every docs page has a markdown twin. Add `.md` to its URL,
-  like `/components/react/select.md`, or request the page with
-  `Accept: text/markdown`
+Name the skill, your framework and the behavior you want:
 
-Point the agent at the page for the component it's building, not the whole site,
-to keep its context small.
+```text
+Use the zag skill to build a combobox in React.
+Filter the list as I type, select with Enter, and clear with Escape.
+Use our existing styles and test it with the keyboard.
+```
+
+The agent reads the component's docs, wires the machine, then checks it with a
+typecheck and the keyboard.
+
+### What it covers
+
+- Picking the right component for a pattern
+- Wiring a machine with `useMachine`, `connect` and the prop getters
+- Controlled and default state
+- Styling parts by data attribute
+- Overlays and layering
+- Forms and collections
+- Upgrading from Zag v1
+
+When the agent hits what looks like a Zag bug, it works around it and offers to
+report it. If you agree, it writes a minimal repro without your app's code and
+shows you the issue before opening it.
+
+## LLMs.txt and markdown
+
+The docs are also published as [LLMs.txt](https://llmstxt.org/) files. Pick the
+one for your framework to keep the agent's context small.
+
+- <LLMsTxtLink href="/llms.txt" /> - an index of every page, with links
+- <LLMsTxtLink href="/llms-full.txt" /> - the full docs, including examples, in
+  one file
+- <LLMsTxtLink href="/llms-react.txt" /> - React docs and examples
+- <LLMsTxtLink href="/llms-solid.txt" /> - Solid docs and examples
+- <LLMsTxtLink href="/llms-vue.txt" /> - Vue docs and examples
+- <LLMsTxtLink href="/llms-svelte.txt" /> - Svelte docs and examples
+- <LLMsTxtLink href="/llms-preact.txt" /> - Preact docs and examples
+
+For one page, add `.md` to its URL, like `/components/react/select.md`, or
+request it with `Accept: text/markdown`.
+
+In Cursor, add a route with
+[`@Docs`](https://docs.cursor.com/context/@-symbols/@-docs). In Windsurf,
+reference it with `@` or add it to `.windsurfrules`.
+
+## Prompts
+
+For a bigger task, copy a prompt and fill in the brackets. Each one asks you
+about the design before writing code, builds one piece at a time, and ends with
+what "done" means.
+
+### Build a new machine
+
+For a component Zag doesn't ship.
+
+<Prompt>
+
+```text
+Build a Zag machine for [a stepper], following Zag's patterns.
+
+Read first:
+- https://zagjs.com/overview/concepts.md: states, events, actions, guards
+- https://zagjs.com/blog/build-a-custom-machine: a machine end to end
+- The closest Zag component's source, as the model to follow
+
+Before writing code, interview me until the design is settled, then propose it
+in this shape and wait for my approval:
+
+  States: idle, focused
+  Events: NEXT and PREV (change the step), FOCUS, BLUR
+  Props:  step, defaultStep, onStepChange, count
+  Keys:   ArrowRight → NEXT, ArrowLeft → PREV, Home, End
+
+Take the keys from the component's WAI-ARIA pattern.
+
+Then build it one behavior at a time (opening, then the keyboard, then each
+remaining event):
+1. Add the states, events and actions the behavior needs. Keep states flat.
+2. Expose it in connect as prop getters, with ARIA attributes and a data
+   attribute for each state.
+3. Render it in a demo and try it in the browser, by keyboard and by pointer.
+
+Done when every agreed event is handled, every part has its role and ARIA
+attributes, and the demo works by keyboard alone.
+```
+
+</Prompt>
+
+### Build a design system
+
+For a component library you own, with Zag handling behavior.
+
+<Prompt>
+
+```text
+Build a design system on Zag for this project, starting with [button, dialog,
+select, tabs].
+
+Read first:
+- https://zagjs.com/blog/build-a-design-system: the hook, parts, styling
+- https://zagjs.com/guides/styling.md: styling by data attribute
+- https://zagjs.com/llms.txt: each component's page for this framework
+
+Before writing code, ask me about: the styling approach (CSS, CSS modules,
+Panda CSS, Tailwind), the tokens that exist (color, radius, spacing, motion),
+compound parts or one component per machine, and where the package lives.
+
+Compound parts look like this:
+
+  <Select.Root items={countries} defaultValue={["ng"]}>
+    <Select.Label>Country</Select.Label>
+    <Select.Trigger />
+    <Select.Content />
+  </Select.Root>
+
+Then build one component end to end, and show it to me before the next:
+1. Wrap the machine in a hook that takes the component's props.
+2. Build each part as a component that spreads Zag's props and forwards its
+   ref.
+3. Style each part and state by its data attributes, with the agreed tokens.
+4. Check it in the browser: every state styled, focus visible, usable by
+   keyboard.
+
+Build the rest in the approved component's shape. Done when every listed
+component exists, they share one file layout and prop style, and each passes
+step 4.
+```
+
+</Prompt>
+
+### Replace a component
+
+For a hand-rolled component that should run on a Zag machine.
+
+<Prompt>
+
+```text
+Rebuild [our dropdown in src/components/dropdown.tsx] on Zag's [select]
+machine, keeping its API for the code that uses it.
+
+Read first:
+- https://zagjs.com/llms.txt: the machine's page for this framework
+- https://zagjs.com/guides/composition.md: merging Zag's props with yours
+- https://zagjs.com/overview/testing.md: testing it the way a user does
+
+1. Find every use of the component, and list the props and behaviors each
+   relies on.
+2. Map each to the machine's props and API, like this:
+
+     isOpen          → open
+     onChange(value) → onValueChange({ value })
+     closes on Tab   → built in
+
+   Ask me about any without a match.
+3. Install only the @zag-js packages it needs, and rebuild the component on the
+   machine behind the same API.
+4. Write a test with Zag's testing model for each behavior from step 1.
+5. Run the type checker, tests and build, then try each use in the browser.
+
+Done when every use from step 1 works unchanged and the tests pass.
+```
+
+</Prompt>
 
 ## Checking the work
 
-Ask the agent to verify behavior, not just types. The
-[testing models](/overview/testing) drive a component the way a user does.
-
-When one fails, it reports the steps taken and each part's state: what an agent
+Ask the agent to check behavior, not just types. The
+[testing models](/overview/testing) drive a component the way a user does. When
+one fails, it reports each step and each part's state, which is what the agent
 needs to fix it.
 
 ```ts

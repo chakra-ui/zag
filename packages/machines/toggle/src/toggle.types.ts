@@ -1,6 +1,11 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { CommonProperties, PropTypes } from "@zag-js/types"
 
+/**
+ * Whether the toggle is pressed. `"mixed"` shows it partly pressed, like Bold over text that's only partly bold.
+ */
+export type PressedState = boolean | "mixed"
+
 export interface PressedChangeDetails {
   pressed: boolean
 }
@@ -13,11 +18,11 @@ export interface ToggleProps extends CommonProperties {
   /**
    * The default pressed state of the toggle.
    */
-  defaultPressed?: boolean | undefined
+  defaultPressed?: PressedState | undefined
   /**
-   * The pressed state of the toggle.
+   * The pressed state of the toggle. `"mixed"` shows it partly pressed; a press makes it pressed.
    */
-  pressed?: boolean | undefined
+  pressed?: PressedState | undefined
   /**
    * Event handler called when the pressed state of the toggle changes.
    */
@@ -29,7 +34,7 @@ export interface ToggleSchema {
   props: ToggleProps
   defaultPropKey: never
   context: {
-    pressed: boolean
+    pressed: PressedState
   }
   event: EventObject
   action: string
@@ -43,9 +48,13 @@ export type ToggleMachine = Machine<ToggleSchema>
 
 export interface RootState {
   /**
-   * Whether the toggle is pressed
+   * Whether the toggle is pressed. `false` while mixed
    */
   pressed: boolean
+  /**
+   * Whether the toggle is mixed, partly pressed
+   */
+  mixed: boolean
   /**
    * Whether the toggle is disabled
    */
@@ -54,9 +63,13 @@ export interface RootState {
 
 export interface ToggleApi<T extends PropTypes = PropTypes> {
   /**
-   * Whether the toggle is pressed.
+   * Whether the toggle is pressed. `false` while mixed.
    */
   pressed: boolean
+  /**
+   * Whether the toggle is mixed, partly pressed.
+   */
+  mixed: boolean
   /**
    * Whether the toggle is disabled.
    */

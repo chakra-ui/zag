@@ -49,6 +49,23 @@ test.describe("navigation-menu", () => {
     await I.dontSeeContent("Products")
   })
 
+  test("[disablePointerLeaveClose] stays open when the pointer leaves", async ({ page, controls, ui }) => {
+    await controls.bool("disablePointerLeaveClose")
+    await I.hoverTrigger("Products")
+    await I.seeContent("Products")
+
+    // leave the trigger
+    await page.mouse.move(0, 0)
+    await ui.wait(500)
+    await I.seeContent("Products")
+
+    // leave the content
+    await page.getByRole("link", { name: "Analytics Platform" }).hover()
+    await page.mouse.move(0, 0)
+    await ui.wait(500)
+    await I.seeContent("Products")
+  })
+
   test("trigger switch, using hover", async () => {
     await I.hoverTrigger("Products")
     await I.seeContent("Products")
@@ -161,6 +178,18 @@ test.describe("navigation-menu", () => {
     await I.pressKey("Tab")
     await I.dontSeeContent("Company")
     await I.dontSeeContent("Products")
+  })
+
+  test("focus returns to the trigger after clicking a link", async () => {
+    await I.focusTrigger("Products")
+    await I.pressKey("Enter")
+    await I.seeContent("Products")
+    await I.pressKey("Tab")
+    await I.seeLinkIsFocused("Analytics Platform", { trigger: "Products" })
+
+    await I.pressKey("Enter")
+    await I.dontSeeContent("Products")
+    await I.seeTriggerIsFocused("Products")
   })
 
   test("focus restoration after escape", async () => {

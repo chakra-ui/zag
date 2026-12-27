@@ -1,0 +1,9 @@
+```tsx
+const item = { value: "same-day", disabled: true }
+
+<label {...api().getItemProps(item)}>
+  <span {...api().getItemTextProps(item)}>Same-day delivery</span>
+  <input {...api().getItemHiddenInputProps(item)} />
+  <div {...api().getItemControlProps(item)} />
+</label>
+```

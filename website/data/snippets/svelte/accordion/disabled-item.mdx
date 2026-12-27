@@ -1,0 +1,17 @@
+```svelte
+<!-- ... -->
+<div {...api.getItemProps({ value: "item", disabled: true })}>
+  <h3 {...api.getItemHeaderProps({ value: "item", disabled: true })}>
+    <button {...api.getItemTriggerProps({ value: "item", disabled: true })}>
+      Trigger
+      <span {...api.getItemIndicatorProps({ value: "item", disabled: true })}>
+        ▾
+      </span>
+    </button>
+  </h3>
+  <div {...api.getItemContentProps({ value: "item", disabled: true })}>
+    Content
+  </div>
+</div>
+<!-- ... -->
+```

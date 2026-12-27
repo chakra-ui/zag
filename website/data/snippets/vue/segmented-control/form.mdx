@@ -1,0 +1,14 @@
+```html {4,10}
+<script setup lang="ts">
+  const service = useMachine(segmentedControl.machine, {
+    name: "digest",
+  })
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <!-- items -->
+    <input v-bind="api.getHiddenInputProps()" />
+  </div>
+</template>
+```

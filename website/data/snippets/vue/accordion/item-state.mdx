@@ -1,0 +1,7 @@
+```html
+<template>
+  <span v-bind="api.getItemIndicatorProps({ value: item.value })">
+    {{ api.getItemState({ value: item.value }).expanded ? "Hide" : "Show" }}
+  </span>
+</template>
+```

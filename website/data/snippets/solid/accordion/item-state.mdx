@@ -1,0 +1,7 @@
+```tsx
+const state = () => api().getItemState({ value: item.value })
+
+<span {...api().getItemIndicatorProps({ value: item.value })}>
+  {state().expanded ? "Hide" : "Show"}
+</span>
+```

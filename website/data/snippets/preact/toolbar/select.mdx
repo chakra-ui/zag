@@ -6,7 +6,6 @@ function ZoomSelect(props: { toolbarApi: toolbar.Api }) {
 
   const service = useMachine(select.machine, {
     id: useId(),
-    ids: { trigger: toolbarApi.getItemId("zoom") },
     collection: select.collection({ items: zooms }),
     defaultValue: ["100%"],
   })

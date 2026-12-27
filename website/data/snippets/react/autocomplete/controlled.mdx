@@ -1,0 +1,16 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState("")
+
+const service = useMachine(autocomplete.machine, {
+  id: useId(),
+  collection,
+  value,
+  onValueChange(details) {
+    // details => { value: string; reason?: ValueChangeReason }
+    if (details.value.length > 12) return
+    setValue(details.value)
+  },
+})
+```

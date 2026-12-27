@@ -9,12 +9,13 @@ import {
   toggleSelectAll,
 } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
-import { raf, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, raf, whenNode } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { isEqual } from "@zag-js/utils/object"
 import { collection } from "./listbox.collection"
+import { focusWithoutScroll } from "./utils/focus"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./listbox.dom"
 import type { HighlightChangeReason, ListboxSchema, SelectionDetails, ValueChangeReason } from "./listbox.types"
@@ -24,12 +25,13 @@ const activeDescendantObserver = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["data-activedescendant"],
 })
 
-const { createMachine } = setup<ListboxSchema>()
+const { createMachine, or } = setup<ListboxSchema>()
 
 export const machine = createMachine({
   props({ props }) {
     return {
       loopFocus: false,
+      highlightOnHover: true,
       pageSize: 10,
       defaultValue: [],
       multiple: false,
@@ -37,6 +39,7 @@ export const machine = createMachine({
       collection: collection.empty(),
       orientation: "vertical",
       selectionMode: "single",
+      virtualFocus: true,
       ...props,
     }
   },
@@ -121,6 +124,7 @@ export const machine = createMachine({
       // range selection anchor, deliberately kept out of `highlightedValue` which hover overwrites
       anchorValue: null,
       currentValue: null,
+      focusFrame: AnimationFrame.create(),
     }
   },
 
@@ -144,7 +148,7 @@ export const machine = createMachine({
     valueAsString: ({ computed, prop }) => prop("collection").stringifyItems(computed("selectedItems")),
   },
 
-  exit: ["resetTypeahead"],
+  exit: ["resetTypeahead", "cancelFocusFrame"],
 
   initialState() {
     return "idle"
@@ -155,7 +159,7 @@ export const machine = createMachine({
       action(["syncSelectedItems"])
     })
     track([() => context.get("highlightedValue")], () => {
-      action(["syncHighlightedItem"])
+      action(["syncHighlightedItem", "focusHighlightedItem"])
     })
     track([() => prop("collection").toString()], () => {
       action(["syncHighlightedValue"])
@@ -206,8 +210,9 @@ export const machine = createMachine({
         },
         "CONTENT.FOCUS": [
           {
-            guard: "hasHighlightedValue",
-            actions: ["setFocused"],
+            // Already focused: a handoff, not an entry
+            guard: or("hasHighlightedValue", "isFocused"),
+            actions: ["setFocused", "focusHighlightedItem"],
           },
           {
             actions: ["setFocused", "setDefaultHighlightedValue"],
@@ -218,6 +223,9 @@ export const machine = createMachine({
         },
         "ITEM.CLICK": {
           actions: ["highlightItem", "selectHighlightedItem"],
+        },
+        "ITEM.FOCUS": {
+          actions: ["setFocused", "highlightFocusedItem"],
         },
         "CONTENT.TYPEAHEAD": {
           actions: ["setFocused", "highlightMatchingItem"],
@@ -235,6 +243,7 @@ export const machine = createMachine({
   implementations: {
     guards: {
       hasHighlightedValue: ({ context }) => context.get("highlightedValue") != null,
+      isFocused: ({ context }) => context.get("focused"),
     },
 
     effects: {
@@ -358,6 +367,40 @@ export const machine = createMachine({
 
       highlightNavigatedItem({ context, event, refs }) {
         setHighlight({ context, refs }, event.value, "keyboard")
+      },
+
+      highlightFocusedItem({ context, event, refs }) {
+        // Echo of our own focus move
+        if (context.get("highlightedValue") === event.value) return
+        setHighlight({ context, refs }, event.value, "focus")
+      },
+
+      focusHighlightedItem({ context, prop, refs, scope }) {
+        if (prop("virtualFocus")) return
+        if (!context.get("focused")) return
+        // The filter input owns focus
+        if (refs.get("inputState").focused) return
+
+        const value = context.get("highlightedValue")
+        if (value == null) {
+          focusWithoutScroll(dom.getListEl(scope))
+          return
+        }
+
+        const itemEl = dom.getItemEl(scope, value)
+        if (itemEl) {
+          focusWithoutScroll(itemEl)
+          return
+        }
+
+        // Virtualized row not mounted yet
+        refs.get("focusFrame").request(() => {
+          focusWithoutScroll(dom.getItemEl(scope, value) ?? dom.getListEl(scope))
+        })
+      },
+
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
 
       highlightMatchingItem({ context, prop, event, refs }) {
@@ -501,9 +544,10 @@ export const machine = createMachine({
 
       setDefaultHighlightedValue({ context, prop }) {
         const collection = prop("collection")
-        // the first selected item, in collection order, else the first item
-        const [firstSelected] = collection.sort(context.get("value"))
-        const firstValue = firstSelected ?? collection.firstValue
+        const value = context.get("value")
+        // before the items load, keep the selected value so it's highlighted once they do
+        const pendingValue = collection.size === 0 ? value[0] : null
+        const firstValue = collection.getFirstEnabledValue(value) ?? collection.firstValue ?? pendingValue
         if (firstValue != null) {
           context.set("highlightedValue", firstValue)
         }

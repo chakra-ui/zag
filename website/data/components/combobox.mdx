@@ -4,6 +4,7 @@ description:
   Filter a popup list by typing, then pick one or more options with the mouse or
   keyboard.
 package: "@zag-js/combobox"
+group: "Selection"
 ---
 
 A combobox is an input with a popup list to pick from. The value is one or more
@@ -226,16 +227,7 @@ Use `inputValue` and `onInputValueChange` to control the text.
 
 <Example id="ComboboxFiltering">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  collection,
-  inputValue,
-  onInputValueChange(details) {
-    // details => { inputValue: string; reason?: InputValueChangeReason }
-    setInputValue(details.inputValue)
-  },
-})
-```
+<CodeSnippet id="combobox/controlled-input.mdx" />
 
 </Example>
 
@@ -246,16 +238,7 @@ uncontrolled initial state.
 
 <Example id="ComboboxControlledOpen">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  collection,
-  open,
-  onOpenChange(details) {
-    // details => { open: boolean; reason?: OpenChangeReason; value: string[] }
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="combobox/controlled-open.mdx" />
 
 </Example>
 
@@ -609,6 +592,35 @@ The root, control, input, trigger and content get `data-state="open"` or
 
   &[data-state="open"] {
     rotate: 180deg;
+  }
+}
+```
+
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="ComboboxKeyboardHighlight">
+
+```tsx {3}
+const service = useMachine(combobox.machine, {
+  collection,
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-combobox-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
   }
 }
 ```

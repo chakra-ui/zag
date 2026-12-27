@@ -1,0 +1,24 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref(["react"])
+
+  const service = useMachine(
+    listbox.machine,
+    computed(() => ({
+      collection,
+      selectionMode: "multiple",
+      value: value.value,
+      onValueChange: (details) => {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+
+<template>
+  <button @click="value = ['svelte', 'vue']">Pick Svelte and Vue</button>
+  <button @click="value = []">Clear</button>
+</template>
+```

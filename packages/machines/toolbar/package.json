@@ -1,6 +1,6 @@
 {
   "name": "@zag-js/toolbar",
-  "version": "2.0.0-next.7",
+  "version": "2.0.0-next.9",
   "description": "Core logic for the toolbar widget implemented as a state machine",
   "keywords": [
     "js",
@@ -26,13 +26,15 @@
     "url": "https://github.com/chakra-ui/zag/issues"
   },
   "dependencies": {
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/core": "workspace:*",
     "@zag-js/types": "workspace:*"
   },
   "devDependencies": {
+    "@zag-js/segmented-control": "workspace:*",
+    "@zag-js/testing": "workspace:*",
+    "@zag-js/toggle-group": "workspace:*",
     "clean-package": "2.2.0"
   },
   "scripts": {

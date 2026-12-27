@@ -1,0 +1,15 @@
+```svelte
+<script lang="ts">
+  const collection = $derived(gridlist.collection({ items: issues.slice(0, count) }))
+</script>
+
+<div
+  {...api.getContentProps()}
+  onscroll={(event) => {
+    const el = event.currentTarget
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) loadMore()
+  }}
+>
+  ...
+</div>
+```

@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(signaturePad.machine, {
+    name: "signature",
+    required: true,
+    onDrawEnd(details) {
+      details.getDataUrl("image/svg+xml").then((url) => {
+        signature.value = url
+      })
+    },
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps({ value: signature })" />
+</template>
+```

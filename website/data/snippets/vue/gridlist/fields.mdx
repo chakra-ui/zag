@@ -1,0 +1,8 @@
+```html
+<div v-bind="api.getItemProps({ item })">
+  <div v-bind="api.getCellProps()">
+    <span v-bind="api.getItemTextProps({ item })">{{ item.name }}</span>
+    <input type="number" :aria-label="`${item.name} quantity`" />
+  </div>
+</div>
+```

@@ -498,8 +498,8 @@ export const machine = createMachine({
         el?.focus()
       },
 
-      focusTriggerIfFocusInside({ event, scope }) {
-        const value = event.value
+      focusTriggerIfFocusInside({ event, scope, context }) {
+        const value = event.value ?? context.get("value")
         const contentEl = dom.getContentEl(scope, value)
         if (!contains(contentEl, scope.getActiveElement())) return
         dom.getTriggerEl(scope, value)?.focus()
@@ -711,8 +711,9 @@ function trackDismiss(params: Params<NavigationMenuSchema>) {
 
 /** Closes once the pointer leaves the area spanning the open trigger and the viewport */
 function startBridge(params: Params<NavigationMenuSchema>) {
-  const { event, refs, scope, context } = params
+  const { event, refs, scope, context, prop } = params
   stopBridge(refs)
+  if (prop("disablePointerLeaveClose")) return
 
   // measured on every move, since the viewport may still be gliding after a switch
   const isInside = (point: Point) => {

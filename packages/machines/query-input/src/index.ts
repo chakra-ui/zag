@@ -39,6 +39,7 @@ export type {
   ItemGroupProps,
   ItemProps,
   ItemState,
+  ListCollection,
   OpenChangeDetails,
   Placement,
   PositioningOptions,

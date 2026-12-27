@@ -4,6 +4,7 @@ description:
   Pick one or more options from a list that stays visible, with keyboard
   navigation.
 package: "@zag-js/listbox"
+group: "Selection"
 ---
 
 A listbox shows a list of options that stays on the page. Users pick one or more
@@ -74,19 +75,7 @@ change it.
 
 <Example id="ListboxControlled">
 
-```tsx
-const [value, setValue] = useState(["react"])
-
-const service = useMachine(listbox.machine, {
-  collection,
-  selectionMode: "multiple",
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-
-<button onClick={() => setValue(["svelte", "vue"])}>Pick Svelte and Vue</button>
-<button onClick={() => setValue([])}>Clear</button>
-```
+<CodeSnippet id="listbox/controlled.mdx" />
 
 </Example>
 
@@ -145,24 +134,7 @@ selects every enabled item, or unselects them all once they're all selected.
 
 <Example id="ListboxSelectAll">
 
-```tsx
-const selectAll = api.getSelectAllState()
-
-<div {...api.getListProps()}>
-  <div {...api.getSelectAllProps()}>
-    <span>
-      {selectAll.checked && <CheckIcon />}
-      {selectAll.indeterminate && <MinusIcon />}
-    </span>
-    Select all
-  </div>
-  {collection.items.map((item) => (
-    <div key={item.value} {...api.getItemProps({ item })}>
-      {item.label}
-    </div>
-  ))}
-</div>
-```
+<CodeSnippet id="listbox/select-all.mdx" />
 
 </Example>
 
@@ -241,49 +213,52 @@ setting it from another control.
 
 <Example id="ListboxControlledHighlight">
 
-```tsx
-const [highlightedValue, setHighlightedValue] = useState<string | null>(null)
+<CodeSnippet id="listbox/controlled-highlight.mdx" />
 
+</Example>
+
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="ListboxKeyboardHighlight">
+
+```tsx {3}
 const service = useMachine(listbox.machine, {
   collection,
-  highlightedValue,
-  onHighlightChange(details) {
-    // { highlightedValue, highlightedItem, highlightedIndex, reason }
-    setHighlightedValue(details.highlightedValue)
-  },
+  highlightOnHover: false,
 })
-
-<button
-  onClick={() => {
-    setHighlightedValue("svelte")
-    api.focus()
-  }}
->
-  Highlight Svelte
-</button>
 ```
 
 </Example>
 
-### Hover highlight
+```css
+[data-listbox-item] {
+  &:hover {
+    background: whitesmoke;
+  }
 
-By default the pointer only hovers. Pass `highlightOnHover` to an item to move
-the highlight with the pointer as well, like a command menu, so Enter selects
-the item under it.
-
-<Example id="ListboxHoverHighlight">
-
-```tsx
-{
-  collection.items.map((item) => (
-    <div
-      key={item.value}
-      {...api.getItemProps({ item, highlightOnHover: true })}
-    >
-      {item.label}
-    </div>
-  ))
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
 }
+```
+
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. The highlighted item is then the list's tab stop.
+
+<Example id="ListboxVirtualFocus">
+
+```tsx {3}
+const service = useMachine(listbox.machine, {
+  collection,
+  virtualFocus: false,
+})
 ```
 
 </Example>
@@ -332,18 +307,7 @@ it, and clear it on reset.
 
 <Example id="ListboxForm">
 
-```tsx
-<form onReset={() => api.clearValue()}>
-  <div {...api.getRootProps()}>{/* label, content, items */}</div>
-
-  {api.value.map((value) => (
-    <input key={value} type="hidden" name="frameworks" value={value} />
-  ))}
-
-  <button type="reset">Reset</button>
-  <button type="submit">Submit</button>
-</form>
-```
+<CodeSnippet id="listbox/form.mdx" />
 
 </Example>
 
@@ -368,25 +332,7 @@ render each group from `collection.group()`.
 
 <Example id="ListboxGroups">
 
-```tsx
-const collection = listbox.collection({
-  items: timezones,
-  groupBy: (item) => item.region,
-})
-
-<div {...api.getListProps()}>
-  {collection.group().map(([region, items]) => (
-    <div key={region} {...api.getItemGroupProps({ id: region })}>
-      <div {...api.getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
-      {items.map((item) => (
-        <div key={item.value} {...api.getItemProps({ item })}>
-          {item.label}
-        </div>
-      ))}
-    </div>
-  ))}
-</div>
-```
+<CodeSnippet id="listbox/groups.mdx" />
 
 </Example>
 
@@ -428,6 +374,40 @@ const service = useMachine(listbox.machine, {
 
 </Example>
 
+### Drill-down
+
+For nested options, show one level at a time in a
+[popover](/components/popover). Swap the collection when the user opens a
+branch, and move the highlight with it. The right and left arrow keys go in and
+out of a level.
+
+```ts
+// location-data.ts
+export interface LocationNode {
+  label: string
+  value: string
+  children?: LocationNode[]
+}
+
+export const locationData: LocationNode[] = [
+  {
+    label: "Nigeria",
+    value: "ng",
+    children: [
+      { label: "Ibadan", value: "ibadan" },
+      { label: "Lagos", value: "lagos" },
+    ],
+  },
+  { label: "Singapore", value: "sg" },
+]
+```
+
+<Example id="ListboxDrillDown">
+
+<CodeSnippet id="listbox/drill-down.mdx" />
+
+</Example>
+
 ### Large lists
 
 For thousands of items, render only the visible rows with the
@@ -436,32 +416,7 @@ navigation and typeahead scroll rows that aren't rendered into view.
 
 <Example id="ListboxVirtualized">
 
-```tsx
-const service = useMachine(listbox.machine, {
-  collection,
-  scrollToIndexFn(details) {
-    virtualizer.scrollToIndex(details.index, {
-      align: details.immediate ? "center" : "auto",
-    })
-  },
-})
-
-<div ref={ref} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
-  <div {...virtualizer.getContentProps()}>
-    {virtualizer.getVirtualItems().map((virtualItem) => {
-      const item = items[virtualItem.index]
-      return (
-        <div
-          key={item.value}
-          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
-        >
-          {item.label}
-        </div>
-      )
-    })}
-  </div>
-</div>
-```
+<CodeSnippet id="listbox/virtualized.mdx" />
 
 </Example>
 

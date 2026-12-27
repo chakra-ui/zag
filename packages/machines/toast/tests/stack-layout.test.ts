@@ -113,6 +113,22 @@ describe("@zag-js/toast stack layout", () => {
     expect(group.service.context.get("heights").map((h: any) => h.id)).not.toContain(id)
   })
 
+  test("leaves --first-height unset until the first toast is measured", async () => {
+    const { group, store } = await renderStack(0)
+    await group.act(() => {
+      store.create({ title: "Toast 0", duration: Infinity })
+      store.create({ title: "Toast 1", duration: Infinity })
+    })
+
+    expect(group.region.style.getPropertyValue("--first-height")).toBe("")
+  })
+
+  test("sets --first-height from the first measured toast", async () => {
+    const { group } = await renderStack(3)
+
+    expect(group.region.style.getPropertyValue("--first-height")).toBe(`${TOAST_HEIGHT}px`)
+  })
+
   test("closes the gap when a toast is removed without dismissing", async () => {
     const { group, toasts, store } = await renderStack(3)
 
