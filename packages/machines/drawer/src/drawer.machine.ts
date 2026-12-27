@@ -1,6 +1,14 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, addDomEvent, addGlobalEvent, getComputedStyle, whenNode } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  addDomEvent,
+  addGlobalEvent,
+  getComputedStyle,
+  nextTick,
+  waitForAnimationEnd,
+  whenNode,
+} from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { canScrollWithFinger } from "@zag-js/dom-query/scroll"
 import {
@@ -25,6 +33,7 @@ import type {
   SnapPointChangeReason,
 } from "./drawer.types"
 import { getDefaultDismissable } from "./utils/dismissable"
+import { initialNestedMetrics, nestedMetricsReducer, type NestedDrawerEvent } from "./utils/nested-metrics"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
 const { and } = createGuards<DrawerSchema>()
@@ -133,7 +142,7 @@ export const machine = createMachine<DrawerSchema>({
         defaultValue: { title: true, description: true },
       })),
       nestedMetrics: bindable<NestedDrawerMetrics>(() => ({
-        defaultValue: { count: 0, height: 0, frontmostHeight: 0, open: false, swiping: false },
+        defaultValue: initialNestedMetrics,
         isEqual,
       })),
     }
@@ -602,6 +611,7 @@ export const machine = createMachine<DrawerSchema>({
         context.set("contentSize", null)
         context.set("viewportSize", 0)
         context.set("rootFontSize", 16)
+        context.set("nestedMetrics", initialNestedMetrics)
       },
 
       clearResolvedActiveSnapPoint({ context }) {
@@ -677,7 +687,9 @@ export const machine = createMachine<DrawerSchema>({
 
         // Sync to registry for nested drawer metrics
         if (dragOffset !== null) {
-          drawerRegistry.setSwipeProgress(id, progress)
+          // Relative to the snap point, so drawers behind don't jump when the drag starts
+          const swiped = getSwipeProgress(contentSize - snapPointOffset, dragOffset - snapPointOffset)
+          drawerRegistry.setSwipeProgress(id, swiped)
         }
 
         const stack = prop("stack")
@@ -827,34 +839,38 @@ export const machine = createMachine<DrawerSchema>({
 
             drawerRegistry.register(id, contentEl)
 
-            const sync = () => {
-              const entries = [...drawerRegistry.getEntries().entries()]
-              const myIndex = entries.findIndex(([entryId]) => entryId === id)
-              if (myIndex === -1) return
+            let waitingIn: NestedDrawerMetrics["status"] | undefined
+            let cancelWait: VoidFunction | undefined
 
-              const count = entries.length - 1 - myIndex
-              const frontmostEl = entries[entries.length - 1]?.[1]
-              const frontmostHeight = frontmostEl?.getBoundingClientRect().height ?? 0
-              const height = contentEl.getBoundingClientRect().height
-
-              context.set("nestedMetrics", {
-                count,
-                height,
-                frontmostHeight,
-                open: count > 0 && frontmostHeight > 0,
-                swiping: drawerRegistry.hasSwipingAfter(id),
-              })
+            const waitFor = (status: NestedDrawerMetrics["status"], done: VoidFunction) => {
+              // `auto` can't transition, so the content needs a frame at its own height first
+              if (status === "covering") return nextTick(done)
+              if (status === "settling") return waitForAnimationEnd(contentEl, done)
             }
 
-            sync()
+            const dispatch = (type: NestedDrawerEvent["type"]) => {
+              const snapshot = drawerRegistry.getSnapshot(id)
+              if (!snapshot) return
+
+              const next = nestedMetricsReducer(context.get("nestedMetrics"), { type, snapshot })
+              context.set("nestedMetrics", next)
+
+              if (next.status === waitingIn) return
+              waitingIn = next.status
+              cancelWait?.()
+              cancelWait = waitFor(next.status, () => dispatch("WAIT_END"))
+            }
+
+            dispatch("SYNC")
 
             const cleanups = [
-              drawerRegistry.subscribe(sync),
+              drawerRegistry.subscribe(() => dispatch("SYNC")),
               resizeObserverBorderBox.observe(contentEl, () => drawerRegistry.notify()),
               addGlobalEvent(scope.getWin(), "resize", () => drawerRegistry.notify()),
             ]
 
             return () => {
+              cancelWait?.()
               cleanups.forEach((cleanup) => cleanup?.())
               drawerRegistry.unregister(id)
             }

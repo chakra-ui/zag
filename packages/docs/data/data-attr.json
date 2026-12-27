@@ -959,6 +959,7 @@
       "data-snap-point": "The current snap point",
       "data-swiping": "Present during a swipe or drag",
       "data-dragging": "Present when in the dragging state",
+      "data-nested-drawer-present": "Present while a nested drawer is above, and until it's back to its own height",
       "data-nested-drawer-open": "Present while a nested drawer is open above",
       "data-nested-drawer-swiping": "Present while a nested drawer above is swiped",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",

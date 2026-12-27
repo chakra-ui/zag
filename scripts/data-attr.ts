@@ -39,6 +39,7 @@ const docsMap = {
   "data-dragging": "Present when in the dragging state",
   "data-swiping": "Present during a swipe or drag",
   "data-nested-drawer-open": "Present while a nested drawer is open above",
+  "data-nested-drawer-present": "Present while a nested drawer is above, and until it's back to its own height",
   "data-nested-drawer-swiping": "Present while a nested drawer above is swiped",
   "data-swipe-direction": "The physical swipe direction: up, down, left or right",
   "data-axis": "The axis to resize",
