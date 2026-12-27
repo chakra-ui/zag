@@ -137,10 +137,20 @@ export function resolveThumbCollision(
   }
 }
 
-export function normalizeValues(params: Ctx, nextValues: number[]) {
-  return nextValues.map((value, index) => {
-    return constrainValue(params, value, index)
+export function normalizeValues(params: Pick<Ctx, "prop">, nextValues: number[]) {
+  const { prop } = params
+  const step = prop("step")
+  const gap = step * prop("minStepsBetweenThumbs")
+  const snap = (value: number) => snapValueToStep(value, prop("min"), prop("max"), step)
+  const lastStep = snap(prop("max"))
+  const values: number[] = []
+  nextValues.forEach((value, index) => {
+    // All thumbs move at once, so limit each by the new values and leave room for the ones after it
+    const min = index === 0 ? prop("min") : round(values[index - 1] + gap)
+    const max = round(lastStep - (nextValues.length - 1 - index) * gap)
+    values.push(clampValue(snap(value), min, max))
   })
+  return values
 }
 
 export function getRangeAtIndex(params: Pick<Ctx, "context" | "prop">, index: number) {
