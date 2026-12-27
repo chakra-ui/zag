@@ -97,3 +97,31 @@ describe("Selection", () => {
     `)
   })
 })
+
+describe("Selection / disabled items", () => {
+  const collection = new ListCollection({
+    items: ["1", "2", "3", "4"],
+    isItemDisabled: (item) => item === "2",
+  })
+
+  function createSelection(values: string[], mode: Selection["selectionMode"]) {
+    const selection = new Selection(values)
+    selection.selectionMode = mode
+    return selection
+  }
+
+  it("a range skips a disabled item", () => {
+    const selection = createSelection(["1"], "extended")
+    expect([...selection.extendSelection(collection, "1", "3")]).toEqual(["1", "3"])
+  })
+
+  it("toggling can't add a disabled item", () => {
+    const selection = createSelection(["1"], "multiple")
+    expect([...selection.toggleSelection(collection, "2")]).toEqual(["1"])
+  })
+
+  it("replacing with a disabled item keeps the selection", () => {
+    const selection = createSelection(["1"], "single")
+    expect([...selection.replaceSelection(collection, "2")]).toEqual(["1"])
+  })
+})

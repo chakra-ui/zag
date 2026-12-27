@@ -178,6 +178,7 @@ export function connect<T extends PropTypes>(
         ...parts.thumb.attrs,
         "data-ownedby": dom.getRootId(scope),
         "data-orientation": orientation,
+        "data-scrolling": dataAttr(context.get(orientation === "horizontal" ? "scrollingX" : "scrollingY")),
         "data-hover": dataAttr(hovering),
         "data-dragging": dataAttr(draggingOrientation === orientation),
         onPointerDown(event) {

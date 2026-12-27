@@ -19,6 +19,12 @@ test.describe("accessibility", () => {
   })
 })
 
+test("should mark the trigger invalid", async () => {
+  await I.dontSeeTriggerIsInvalid()
+  await I.controls.bool("invalid")
+  await I.seeTriggerIsInvalid()
+})
+
 test.describe("basic functionality", () => {
   test("should toggle dropdown on trigger click", async () => {
     await I.clickTrigger()
@@ -145,6 +151,18 @@ test.describe("keyboard navigation", () => {
 
     await I.seeTriggerHasText("Asia / Afghanistan / Badakhshān")
     await I.dontSeeDropdown() // Should close when selecting leaf item
+  })
+
+  test("should select item with Space", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.pressKey("ArrowDown") // Navigate to Asia
+    await I.pressKey("ArrowRight") // Navigate into Asia
+    await I.pressKey("ArrowRight") // Navigate into Afghanistan states
+    await I.pressKey("Space") // Select first state (Badakhshān)
+
+    await I.seeTriggerHasText("Asia / Afghanistan / Badakhshān")
+    await I.dontSeeDropdown()
   })
 
   test("should navigate with Home and End keys", async () => {
@@ -879,5 +897,35 @@ test.describe("disabled items", () => {
     // Navigate up - should go back to Africa, skipping Antarctica
     await I.pressKey("ArrowUp")
     await I.seeItemIsHighlighted("Africa")
+  })
+})
+
+test.describe("cascade-select / disabled item", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new CascadeSelectModel(page)
+    await I.goto("/cascade-select/disabled-item")
+  })
+
+  test("the trigger shows the default value", async () => {
+    await I.seeTriggerHasText("Africa / Ghana")
+  })
+
+  test("a click highlights the parent of a disabled selected item", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Africa")
+    await I.seeHighlightedItemsCount(1)
+  })
+
+  test("Enter doesn't choose the highlighted item once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Africa")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsHighlighted("Kenya")
+    await I.seeItemIsDisabled("Kenya")
+
+    await I.pressKey("Enter")
+    await I.seeDropdown()
+    await I.dontSeeItemIsSelected("Kenya")
+    await I.seeItemIsSelected("Ghana")
   })
 })

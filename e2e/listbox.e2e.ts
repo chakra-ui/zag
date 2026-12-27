@@ -283,3 +283,30 @@ test.describe("listbox / grouped", () => {
     }
   })
 })
+
+test.describe("listbox / disabled item", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel(page)
+    await I.goto("/listbox/disabled-item")
+  })
+
+  test("Enter keeps the highlighted item selected once it's disabled", async () => {
+    await I.tabToContent()
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Enter")
+    await I.seeSelectedValues(["banana", "cherry", "grape"])
+  })
+
+  test("Space keeps the highlighted item selected once it's disabled", async () => {
+    await I.tabToContent()
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Space")
+    await I.seeSelectedValues(["banana", "cherry", "grape"])
+  })
+})

@@ -8,6 +8,8 @@ const isArrayEqual = (a: any[], b: any[]): boolean => {
   return true
 }
 
+const isObjectLike = (value: any) => Object.prototype.toString.call(value) === "[object Object]"
+
 export const isEqual = (a: any, b: any): boolean => {
   if (Object.is(a, b)) return true
 
@@ -26,6 +28,11 @@ export const isEqual = (a: any, b: any): boolean => {
   }
 
   if (!(typeof a === "object") || !(typeof b === "object")) return false
+
+  if (a instanceof Date && b instanceof Date) return Object.is(a.getTime(), b.getTime())
+
+  // Built-ins like Map or File have no own keys to compare
+  if (!isObjectLike(a) || !isObjectLike(b)) return false
 
   const keys = Object.keys(b ?? Object.create(null))
   const length = keys.length
