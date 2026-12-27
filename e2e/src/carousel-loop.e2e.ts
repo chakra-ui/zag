@@ -7,24 +7,6 @@ let I: CarouselModel
 
 const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
 
-/** Waits until the track holds still for a few frames */
-async function waitForScrollSettle(page: Page) {
-  await viewport(page).evaluate(
-    (el) =>
-      new Promise<void>((resolve) => {
-        let last = NaN
-        let still = 0
-        const tick = () => {
-          still = el.scrollLeft === last ? still + 1 : 0
-          last = el.scrollLeft
-          if (still >= 5) resolve()
-          else requestAnimationFrame(tick)
-        }
-        tick()
-      }),
-  )
-}
-
 /** Records the scroll position on every frame until `stop` resolves */
 async function recordScroll(page: Page) {
   await viewport(page).evaluate((el) => {
@@ -70,7 +52,7 @@ test.describe("carousel / loop", () => {
 
   test("next on the last page moves on to the first page", async ({ page }) => {
     await I.clickIndicator(2)
-    await waitForScrollSettle(page)
+    await I.waitForScrollSettle()
 
     await recordScroll(page)
     await I.clickNextTrigger()
@@ -106,9 +88,9 @@ test.describe("carousel / loop", () => {
     expect(await grabMovedOneWay(page, -1)).toBe(true)
   })
 
-  test("dragging past the last page moves on to the first page", async ({ page }) => {
+  test("dragging past the last page moves on to the first page", async () => {
     await I.clickIndicator(2)
-    await waitForScrollSettle(page)
+    await I.waitForScrollSettle()
 
     await I.dragViewport({ x: -300, y: 0 })
     await I.seeIndicatorIsCurrent(0)
@@ -123,7 +105,7 @@ test.describe("carousel / loop", () => {
 
   test("an indicator moves straight to its page", async ({ page }) => {
     await I.clickIndicator(2)
-    await waitForScrollSettle(page)
+    await I.waitForScrollSettle()
 
     await recordScroll(page)
     await I.clickIndicator(0)

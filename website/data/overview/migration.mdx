@@ -248,6 +248,14 @@ slides.
 + <div {...api.getViewportProps()}>
 ```
 
+The previous and next triggers stay focusable at the ends. They get
+`data-disabled` and `aria-disabled` instead of `disabled`.
+
+```diff
+- [data-carousel-next-trigger]:disabled {
++ [data-carousel-next-trigger][data-disabled] {
+```
+
 ### Cascade select
 
 `@zag-js/cascade-select` is removed, because side-by-side panels don't fit on

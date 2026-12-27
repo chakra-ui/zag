@@ -108,7 +108,7 @@ const service = useMachine(carousel.machine, {
 | ----------------- | -------------------------------------------------------------------------- |
 | `trigger-click`   | The previous or next trigger was pressed                                   |
 | `indicator-click` | An indicator was pressed                                                   |
-| `keyboard`        | An arrow key, `Home` or `End` was pressed                                  |
+| `keyboard`        | An arrow key, `Home` or `End` was pressed, or Tab reached another page     |
 | `drag`            | A mouse drag settled on a page                                             |
 | `scroll`          | A wheel, touch or scrollbar scroll settled on a page                       |
 | `autoplay`        | Autoplay moved to the next page                                            |
@@ -409,13 +409,14 @@ gets `data-readonly`.
 
 ### Triggers
 
-The previous and next triggers are `disabled` at either end, unless `loop` is
-set. The autoplay trigger gets `data-pressed` while playing.
+The previous and next triggers get `data-disabled` and `aria-disabled` at either
+end, unless `loop` is set. They stay focusable, so keyboard users keep their
+place. The autoplay trigger gets `data-pressed` while playing.
 
 ```css
 [data-carousel-previous-trigger],
 [data-carousel-next-trigger] {
-  &:disabled {
+  &[data-disabled] {
     opacity: 0.4;
   }
 }
