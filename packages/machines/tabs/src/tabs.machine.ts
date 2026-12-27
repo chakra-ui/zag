@@ -201,7 +201,7 @@ export const machine = createMachine({
         context.set("focusedValue", null)
       },
       setValue({ context, event, prop }) {
-        const nullable = prop("deselectable") && context.get("value") === context.get("focusedValue")
+        const nullable = event.type === "TAB_CLICK" && prop("deselectable") && context.get("value") === event.value
         context.set("value", nullable ? null : event.value)
       },
       clearValue({ context }) {
