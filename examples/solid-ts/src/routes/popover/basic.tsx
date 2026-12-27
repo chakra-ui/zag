@@ -15,7 +15,7 @@ function Wrapper(props: ParentProps<{ guard: boolean }>) {
 export default function Page() {
   const controls = useControls(popoverControls)
 
-  const service = useMachine(popover.machine, { id: createUniqueId() })
+  const service = useMachine(popover.machine, controls.mergeProps<popover.Props>({ id: createUniqueId() }))
 
   const api = createMemo(() => popover.connect(service, normalizeProps))
 

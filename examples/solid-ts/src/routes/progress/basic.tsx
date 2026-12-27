@@ -9,7 +9,7 @@ import { useControls } from "~/hooks/use-controls"
 export default function Page() {
   const controls = useControls(progressControls)
 
-  const service = useMachine(progress.machine, { id: createUniqueId() })
+  const service = useMachine(progress.machine, controls.mergeProps<progress.Props>({ id: createUniqueId() }))
 
   const api = createMemo(() => progress.connect(service, normalizeProps))
 

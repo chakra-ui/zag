@@ -13,10 +13,13 @@ function toDashCase(str: string) {
 export default function Page() {
   const controls = useControls(tagsInputControls)
 
-  const service = useMachine(tagsInput.machine, {
-    id: createUniqueId(),
-    defaultValue: ["React", "Vue"],
-  })
+  const service = useMachine(
+    tagsInput.machine,
+    controls.mergeProps<tagsInput.Props>({
+      id: createUniqueId(),
+      defaultValue: ["React", "Vue"],
+    }),
+  )
 
   const api = createMemo(() => tagsInput.connect(service, normalizeProps))
 
@@ -60,7 +63,7 @@ export default function Page() {
         </div>
       </main>
 
-      <Toolbar viz controls={controls}>
+      <Toolbar controls={controls}>
         <StateVisualizer state={service} context={["value"]} />
       </Toolbar>
     </>

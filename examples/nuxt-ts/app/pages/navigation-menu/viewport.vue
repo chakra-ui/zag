@@ -6,9 +6,12 @@ import { ChevronDown } from "lucide-vue-next"
 
 const controls = useControls(navigationMenuControls)
 
-const service = useMachine(navigationMenu.machine, {
-  id: useId(),
-})
+const service = useMachine(
+  navigationMenu.machine,
+  controls.mergeProps<navigationMenu.Props>({
+    id: useId(),
+  }),
+)
 
 const api = computed(() => navigationMenu.connect(service, normalizeProps))
 </script>
