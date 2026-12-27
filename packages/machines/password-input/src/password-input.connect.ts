@@ -67,7 +67,7 @@ export function connect<T extends PropTypes>(
         required: prop("required"),
         // off while visible, so the browser doesn't save the password as regular text
         autoComplete: visible ? "off" : prop("autoComplete"),
-        spellCheck: false,
+        spellCheck: "false",
         readOnly,
         disabled,
         type: visible ? "text" : "password",
