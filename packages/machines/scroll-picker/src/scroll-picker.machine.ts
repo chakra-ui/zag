@@ -53,7 +53,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      dragStartScrollTop: 0,
+      dragStart: null,
       targetRow: null,
       valueReason: undefined,
       typeahead: createTypeahead(),
@@ -276,10 +276,13 @@ export const machine = createMachine({
         })
       },
 
-      trackDrag({ event, scope, send }) {
+      // Reads the press from refs: focusing the viewport can replace the event before this runs
+      trackDrag({ refs, scope, send }) {
+        const start = refs.get("dragStart")
+        if (!start) return
         return trackDrag(scope.getDoc(), {
-          startPoint: event.point,
-          pointerId: event.pointerId,
+          startPoint: start.point,
+          pointerId: start.pointerId,
           onMove({ offset }) {
             send({ type: "DRAG.MOVE", offset })
           },
@@ -322,16 +325,21 @@ export const machine = createMachine({
         context.set("focusVisible", false)
       },
 
-      setDragStart({ refs, scope }) {
-        refs.set("dragStartScrollTop", dom.getViewportEl(scope)?.scrollTop ?? 0)
+      setDragStart({ event, refs, scope }) {
+        refs.set("dragStart", {
+          point: event.point,
+          pointerId: event.pointerId,
+          scrollTop: dom.getViewportEl(scope)?.scrollTop ?? 0,
+        })
       },
       focusViewport({ scope }) {
         dom.getViewportEl(scope)?.focus({ preventScroll: true, focusVisible: false })
       },
       setDragScroll({ event, refs, scope }) {
         const viewportEl = dom.getViewportEl(scope)
-        if (!viewportEl) return
-        viewportEl.scrollTop = refs.get("dragStartScrollTop") - event.offset.y
+        const start = refs.get("dragStart")
+        if (!viewportEl || !start) return
+        viewportEl.scrollTop = start.scrollTop - event.offset.y
       },
       flingToRow(params) {
         const { event, prop, scope } = params

@@ -1,5 +1,6 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { Point } from "@zag-js/dom-query"
 import type { Typeahead } from "@zag-js/utils/search"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -120,7 +121,7 @@ export interface ScrollPickerSchema<T extends CollectionItem = CollectionItem> {
     interactive: boolean
   }
   refs: {
-    dragStartScrollTop: number
+    dragStart: { point: Point; pointerId: number; scrollTop: number } | null
     targetRow: number | null
     valueReason: ValueChangeReason | undefined
     typeahead: Typeahead

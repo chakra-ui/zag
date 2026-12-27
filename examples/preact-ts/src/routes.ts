@@ -508,6 +508,7 @@ export const routes: RouteDefinition[] = [
   { path: "/scroll-lock/body-scroller", component: lazy(() => import("./pages/scroll-lock/body-scroller")) },
   { path: "/scroll-lock/nested", component: lazy(() => import("./pages/scroll-lock/nested")) },
   { path: "/scroll-lock/scrollbar-gutter", component: lazy(() => import("./pages/scroll-lock/scrollbar-gutter")) },
+  { path: "/scroll-picker/basic", component: lazy(() => import("./pages/scroll-picker/basic")) },
   { path: "/segment-control/basic", component: lazy(() => import("./pages/segment-control/basic")) },
   { path: "/segment-control/time-range", component: lazy(() => import("./pages/segment-control/time-range")) },
   { path: "/segment-control/vertical", component: lazy(() => import("./pages/segment-control/vertical")) },
