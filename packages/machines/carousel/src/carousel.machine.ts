@@ -379,7 +379,7 @@ export const machine = createMachine<CarouselSchema>({
         const onKeyDown = (event: KeyboardEvent) => {
           // Leave the keys to the text fields inside a slide
           if (isEditableElement(getEventTarget(event))) return
-          switch (getEventKey(event, { dir: prop("dir") })) {
+          switch (getEventKey(event, { dir: prop("dir"), orientation: prop("orientation") })) {
             case "ArrowRight":
               event.preventDefault()
               send({ type: "PAGE.NEXT" })
