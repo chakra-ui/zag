@@ -414,6 +414,10 @@ export const routes: RouteDefinition[] = [
   { path: "/pagination/page-size", component: lazy(() => import("./pages/pagination/page-size")) },
   { path: "/password-input/basic", component: lazy(() => import("./pages/password-input/basic")) },
   {
+    path: "/password-input/default-visible",
+    component: lazy(() => import("./pages/password-input/default-visible")),
+  },
+  {
     path: "/password-input/confirm-password",
     component: lazy(() => import("./pages/password-input/confirm-password")),
   },

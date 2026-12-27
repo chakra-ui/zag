@@ -136,6 +136,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Password Input",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "default-visible", title: "Default Visible" },
       { slug: "confirm-password", title: "Confirm Password" },
       { slug: "caps-lock", title: "Caps Lock" },
       { slug: "form", title: "Form" },

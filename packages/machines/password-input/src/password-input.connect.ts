@@ -16,6 +16,7 @@ export function connect<T extends PropTypes>(
   const { scope, prop, context, send } = service
 
   const visible = context.get("visible")
+  const showsText = visible && !context.get("maskedForMount")
   const capsLock = context.get("capsLock")
   const disabled = !!prop("disabled")
   const invalid = !!prop("invalid")
@@ -93,11 +94,11 @@ export function connect<T extends PropTypes>(
         autoCorrect: "off",
         name: prop("name"),
         required: rootState.required,
-        autoComplete: rootState.visible ? "off" : prop("autoComplete"),
+        autoComplete: showsText ? "off" : prop("autoComplete"),
         spellCheck: "false",
         readOnly: rootState.readOnly,
         disabled: rootState.disabled,
-        type: rootState.visible ? "text" : "password",
+        type: showsText ? "text" : "password",
         "data-state": rootState.visible ? "visible" : "hidden",
         "aria-invalid": ariaAttr(rootState.invalid),
         "data-disabled": dataAttr(rootState.disabled),

@@ -88,6 +88,8 @@ export interface PasswordInputSchema {
   defaultPropKey: never
   context: {
     visible: boolean
+    /** Whether the input is still masked for its first render */
+    maskedForMount: boolean
     capsLock: boolean
   }
   event: EventObject
