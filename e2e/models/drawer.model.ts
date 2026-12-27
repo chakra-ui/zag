@@ -329,6 +329,23 @@ export class NestedDrawerModel extends Model {
       })
   }
 
+  getFrontmostHeight(name: StackedDrawer) {
+    return this.drawer(name).evaluate((el) => el.style.getPropertyValue("--drawer-frontmost-height"))
+  }
+
+  /** Records each new `--drawer-frontmost-height`. Call the returned function to get them. */
+  async recordFrontmostHeights(name: StackedDrawer) {
+    const recording = await this.drawer(name).evaluateHandle((el) => {
+      const read = () => el.style.getPropertyValue("--drawer-frontmost-height")
+      const state = { heights: [read()] }
+      new MutationObserver(() => {
+        if (state.heights[state.heights.length - 1] !== read()) state.heights.push(read())
+      }).observe(el, { attributeFilter: ["style"] })
+      return state
+    })
+    return () => recording.evaluate((state) => state.heights)
+  }
+
   /** Counts changes to `data-nested-drawer-open`. Call the returned function to get the count. */
   async recordNestedOpenChanges(name: StackedDrawer) {
     const recording = await this.drawer(name).evaluateHandle((el: HTMLElement) => {

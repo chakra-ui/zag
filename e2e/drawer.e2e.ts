@@ -403,6 +403,19 @@ test.describe("drawer / nested", () => {
     expect(heights.filter((height) => height > own && height < covered).length).toBeGreaterThan(3)
   })
 
+  test("drawers behind resize straight to the height of the new front drawer", async () => {
+    await I.openAccount()
+    await I.openSecurity()
+    const security = await I.getFrontmostHeight("Account")
+    await I.openAdvanced()
+    const advanced = await I.getFrontmostHeight("Account")
+
+    const getHeights = await I.recordFrontmostHeights("Account")
+    await I.close("Advanced")
+    await I.seeUncovered("Security")
+    expect(await getHeights()).toEqual([advanced, security])
+  })
+
   test("grows with its content", async () => {
     await I.openStack()
     const height = await I.getHeight("Advanced")
