@@ -202,7 +202,8 @@ export const machine = createMachine<RatingGroupSchema>({
       },
       setValue({ context, event }) {
         const hoveredValue = context.get("hoveredValue")
-        const value = hoveredValue === -1 ? event.value : hoveredValue
+        // The hovered value carries the half star of a click, but `api.setValue` has its own value
+        const value = event.type === "SET_VALUE" || hoveredValue === -1 ? event.value : hoveredValue
         context.set("value", value)
       },
       clearValue({ context }) {
