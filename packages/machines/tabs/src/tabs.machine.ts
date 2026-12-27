@@ -174,14 +174,11 @@ export const machine = createMachine({
     actions: {
       selectFocusedTab({ context, prop, event, scope }) {
         raf(() => {
-          const focusedValue = context.get("focusedValue")
-          if (!focusedValue) return
-          const nullable = prop("deselectable") && context.get("value") === focusedValue
-          const value = nullable ? null : focusedValue
-          if (context.get("value") === value) return
+          const value = context.get("focusedValue")
+          if (!value || context.get("value") === value) return
 
           if (event.src === "keyboard") {
-            const triggerEl = dom.getTriggerEl(scope, focusedValue)
+            const triggerEl = dom.getTriggerEl(scope, value)
             if (isAnchorElement(triggerEl) && prop("navigate") !== null) {
               triggerEl.click()
               return
