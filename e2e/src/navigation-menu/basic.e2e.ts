@@ -1,5 +1,5 @@
 import { NavigationMenuModel } from "@zag-js/testing/playwright"
-import { test } from "../../_test"
+import { expect, test } from "../../_test"
 import { hideElement } from "../../_utils"
 
 let I: NavigationMenuModel
@@ -22,6 +22,18 @@ test.describe("navigation-menu", () => {
   test("should open on click", async () => {
     await I.clickTrigger("Products")
     await I.seeContent("Products")
+  })
+
+  test("trigger indicator follows its own trigger", async ({ page }) => {
+    const products = page.getByRole("button", { name: "Products" }).locator("[data-navigation-menu-trigger-indicator]")
+    const company = page.getByRole("button", { name: "Company" }).locator("[data-navigation-menu-trigger-indicator]")
+
+    await expect(products).toHaveAttribute("data-state", "closed")
+    await I.clickTrigger("Products")
+    await expect(products).toHaveAttribute("data-state", "open")
+    await expect(company).toHaveAttribute("data-state", "closed")
+    await I.pressKey("Escape")
+    await expect(products).toHaveAttribute("data-state", "closed")
   })
 
   test("should close when clicking outside", async () => {

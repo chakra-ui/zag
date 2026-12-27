@@ -371,6 +371,7 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
    */
   getTriggerState: (props: ItemProps) => TriggerState
   getTriggerProps: (props: ItemProps) => T["button"]
+  getTriggerIndicatorProps: (props: ItemProps) => T["element"]
   getTriggerProxyProps: (props: ItemProps) => T["element"]
   getViewportProxyProps: (props: ItemProps) => T["element"]
 

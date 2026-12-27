@@ -29,6 +29,7 @@ Root
 ├── List
 │   ├── Item
 │   │   ├── Trigger
+│   │   │   ├── Trigger Indicator
 │   │   │   └── Item Indicator
 │   │   ├── Content
 │   │   │   └── Link
@@ -204,6 +205,9 @@ variables.
 With a shared viewport, put the arrow inside the indicator, as in the viewport
 demo above, so it points from the trigger to the panel.
 
+For an icon inside a trigger, like a chevron, use `getTriggerIndicatorProps`
+with the item's `value`. It follows that trigger's `data-state`.
+
 ### Orientation
 
 Set `orientation` to `vertical` for a sidebar. The arrow keys then move up and
@@ -251,9 +255,9 @@ right under the trigger.
 
 ### Open and close
 
-The content, the viewport and the open trigger get `data-state="open"` or
-`"closed"`. To keep the content mounted while it animates out, see the
-[Styling guide](/guides/styling#animating-out).
+The content, the viewport, the open trigger and its trigger indicator get
+`data-state="open"` or `"closed"`. To keep the content mounted while it animates
+out, see the [Styling guide](/guides/styling#animating-out).
 
 ```css
 [data-navigation-menu-content] {
@@ -266,8 +270,10 @@ The content, the viewport and the open trigger get `data-state="open"` or
   }
 }
 
-[data-navigation-menu-trigger] {
-  &[data-state="open"] svg {
+[data-navigation-menu-trigger-indicator] {
+  transition: rotate 150ms ease-out;
+
+  &[data-state="open"] {
     rotate: 180deg;
   }
 }
