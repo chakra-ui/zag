@@ -40,8 +40,10 @@ export function connect<T extends PropTypes>(
   const indicatorValue = computed("indicatorValue")
 
   // Server render, or the indicator hasn't been measured yet (e.g. inside a hidden panel)
-  const indicatorRect = context.get("indicatorRect")
-  const indicatorPending = context.get("ssr") || (indicatorRect != null && isRectEmpty(indicatorRect))
+  function isIndicatorPending() {
+    const rect = context.get("indicatorRect")
+    return context.get("ssr") || (rect != null && isRectEmpty(rect))
+  }
 
   function getRootState(): RootState {
     return {
@@ -78,7 +80,7 @@ export function connect<T extends PropTypes>(
       "data-invalid": dataAttr(itemState.invalid),
       "data-readonly": dataAttr(readOnly),
       "data-orientation": orientation,
-      "data-indicator-pending": dataAttr(indicatorPending),
+      "data-indicator-pending": dataAttr(isIndicatorPending()),
     }
   }
 
@@ -233,7 +235,7 @@ export function connect<T extends PropTypes>(
     },
 
     getIndicatorProps() {
-      const rect = indicatorRect
+      const rect = context.get("indicatorRect")
       const horizontal = orientation === "horizontal"
 
       return normalize.element({

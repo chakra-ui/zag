@@ -94,7 +94,8 @@ export const machine = createMachine({
     activationDirection({ context, refs, scope, prop }) {
       const value = context.get("value")
       const previousValue = refs.get("previousValue")
-      if (value === previousValue) return context.get("activationDirection")
+      const activationDirection = context.get("activationDirection")
+      if (value === previousValue) return activationDirection
       return dom.getActivationDirection(scope, previousValue, value, prop("orientation"))
     },
     indicatorValue({ context, prop }) {
