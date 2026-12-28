@@ -527,7 +527,8 @@ export const machine = createMachine<ColorPickerSchema>({
         )
       },
       setValue({ context, event }) {
-        setColor(context, event.value)
+        if (event.edited) setEditedColor(context, event.value)
+        else setColor(context, event.value)
       },
       setFormat({ context, event }) {
         context.set("format", event.format)
@@ -557,6 +558,8 @@ export const machine = createMachine<ColorPickerSchema>({
         const currentAlpha = currentValue.getChannelValue("alpha")
         const editingColor = computed("editingColor")
 
+        // The color before the edit
+        let current = editingColor
         let color: Color
 
         if (channel === "alpha") {
@@ -572,13 +575,14 @@ export const machine = createMachine<ColorPickerSchema>({
           )
 
           // The text can be a rounded copy of the edited color, so keep the exact one when it still matches
-          if (color.toFormat(format).isEqual(currentValue)) color = editingColor
+          if (color.toFormat(format).isEqual(currentValue.toFormat(format))) color = editingColor
         } else {
-          const current = getChannelColor(editingColor.toFormat(format), channel)
+          current = getChannelColor(editingColor.toFormat(format), channel)
           color = current.withChannelValue(channel, Number.isNaN(value) ? current.getChannelValue(channel) : value)
         }
 
-        const nextValue = setColor(context, color)
+        const set = isTextField && channel !== "alpha" ? setColor : setEditedColor
+        const nextValue = color.isEqual(current) ? currentValue : set(context, color)
 
         // The value may not change (e.g. typing "red" over #FF0000), so rewrite the inputs here too
         syncChannelInputs({ scope, value: nextValue, color, format })
@@ -687,7 +691,7 @@ type EditParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "even
 /** Edits the color in the slider's own format, so every channel it shows can change */
 function editColor({ context, computed, event }: EditParams, edit: (color: Color) => Color) {
   const current = event.format ? computed("editingColor").toFormat(event.format) : computed("areaValue")
-  setColor(context, edit(current))
+  setEditedColor(context, edit(current))
 }
 
 /** Sets the value in the picker's format, and remembers the exact color for the next edit */
@@ -696,6 +700,13 @@ function setColor(context: EditParams["context"], color: Color): Color {
   context.set("lastEdit", color)
   context.set("value", value)
   return value
+}
+
+/** Sets the exact color of an edit, since the picker's format can lose its hue, like RGB on a gray */
+function setEditedColor(context: EditParams["context"], color: Color): Color {
+  context.set("lastEdit", color)
+  context.set("value", color)
+  return color
 }
 
 interface SyncChannelInputsOptions {

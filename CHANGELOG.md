@@ -69,8 +69,7 @@ All notable changes to this project will be documented in this file.
     `rgba`. `getChannelValueText` and `setChannelValue` no longer throw for them either.
   - Fix the hue slider sticking on dark colors and grays when the value is stored as RGB or hex.
   - Fix `PageUp` and `PageDown` on channel sliders not stepping by the channel's page size.
-  - Fix the value changing format while editing. Dragging in an `rgba` picker now gives `onValueChange` an RGB color
-    instead of HSB, so use `value.toFormat("hsba")` to read its hue or saturation.
+  - Fix typing a color changing the value's format, like a hex color turning an `hsla` value into RGB.
   - Fix parsing `lightgray` throwing, and `mediumpurple` and `palevioletred` giving the wrong color.
 
 - **Combobox**: Fix Enter submitting the form in Svelte when the typed value won't be accepted.
@@ -103,14 +102,14 @@ All notable changes to this project will be documented in this file.
 - **I18n Utils**: Fix several `formatDate` bugs.
   - It no longer throws in locales without "AM" or "PM", such as `fr-FR` and `en-GB`.
   - `timeZone` now applies to the date and time, not only the zone name.
+  - Numbers use the calendar and digits of the locale, like Arabic digits in `ar-EG`.
   - Each key returns only its own part: `h` is `4` instead of `4 AM`, `a` is `AM`, `G` is `AD` and `H` is `4` instead of
     `04`.
   - Letters in inserted names are no longer formatted, and keys separated by one character are no longer skipped.
 
 - **JSON Tree Utils**
   - Fix throwing on objects without a prototype, invalid dates, and a `stack` property that isn't a string.
-  - Fix entries of a `Map`, `Headers` or `URLSearchParams` sharing a node value when their keys read the same. Saved
-    expanded or selected values for these entries no longer match.
+  - Fix entries of a `Map`, `Headers` or `URLSearchParams` sharing a node value when their keys read the same.
 
 - **Listbox**: Fix `api.selectValue` accepting a disabled item.
 

@@ -1,5 +1,5 @@
 import { getPreviewOptions, keyPathToKey } from "./node-conversion"
-import { getProp, isObj, typeOf } from "./shared"
+import { getEntryIds, getProp, isObj, typeOf } from "./shared"
 import type {
   JsonDataTypeOptions,
   JsonNode,
@@ -394,9 +394,10 @@ export const URLSearchParamsType = dataType<URLSearchParams>({
     ])
   },
   node({ value, keyPath, createNode }) {
+    const entryIds = getEntryIds(Array.from(value.keys()))
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
-      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, entryIds[index], "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, entryIds[index], "value"], value)
 
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
@@ -745,10 +746,11 @@ export const MapType = dataType<Map<unknown, unknown>>({
     return jsx("span", {}, children)
   },
   node({ value, keyPath, createNode }) {
+    const entryIds = getEntryIds(Array.from(value.keys()))
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
       const keyStr = String(key)
-      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, entryIds[index], "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, entryIds[index], "value"], value)
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
         value: { [keyStr]: value },
@@ -862,9 +864,10 @@ export const HeadersType = dataType<Headers>({
     ])
   },
   node({ value, keyPath, createNode }) {
+    const entryIds = getEntryIds(Array.from(value.keys()))
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
-      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, entryIds[index], "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, entryIds[index], "value"], value)
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
         value: { [key]: value },

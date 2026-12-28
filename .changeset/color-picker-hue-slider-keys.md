@@ -11,6 +11,4 @@
 
 - Fix `PageUp` and `PageDown` on channel sliders to step by the channel's page size.
 
-- Keep the value in the picker's `format`. Typing a hex color no longer turns an `hsla` value into RGB, and dragging in
-  an `rgba` picker now gives `onValueChange` an RGB color instead of HSB. Use `value.toFormat("hsba")` to read its hue
-  or saturation.
+- Fix typing a color changing the value's format, like a hex color turning an `hsla` value into RGB.

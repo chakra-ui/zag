@@ -68,7 +68,7 @@ export function connect<T extends PropTypes>(
     return {
       value: color,
       valueAsString: color.toString("hex"),
-      checked: color.isEqual(value),
+      checked: color.isEqual(value.toFormat(format)),
       disabled: props.disabled || !interactive,
     }
   }
@@ -94,7 +94,7 @@ export function connect<T extends PropTypes>(
     },
     setChannelValue(channel, channelValue) {
       const color = getEditableColor({ color: editingColor, channel, format }).withChannelValue(channel, channelValue)
-      send({ type: "VALUE.SET", value: color, src: "set-channel" })
+      send({ type: "VALUE.SET", value: color, edited: true, src: "set-channel" })
     },
     format: context.get("format"),
     setFormat(format) {
@@ -103,7 +103,7 @@ export function connect<T extends PropTypes>(
     alpha: value.getChannelValue("alpha"),
     setAlpha(alphaValue) {
       const color = editingColor.withChannelValue("alpha", alphaValue)
-      send({ type: "VALUE.SET", value: color, src: "set-alpha" })
+      send({ type: "VALUE.SET", value: color, edited: true, src: "set-alpha" })
     },
 
     getRootProps() {

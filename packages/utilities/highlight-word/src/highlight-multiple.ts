@@ -1,5 +1,6 @@
 import { normalizeSpan } from "./normalize-span"
 import { escapeRegex } from "./escape-regex"
+import { foldDottedI, unfoldRanges } from "./fold-dotted-i"
 import type { HighlightChunk, HighlightWordProps } from "./types"
 import { wholeWord } from "./whole-word"
 
@@ -26,12 +27,13 @@ export function highlightMultiple(props: HighlightWordProps): HighlightChunk[] {
   }
 
   const flags = getRegexFlags(ignoreCase, matchAll)
-  const regex = buildRegex(queries, flags, exactMatch)
+  const regex = buildRegex(ignoreCase ? queries.map(foldDottedI) : queries, flags, exactMatch)
 
-  const spans = [...text.matchAll(regex)].map((match) => ({
+  const matches = [...(ignoreCase ? foldDottedI(text) : text).matchAll(regex)].map((match) => ({
     start: match.index || 0,
     end: (match.index || 0) + match[0].length,
   }))
+  const spans = ignoreCase ? unfoldRanges(text, matches) : matches
 
   return normalizeSpan(spans, props.text.length).map((chunk) => ({
     text: props.text.slice(chunk.start, chunk.end),
