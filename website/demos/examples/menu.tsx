@@ -311,8 +311,10 @@ export function MenuFilter() {
                   setQuery(event.currentTarget.value),
               })}
             />
-            <div className={styles.Empty} {...api.getEmptyProps()}>
-              {matches.length === 0 && "No actions found"}
+            <div {...api.getEmptyProps()}>
+              {matches.length === 0 && (
+                <div className={styles.Empty}>No actions found</div>
+              )}
             </div>
             <div {...api.getListProps()}>
               {matches.map((action) => (

@@ -128,16 +128,12 @@
     color: var(--z-fg-muted);
   }
 
-  & [data-combobox-empty] {
+  & .combobox-empty {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 96px;
     color: var(--z-fg-muted);
     font-size: 14px;
-
-    &:empty {
-      display: none;
-    }
   }
 }

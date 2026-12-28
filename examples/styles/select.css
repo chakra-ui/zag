@@ -206,15 +206,11 @@
   font-weight: 500;
 }
 
-[data-select-empty] {
+.select-empty {
   padding: 16px 12px;
   color: var(--z-fg-muted);
   font-size: var(--z-text-sm);
   text-align: center;
-
-  &:empty {
-    display: none;
-  }
 }
 
 /* With select-all, only the items scroll, so it stays at the top */

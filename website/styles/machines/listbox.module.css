@@ -235,7 +235,7 @@
     }
   }
 
-  .Empty:not(:empty) {
+  .Empty {
     padding: 0.5rem;
     color: var(--demo-fg-subtle);
   }

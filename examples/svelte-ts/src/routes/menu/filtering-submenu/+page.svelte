@@ -43,7 +43,7 @@
         <div data-testid="menu" {...api.getContentProps()}>
           <input data-testid="input" aria-label="Filter actions" placeholder="Search actions..." {...inputProps} />
           <div {...api.getEmptyProps()}>
-            {#if actions.length === 0 && !showMoveTo}No actions found{/if}
+            {#if actions.length === 0 && !showMoveTo}<div class="menu-empty">No actions found</div>{/if}
           </div>
           <div {...api.getListProps()}>
             {#each actions as item (item.value)}

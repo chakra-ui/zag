@@ -109,12 +109,18 @@
     <div {...api.getPositionerProps()}>
       <div data-testid="combobox-content" {...api.getContentProps()}>
         <div {...api.getEmptyProps()}>
-          {#if list.error}
-            <span class="combobox-status" data-type="error">
-              Couldn’t load people.
-              <button type="button" onclick={() => list.reload()}>Retry</button>
-            </span>
-          {:else if status}{status}{/if}
+          {#if list.error || status}
+            <div class="combobox-empty">
+              {#if list.error}
+                <span class="combobox-status" data-type="error">
+                  Couldn’t load people.
+                  <button type="button" onclick={() => list.reload()}>Retry</button>
+                </span>
+              {:else}
+                {status}
+              {/if}
+            </div>
+          {/if}
         </div>
         {#if !list.isEmpty}
           <div {...api.getListProps()}>

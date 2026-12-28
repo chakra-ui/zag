@@ -147,8 +147,10 @@ function Item(props: {
 function Empty(props: { api: combobox.Api }) {
   const { api } = props
   return (
-    <div className={styles.Empty} {...api.getEmptyProps()}>
-      {api.collection.size === 0 && "No matches"}
+    <div {...api.getEmptyProps()}>
+      {api.collection.size === 0 && (
+        <div className={styles.Empty}>No matches</div>
+      )}
     </div>
   )
 }
@@ -997,8 +999,10 @@ export function ComboboxCommandPalette() {
                   {pages.pageItem.label}
                 </button>
               )}
-              <div className={styles.Empty} {...api.getEmptyProps()}>
-                {collection.size === 0 && "No cities match"}
+              <div {...api.getEmptyProps()}>
+                {collection.size === 0 && (
+                  <div className={styles.Empty}>No cities match</div>
+                )}
               </div>
               <div
                 className={styles.List}
@@ -1122,8 +1126,10 @@ export function ComboboxRenderInDialog() {
                   data-inline=""
                   {...api.getContentProps()}
                 >
-                  <div className={styles.Empty} {...api.getEmptyProps()}>
-                    {api.collection.size === 0 && "No commands match"}
+                  <div {...api.getEmptyProps()}>
+                    {api.collection.size === 0 && (
+                      <div className={styles.Empty}>No commands match</div>
+                    )}
                   </div>
                   <div className={styles.List} {...api.getListProps()}>
                     {api.collection.items.map((item: Command) => (
@@ -1215,8 +1221,10 @@ export function ComboboxAsync() {
           {list.isLoading && list.isEmpty && (
             <div className={styles.Status}>Searching…</div>
           )}
-          <div className={styles.Empty} {...api.getEmptyProps()}>
-            {list.isEmpty && !list.isLoading && "No people found"}
+          <div {...api.getEmptyProps()}>
+            {list.isEmpty && !list.isLoading && (
+              <div className={styles.Empty}>No people found</div>
+            )}
           </div>
           <div className={styles.List} {...api.getListProps()}>
             {list.items.map((item) => (

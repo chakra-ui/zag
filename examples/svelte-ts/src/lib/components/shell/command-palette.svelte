@@ -169,8 +169,8 @@
         </div>
 
         <div {...comboboxApi.getContentProps()} class="pg-palette-content">
-          <div {...comboboxApi.getEmptyProps()} class="pg-palette-empty">
-            {#if collection.size === 0}No results for “{query}”{/if}
+          <div {...comboboxApi.getEmptyProps()}>
+            {#if collection.size === 0}<div class="pg-palette-empty">No results for “{query}”</div>{/if}
           </div>
           <div
             {...mergeProps(vz.virtualizer.getRootProps(), comboboxApi.getListProps())}

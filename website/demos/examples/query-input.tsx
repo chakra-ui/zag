@@ -2152,8 +2152,10 @@ function FilterMenu(props: {
                   setSearch(event.currentTarget.value),
               })}
             />
-            <div className={menuStyles.Empty} {...api.getEmptyProps()}>
-              {matches.length === 0 && "Nothing matches"}
+            <div {...api.getEmptyProps()}>
+              {matches.length === 0 && (
+                <div className={menuStyles.Empty}>Nothing matches</div>
+              )}
             </div>
             <div className={styles.FilterList} {...api.getListProps()}>
               {matches.map((option) => {

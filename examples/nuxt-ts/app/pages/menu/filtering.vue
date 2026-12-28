@@ -35,7 +35,9 @@ const items = computed(() => menuFilterData.actions.filter((item) => contains(it
               :value="query"
               @input="query = ($event.target as HTMLInputElement).value"
             />
-            <div v-bind="api.getEmptyProps()"><template v-if="items.length === 0">No actions found</template></div>
+            <div v-bind="api.getEmptyProps()">
+              <div v-if="items.length === 0" class="menu-empty">No actions found</div>
+            </div>
             <div v-bind="api.getListProps()">
               <div
                 v-for="item in items"

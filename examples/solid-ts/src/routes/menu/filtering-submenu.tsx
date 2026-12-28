@@ -59,7 +59,9 @@ function FolderSubmenu(props: FolderSubmenuProps) {
               placeholder="Search folders..."
               {...inputProps}
             />
-            <div {...api().getEmptyProps()}>{folders().length === 0 && "No folders found"}</div>
+            <div {...api().getEmptyProps()}>
+              {folders().length === 0 && <div class="menu-empty">No folders found</div>}
+            </div>
             <div {...api().getListProps()}>
               <For each={folders()}>
                 {(item) => (
@@ -117,7 +119,9 @@ export default function Page() {
                   placeholder="Search actions..."
                   {...inputProps}
                 />
-                <div {...api().getEmptyProps()}>{actions().length === 0 && !showMoveTo() && "No actions found"}</div>
+                <div {...api().getEmptyProps()}>
+                  {actions().length === 0 && !showMoveTo() && <div class="menu-empty">No actions found</div>}
+                </div>
                 <div {...api().getListProps()}>
                   <For each={actions()}>
                     {(item) => (

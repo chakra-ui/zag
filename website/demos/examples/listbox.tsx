@@ -448,8 +448,10 @@ export function ListboxFiltering() {
             <ListItem key={item.value} api={api} item={item} />
           ))}
         </div>
-        <div className={styles.Empty} {...api.getEmptyProps()}>
-          {api.collection.size === 0 && "No results"}
+        <div {...api.getEmptyProps()}>
+          {api.collection.size === 0 && (
+            <div className={styles.Empty}>No results</div>
+          )}
         </div>
       </Listbox>
       <Hint>Type to filter, then press Enter to select the first match.</Hint>

@@ -114,11 +114,13 @@ const status = computed(() => {
       <div v-bind="api.getPositionerProps()">
         <div data-testid="combobox-content" v-bind="api.getContentProps()">
           <div v-bind="api.getEmptyProps()">
-            <span v-if="list.error" class="combobox-status" data-type="error">
-              Couldn’t load people.
-              <button type="button" @click="list.reload()">Retry</button>
-            </span>
-            <template v-else>{{ status ?? "" }}</template>
+            <div v-if="list.error || status" class="combobox-empty">
+              <span v-if="list.error" class="combobox-status" data-type="error">
+                Couldn’t load people.
+                <button type="button" @click="list.reload()">Retry</button>
+              </span>
+              <template v-else>{{ status }}</template>
+            </div>
           </div>
           <div v-if="!list.isEmpty" v-bind="api.getListProps()">
             <div

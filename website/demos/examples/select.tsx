@@ -460,8 +460,10 @@ export function SelectSearch() {
           <Item key={item.value} api={api} item={item} />
         ))}
       </div>
-      <div className={styles.Empty} {...api.getEmptyProps()}>
-        No countries match
+      <div {...api.getEmptyProps()}>
+        {api.collection.size === 0 && (
+          <div className={styles.Empty}>No countries match</div>
+        )}
       </div>
       <div className={styles.Footer}>
         {api.collection.size} of {countries.length}

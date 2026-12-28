@@ -115,15 +115,19 @@ export default function Page() {
         <div {...api.getPositionerProps()}>
           <div data-testid="combobox-content" {...api.getContentProps()}>
             <div {...api.getEmptyProps()}>
-              {list.error ? (
-                <span className="combobox-status" data-type="error">
-                  Couldn’t load people.
-                  <button type="button" onClick={() => list.reload()}>
-                    Retry
-                  </button>
-                </span>
-              ) : (
-                status
+              {(list.error || status) && (
+                <div className="combobox-empty">
+                  {list.error ? (
+                    <span className="combobox-status" data-type="error">
+                      Couldn’t load people.
+                      <button type="button" onClick={() => list.reload()}>
+                        Retry
+                      </button>
+                    </span>
+                  ) : (
+                    status
+                  )}
+                </div>
               )}
             </div>
             {!list.isEmpty && (

@@ -67,7 +67,9 @@ export default function Page() {
                 ))}
               </div>
 
-              <div {...api.getEmptyProps()}>{collection.size === 0 && `No matches for "${search}"`}</div>
+              <div {...api.getEmptyProps()}>
+                {collection.size === 0 && <div className="select-empty">{`No matches for "${search}"`}</div>}
+              </div>
 
               <div data-select-footer="">
                 <span>

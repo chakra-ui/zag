@@ -81,7 +81,9 @@ export default function Page() {
 
           <div {...api().getPositionerProps()}>
             <div data-testid="combobox-content" {...api().getContentProps()}>
-              <div {...api().getEmptyProps()}>{options().length === 0 && "No results found"}</div>
+              <div {...api().getEmptyProps()}>
+                {options().length === 0 && <div class="combobox-empty">No results found</div>}
+              </div>
               <Show when={options().length > 0}>
                 <div {...api().getListProps()}>
                   <For keyed={false} each={options()}>

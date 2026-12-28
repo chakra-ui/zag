@@ -422,7 +422,7 @@
     }
   }
 
-  .Empty:not(:empty) {
+  .Empty {
     padding: 0.375rem 0.5rem;
     color: var(--demo-fg-subtle);
   }

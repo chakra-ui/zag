@@ -97,7 +97,9 @@ export default function Page() {
 
         <div {...api.getPositionerProps()}>
           <div data-testid="combobox-content" {...api.getContentProps()}>
-            <div {...api.getEmptyProps()}>{options.length === 0 && "No frameworks found"}</div>
+            <div {...api.getEmptyProps()}>
+              {options.length === 0 && <div className="combobox-empty">No frameworks found</div>}
+            </div>
             {options.length > 0 && (
               <div {...api.getListProps()}>
                 {options.map((item) => (

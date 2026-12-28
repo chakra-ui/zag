@@ -52,7 +52,7 @@
     <div data-testid="folders-submenu" {...api.getContentProps()}>
       <input data-testid="folders-input" aria-label="Filter folders" placeholder="Search folders..." {...inputProps} />
       <div {...api.getEmptyProps()}>
-        {#if folders.length === 0}No folders found{/if}
+        {#if folders.length === 0}<div class="menu-empty">No folders found</div>{/if}
       </div>
       <div {...api.getListProps()}>
         {#each folders as item (item.value)}

@@ -76,7 +76,9 @@ const onKeydown = (event: KeyboardEvent) => {
     </div>
     <input v-bind="api.getInputProps()" @keydown="onKeydown" />
     <div v-bind="api.getContentProps()">
-      <div v-bind="api.getEmptyProps()">{{ collection.size === 0 ? "No results found" : "" }}</div>
+      <div v-bind="api.getEmptyProps()">
+        <div v-if="collection.size === 0" class="combobox-empty">No results found</div>
+      </div>
       <div v-bind="api.getListProps()">
         <div v-for="[group, items] in collection.group()" :key="group" v-bind="api.getItemGroupProps({ id: group })">
           <div v-bind="api.getItemGroupLabelProps({ htmlFor: group })">{{ group }}</div>

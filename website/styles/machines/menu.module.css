@@ -156,10 +156,6 @@
   .Empty {
     padding: 0.5rem;
     color: var(--demo-fg-subtle);
-
-    &:empty {
-      display: none;
-    }
   }
 
   .ScrollableContent {

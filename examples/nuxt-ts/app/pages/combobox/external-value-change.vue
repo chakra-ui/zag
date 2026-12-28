@@ -101,7 +101,9 @@ function setExternalValue(next: string[]) {
 
       <div v-bind="api.getPositionerProps()">
         <div data-testid="combobox-content" v-bind="api.getContentProps()">
-          <div v-bind="api.getEmptyProps()">{{ options.length === 0 ? "No frameworks found" : "" }}</div>
+          <div v-bind="api.getEmptyProps()">
+            <div v-if="options.length === 0" class="combobox-empty">No frameworks found</div>
+          </div>
           <div v-if="options.length > 0" v-bind="api.getListProps()">
             <div
               v-for="item in options"

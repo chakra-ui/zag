@@ -49,7 +49,9 @@ export default function Page() {
                   placeholder="Search actions..."
                   {...inputProps}
                 />
-                <div {...api().getEmptyProps()}>{items().length === 0 && "No actions found"}</div>
+                <div {...api().getEmptyProps()}>
+                  {items().length === 0 && <div class="menu-empty">No actions found</div>}
+                </div>
                 <div {...api().getListProps()}>
                   <For each={items()}>
                     {(item) => (

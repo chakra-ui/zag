@@ -99,7 +99,7 @@
     <div {...api.getPositionerProps()}>
       <div data-testid="combobox-content" {...api.getContentProps()}>
         <div {...api.getEmptyProps()}>
-          {#if options.length === 0}No frameworks found{/if}
+          {#if options.length === 0}<div class="combobox-empty">No frameworks found</div>{/if}
         </div>
         {#if options.length > 0}
           <div {...api.getListProps()}>

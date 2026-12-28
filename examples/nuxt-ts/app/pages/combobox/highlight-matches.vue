@@ -54,7 +54,9 @@ const api = computed(() => combobox.connect(service, normalizeProps))
     </div>
     <div v-bind="api.getPositionerProps()">
       <div v-bind="api.getContentProps()">
-        <div v-bind="api.getEmptyProps()">{{ options.length === 0 ? "No results found" : "" }}</div>
+        <div v-bind="api.getEmptyProps()">
+          <div v-if="options.length === 0" class="combobox-empty">No results found</div>
+        </div>
         <div v-if="options.length > 0" v-bind="api.getListProps()">
           <div v-for="item in options" :key="item.code" v-bind="api.getItemProps({ item })">
             <span v-bind="api.getItemTextProps({ item })">

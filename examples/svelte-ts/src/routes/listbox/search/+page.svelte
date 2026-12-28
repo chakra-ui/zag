@@ -49,7 +49,9 @@
         placeholder="Filter…"
         value={search}
       />
-      <div {...api.getEmptyProps()}>{collection.size === 0 ? `No matches for "${search}"` : ""}</div>
+      <div {...api.getEmptyProps()}>
+        {#if collection.size === 0}<div class="listbox-empty">No matches for "{search}"</div>{/if}
+      </div>
       <ul {...api.getListProps()}>
         {#each collection.items as item (item.value)}
           <li {...api.getItemProps({ item })}>

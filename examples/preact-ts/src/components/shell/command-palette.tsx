@@ -152,8 +152,8 @@ export function CommandPalette(props: CommandPaletteProps) {
             </div>
 
             <div {...comboboxApi.getContentProps()} className="pg-palette-content">
-              <div {...comboboxApi.getEmptyProps()} className="pg-palette-empty">
-                {collection.size === 0 && `No results for “${query}”`}
+              <div {...comboboxApi.getEmptyProps()}>
+                {collection.size === 0 && <div className="pg-palette-empty">{`No results for “${query}”`}</div>}
               </div>
               <PaletteList
                 api={comboboxApi}

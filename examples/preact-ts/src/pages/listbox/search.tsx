@@ -47,7 +47,9 @@ export default function Page() {
               onChange={(e) => setSearch(e.currentTarget.value)}
               value={search}
             />
-            <div {...api.getEmptyProps()}>{collection.size === 0 && `No matches for "${search}"`}</div>
+            <div {...api.getEmptyProps()}>
+              {collection.size === 0 && <div className="listbox-empty">{`No matches for "${search}"`}</div>}
+            </div>
             <ul {...api.getListProps()}>
               {collection.items.map((item) => (
                 <li key={item.value} {...api.getItemProps({ item })}>

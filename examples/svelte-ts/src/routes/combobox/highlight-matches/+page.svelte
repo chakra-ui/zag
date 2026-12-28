@@ -53,7 +53,9 @@
   </div>
   <div {...api.getPositionerProps()}>
     <div {...api.getContentProps()}>
-      <div {...api.getEmptyProps()}>{options.length === 0 ? "No results found" : ""}</div>
+      <div {...api.getEmptyProps()}>
+        {#if options.length === 0}<div class="combobox-empty">No results found</div>{/if}
+      </div>
       {#if options.length > 0}
         <div {...api.getListProps()}>
           {#each options as item (item.code)}

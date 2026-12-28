@@ -62,8 +62,10 @@ export function Combobox(props: ComboboxProps) {
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
           <div className={styles.Content} {...api.getContentProps()}>
-            <div className={styles.Empty} {...api.getEmptyProps()}>
-              {items.length === 0 && "No frameworks match"}
+            <div {...api.getEmptyProps()}>
+              {items.length === 0 && (
+                <div className={styles.Empty}>No frameworks match</div>
+              )}
             </div>
             <ul className={styles.List} {...api.getListProps()}>
               {items.map((item) => (

@@ -17,7 +17,9 @@
   <div v-bind="api.getContentProps()">
     <input ref="inputRef" v-bind="api.getInputProps()" v-model="search" />
     <div v-bind="api.getListProps()"><!-- items --></div>
-    <div v-bind="api.getEmptyProps()">No countries match</div>
+    <div v-bind="api.getEmptyProps()">
+      <template v-if="collection.size === 0">No countries match</template>
+    </div>
   </div>
 </template>
 ```

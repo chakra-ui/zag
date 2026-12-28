@@ -79,7 +79,9 @@
   {/if}
   <input {...inputProps} {onkeydown} />
   <div {...api.getContentProps()}>
-    <div {...api.getEmptyProps()}>{collection.size === 0 ? "No results found" : ""}</div>
+    <div {...api.getEmptyProps()}>
+      {#if collection.size === 0}<div class="combobox-empty">No results found</div>{/if}
+    </div>
     <div {...api.getListProps()}>
       {#each collection.group() as [group, items] (group)}
         <div {...api.getItemGroupProps({ id: group })}>

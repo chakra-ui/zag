@@ -16,6 +16,8 @@ const service = useMachine(select.machine, () => ({
     onInput={(e) => setSearch(e.currentTarget.value)}
   />
   <div {...api().getListProps()}>{/* items */}</div>
-  <div {...api().getEmptyProps()}>No countries match</div>
+  <div {...api().getEmptyProps()}>
+    {collection().size === 0 && "No countries match"}
+  </div>
 </div>
 ```

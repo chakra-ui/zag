@@ -96,7 +96,9 @@ function Command(props: CommandProps) {
         }}
       />
       <div {...api.getContentProps()}>
-        <div {...api.getEmptyProps()}>{collection.size === 0 && "No results found"}</div>
+        <div {...api.getEmptyProps()}>
+          {collection.size === 0 && <div className="combobox-empty">No results found</div>}
+        </div>
         <div {...api.getListProps()}>
           {groups.map(([group, items]) => (
             <div key={group} {...api.getItemGroupProps({ id: group })}>

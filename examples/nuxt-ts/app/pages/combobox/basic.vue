@@ -70,7 +70,9 @@ selectedItems: {{ selectedItems.map((item) => item.label).join(", ") || "N/A" }}
       </div>
       <div v-bind="api.getPositionerProps()">
         <div data-testid="combobox-content" v-bind="api.getContentProps()">
-          <div v-bind="api.getEmptyProps()"><template v-if="options.length === 0">No results found</template></div>
+          <div v-bind="api.getEmptyProps()">
+            <div v-if="options.length === 0" class="combobox-empty">No results found</div>
+          </div>
           <div v-if="options.length > 0" v-bind="api.getListProps()">
             <div v-for="item in options" :key="item.code" :data-testid="item.code" v-bind="api.getItemProps({ item })">
               <span v-bind="api.getItemIndicatorProps({ item })">✅</span>

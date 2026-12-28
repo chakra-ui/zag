@@ -129,15 +129,11 @@
   font-weight: 500;
 }
 
-[data-listbox-empty] {
+.listbox-empty {
   padding: 16px 12px;
   color: var(--z-fg-muted);
   font-size: var(--z-text-sm);
   text-align: center;
-
-  &:empty {
-    display: none;
-  }
 }
 
 /* label + secondary text */

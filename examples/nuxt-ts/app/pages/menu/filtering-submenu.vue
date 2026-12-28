@@ -38,7 +38,7 @@ const showMoveTo = computed(() => contains("Move to folder", query.value))
               @input="query = ($event.target as HTMLInputElement).value"
             />
             <div v-bind="api.getEmptyProps()">
-              <template v-if="actions.length === 0 && !showMoveTo">No actions found</template>
+              <div v-if="actions.length === 0 && !showMoveTo" class="menu-empty">No actions found</div>
             </div>
             <div v-bind="api.getListProps()">
               <div

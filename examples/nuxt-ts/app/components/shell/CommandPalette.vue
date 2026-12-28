@@ -161,8 +161,8 @@ const inputProps = computed(() =>
           </div>
 
           <div v-bind="comboboxApi.getContentProps()" class="pg-palette-content">
-            <div v-bind="comboboxApi.getEmptyProps()" class="pg-palette-empty">
-              <template v-if="collection.size === 0">No results for “{{ query }}”</template>
+            <div v-bind="comboboxApi.getEmptyProps()">
+              <div v-if="collection.size === 0" class="pg-palette-empty">No results for “{{ query }}”</div>
             </div>
             <div
               v-bind="mergeProps(virtualizer.getRootProps(), comboboxApi.getListProps())"

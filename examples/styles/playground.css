@@ -702,15 +702,11 @@ body:has(.window-list-virtualizer) {
   color: var(--pg-accent-fg);
 }
 
-.pg-palette-empty.pg-palette-empty {
+.pg-palette-empty {
   padding: 32px 12px;
   color: var(--pg-fg-muted);
   font-size: 13px;
   text-align: center;
-
-  &:empty {
-    display: none;
-  }
 }
 
 .pg-palette-footer {

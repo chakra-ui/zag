@@ -68,7 +68,9 @@
             {/each}
           </div>
 
-          <div {...api.getEmptyProps()}>{collection.size === 0 ? `No matches for "${search}"` : ""}</div>
+          <div {...api.getEmptyProps()}>
+            {#if collection.size === 0}<div class="select-empty">No matches for "{search}"</div>{/if}
+          </div>
 
           <div data-select-footer="">
             <span>

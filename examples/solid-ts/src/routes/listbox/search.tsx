@@ -51,7 +51,9 @@ export default function Page() {
               placeholder="Filter…"
               value={search()}
             />
-            <div {...api().getEmptyProps()}>{collection().size === 0 && `No matches for "${search()}"`}</div>
+            <div {...api().getEmptyProps()}>
+              {collection().size === 0 && <div class="listbox-empty">{`No matches for "${search()}"`}</div>}
+            </div>
             <ul {...api().getListProps()}>
               <For each={collection().items}>
                 {(item) => (

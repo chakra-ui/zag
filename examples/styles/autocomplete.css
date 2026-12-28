@@ -132,10 +132,6 @@
   color: var(--z-fg-muted);
   font-size: var(--z-text-sm);
   text-align: center;
-
-  &:empty {
-    display: none;
-  }
 }
 
 [data-autocomplete-item-text] {

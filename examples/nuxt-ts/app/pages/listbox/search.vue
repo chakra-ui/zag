@@ -48,7 +48,9 @@ const api = computed(() => listbox.connect(service, normalizeProps))
           :value="search"
           @input="(e) => (search = (e.currentTarget as HTMLInputElement).value)"
         />
-        <div v-bind="api.getEmptyProps()">{{ collection.size === 0 ? `No matches for "${search}"` : "" }}</div>
+        <div v-bind="api.getEmptyProps()">
+          <div v-if="collection.size === 0" class="listbox-empty">No matches for "{{ search }}"</div>
+        </div>
         <ul v-bind="api.getListProps()">
           <li v-for="item in collection.items" :key="item.value" v-bind="api.getItemProps({ item })">
             <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>

@@ -382,7 +382,8 @@ It falls back to regular positioning on touch, near the viewport edge, and with
 ### Searching the options
 
 Put an input in the content and set `popupType: "dialog"`. Focus it with
-`initialFocusEl`, and render `getEmptyProps` for no results.
+`initialFocusEl`. Keep `getEmptyProps` rendered and fill it when nothing
+matches. It's a live region, so its text is announced.
 
 <Example id="SelectSearch">
 

@@ -70,7 +70,7 @@ const api = computed(() => select.connect(service, normalizeProps))
             </div>
 
             <div v-bind="api.getEmptyProps()">
-              <template v-if="collection.size === 0">No matches for "{{ search }}"</template>
+              <div v-if="collection.size === 0" class="select-empty">No matches for "{{ search }}"</div>
             </div>
 
             <div data-select-footer="">

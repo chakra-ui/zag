@@ -86,15 +86,11 @@
   list-style-type: none;
 }
 
-[data-menu-empty] {
+.menu-empty {
   padding: 12px 8px;
   color: var(--z-fg-muted);
   font-size: var(--z-text-sm);
   text-align: center;
-
-  &:empty {
-    display: none;
-  }
 }
 
 [data-menu-context-trigger] {
