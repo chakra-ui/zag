@@ -11,7 +11,7 @@ export class ToastModel extends Model {
     return a11y(this.page)
   }
 
-  goto(type: "stacked" | "overlap" | "conditional-content") {
+  goto(type: "stacked" | "overlap" | "conditional-content" | "rtl") {
     return this.page.goto(`/toast/${type}`)
   }
 
@@ -140,6 +140,14 @@ export class ToastModel extends Model {
 
   async seeNumOfToasts(num: number) {
     return expect(this.page.getByRole("status")).toHaveCount(num)
+  }
+
+  async seeToastOnSide(side: "left" | "right") {
+    await expect(this.getToast(0)).toBeVisible()
+    const box = (await this.getToast(0).boundingBox())!
+    const center = await this.page.evaluate(() => document.documentElement.clientWidth / 2)
+    if (side === "left") expect(box.x + box.width).toBeLessThan(center)
+    else expect(box.x).toBeGreaterThan(center)
   }
 
   async seeToastsOverlap() {

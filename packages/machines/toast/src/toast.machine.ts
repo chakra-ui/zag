@@ -240,10 +240,12 @@ export const machine = createMachine({
           }
 
           const syncRenderedElements = () => {
-            context.set("rendered", {
-              title: !!dom.getTitleEl(scope),
-              description: !!dom.getDescriptionEl(scope),
-            })
+            const title = !!dom.getTitleEl(scope)
+            const description = !!dom.getDescriptionEl(scope)
+            // Keep the same object when nothing changed, or the render it causes would be seen as another mutation
+            context.set("rendered", (prev) =>
+              prev.title === title && prev.description === description ? prev : { title, description },
+            )
           }
 
           syncRenderedElements()

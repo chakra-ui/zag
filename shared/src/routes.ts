@@ -519,6 +519,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "undo-action", title: "Undo Action" },
       { slug: "stacked", title: "Stacked" },
       { slug: "overlap", title: "Overlap" },
+      { slug: "rtl", title: "RTL" },
     ],
   },
   {
