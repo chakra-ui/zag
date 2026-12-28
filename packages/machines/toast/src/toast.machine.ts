@@ -99,8 +99,11 @@ export const machine = createMachine({
       return heightIndex * gap + computed("heightBefore")
     },
     shouldPersist: ({ prop }) => prop("type") === "loading" || prop("duration") === Infinity,
-    swipeDirections: ({ prop }) =>
-      prop("swipeDirections") ?? getDefaultSwipeDirections(prop("parent").computed("placement"), prop("dir")),
+    swipeDirections: ({ prop }) => {
+      const parent = prop("parent")
+      const dir = prop("dir") ?? parent.prop("dir")
+      return prop("swipeDirections") ?? getDefaultSwipeDirections(parent.computed("placement"), dir)
+    },
   },
 
   watch({ track, prop, send }) {
@@ -302,10 +305,12 @@ export const machine = createMachine({
           }
 
           const syncRenderedElements = () => {
-            context.set("rendered", {
-              title: !!dom.getTitleEl(scope),
-              description: !!dom.getDescriptionEl(scope),
-            })
+            const title = !!dom.getTitleEl(scope)
+            const description = !!dom.getDescriptionEl(scope)
+            // Keep the same object when nothing changed, or the render it causes would be seen as another mutation
+            context.set("rendered", (prev) =>
+              prev.title === title && prev.description === description ? prev : { title, description },
+            )
           }
 
           syncRenderedElements()

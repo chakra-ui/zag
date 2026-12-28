@@ -611,6 +611,7 @@ export const routes: RouteDefinition[] = [
   { path: "/toast/programmatic", component: lazy(() => import("./pages/toast/programmatic")) },
   { path: "/toast/promise", component: lazy(() => import("./pages/toast/promise")) },
   { path: "/toast/swipe", component: lazy(() => import("./pages/toast/swipe")) },
+  { path: "/toast/rtl", component: lazy(() => import("./pages/toast/rtl")) },
   { path: "/toast/update", component: lazy(() => import("./pages/toast/update")) },
   { path: "/toast/with-dialog", component: lazy(() => import("./pages/toast/with-dialog")) },
   { path: "/toc/basic", component: lazy(() => import("./pages/toc/basic")) },
