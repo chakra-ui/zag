@@ -81,4 +81,11 @@ describe("isEqual", () => {
     expect(isEqual(new Map(), new Set())).toBe(false)
     expect(isEqual([], {})).toBe(false)
   })
+
+  test("compares objects without a prototype by their keys", () => {
+    const { groups } = "2026-12".match(/(?<year>\d+)-(?<month>\d+)/)!
+    expect(isEqual(groups, { year: "2026", month: "12" })).toBe(true)
+    expect(isEqual({ year: "2026", month: "11" }, groups)).toBe(false)
+    expect(isEqual(Object.create(null), Object.create(null))).toBe(true)
+  })
 })
