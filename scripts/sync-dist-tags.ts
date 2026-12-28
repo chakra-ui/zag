@@ -1,19 +1,19 @@
-import { execFile, execFileSync } from "node:child_process"
-import { promisify } from "node:util"
+import { execFileSync } from "node:child_process"
 import { getWorkspacePackages } from "./get-packages"
-
-const run = promisify(execFile)
 
 const dryRun = process.argv.includes("--dry-run")
 
 interface PackageInfo {
-  versions: string | string[]
+  versions: Record<string, unknown>
   "dist-tags": Record<string, string>
 }
 
-async function getPackageInfo(name: string): Promise<PackageInfo> {
-  const { stdout } = await run("npm", ["view", name, "versions", "dist-tags", "--json"])
-  return JSON.parse(stdout)
+async function getPackageInfo(name: string) {
+  const response = await fetch(`https://registry.npmjs.org/${name}`, {
+    headers: { Accept: "application/vnd.npm.install-v1+json" },
+  })
+  if (!response.ok) throw new Error(`Could not read ${name} from npm: ${response.status}`)
+  return (await response.json()) as PackageInfo
 }
 
 /**
@@ -22,8 +22,7 @@ async function getPackageInfo(name: string): Promise<PackageInfo> {
  */
 async function getOutdatedTags({ name, version }: { name: string; version: string }) {
   const info = await getPackageInfo(name)
-  const versions = [info.versions].flat()
-  const hasStable = versions.some((published) => !published.includes("-"))
+  const hasStable = Object.keys(info.versions).some((published) => !published.includes("-"))
   const tags = hasStable ? ["next"] : ["next", "latest"]
   return tags.filter((tag) => info["dist-tags"][tag] !== version).map((tag) => ({ name, version, tag }))
 }

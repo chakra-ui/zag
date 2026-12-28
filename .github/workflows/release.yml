@@ -60,6 +60,9 @@ jobs:
 
       - name: Sync npm dist-tags
         if: github.ref == 'refs/heads/v2' && steps.changesets.outputs.published == 'true'
+        # The packages are already published, so a wrong tag shouldn't fail the release
+        continue-on-error: true
+        timeout-minutes: 5
         run: pnpm sync-dist-tags
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
