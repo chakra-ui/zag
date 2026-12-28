@@ -203,7 +203,10 @@ export function connect<T extends PropTypes>(
         },
         onClick() {
           if (!interactive) return
-          send({ type: "CLICK", value: index, focusVisible: false })
+          // the hovered value carries the half of the clicked star
+          const hovered = context.get("hoveredValue")
+          const value = Math.ceil(hovered) === index ? hovered : index
+          send({ type: "CLICK", value, focusVisible: false })
         },
         onFocus() {
           if (!interactive) return
