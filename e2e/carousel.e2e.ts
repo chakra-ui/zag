@@ -472,3 +472,160 @@ test.describe("carousel", () => {
     await I.seeItemInView(0)
   })
 })
+
+test.describe("carousel / viewport keyboard", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new CarouselModel(page)
+    await I.goto()
+  })
+
+  test("arrow keys, Home and End change the page", async () => {
+    await I.carousel.focus()
+    await I.pressKey("ArrowRight")
+    await I.seeIndicatorIsActive(1)
+    await I.pressKey("ArrowLeft")
+    await I.seeIndicatorIsActive(0)
+    await I.pressKey("End")
+    await I.seeIndicatorIsActive(2)
+    await I.pressKey("Home")
+    await I.seeIndicatorIsActive(0)
+  })
+
+  test("arrow keys follow the reading direction in rtl", async () => {
+    await I.controls.select("dir", "rtl")
+    await I.carousel.focus()
+    await I.pressKey("ArrowLeft")
+    await I.seeIndicatorIsActive(1)
+    await I.pressKey("ArrowRight")
+    await I.seeIndicatorIsActive(0)
+  })
+
+  test("arrow keys keep their direction in a vertical rtl carousel", async () => {
+    await I.controls.select("orientation", "vertical")
+    await I.controls.select("dir", "rtl")
+    await I.carousel.focus()
+    await I.pressKey("ArrowRight")
+    await I.seeIndicatorIsActive(1)
+    await I.pressKey("ArrowLeft")
+    await I.seeIndicatorIsActive(0)
+  })
+
+  test("a text field in a slide keeps its keys", async ({ page }) => {
+    await I.clickNextTrigger()
+    await I.seeIndicatorIsActive(1)
+
+    await I.addField(2)
+    const input = page.getByRole("textbox", { name: "Note" })
+    await input.fill("hello")
+
+    await I.pressKey("Home")
+    await I.pressKey("ArrowRight")
+    await page.keyboard.type("X")
+    await expect(input).toHaveValue("hXello")
+
+    await I.pressKey("End")
+    await I.pressKey("ArrowLeft")
+    await page.keyboard.type("Y")
+    await expect(input).toHaveValue("hXellYo")
+    await I.seeIndicatorIsActive(1)
+  })
+})
+
+test.describe("carousel / changing slides", () => {
+  test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+
+  test("an added slide shows once it's scrolled to", async ({ page }) => {
+    I = new CarouselModel(page)
+    await I.goto("/carousel/mutation")
+    await I.clickAutoplayTrigger()
+    await I.seeAutoplayIsOff()
+
+    await page.getByRole("button", { name: "add slide" }).click()
+    await I.seeNumOfItems(6)
+    await I.clickIndicator(5)
+    await I.seeItemInView(5)
+  })
+})
+
+test.describe("carousel / hidden", () => {
+  test("reopening a dialog shows the page it closed on", async ({ page }) => {
+    I = new CarouselModel(page)
+    await I.goto("/carousel/dialog")
+    const trigger = page.getByRole("button", { name: "Open Carousel in Dialog" })
+
+    await trigger.click()
+    await I.clickNextTrigger()
+    await I.clickNextTrigger()
+    await I.seeItemInView(2)
+
+    await I.pressKey("Escape")
+    await expect(page.getByRole("dialog")).toBeHidden()
+
+    await trigger.click()
+    await I.seeItemInView(2)
+    await I.dontSeeItemInView(0)
+  })
+})
+
+test.describe("carousel / focus", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new CarouselModel(page)
+    await I.goto()
+    // Out of view at first
+    await I.addField(5)
+  })
+
+  test("tabbing to a slide out of view goes to its page", async ({ page }) => {
+    await I.carousel.focus()
+    await I.pressKey("Tab")
+    await expect(page.getByLabel("Note")).toBeFocused()
+    await I.seeIndicatorIsActive(2)
+    await I.seeItemInView(5)
+  })
+
+  test("pressing a field in a slide out of view leaves the page", async ({ page }) => {
+    const field = page.getByLabel("Note")
+    // A press focuses without scrolling
+    await field.dispatchEvent("pointerdown", { pointerType: "mouse" })
+    await field.evaluate((el) => el.focus({ preventScroll: true }))
+    await expect(field).toBeFocused()
+    await I.seeIndicatorIsActive(0)
+  })
+})
+
+test.describe("carousel / reduced motion", () => {
+  test("the page changes without scrolling through", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    I = new CarouselModel(page)
+    await I.goto()
+    await I.seeItemInView(0)
+
+    await I.carousel.evaluate((el) => {
+      const positions: number[] = []
+      Object.assign(window, { positions })
+      el.addEventListener("scroll", () => positions.push(el.scrollLeft))
+    })
+    await I.clickNextTrigger()
+    await I.seeItemInView(2)
+    expect(await page.evaluate(() => (window as unknown as { positions: number[] }).positions.length)).toBe(1)
+  })
+})
+
+test.describe("carousel / resize", () => {
+  test("resizing during a page change still lands on the page", async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 })
+    I = new CarouselModel(page)
+    await I.goto()
+    await I.seeItemInView(0)
+
+    await I.clickNextTrigger()
+    await expect.poll(() => I.carousel.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    await page.setViewportSize({ width: 600, height: 800 })
+    await I.waitForScrollSettle()
+
+    await I.seeIndicatorIsActive(1)
+    const carouselBox = await I.carousel.boundingBox()
+    const itemBox = await I.getItem(2).boundingBox()
+    expect(Math.abs(itemBox!.x - carouselBox!.x)).toBeLessThan(2)
+  })
+})

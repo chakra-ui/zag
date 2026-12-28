@@ -69,6 +69,10 @@ export class ColorPickerModel extends Model {
     return this.hexInput.fill(value)
   }
 
+  focusHexInput() {
+    return this.hexInput.focus()
+  }
+
   seeHexInputHasValue(value: string) {
     return expect(this.hexInput).toHaveValue(value)
   }
@@ -107,6 +111,17 @@ export class ColorPickerModel extends Model {
 
   seeChannelThumbIsFocused(channel: Channel) {
     return expect(this.channelThumb(channel)).toBeFocused()
+  }
+
+  seeChannelThumbValue(channel: Channel, value: string) {
+    return expect(this.channelThumb(channel)).toHaveAttribute("aria-valuenow", value)
+  }
+
+  async tabToHueThumb() {
+    await this.clickTrigger()
+    await this.seeAreaThumbIsFocused()
+    await this.pressKey("Tab")
+    await this.seeChannelThumbIsFocused("hue")
   }
 
   seeAreaThumbIsDisabled() {

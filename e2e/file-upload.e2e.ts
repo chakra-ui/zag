@@ -79,6 +79,25 @@ test.describe("file-upload", () => {
     await I.seeNoFiles()
   })
 
+  test("should keep the file in the input when the picker is canceled", async () => {
+    await I.uploadFiles([{ name: "a.txt", type: "text/plain" }])
+    await I.seeInputFiles(["a.txt"])
+
+    await I.cancelFilePicker()
+    await I.seeAcceptedFiles(["a.txt"])
+    await I.seeInputFiles(["a.txt"])
+  })
+
+  test("should keep a rejected file out of the input", async () => {
+    await I.controls.text("accept", "text/plain")
+    await I.uploadFiles([{ name: "a.txt", type: "text/plain" }])
+    await I.seeInputFiles(["a.txt"])
+
+    await I.uploadFiles([{ name: "b.pdf", type: "application/pdf" }])
+    await I.seeAcceptedFiles(["a.txt"])
+    await I.seeInputFiles(["a.txt"])
+  })
+
   test("should have disabled attributes when disabled", async () => {
     await I.controls.bool("disabled")
     await I.seeTriggerIsDisabled()

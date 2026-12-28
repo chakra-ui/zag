@@ -1,5 +1,3 @@
-const isArrayLike = (value: any) => value?.constructor.name === "Array"
-
 const isArrayEqual = (a: any[], b: any[]): boolean => {
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i++) {
@@ -23,8 +21,8 @@ export const isEqual = (a: any, b: any): boolean => {
     return a.toString() === b.toString()
   }
 
-  if (isArrayLike(a) && isArrayLike(b)) {
-    return isArrayEqual(Array.from(a), Array.from(b))
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return isArrayEqual(a, b)
   }
 
   if (!(typeof a === "object") || !(typeof b === "object")) return false

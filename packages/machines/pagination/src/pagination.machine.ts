@@ -61,7 +61,7 @@ export const machine = createMachine<PaginationSchema>({
     ),
     previousPage: ({ context }) => (context.get("page") === 1 ? null : context.get("page") - 1),
     nextPage: ({ context, computed }) =>
-      context.get("page") === computed("totalPages") ? null : context.get("page") + 1,
+      context.get("page") >= computed("totalPages") ? null : context.get("page") + 1,
     isValidPage: ({ context, computed }) => context.get("page") >= 1 && context.get("page") <= computed("totalPages"),
   },
 
@@ -113,7 +113,8 @@ export const machine = createMachine<PaginationSchema>({
         context.set("page", 1)
       },
       goToLastPage({ context, computed }) {
-        context.set("page", computed("totalPages"))
+        const totalPages = computed("totalPages")
+        context.set("page", clampPage(totalPages, totalPages))
       },
       goToPrevPage({ context, computed }) {
         context.set("page", (prev) => clampPage(prev - 1, computed("totalPages")))
@@ -127,11 +128,11 @@ export const machine = createMachine<PaginationSchema>({
       },
       clampPageIfNeeded({ context, computed }) {
         if (computed("isValidPage")) return
-        // count 0 has no pages; stay on 1
-        context.set("page", clampPage(context.get("page"), Math.max(computed("totalPages"), 1)))
+        context.set("page", clampPage(context.get("page"), computed("totalPages")))
       },
     },
   },
 })
 
-const clampPage = (page: number, totalPages: number) => Math.min(Math.max(page, 1), totalPages)
+// count 0 has no pages; stay on 1
+const clampPage = (page: number, totalPages: number) => Math.max(Math.min(page, totalPages), 1)

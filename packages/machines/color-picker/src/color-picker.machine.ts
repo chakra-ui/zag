@@ -1,5 +1,5 @@
 import { parseColor, type Color } from "@zag-js/color-utils"
-import { createGuards, createMachine, type Scope } from "@zag-js/core"
+import { createGuards, createMachine, type Params, type Scope } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
   AnimationFrame,
@@ -20,7 +20,8 @@ import { tryCatch } from "@zag-js/utils"
 import * as dom from "./color-picker.dom"
 import { parse } from "./color-picker.parse"
 import type { ColorFormat, ColorPickerSchema, ExtendedColorChannel } from "./color-picker.types"
-import { getChannelValue } from "./utils/get-channel-input-value"
+import { getAreaFormat, getChannelColor, getChannelValue } from "./utils/get-channel-input-value"
+import { isStoredAs } from "./utils/is-stored-as"
 import { prefixHex } from "./utils/is-valid-hex"
 
 const { and } = createGuards<ColorPickerSchema>()
@@ -88,6 +89,7 @@ export const machine = createMachine<ColorPickerSchema>({
           prop("onFormatChange")?.({ format })
         },
       })),
+      lastEdit: bindable<ColorPickerSchema["context"]["lastEdit"]>(() => ({ defaultValue: null })),
       activeId: bindable<string | null>(() => ({ defaultValue: null })),
       activeChannel: bindable<any>(() => ({ defaultValue: null })),
       activeOrientation: bindable<Orientation | null>(() => ({ defaultValue: null })),
@@ -105,17 +107,26 @@ export const machine = createMachine<ColorPickerSchema>({
     disabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
     interactive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
     valueAsString: ({ context }) => context.get("value").toString(context.get("format")),
-    areaValue: ({ context }) => {
-      const format = context.get("format").startsWith("hsl") ? "hsla" : "hsba"
-      return context.get("value").toFormat(format)
+    // RGB can't hold every hue, so prefer the last edit while the value still matches it
+    editingColor: ({ context }) => {
+      const value = context.get("value")
+      const lastEdit = context.get("lastEdit")
+      return lastEdit && isStoredAs(lastEdit, value) ? lastEdit : value
+    },
+    areaValue: ({ context, computed }) => {
+      return computed("editingColor").toFormat(getAreaFormat(context.get("format")))
     },
   },
 
   effects: ["trackFormControl", "trackRenderedElements"],
 
-  watch({ prop, context, action, track }) {
+  watch({ prop, context, computed, action, track }) {
+    track([() => context.hash("value"), () => hashObject(computed("editingColor").toJSON())], () => {
+      action(["syncInputElements"])
+    })
+
     track([() => context.hash("value")], () => {
-      action(["syncInputElements", "dispatchChangeEvent"])
+      action(["dispatchChangeEvent"])
     })
 
     track([() => context.get("format")], () => {
@@ -468,10 +479,7 @@ export const machine = createMachine<ColorPickerSchema>({
         picker
           .open()
           .then(({ sRGBHex }) => {
-            const format = context.get("value").getFormat()
-            const color = parseColor(sRGBHex).toFormat(format) as Color
-            context.set("value", color)
-            return color
+            return setColor(context, parseColor(sRGBHex) as Color)
           })
           .then((value) => {
             prop("onValueChangeEnd")?.({
@@ -491,22 +499,22 @@ export const machine = createMachine<ColorPickerSchema>({
         context.set("activeId", null)
         context.set("activeOrientation", null)
       },
-      setAreaColorFromPoint({ context, event, computed, scope, prop }) {
-        const v = event.format ? context.get("value").toFormat(event.format) : computed("areaValue")
+      setAreaColorFromPoint(params) {
+        const { context, event, scope, prop } = params
         const { xChannel, yChannel } = event.channel || context.get("activeChannel")
 
         const percent = dom.getAreaValueFromPoint(scope, event.point, prop("dir"))
         if (!percent) return
 
-        const xValue = v.getChannelPercentValue(xChannel, percent.x)
-        const yValue = v.getChannelPercentValue(yChannel, 1 - percent.y)
-
-        const color = v.withChannelValue(xChannel, xValue).withChannelValue(yChannel, yValue)
-        context.set("value", color)
+        editColor(params, (color) =>
+          color
+            .withChannelValue(xChannel, color.getChannelPercentValue(xChannel, percent.x))
+            .withChannelValue(yChannel, color.getChannelPercentValue(yChannel, 1 - percent.y)),
+        )
       },
-      setChannelColorFromPoint({ context, event, computed, scope, prop }) {
+      setChannelColorFromPoint(params) {
+        const { context, event, scope, prop } = params
         const channel = event.channel || context.get("activeId")
-        const normalizedValue = event.format ? context.get("value").toFormat(event.format) : computed("areaValue")
 
         const percent = dom.getChannelSliderValueFromPoint(scope, event.point, channel, prop("dir"))
         if (!percent) return
@@ -514,13 +522,12 @@ export const machine = createMachine<ColorPickerSchema>({
         const orientation = event.orientation || context.get("activeOrientation") || "horizontal"
         const channelPercent = orientation === "horizontal" ? percent.x : percent.y
 
-        const value = normalizedValue.getChannelPercentValue(channel, channelPercent)
-        const color = normalizedValue.withChannelValue(channel, value)
-        context.set("value", color)
+        editColor(params, (color) =>
+          color.withChannelValue(channel, color.getChannelPercentValue(channel, channelPercent)),
+        )
       },
       setValue({ context, event }) {
-        const format = context.get("format")
-        context.set("value", event.value.toFormat(format))
+        setColor(context, event.value)
       },
       setFormat({ context, event }) {
         context.set("format", event.format)
@@ -528,8 +535,13 @@ export const machine = createMachine<ColorPickerSchema>({
       dispatchChangeEvent({ scope, computed }) {
         dispatchInputValueEvent(dom.getHiddenInputEl(scope), { value: computed("valueAsString") })
       },
-      syncInputElements({ context, scope }) {
-        syncChannelInputs(scope, context.get("value"))
+      syncInputElements({ context, computed, scope }) {
+        syncChannelInputs({
+          scope,
+          value: context.get("value"),
+          color: computed("editingColor"),
+          format: context.get("format"),
+        })
       },
       invokeOnChangeEnd({ context, prop, computed }) {
         prop("onValueChangeEnd")?.({
@@ -537,89 +549,73 @@ export const machine = createMachine<ColorPickerSchema>({
           valueAsString: computed("valueAsString"),
         })
       },
-      setChannelColorFromInput({ context, event, scope, prop }) {
+      setChannelColorFromInput({ context, computed, event, scope, prop }) {
         const { channel, isTextField, value } = event
-        const currentAlpha = context.get("value").getChannelValue("alpha")
 
-        // handle other text channels
+        const format = context.get("format")
+        const currentValue = context.get("value")
+        const currentAlpha = currentValue.getChannelValue("alpha")
+        const editingColor = computed("editingColor")
+
         let color: Color
 
-        // handle alpha channel
         if (channel === "alpha") {
-          //
-          let valueAsNumber = parseFloat(value)
-          valueAsNumber = Number.isNaN(valueAsNumber) ? currentAlpha : valueAsNumber
-          color = context.get("value").withChannelValue("alpha", valueAsNumber)
-          //
+          const valueAsNumber = parseFloat(value)
+          color = editingColor.withChannelValue("alpha", Number.isNaN(valueAsNumber) ? currentAlpha : valueAsNumber)
         } else if (isTextField) {
-          //
           color = tryCatch(
             () => {
               const parseValue = channel === "hex" ? prefixHex(value) : value
               return parse(parseValue).withChannelValue("alpha", currentAlpha)
             },
-            () => context.get("value"),
+            () => currentValue,
           )
-          //
+
+          // The text can be a rounded copy of the edited color, so keep the exact one when it still matches
+          if (color.toFormat(format).isEqual(currentValue)) color = editingColor
         } else {
-          //
-          const current = context.get("value").toFormat(context.get("format"))
-          const valueAsNumber = Number.isNaN(value) ? current.getChannelValue(channel) : value
-          color = current.withChannelValue(channel, valueAsNumber)
-          //
+          const current = getChannelColor(editingColor.toFormat(format), channel)
+          color = current.withChannelValue(channel, Number.isNaN(value) ? current.getChannelValue(channel) : value)
         }
 
-        // sync channel input value immediately (in event user types native css color, we need to convert it to the current channel format)
-        syncChannelInputs(scope, context.get("value"), color)
+        const nextValue = setColor(context, color)
 
-        // set new color
-        context.set("value", color)
+        // The value may not change (e.g. typing "red" over #FF0000), so rewrite the inputs here too
+        syncChannelInputs({ scope, value: nextValue, color, format })
 
-        // invoke change end
-        prop("onValueChangeEnd")?.({
-          value: color,
-          valueAsString: color.toString(context.get("format")),
-        })
+        prop("onValueChangeEnd")?.({ value: nextValue, valueAsString: nextValue.toString(format) })
       },
-      incrementChannel({ context, event }) {
-        const color = context.get("value").incrementChannel(event.channel, event.step)
-        context.set("value", color)
+      incrementChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.incrementChannel(channel, step))
       },
-      decrementChannel({ context, event }) {
-        const color = context.get("value").decrementChannel(event.channel, event.step)
-        context.set("value", color)
+      decrementChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.decrementChannel(channel, step))
       },
-      incrementAreaXChannel({ context, event, computed }) {
-        const { xChannel } = event.channel
-        const color = computed("areaValue").incrementChannel(xChannel, event.step)
-        context.set("value", color)
+      incrementAreaXChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.incrementChannel(channel.xChannel, step))
       },
-      decrementAreaXChannel({ context, event, computed }) {
-        const { xChannel } = event.channel
-        const color = computed("areaValue").decrementChannel(xChannel, event.step)
-        context.set("value", color)
+      decrementAreaXChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.decrementChannel(channel.xChannel, step))
       },
-      incrementAreaYChannel({ context, event, computed }) {
-        const { yChannel } = event.channel
-        const color = computed("areaValue").incrementChannel(yChannel, event.step)
-        context.set("value", color)
+      incrementAreaYChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.incrementChannel(channel.yChannel, step))
       },
-      decrementAreaYChannel({ context, event, computed }) {
-        const { yChannel } = event.channel
-        const color = computed("areaValue").decrementChannel(yChannel, event.step)
-        context.set("value", color)
+      decrementAreaYChannel(params) {
+        const { channel, step } = params.event
+        editColor(params, (color) => color.decrementChannel(channel.yChannel, step))
       },
-      setChannelToMax({ context, event }) {
-        const value = context.get("value")
-        const range = value.getChannelRange(event.channel)
-        const color = value.withChannelValue(event.channel, range.maxValue)
-        context.set("value", color)
+      setChannelToMax(params) {
+        const { channel } = params.event
+        editColor(params, (color) => color.withChannelValue(channel, color.getChannelRange(channel).maxValue))
       },
-      setChannelToMin({ context, event }) {
-        const value = context.get("value")
-        const range = value.getChannelRange(event.channel)
-        const color = value.withChannelValue(event.channel, range.minValue)
-        context.set("value", color)
+      setChannelToMin(params) {
+        const { channel } = params.event
+        editColor(params, (color) => color.withChannelValue(channel, color.getChannelRange(channel).minValue))
       },
       focusAreaThumb({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -686,12 +682,36 @@ export const machine = createMachine<ColorPickerSchema>({
   },
 })
 
-function syncChannelInputs(scope: Scope, currentValue: Color, nextValue?: Color) {
+type EditParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "event">
+
+/** Edits the color in the slider's own format, so every channel it shows can change */
+function editColor({ context, computed, event }: EditParams, edit: (color: Color) => Color) {
+  const current = event.format ? computed("editingColor").toFormat(event.format) : computed("areaValue")
+  setColor(context, edit(current))
+}
+
+/** Sets the value in the picker's format, and remembers the exact color for the next edit */
+function setColor(context: EditParams["context"], color: Color): Color {
+  const value = color.toFormat(context.get("format"))
+  context.set("lastEdit", color)
+  context.set("value", value)
+  return value
+}
+
+interface SyncChannelInputsOptions {
+  scope: Scope
+  value: Color
+  color: Color
+  format: ColorFormat
+}
+
+function syncChannelInputs(options: SyncChannelInputsOptions) {
+  const { scope, value, color, format } = options
   const channelInputEls = dom.getChannelInputEls(scope)
   raf(() => {
     channelInputEls.forEach((inputEl) => {
       const channel = inputEl.dataset.channel as ExtendedColorChannel | null
-      setElementValue(inputEl, getChannelValue(nextValue || currentValue, channel))
+      setElementValue(inputEl, getChannelValue({ value, color, channel, format }))
     })
   })
 }

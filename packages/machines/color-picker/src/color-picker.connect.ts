@@ -21,7 +21,7 @@ import type {
   SwatchTriggerState,
 } from "./color-picker.types"
 import { getChannelDisplayColor } from "./utils/get-channel-display-color"
-import { getChannelRange, getChannelValue } from "./utils/get-channel-input-value"
+import { getChannelRange, getEditableColor, getChannelValue } from "./utils/get-channel-input-value"
 import { getSliderBackground } from "./utils/get-slider-background"
 
 export function connect<T extends PropTypes>(
@@ -34,6 +34,7 @@ export function connect<T extends PropTypes>(
   const rendered = context.get("rendered")
   const format = context.get("format")
 
+  const editingColor = computed("editingColor")
   const areaValue = computed("areaValue")
   const valueAsString = computed("valueAsString")
 
@@ -86,13 +87,13 @@ export function connect<T extends PropTypes>(
       send({ type: "VALUE.SET", value: normalizeColor(value), src: "set-color" })
     },
     getChannelValue(channel) {
-      return getChannelValue(value, channel)
+      return getChannelValue({ value, color: editingColor, channel, format })
     },
     getChannelValueText(channel, locale) {
-      return value.formatChannelValue(channel, locale)
+      return getEditableColor({ color: editingColor, channel, format }).formatChannelValue(channel, locale)
     },
     setChannelValue(channel, channelValue) {
-      const color = value.withChannelValue(channel, channelValue)
+      const color = getEditableColor({ color: editingColor, channel, format }).withChannelValue(channel, channelValue)
       send({ type: "VALUE.SET", value: color, src: "set-channel" })
     },
     format: context.get("format"),
@@ -101,7 +102,7 @@ export function connect<T extends PropTypes>(
     },
     alpha: value.getChannelValue("alpha"),
     setAlpha(alphaValue) {
-      const color = value.withChannelValue("alpha", alphaValue)
+      const color = editingColor.withChannelValue("alpha", alphaValue)
       send({ type: "VALUE.SET", value: color, src: "set-alpha" })
     },
 
@@ -410,7 +411,7 @@ export function connect<T extends PropTypes>(
 
     getChannelSliderTrackProps(props) {
       const { orientation = "horizontal", channel, format } = props
-      const normalizedValue = format ? value.toFormat(format) : areaValue
+      const normalizedValue = format ? editingColor.toFormat(format) : areaValue
 
       return normalize.element({
         ...parts.channelSliderTrack.attrs,
@@ -459,7 +460,7 @@ export function connect<T extends PropTypes>(
     getChannelSliderThumbProps(props) {
       const { orientation = "horizontal", channel, format } = props
 
-      const normalizedValue = format ? value.toFormat(format) : areaValue
+      const normalizedValue = format ? editingColor.toFormat(format) : areaValue
       const channelRange = normalizedValue.getChannelRange(channel)
       const channelValue = normalizedValue.getChannelValue(channel)
 
@@ -506,28 +507,28 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             ArrowUp() {
-              send({ type: "CHANNEL_SLIDER.ARROW_UP", channel, step })
+              send({ type: "CHANNEL_SLIDER.ARROW_UP", channel, format, step })
             },
             ArrowDown() {
-              send({ type: "CHANNEL_SLIDER.ARROW_DOWN", channel, step })
+              send({ type: "CHANNEL_SLIDER.ARROW_DOWN", channel, format, step })
             },
             ArrowLeft() {
-              send({ type: "CHANNEL_SLIDER.ARROW_LEFT", channel, step })
+              send({ type: "CHANNEL_SLIDER.ARROW_LEFT", channel, format, step })
             },
             ArrowRight() {
-              send({ type: "CHANNEL_SLIDER.ARROW_RIGHT", channel, step })
+              send({ type: "CHANNEL_SLIDER.ARROW_RIGHT", channel, format, step })
             },
             PageUp() {
-              send({ type: "CHANNEL_SLIDER.PAGE_UP", channel })
+              send({ type: "CHANNEL_SLIDER.PAGE_UP", channel, format, step: channelRange.pageSize })
             },
             PageDown() {
-              send({ type: "CHANNEL_SLIDER.PAGE_DOWN", channel })
+              send({ type: "CHANNEL_SLIDER.PAGE_DOWN", channel, format, step: channelRange.pageSize })
             },
             Home() {
-              send({ type: "CHANNEL_SLIDER.HOME", channel })
+              send({ type: "CHANNEL_SLIDER.HOME", channel, format })
             },
             End() {
-              send({ type: "CHANNEL_SLIDER.END", channel })
+              send({ type: "CHANNEL_SLIDER.END", channel, format })
             },
             Escape(event) {
               event.stopPropagation()
@@ -569,7 +570,7 @@ export function connect<T extends PropTypes>(
         "data-invalid": dataAttr(invalid),
         "data-readonly": dataAttr(readOnly),
         readOnly: readOnly,
-        defaultValue: getChannelValue(value, channel),
+        defaultValue: getChannelValue({ value, color: editingColor, channel, format }),
         min: channelRange?.minValue,
         max: channelRange?.maxValue,
         step: channelRange?.step,

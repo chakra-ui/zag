@@ -182,7 +182,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         "data-placeholder-shown": dataAttr(empty),
         "aria-readonly": ariaAttr(readOnly),
-        "data-readonly": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-disabled": dataAttr(disabled),
         "aria-disabled": ariaAttr(disabled),
         "aria-invalid": ariaAttr(invalid),

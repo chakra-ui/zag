@@ -395,9 +395,8 @@ export const URLSearchParamsType = dataType<URLSearchParams>({
   },
   node({ value, keyPath, createNode }) {
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
-      const keyStr = String(key)
-      const keyNode = createNode([ENTRIES_KEY, keyStr, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, keyStr, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
 
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
@@ -748,8 +747,8 @@ export const MapType = dataType<Map<unknown, unknown>>({
   node({ value, keyPath, createNode }) {
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
       const keyStr = String(key)
-      const keyNode = createNode([ENTRIES_KEY, keyStr, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, keyStr, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
         value: { [keyStr]: value },
@@ -864,9 +863,8 @@ export const HeadersType = dataType<Headers>({
   },
   node({ value, keyPath, createNode }) {
     const entriesChildren = Array.from(value.entries()).map(([key, value], index): JsonNode => {
-      const keyStr = String(key)
-      const keyNode = createNode([ENTRIES_KEY, keyStr, "key"], key)
-      const valueNode = createNode([ENTRIES_KEY, keyStr, "value"], value)
+      const keyNode = createNode([ENTRIES_KEY, index, "key"], key)
+      const valueNode = createNode([ENTRIES_KEY, index, "value"], value)
       return {
         keyPath: [...keyPath, ENTRIES_KEY, index],
         value: { [key]: value },

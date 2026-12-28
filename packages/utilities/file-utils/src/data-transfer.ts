@@ -33,9 +33,10 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
 
         if (isFileEntry(entry)) {
           return new Promise<File | null>((resolve) => {
-            entry.file((file) => {
-              resolve(addRelativePath(file, ""))
-            })
+            entry.file(
+              (file) => resolve(addRelativePath(file, "")),
+              () => resolve(null),
+            )
           })
         }
       })
@@ -45,10 +46,11 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
 const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promise<Array<File | null>> =>
   new Promise((resolve) => {
     const entryPromises: Promise<File | null>[] = []
+    const done = () => resolve(Promise.all(entryPromises).then((entries) => entries.flat()))
     const readDirectoryEntries = () => {
       reader.readEntries((entries) => {
         if (entries.length === 0) {
-          resolve(Promise.all(entryPromises).then((entries) => entries.flat()))
+          done()
           return
         }
 
@@ -62,9 +64,10 @@ const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promis
 
             if (isFileEntry(entry)) {
               return new Promise<File | null>((resolve) => {
-                entry.file((file) => {
-                  resolve(addRelativePath(file, path))
-                })
+                entry.file(
+                  (file) => resolve(addRelativePath(file, path)),
+                  () => resolve(null),
+                )
               })
             }
           })
@@ -73,7 +76,7 @@ const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promis
         // @ts-expect-error
         entryPromises.push(Promise.all(promises))
         readDirectoryEntries()
-      })
+      }, done)
     }
     readDirectoryEntries()
   })

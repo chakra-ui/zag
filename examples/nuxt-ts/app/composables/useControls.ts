@@ -39,8 +39,9 @@ export const useControls = <T extends ControlRecord>(config: T): UseControlsRetu
     keys: Object.keys(config) as (keyof ControlValue<T>)[],
     mergeProps: <P>(props: Partial<P>): ComputedRef<ControlValue<T> & P> => {
       return computed(() => ({
-        ...getTransformedControlValues(config, toRaw(toValue(state))),
+        // Controls win over the page props, as in the other examples
         ...props,
+        ...getTransformedControlValues(config, toRaw(toValue(state))),
       }))
     },
   }

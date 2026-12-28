@@ -49,7 +49,7 @@ export const normalizeProps = createNormalizer<PropTypes>((props: Dict) => {
     const value = props[key]
     if (key === "children") {
       if (typeof value === "string") {
-        normalized["innerHTML"] = value
+        normalized["textContent"] = value
       } else if (process.env.NODE_ENV !== "production" && value != null) {
         console.warn("[Vue Normalize Prop] : avoid passing non-primitive value as `children`")
       }

@@ -4,6 +4,197 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.50.0](./#1.50.0) - 2026-12-28
+
+### Added
+
+- **Collection**: Add `getFirstEnabledValue` to `ListCollection`, to get the first of the given values that isn't
+  disabled.
+
+- **Date Picker**: Add `data-invalid` to the root and trigger.
+
+- **Drawer**: Add `--drawer-swipe-progress` and `data-nested-drawer-present` to the content, so stacked drawers can
+  follow a drag on the drawer in front.
+
+- **File Upload**
+  - Add `data-invalid` to the root.
+  - Add file types for `docm`, `key`, `msg`, `numbers`, `pages`, `pptm`, `sql`, `vcf` and `xlsm`.
+
+- **Navigation Menu**: Add `getTriggerIndicatorProps` for an icon inside a trigger, like a chevron that rotates when its
+  item is open.
+
+### Fixed
+
+- **General**
+  - Fix delayed focus pulling the user back from a field they moved to, or running after the component unmounts.
+  - Fix a tooltip on the trigger opening when a popup closes and returns focus to it.
+  - Fix a popup staying open when the user tabs or clicks away right after it opens, or right after the pointer leaves
+    an open submenu.
+  - Fix a popup closing when pressing an element that belongs to it inside a shadow root.
+
+- **Accordion**: Fix an item's `disabled: false` overriding the accordion's `disabled`.
+
+- **Angle Slider**
+  - Fix a click or drag rounding up instead of to the nearest `step`, and setting the value to `360`.
+  - Fix missing `aria-disabled` and `aria-readonly` on the thumb, and `data-invalid` on the value text and markers.
+
+- **Angle Slider, Cascade Select, Color Picker, Slider**: Fix missing `aria-invalid` when invalid.
+
+- **Carousel**
+  - Fix arrow keys, Home and End changing the page while typing in a text field inside a slide.
+  - Fix reversed arrow keys, and the page not updating when wheeling away from the first page, in RTL.
+  - Fix the page resetting when the carousel is hidden, like in a closed dialog, and `scrollToIndex` losing the current
+    page when the slide isn't the first of its page.
+  - Fix the page and indicators not following when Tab reaches a slide out of view.
+  - Fix slides added after mount staying hidden from screen readers.
+  - Fix slides resting between two pages when the carousel resizes during a page change.
+  - Fix page changes animating when the user prefers reduced motion.
+
+- **Cascade Select**
+  - Fix Space not choosing the highlighted item.
+  - Fix the value text and `selectedItems` missing a default value, or a controlled value changed from outside.
+  - Fix a partial `positioning`, like `{ gutter: 4 }`, dropping the default placement.
+
+- **Cascade Select, Combobox, Listbox, Select**: Fix disabled items being chosen or removed with Enter, or highlighted
+  when the popup opens.
+
+- **Clipboard**: Fix the copied state ending early when copying again before the `timeout`.
+
+- **Collection**
+  - Fix `moveBefore`, `moveAfter` and `reorder` corrupting the list for unknown or repeated items.
+  - Fix select and listbox typeahead jumping between matches while typing a longer query.
+
+- **Color Picker**: Fix parsing `lightgray` throwing, and `mediumpurple` and `palevioletred` giving the wrong color.
+
+- **Combobox**: Fix Enter submitting the form in Svelte when the typed value won't be accepted.
+
+- **Date Input**: Fix Tab staying in the field when pressed right after the last digit of a segment.
+
+- **Date Picker**: Fix the week number being one behind when the week starts on Sunday, Saturday or Friday, as in
+  `en-US`.
+
+- **Drawer**
+  - Fix dragging following the old direction after `swipeDirection` changes while open.
+  - Fix stacked drawers resizing late when the drawer in front closes, and `--drawer-height` changing while stacked.
+
+- **Editable**: Fix `data-readonly` on the preview following `disabled` instead of `readOnly`.
+
+- **File Upload**
+  - Fix `accept` ignoring `application/*` and `font/*` in a list, rejecting every file for `*/*`, and letting in unknown
+    types when it has a blank entry.
+  - Fix a file or folder that can't be read stopping the whole drop.
+  - Fix the form submitting no files after the file picker is canceled, or submitting a rejected file.
+
+- **Floating Panel**: Fix a controlled panel closing before `open` changes, and keeping its old position, size and stage
+  after the close button closes it.
+
+- **Highlight Word**
+  - Fix only part of a word being highlighted when a shorter query that starts it is listed first.
+  - Fix the wrong characters being highlighted with `ignoreCase` when lowercasing changes the text's length, like `İ`.
+  - Fix the text being split in two for an empty query with `exactMatch`.
+
+- **I18n Utils**: Fix several `formatDate` bugs.
+  - It no longer throws in locales without "AM" or "PM", such as `fr-FR` and `en-GB`.
+  - `timeZone` now applies to the date and time, not only the zone name.
+  - Each key returns only its own part: `h` is `4` instead of `4 AM`, `a` is `AM`, `G` is `AD` and `H` is `4` instead of
+    `04`.
+  - Letters in inserted names are no longer formatted, and keys separated by one character are no longer skipped.
+
+- **JSON Tree Utils**
+  - Fix throwing on objects without a prototype, invalid dates, and a `stack` property that isn't a string.
+  - Fix entries of a `Map`, `Headers` or `URLSearchParams` sharing a node value when their keys read the same. Saved
+    expanded or selected values for these entries no longer match.
+
+- **Listbox**: Fix `api.selectValue` accepting a disabled item.
+
+- **Listbox, Menu, Select, Tree View**: Fix Space selecting an item in the middle of a typeahead search, and not
+  selecting it once the search ends.
+
+- **Listbox, Tree View**: Fix Space scrolling the page or list, and the select all shortcut not working with Caps Lock
+  on.
+
+- **Navigation Menu**
+  - Fix `disablePointerLeaveClose` not keeping the menu open when the pointer leaves a trigger or its content.
+  - Fix focus not returning to the trigger after pressing Escape or clicking a link in the content.
+
+- **Number Input**
+  - Fix a read-only input changing its value on blur, scrub or mouse wheel, and showing the scrubber's resize cursor.
+  - Fix the caret jumping back after the user moves it while the value syncs.
+
+- **Pagination**: Fix `nextPage` being `2` and `goToLastPage` and `goToPrevPage` going to page `0` when `count` is `0`.
+
+- **Password Input**
+  - Fix the visibility trigger not working when read-only, and moving focus to an input that wasn't focused.
+  - Fix browsers not treating the input as a password field when it starts visible.
+  - Turn `autocorrect` off, and `autocomplete` off while the password is visible.
+
+- **Pin Input**: Fix `api.setValueAtIndex` throwing when it clears a slot or sets the focused one.
+
+- **Preact**: Fix the Color Picker, Listbox and Password Input inputs still being spellchecked.
+
+- **Preact, React**: Fix stale values, lost updates and wrong change callbacks when several events or updates arrive
+  before the next render.
+
+- **Progress**: Fix `api.setValue` and `api.setToMin` clamping to `0` instead of `min`.
+
+- **Rating Group**: Fix `api.setValue` and clicks setting the hovered value instead of the given one.
+
+- **Scroll Area**
+  - Fix the wheel over the horizontal scrollbar, and `getScrollProgress` always returning `0` for `x`, in RTL.
+  - Fix missing `data-scrolling` on the thumb.
+
+- **Select**: Fix no item being highlighted when items load after the list opens with the keyboard.
+
+- **Slider**
+  - Fix `End` and arrow keys setting a thumb to a value between steps.
+  - Fix `Shift` + arrow and page keys not moving by exactly `largeStep`.
+  - Fix pressing or dragging below stacked thumbs not moving the lower thumb.
+  - Fix `api.setValue` limiting thumbs by their neighbours' old positions, and throwing when given too many values.
+  - Fix `value` and `defaultValue` throwing or moving both thumbs when they're closer than `minStepsBetweenThumbs`, and
+    sort values passed out of order.
+  - Fix `onValueChangeEnd` firing when the value didn't change. In React, also fix it reporting an old value or not
+    firing after an update from a timeout or promise.
+  - Fix missing `data-invalid` on the thumb.
+
+- **Splitter**: Fix dragging moving the handle the wrong way, and the resize cursor pointing the wrong way at the
+  minimum and maximum sizes, in RTL.
+
+- **Svelte**
+  - Fix the `flush_sync_ignored` warning in Svelte 5.61.1+, for example when an accordion renders open or a toast
+    updates.
+  - Fix a machine skipping a transition when two events are sent in the same task.
+
+- **Tabs**
+  - Fix `api.setValue`, Home and End clearing the value on the active tab when `deselectable` is set.
+  - Fix `api.setIndicatorRect` doing nothing.
+
+- **Tags Input**
+  - Fix the input no longer adding tags after deleting every tag and quickly pressing Enter.
+  - Fix missing `data-focus` on the label and `data-disabled` on the input.
+
+- **Timer**
+  - Fix `onComplete` firing one interval late, and firing again instead of restarting when a finished timer is started.
+  - Fix `onTick` reporting the previous tick's time in React.
+
+- **Toast**: Fix overlapping toasts created together briefly rendering too short.
+
+- **Tooltip**
+  - Fix a dismissed tooltip reopening when the pointer moves inside the trigger.
+  - Fix a tooltip staying open after its trigger is removed.
+  - Fix `onOpenChange` reporting a close for a tooltip that never opened.
+  - Fix Escape closing both a tooltip and the popup under it. The first press now closes only the tooltip.
+
+- **Tree View**
+  - Fix Ctrl + A not selecting all nodes on Windows and Linux, and leave the shortcut to the browser unless
+    `selectionMode` is `multiple`.
+  - Fix `Shift` selection selecting too many nodes when the target is also the anchor, or when the anchor is in a
+    collapsed branch.
+
+- **Vanilla, Vue**: Fix the editable preview rendering its value as HTML instead of text, which let a saved value run
+  scripts.
+
+- **Vue**: Fix tracked effects running before Vue updates the DOM, so effects that measure it read the old layout.
+
 ## [1.49.5](./#1.49.5) - 2026-12-18
 
 ### Added

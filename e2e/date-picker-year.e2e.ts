@@ -63,7 +63,7 @@ test.describe("date-picker / year range", () => {
     await I.seeYearsInHoverRange([2030, 2031, 2032, 2033])
 
     await I.clickYearCell(2033)
-    await I.seeSelectedValue("20222033")
+    await I.seeSelectedValue("2022, 2033")
   })
 })
 

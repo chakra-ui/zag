@@ -74,7 +74,10 @@ export const machine = createMachine<FileUploadSchema>({
       actions: ["setFiles"],
     },
     "FILE.SELECT": {
-      actions: ["setEventFiles"],
+      actions: ["setEventFiles", "restoreInputFiles"],
+    },
+    "INPUT.CANCEL": {
+      actions: ["restoreInputFiles"],
     },
     "FILE.DELETE": {
       actions: ["removeFile"],
@@ -87,7 +90,7 @@ export const machine = createMachine<FileUploadSchema>({
     },
   },
 
-  effects: ["preventDocumentDrop"],
+  effects: ["preventDocumentDrop", "trackInputCancel"],
 
   states: {
     idle: {
@@ -151,6 +154,12 @@ export const machine = createMachine<FileUploadSchema>({
         }
         return callAll(addDomEvent(doc, "dragover", onDragOver, false), addDomEvent(doc, "drop", onDrop, false))
       },
+      trackInputCancel({ scope, send }) {
+        const onCancel = (event: Event) => {
+          if (getEventTarget(event) === dom.getHiddenInputEl(scope)) send({ type: "INPUT.CANCEL" })
+        }
+        return addDomEvent(scope.getRootNode(), "cancel", onCancel)
+      },
     },
 
     actions: {
@@ -161,6 +170,13 @@ export const machine = createMachine<FileUploadSchema>({
           setInputFiles(inputEl, context.get("acceptedFiles"))
           const win = scope.getWin()
           inputEl.dispatchEvent(new win.Event("change", { bubbles: true }))
+        })
+      },
+      // The input is empty after a canceled pick, and holds the rejected files after a rejected one
+      restoreInputFiles({ scope, context }) {
+        raf(() => {
+          const inputEl = dom.getHiddenInputEl(scope)
+          if (inputEl) setInputFiles(inputEl, context.get("acceptedFiles"))
         })
       },
       openFilePicker({ scope }) {

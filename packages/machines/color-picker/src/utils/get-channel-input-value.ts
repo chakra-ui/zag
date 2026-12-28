@@ -1,49 +1,5 @@
-import { parseColor, type Color, type ColorChannelRange } from "@zag-js/color-utils"
-import type { ExtendedColorChannel } from "../color-picker.types"
-
-export function getChannelValue(color: Color, channel: ExtendedColorChannel | null | undefined): string {
-  if (channel == null) return ""
-
-  if (channel === "hex") {
-    return color.toString("hex")
-  }
-
-  if (channel === "css") {
-    return color.toString("css")
-  }
-
-  if (channel in color) {
-    return color.getChannelValue(channel).toString()
-  }
-
-  const isHSL = color.getFormat() === "hsla"
-
-  switch (channel) {
-    case "hue":
-      return isHSL
-        ? color.toFormat("hsla").getChannelValue("hue").toString()
-        : color.toFormat("hsba").getChannelValue("hue").toString()
-
-    case "saturation":
-      return isHSL
-        ? color.toFormat("hsla").getChannelValue("saturation").toString()
-        : color.toFormat("hsba").getChannelValue("saturation").toString()
-
-    case "lightness":
-      return color.toFormat("hsla").getChannelValue("lightness").toString()
-
-    case "brightness":
-      return color.toFormat("hsba").getChannelValue("brightness").toString()
-
-    case "red":
-    case "green":
-    case "blue":
-      return color.toFormat("rgba").getChannelValue(channel).toString()
-
-    default:
-      return color.getChannelValue(channel).toString()
-  }
-}
+import { parseColor, type Color, type ColorChannel, type ColorChannelRange } from "@zag-js/color-utils"
+import type { ColorFormat, ExtendedColorChannel } from "../color-picker.types"
 
 export function getChannelRange(color: Color, channel: ExtendedColorChannel): ColorChannelRange | undefined {
   switch (channel) {
@@ -76,4 +32,46 @@ export function getChannelRange(color: Color, channel: ExtendedColorChannel): Co
     default:
       return color.getChannelRange(channel)
   }
+}
+
+/** The area is drawn in HSL for HSL colors, and in HSB for every other format */
+export function getAreaFormat(format: ColorFormat): ColorFormat {
+  return format.startsWith("hsl") ? "hsla" : "hsba"
+}
+
+/** `color` in a format that has `channel` */
+export function getChannelColor(color: Color, channel: ColorChannel): Color {
+  if (channel in color) return color
+  if (channel === "red" || channel === "green" || channel === "blue") return color.toFormat("rgba")
+  return color.toFormat(channel === "lightness" ? "hsla" : "hsba")
+}
+
+interface EditableColorOptions {
+  color: Color
+  channel: ColorChannel
+  format: ColorFormat
+}
+
+/** `color` as the sliders show `channel`: HSL and HSB both have a saturation, but not the same one */
+export function getEditableColor(options: EditableColorOptions): Color {
+  const { color, channel, format } = options
+  if (channel === "alpha") return color
+
+  const areaColor = color.toFormat(getAreaFormat(format))
+  return getChannelColor(channel in areaColor ? areaColor : color, channel)
+}
+
+interface ChannelValueOptions {
+  value: Color
+  color: Color
+  channel: ExtendedColorChannel | null | undefined
+  format: ColorFormat
+}
+
+/** The text for `channel`: from `value` for hex and css, or else from `color`, the exact color being edited */
+export function getChannelValue(options: ChannelValueOptions): string {
+  const { value, color, channel, format } = options
+  if (channel == null) return ""
+  if (channel === "hex" || channel === "css") return value.toString(channel)
+  return getEditableColor({ color, channel, format }).getChannelValue(channel).toString()
 }

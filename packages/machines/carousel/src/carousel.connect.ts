@@ -1,4 +1,5 @@
 import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget, isFocusable, isLeftClick } from "@zag-js/dom-query"
+import { isFocusVisible } from "@zag-js/focus-visible"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { clampValue, mergeWithDefault, throttle } from "@zag-js/utils"
 import { parts } from "./carousel.anatomy"
@@ -101,8 +102,19 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         dir: prop("dir"),
         "aria-live": isPlaying ? "off" : "polite",
         onFocus(event) {
-          if (!contains(event.currentTarget, getEventTarget(event))) return
+          const target = getEventTarget<HTMLElement>(event)
+          if (!contains(event.currentTarget, target)) return
           send({ type: "VIEWPORT.FOCUS" })
+
+          // Tab can reach a slide out of view. A press can't move the page, or its click would miss
+          if (!isFocusVisible()) return
+          const slide = dom.getClosestItemEl(scope, target)
+          if (!slide) return
+
+          const index = Number(slide.dataset.index)
+          if (context.get("slidesInView").includes(index)) return
+
+          send({ type: "INDEX.SET", index, instant: true })
         },
         onBlur(event) {
           if (contains(event.currentTarget, event.relatedTarget)) return

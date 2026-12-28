@@ -22,7 +22,7 @@ export class FileUploadModel extends Model {
   }
 
   getHiddenInput() {
-    return this.page.locator(testid("input"))
+    return this.page.locator("input[type=file]")
   }
 
   getItem() {
@@ -129,6 +129,19 @@ export class FileUploadModel extends Model {
 
   seeRejectedFiles(names: string[]) {
     return expect(this.getItemNames("rejected")).toHaveText(names)
+  }
+
+  /** Opens the file picker and closes it without choosing a file */
+  async cancelFilePicker() {
+    await this.openFilePicker()
+    await this.getHiddenInput().dispatchEvent("cancel", { bubbles: true })
+  }
+
+  /** The files a form submits */
+  async seeInputFiles(names: string[]) {
+    await expect
+      .poll(() => this.getHiddenInput().evaluate((el: HTMLInputElement) => Array.from(el.files ?? [], (f) => f.name)))
+      .toEqual(names)
   }
 
   async uploadFileViaDropzone(filePath: string) {

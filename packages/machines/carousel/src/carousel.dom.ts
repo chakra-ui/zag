@@ -14,6 +14,10 @@ export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
 export const getItemGroupEl = (ctx: Scope) => ctx.getById(getItemGroupId(ctx))
 export const getItemEl = (ctx: Scope, index: number) => ctx.getById(getItemId(ctx, index))
 export const getItemEls = (ctx: Scope) => queryAll(getItemGroupEl(ctx), `[data-part=item]`)
+export const getClosestItemEl = (ctx: Scope, el: HTMLElement | null) => {
+  const itemEl = el?.closest<HTMLElement>("[data-scope=carousel][data-part=item]")
+  return itemEl && getItemGroupEl(ctx)?.contains(itemEl) ? itemEl : null
+}
 export const getIndicatorEl = (ctx: Scope, page: number) => ctx.getById(getIndicatorId(ctx, page))
 
 export const syncTabIndex = (ctx: Scope) => {
@@ -22,3 +26,6 @@ export const syncTabIndex = (ctx: Scope) => {
   const tabbables = getTabbables(el)
   el.setAttribute("tabindex", tabbables.length > 0 ? "-1" : "0")
 }
+
+export const getScrollBehavior = (ctx: Scope): ScrollBehavior =>
+  ctx.getWin().matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"

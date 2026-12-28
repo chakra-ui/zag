@@ -152,6 +152,25 @@ test.describe("color-picker", () => {
     await I.seeValueText("hsla(0, 100%, 50%, 0.5)")
   })
 
+  test("[slider] page keys should step the hue by its page size", async () => {
+    await I.tabToHueThumb()
+    await I.pressKey("PageUp", 2)
+    await I.seeChannelThumbValue("hue", "30")
+
+    await I.pressKey("PageDown")
+    await I.seeChannelThumbValue("hue", "15")
+  })
+
+  test("[slider] arrow keys should step the hue of a typed hex color", async () => {
+    await I.type("#00FF00")
+    await I.pressKey("Enter")
+    await I.tabToHueThumb()
+
+    await I.pressKey("ArrowRight")
+    await I.seeChannelThumbValue("hue", "121")
+    await I.seeValueText("hsla(121, 100%, 50%, 1)")
+  })
+
   test("[pointer] pointer up after area scrub should not close picker", async () => {
     await I.clickTrigger()
     await I.seeColorPicker()
@@ -163,6 +182,97 @@ test.describe("color-picker", () => {
     })
 
     await I.seeColorPicker()
+  })
+})
+
+test.describe("color-picker / rgba", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ColorPickerModel(page)
+    await I.goto()
+    await I.clickControls()
+    await I.controls.select("format", "rgba")
+    await I.seeValueText("rgba(255, 0, 0, 1)")
+  })
+
+  test("[slider] keys should move the hue", async () => {
+    await I.tabToHueThumb()
+    await I.pressKey("ArrowRight", 3)
+    await I.seeChannelThumbValue("hue", "3")
+    await I.seeValueText("rgba(255, 13, 0, 1)")
+
+    await I.pressKey("ArrowLeft")
+    await I.seeChannelThumbValue("hue", "2")
+
+    await I.pressKey("End")
+    await I.seeChannelThumbValue("hue", "360")
+
+    await I.pressKey("Home")
+    await I.seeChannelThumbValue("hue", "0")
+  })
+
+  test("[slider] keys should move the hue of a dark color", async () => {
+    await I.type("#111827")
+    await I.pressKey("Enter")
+    await I.tabToHueThumb()
+
+    // One step rounds back to the same RGB color
+    await I.pressKey("ArrowRight")
+    await I.seeChannelThumbValue("hue", "222")
+    await I.seeValueText("rgba(17, 24, 39, 1)")
+
+    await I.pressKey("ArrowRight", 9)
+    await I.seeChannelThumbValue("hue", "231")
+    await I.seeValueText("rgba(17, 20, 39, 1)")
+  })
+
+  test("[slider] keys should move the hue of a gray", async () => {
+    await I.type("#808080")
+    await I.pressKey("Enter")
+    await I.tabToHueThumb()
+
+    await I.pressKey("ArrowRight", 3)
+    await I.seeChannelThumbValue("hue", "3")
+    await I.seeValueText("rgba(128, 128, 128, 1)")
+  })
+
+  test("[slider] keys should continue from a clicked hue", async () => {
+    await I.clickTrigger()
+    await I.clickChannelSlider("hue")
+    await I.seeChannelThumbValue("hue", "180")
+    await I.seeValueText("rgba(0, 255, 255, 1)")
+    await I.seeChannelThumbIsFocused("hue")
+
+    await I.pressKey("ArrowRight")
+    await I.seeChannelThumbValue("hue", "181")
+  })
+
+  test("leaving the hex input unchanged should keep the edited hue", async () => {
+    await I.type("#808080")
+    await I.pressKey("Enter")
+    await I.tabToHueThumb()
+    await I.pressKey("ArrowRight", 3)
+    await I.seeChannelThumbValue("hue", "3")
+    await I.pressKey("Escape")
+    await I.seeTriggerIsFocused()
+
+    await I.focusHexInput()
+    await I.pressKey("Tab")
+    await I.waitForFrames()
+    await I.clickTrigger()
+    await I.seeChannelThumbValue("hue", "3")
+  })
+
+  test("typing a new color should replace the edited hue", async () => {
+    await I.tabToHueThumb()
+    await I.pressKey("End")
+    await I.seeChannelThumbValue("hue", "360")
+    await I.pressKey("Escape")
+    await I.seeTriggerIsFocused()
+
+    await I.type("#336699")
+    await I.pressKey("Enter")
+    await I.clickTrigger()
+    await I.seeChannelThumbValue("hue", "210")
   })
 })
 

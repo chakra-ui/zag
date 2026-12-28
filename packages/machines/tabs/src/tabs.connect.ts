@@ -48,8 +48,7 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
       send({ type: "CLEAR_VALUE" })
     },
     setIndicatorRect(value) {
-      const id = dom.getTriggerId(scope, value)
-      send({ type: "SET_INDICATOR_RECT", id })
+      send({ type: "SET_INDICATOR_RECT", value })
     },
     syncTabIndex() {
       send({ type: "SYNC_TAB_INDEX" })
