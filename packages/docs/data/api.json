@@ -527,6 +527,11 @@
         "description": "Whether keyboard navigation loops",
         "defaultValue": "true"
       },
+      "highlightOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+        "defaultValue": "true"
+      },
       "pageSize": {
         "type": "number | undefined",
         "description": "Number of items Page Up / Page Down moves the highlight by",
@@ -732,15 +737,15 @@
       },
       "isDragging": {
         "type": "boolean",
-        "description": "Whether the carousel is being dragged. This only works when `draggable` is true."
+        "description": "Whether the carousel is being dragged. This only works when `allowMouseDrag` is true."
       },
       "canScrollNext": {
         "type": "boolean",
-        "description": "Whether the carousel is can scroll to the next view"
+        "description": "Whether the carousel can scroll to the next page"
       },
       "canScrollPrevious": {
         "type": "boolean",
-        "description": "Whether the carousel is can scroll to the previous view"
+        "description": "Whether the carousel can scroll to the previous page"
       },
       "scrollToIndex": {
         "type": "(index: number, instant?: boolean) => void",
@@ -1832,6 +1837,11 @@
       "loopFocus": {
         "type": "boolean | undefined",
         "description": "Whether to loop the keyboard navigation through the items",
+        "defaultValue": "true"
+      },
+      "highlightOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
         "defaultValue": "true"
       },
       "pageSize": {
@@ -5204,6 +5214,11 @@
         "description": "Whether to loop the keyboard navigation through the options",
         "defaultValue": "false"
       },
+      "highlightOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+        "defaultValue": "true"
+      },
       "pageSize": {
         "type": "number | undefined",
         "description": "Number of items Page Up / Page Down moves the highlight by",
@@ -5280,10 +5295,6 @@
           "item": {
             "type": "T",
             "description": "The item to render"
-          },
-          "highlightOnHover": {
-            "type": "boolean | undefined",
-            "description": "Whether to highlight the item on hover"
           }
         }
       },
@@ -5292,10 +5303,6 @@
           "item": {
             "type": "T",
             "description": "The item to render"
-          },
-          "highlightOnHover": {
-            "type": "boolean | undefined",
-            "description": "Whether to highlight the item on hover"
           }
         }
       },
@@ -5304,10 +5311,6 @@
           "item": {
             "type": "T",
             "description": "The item to render"
-          },
-          "highlightOnHover": {
-            "type": "boolean | undefined",
-            "description": "Whether to highlight the item on hover"
           }
         }
       },
@@ -5611,6 +5614,11 @@
         "type": "boolean | undefined",
         "description": "Whether to loop the keyboard navigation.",
         "defaultValue": "false"
+      },
+      "highlightOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+        "defaultValue": "true"
       },
       "pageSize": {
         "type": "number | undefined",
@@ -6176,6 +6184,18 @@
         "options": {}
       },
       "Trigger": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "TriggerIndicator": {
         "options": {
           "value": {
             "type": "string",
@@ -8983,6 +9003,10 @@
       "field": {
         "type": "FieldContext | undefined",
         "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+      },
+      "toolbar": {
+        "type": "ToolbarContext | undefined",
+        "description": "The toolbar this component sits in. Pass the toolbar's api."
       }
     },
     "parts": {
@@ -9234,6 +9258,11 @@
         "type": "boolean | undefined",
         "description": "Whether to loop the keyboard navigation through the options",
         "defaultValue": "false"
+      },
+      "highlightOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+        "defaultValue": "true"
       },
       "virtualFocus": {
         "type": "boolean | undefined",
@@ -11161,6 +11190,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "toolbar": {
+        "type": "ToolbarContext | undefined",
+        "description": "The toolbar this component sits in. Pass the toolbar's api."
       }
     },
     "parts": {
@@ -11197,9 +11230,9 @@
         "type": "Orientation",
         "description": "The orientation of the toolbar."
       },
-      "getItemId": {
-        "type": "(value: string) => string",
-        "description": "Returns the resolved DOM id for the given item value. Useful for aligning\na composed machine's own id (e.g. `select`'s `ids.trigger`) with a toolbar\nitem, so the two machines agree on one DOM node."
+      "focus": {
+        "type": "(value: string) => void",
+        "description": "Focuses the item with the given value."
       },
       "getItemState": {
         "type": "(props: ItemProps) => ItemState",

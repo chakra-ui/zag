@@ -205,11 +205,13 @@
     },
     "PreviousTrigger": {
       "data-carousel-previous-trigger": "<uid>",
+      "data-disabled": "Present when disabled",
       "data-orientation": "The orientation of the previous trigger"
     },
     "NextTrigger": {
       "data-carousel-next-trigger": "<uid>",
-      "data-orientation": "The orientation of the next trigger"
+      "data-orientation": "The orientation of the next trigger",
+      "data-disabled": "Present when disabled"
     },
     "IndicatorGroup": {
       "data-carousel-indicator-group": "<uid>",

@@ -402,6 +402,11 @@
         "description": "Whether to block pointer events outside the layer, as a modal does",
         "defaultValue": "false"
       },
+      "closeWatcher": {
+        "type": "boolean | undefined",
+        "description": "Whether Android's Back closes it, through the browser's `CloseWatcher`, with reason `\"close-watcher\"`. Only the\ntopmost such layer closes. Off when `dismissable` is `false`, so Back navigates instead. A `dismissable` function\ncan refuse it only after the user has interacted with the page",
+        "defaultValue": "false"
+      },
       "onDismiss": {
         "type": "(details: LayerDismissDetails) => void",
         "description": "Called when a dismissal goes through, after `dismissable` allowed it. Close the element here"
@@ -447,7 +452,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       },
       "persistentElements": {
