@@ -367,6 +367,7 @@ test.describe("color-picker / oklch gamut", () => {
     await ui.clickControls()
     await controls.select("gamut", "srgb")
     await I.clickTrigger()
+    await I.seeAreaThumbIsFocused()
 
     // hold the chroma thumb at 90% of the track
     const thumb = await page.locator('[data-color-picker-channel-slider-thumb][data-channel="chroma"]').boundingBox()

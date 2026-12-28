@@ -41,7 +41,7 @@ const dateInputApi = computed(() => dateInput.connect(dateInputService, normaliz
 <template>
   <main class="date-input date-picker">
     <output class="date-output">
-      <div>Selected: {{ datePickerApi.valueAsString ?? "-" }}</div>
+      <div>Selected: {{ datePickerApi.valueAsString.join(", ") || "-" }}</div>
     </output>
 
     <div v-bind="datePickerApi.getControlProps()" style="display: flex; align-items: center; gap: 8px">

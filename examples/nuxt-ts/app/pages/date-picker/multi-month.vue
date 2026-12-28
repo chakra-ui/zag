@@ -17,7 +17,7 @@ const api = computed(() => datePicker.connect(service, normalizeProps))
 <template>
   <main class="date-picker">
     <output class="date-output">
-      <div>Selected: {{ api.valueAsString ?? "-" }}</div>
+      <div>Selected: {{ api.valueAsString.join(", ") || "-" }}</div>
     </output>
 
     <div v-bind="api.getControlProps()">

@@ -10,7 +10,10 @@
 
   const presets = ["#f47373", "oklch(0.7 0.2 200)", "#9f7aea"]
 
-  const controls = useControls(colorPickerControls)
+  const controls = useControls({
+    ...colorPickerControls,
+    format: { ...colorPickerControls.format, defaultValue: "oklch" },
+  })
 
   const id = $props.id()
   const service = useMachine(
@@ -18,7 +21,6 @@
     controls.mergeProps<colorPicker.Props>({
       id,
       name: "color",
-      format: "oklch",
       defaultValue: colorPicker.parse("oklch(0.65 0.15 250)"),
     }),
   )
