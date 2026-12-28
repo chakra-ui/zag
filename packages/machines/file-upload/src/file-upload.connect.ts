@@ -179,7 +179,7 @@ export function connect<T extends PropTypes>(
           if (!hasFiles) return
 
           getFileEntries(event.dataTransfer.items, prop("directory")).then((files) => {
-            send({ type: "DROPZONE.DROP", files: flatArray(files) })
+            send({ type: "DROPZONE.DROP", files: flatArray(files).filter(Boolean) })
           })
         },
         onFocus() {
