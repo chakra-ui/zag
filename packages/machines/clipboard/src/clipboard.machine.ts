@@ -39,36 +39,26 @@ export const machine = createMachine<ClipboardSchema>({
     "VALUE.SET": {
       actions: ["setValue"],
     },
+    // `reenter` restarts the timeout when copying again while copied
     COPY: {
       target: "copied",
+      reenter: true,
       actions: ["copyToClipboard", "invokeOnCopy"],
     },
-  },
-  states: {
-    idle: {
-      on: {
-        "INPUT.COPY": {
-          target: "copied",
-          actions: ["invokeOnCopy"],
-        },
-      },
+    "INPUT.COPY": {
+      target: "copied",
+      reenter: true,
+      actions: ["invokeOnCopy"],
     },
+  },
+
+  states: {
+    idle: {},
     copied: {
       effects: ["waitForTimeout"],
       on: {
         "COPY.DONE": {
           target: "idle",
-        },
-        // Reenter to start the timeout over
-        COPY: {
-          target: "copied",
-          reenter: true,
-          actions: ["copyToClipboard", "invokeOnCopy"],
-        },
-        "INPUT.COPY": {
-          target: "copied",
-          reenter: true,
-          actions: ["invokeOnCopy"],
         },
       },
     },
