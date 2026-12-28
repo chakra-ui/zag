@@ -28,8 +28,12 @@ import {
   getAreaColor,
   getAreaHueColor,
   getChannelValue,
+  getEditableColor,
+  getSliderColor,
   hasHue,
+  sharesAreaHue,
   type AreaMemory,
+  type ChannelValueOptions,
 } from "./color-picker.utils"
 
 const { and } = createGuards<ColorPickerSchema>()
@@ -163,6 +167,11 @@ export const machine = createMachine<ColorPickerSchema>({
 
     track([() => context.hash("value")], () => {
       action(["syncAreaColor", "syncInputElements", "dispatchChangeEvent"])
+    })
+
+    // The hue can move without changing the value, like on a gray
+    track([() => hashObject(computed("areaValue").toJSON())], () => {
+      action(["syncInputElements"])
     })
 
     track([() => context.get("format")], () => {
@@ -487,7 +496,9 @@ export const machine = createMachine<ColorPickerSchema>({
         )
       },
       setValue(params) {
-        params.context.set("value", toValue(params, params.event.value))
+        const { value, edited } = params.event
+        if (edited) setEditedColor(params, value)
+        else params.context.set("value", toValue(params, value))
       },
       syncAreaColor({ context, computed }) {
         context.set("areaColor", { color: computed("areaValue"), value: context.get("value") })
@@ -502,8 +513,14 @@ export const machine = createMachine<ColorPickerSchema>({
         const draft = refs.get("channelDraft")
         if (draft && contains(dom.getContentEl(scope), draft.el)) refs.set("channelDraft", null)
       },
-      syncInputElements({ context, scope, refs }) {
-        syncChannelInputs(refs, scope, context.get("value"))
+      syncInputElements({ context, computed, scope, refs }) {
+        syncChannelInputs({
+          refs,
+          scope,
+          value: context.get("value"),
+          areaColor: computed("areaValue"),
+          format: context.get("format"),
+        })
       },
       invokeOnChangeEnd({ context, prop, computed, event }) {
         prop("onValueChangeEnd")?.({
@@ -513,33 +530,41 @@ export const machine = createMachine<ColorPickerSchema>({
         })
       },
       setChannelColorFromInput(params) {
-        const { context, event, scope, prop, refs } = params
+        const { context, computed, event, scope, prop, refs } = params
         if (event.type === "CHANNEL_INPUT.BLUR" && !event.edited) return
         const { channel, isTextField, value } = event
         const current = context.get("value")
         const format = context.get("format")
         const alpha = current.getChannelValue("alpha")
 
-        let color: Color
+        let nextValue: Color
         if (channel === "alpha") {
           const n = parseFloat(value)
-          color = current.withChannelValue("alpha", Number.isNaN(n) ? alpha : n)
+          nextValue = current.withChannelValue("alpha", Number.isNaN(n) ? alpha : n)
+          context.set("value", nextValue)
         } else if (isTextField) {
-          color = tryCatch(
+          const color = tryCatch(
             () => parse(channel === "hex" ? prefixHex(value) : value).withChannelValue("alpha", alpha),
             () => current,
           )
+          nextValue = toValue(params, color)
+          context.set("value", nextValue)
         } else {
-          const inFormat = current.toFormat(format)
-          color = Number.isNaN(value) ? inFormat : inFormat.withChannelValue(channel, value)
+          const color = getEditableColor({ value: current, areaColor: computed("areaValue"), format, channel })
+          nextValue = Number.isNaN(value) ? current : setEditedColor(params, color.withChannelValue(channel, value))
         }
 
-        color = toValue(params, color)
-        syncChannelInputs(refs, scope, current, color)
-        context.set("value", color)
+        syncChannelInputs({
+          refs,
+          scope,
+          value: nextValue,
+          areaColor: getAreaColor(nextValue, format, context.get("areaColor")),
+          format,
+        })
+
         prop("onValueChangeEnd")?.({
-          value: color,
-          valueAsString: color.toString(format),
+          value: nextValue,
+          valueAsString: nextValue.toString(format),
           reason: getValueChangeReason(event),
         })
       },
@@ -614,19 +639,20 @@ export const machine = createMachine<ColorPickerSchema>({
   },
 })
 
-function syncChannelInputs(
-  refs: Params<ColorPickerSchema>["refs"],
-  scope: Scope,
-  currentValue: Color,
-  nextValue?: Color,
-) {
+interface SyncChannelInputsOptions extends Omit<ChannelValueOptions, "channel"> {
+  refs: Params<ColorPickerSchema>["refs"]
+  scope: Scope
+}
+
+function syncChannelInputs(options: SyncChannelInputsOptions) {
+  const { refs, scope, value, areaColor, format } = options
   const channelInputEls = dom.getChannelInputEls(scope)
   refs.get("inputSyncFrame").request(() => {
     const draftChannel = refs.get("channelDraft")?.channel
     channelInputEls.forEach((inputEl) => {
       const channel = inputEl.dataset.channel as ExtendedColorChannel | null
       if (channel === draftChannel) return
-      setElementValue(inputEl, getChannelValue(nextValue || currentValue, channel))
+      setElementValue(inputEl, getChannelValue({ value, areaColor, format, channel }))
     })
   })
 }
@@ -669,21 +695,35 @@ function getHueSource({ context, computed }: ValueParams, color: Color): Color {
   return getAreaHueColor(computed("areaValue"), context.get("format"))
 }
 
-function editColor(params: ValueParams, format: ColorFormat | undefined, edit: (color: Color) => Color) {
+/** Edits the color a slider shows, or the area's when the slider has no format of its own */
+function editColor(params: ValueParams, sliderFormat: ColorFormat | undefined, edit: (color: Color) => Color) {
   const { context, computed } = params
+  const format = context.get("format")
+  const areaColor = computed("areaValue")
 
-  if (!format) {
-    const next = edit(computed("areaValue"))
-    const valueFormat = context.get("format")
-    const value = toValue(params, withHueOf(fromAreaColor(next, valueFormat), getAreaHueColor(next, valueFormat)))
-    context.set("areaColor", { color: next, value })
-    context.set("value", value)
+  if (sliderFormat) {
+    setEditedColor(params, edit(getSliderColor({ value: context.get("value"), areaColor, format, sliderFormat })))
     return
   }
 
+  const color = edit(areaColor)
+  const value = toValue(params, withHueOf(fromAreaColor(color, format), getAreaHueColor(color, format)))
+  context.set("areaColor", { color, value })
+  context.set("value", value)
+}
+
+/** Sets a color whose channel was edited, remembering what the picker's format can't hold */
+function setEditedColor(params: ValueParams, color: Color): Color {
+  const { context, computed } = params
+
   // The edit's own hue wins, even on a gray
-  const next = edit(context.get("value").toFormat(format))
-  context.set("value", toValue(params, next, hasHue(next) ? next : undefined))
+  const value = toValue(params, color, hasHue(color) ? color : undefined)
+
+  if (sharesAreaHue(context.get("format"), color.getFormat())) {
+    context.set("areaColor", { color: color.toFormat(computed("areaValue").getFormat()), value })
+  }
+  context.set("value", value)
+  return value
 }
 
 function getValueChangeReason(event: ColorPickerSchema["event"]) {

@@ -430,6 +430,8 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "swatches-with-trigger", title: "Swatches + Custom" },
       { slug: "input-only", title: "Input Only" },
       { slug: "channel-inputs", title: "Channel Inputs" },
+      { slug: "hex-value", title: "Hex Value" },
+      { slug: "set-channel", title: "Set Channel" },
       { slug: "form", title: "Form" },
       { slug: "disabled-readonly", title: "Disabled & Read-only" },
       { slug: "change-end", title: "Change End" },

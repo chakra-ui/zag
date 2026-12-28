@@ -23,7 +23,14 @@ import { mergeWithDefault } from "@zag-js/utils/object"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./color-picker.anatomy"
-import { fromAreaColor, getChannelRange, getChannelValue, isWideGamutFormat } from "./color-picker.utils"
+import {
+  fromAreaColor,
+  getChannelRange,
+  getChannelValue,
+  getEditableColor,
+  getSliderColor,
+  isWideGamutFormat,
+} from "./color-picker.utils"
 import * as dom from "./color-picker.dom"
 import { defaultTranslations } from "./color-picker.translations"
 import type {
@@ -182,15 +189,20 @@ export function connect<T extends PropTypes>(
       send({ type: "VALUE.SET", value: normalizeColor(value), src: "script" })
     },
     getChannelValue(channel) {
-      return getChannelValue(value, channel)
+      return getChannelValue({ value, areaColor: areaValue, format, channel })
     },
     getChannelValueText(channel, channelLocale = locale) {
-      const color = channel === "alpha" || value.getChannels().includes(channel) ? value : areaValue
-      return color.formatChannelValue(channel, channelLocale)
+      return getEditableColor({ value, areaColor: areaValue, format, channel }).formatChannelValue(
+        channel,
+        channelLocale,
+      )
     },
     setChannelValue(channel, channelValue) {
-      const color = value.withChannelValue(channel, channelValue)
-      send({ type: "VALUE.SET", value: color, src: "script" })
+      const color = getEditableColor({ value, areaColor: areaValue, format, channel }).withChannelValue(
+        channel,
+        channelValue,
+      )
+      send({ type: "VALUE.SET", value: color, edited: true, src: "script" })
     },
     format: context.get("format"),
     setFormat(format) {
@@ -506,8 +518,8 @@ export function connect<T extends PropTypes>(
     },
 
     getChannelSliderTrackProps(props) {
-      const { orientation = "horizontal", channel, format } = props
-      const normalizedValue = format ? value.toFormat(format) : areaValue
+      const { orientation = "horizontal", channel, format: sliderFormat } = props
+      const normalizedValue = getSliderColor({ value, areaColor: areaValue, format, sliderFormat })
 
       return normalize.element({
         ...parts.channelSliderTrack.attrs(scope.id),
@@ -552,9 +564,9 @@ export function connect<T extends PropTypes>(
     },
 
     getChannelSliderThumbProps(props) {
-      const { orientation = "horizontal", channel, format } = props
+      const { orientation = "horizontal", channel, format: sliderFormat } = props
 
-      const normalizedValue = format ? value.toFormat(format) : areaValue
+      const normalizedValue = getSliderColor({ value, areaColor: areaValue, format, sliderFormat })
       const channelRange = normalizedValue.getChannelRange(channel)
       const channelValue = normalizedValue.getChannelValue(channel)
       const valueText = normalizedValue.formatChannelValue(channel, locale)
@@ -607,12 +619,12 @@ export function connect<T extends PropTypes>(
           if (!move) return
 
           if ("bound" in move) {
-            send({ type: "CHANNEL.STEP", channel, format, bound: move.bound, src: "keyboard" })
+            send({ type: "CHANNEL.STEP", channel, format: sliderFormat, bound: move.bound, src: "keyboard" })
           } else {
             // Page keys move a page; Shift moves ten steps
             const { pageSize, step } = channelRange
             const size = event.key.startsWith("Page") ? pageSize : move.size === "large" ? step * 10 : step
-            send({ type: "CHANNEL.STEP", channel, format, step: move.direction * size, src: "keyboard" })
+            send({ type: "CHANNEL.STEP", channel, format: sliderFormat, step: move.direction * size, src: "keyboard" })
           }
           event.preventDefault()
         },
@@ -638,7 +650,8 @@ export function connect<T extends PropTypes>(
         disabled: disabled,
         ...fieldAttrs,
         readOnly: readOnly,
-        defaultValue: draft?.channel === channel ? draft.value : getChannelValue(value, channel),
+        defaultValue:
+          draft?.channel === channel ? draft.value : getChannelValue({ value, areaColor: areaValue, format, channel }),
         min: channelRange?.minValue,
         max: channelRange?.maxValue,
         step: channelRange?.step,

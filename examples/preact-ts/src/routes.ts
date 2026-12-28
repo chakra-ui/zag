@@ -85,6 +85,8 @@ export const routes: RouteDefinition[] = [
   },
   { path: "/color-picker/input-only", component: lazy(() => import("./pages/color-picker/input-only")) },
   { path: "/color-picker/channel-inputs", component: lazy(() => import("./pages/color-picker/channel-inputs")) },
+  { path: "/color-picker/hex-value", component: lazy(() => import("./pages/color-picker/hex-value")) },
+  { path: "/color-picker/set-channel", component: lazy(() => import("./pages/color-picker/set-channel")) },
   { path: "/color-picker/form", component: lazy(() => import("./pages/color-picker/form")) },
   { path: "/color-picker/disabled-readonly", component: lazy(() => import("./pages/color-picker/disabled-readonly")) },
   { path: "/color-picker/change-end", component: lazy(() => import("./pages/color-picker/change-end")) },

@@ -254,6 +254,94 @@ test.describe("color-picker / channel-inputs", () => {
   })
 })
 
+test.describe("color-picker / hex-value", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ColorPickerModel({ page })
+    await page.goto("/color-picker/hex-value")
+  })
+
+  test("should have no accessibility violations", async () => {
+    await I.checkAccessibility()
+  })
+
+  test("arrow keys should move the hue when the hex stays the same", async ({ page }) => {
+    await I.focusChannelSliderThumb("hue")
+    await I.pressKey("ArrowRight")
+    await I.seeChannelSliderValue("hue", "222")
+    await I.seeChannelSliderValueText("hue", "222°")
+    await expect(output(page, "Hex value")).toHaveText("#111827")
+
+    await I.pressKey("ArrowRight", 9)
+    await I.seeChannelSliderValue("hue", "231")
+    await expect(output(page, "Hex value")).toHaveText("#111427")
+  })
+
+  test("arrow keys should move the hue of a slider with its own format", async ({ page }) => {
+    await page.getByLabel("Slider format").selectOption("hsla")
+    await I.focusChannelSliderThumb("hue")
+    await I.pressKey("ArrowRight", 2)
+    await I.seeChannelSliderValue("hue", "223")
+    await I.seeChannelSliderValueText("hue", "223°")
+  })
+
+  test("a new hex from the parent should replace the edited hue", async ({ page }) => {
+    await I.focusChannelSliderThumb("hue")
+    await I.pressKey("ArrowRight")
+    await I.seeChannelSliderValue("hue", "222")
+
+    await clickButton(page, "Set to #336699")
+    await I.seeChannelSliderValue("hue", "210")
+  })
+})
+
+test.describe("color-picker / set-channel", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ColorPickerModel({ page })
+    await page.goto("/color-picker/set-channel")
+  })
+
+  test("should have no accessibility violations", async () => {
+    await I.checkAccessibility()
+  })
+
+  test("the slider, input and value text should agree on the hue of a gray", async () => {
+    await I.focusChannelSliderThumb("hue")
+    await I.pressKey("ArrowRight", 3)
+    await I.seeChannelSliderValue("hue", "3")
+    await I.seeChannelSliderValueText("hue", "3°")
+    await I.seeChannelInputValue("hue", "3")
+    await I.seeValueText("rgba(128, 128, 128, 1)")
+  })
+
+  test("typing a hue on a gray should apply once it has saturation", async () => {
+    await I.fillChannelInput("hue", "120")
+    await I.pressKey("Enter")
+    await I.seeChannelSliderValue("hue", "120")
+    await I.seeValueText("rgba(128, 128, 128, 1)")
+
+    await I.fillChannelInput("saturation", "100")
+    await I.pressKey("Enter")
+    await I.seeValueText("rgba(0, 128, 0, 1)")
+  })
+
+  test("setChannelValue should keep the hue of a gray", async ({ page }) => {
+    await clickButton(page, "Set hue to 120")
+    await I.seeChannelSliderValue("hue", "120")
+    await I.seeChannelInputValue("hue", "120")
+
+    await clickButton(page, "Set saturation to 100")
+    await I.seeValueText("rgba(0, 128, 0, 1)")
+  })
+
+  test("setAlpha should keep the hue of a gray", async ({ page }) => {
+    await I.focusChannelSliderThumb("hue")
+    await I.pressKey("ArrowRight", 3)
+    await clickButton(page, "Set alpha to 0.5")
+    await I.seeValueText("rgba(128, 128, 128, 0.5)")
+    await I.seeChannelSliderValue("hue", "3")
+  })
+})
+
 test.describe("color-picker / input-only", () => {
   test.beforeEach(async ({ page }) => {
     I = new ColorPickerModel({ page })
