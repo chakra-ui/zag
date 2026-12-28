@@ -55,7 +55,7 @@ const applyAttr = (node: Element, name: string, value: any, prev: any) => {
   // Booleans toggle the attribute, except aria-* which keep their string values
   else if (typeof value === "boolean" && !name.includes("aria-"))
     node.toggleAttribute(getAttributeName(node, name), value)
-  else if (name === "children" && value != null) node.innerHTML = value
+  else if (name === "children" && value != null) node.textContent = value
   else if (value != null) node.setAttribute(getAttributeName(node, name), value)
   else node.removeAttribute(getAttributeName(node, name))
 }

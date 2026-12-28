@@ -238,6 +238,22 @@ describe("spreadProps", () => {
     })
   })
 
+  describe("children", () => {
+    test("renders string children as text, not HTML", () => {
+      const span = document.createElement("span")
+      spreadProps(span, { children: "<b>hi</b>" })
+      expect(span.children).toHaveLength(0)
+      expect(span.textContent).toBe("<b>hi</b>")
+    })
+
+    test("updates the text when children change", () => {
+      const span = document.createElement("span")
+      spreadProps(span, { children: "first" })
+      spreadProps(span, { children: "second" })
+      expect(span.textContent).toBe("second")
+    })
+  })
+
   describe("boolean attributes", () => {
     test("sets truthy boolean as attribute", () => {
       const button = document.createElement("button")
