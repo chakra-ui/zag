@@ -150,6 +150,24 @@ describe("rating-group / hover", () => {
     expect(api().value).toBe(2.5)
   })
 
+  test("clicking another star while hovering sets the clicked star", async () => {
+    const { api, send, act } = setup({ step: 0.5 })
+
+    await send({ type: "ITEM.POINTER_MOVE", index: 4, percent: 0.3 })
+    await act(() => api().getItemProps({ index: 2 }).onclick())
+
+    expect(api().value).toBe(2)
+  })
+
+  test("setValue sets the given value while hovering", async () => {
+    const { api, send, act } = setup({ step: 0.5 })
+
+    await send({ type: "ITEM.POINTER_MOVE", index: 4, percent: 0.3 })
+    await act(() => api().setValue(2))
+
+    expect(api().value).toBe(2)
+  })
+
   test("arrow keys change the value while the pointer is over the stars", async () => {
     const { api, send } = setup({ defaultValue: 2 })
 

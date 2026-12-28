@@ -208,9 +208,7 @@ export const machine = createMachine<RatingGroupSchema>({
         context.set("value", prop("count"))
       },
       setValue({ context, event }) {
-        const hoveredValue = context.get("hoveredValue")
-        const value = hoveredValue === -1 ? event.value : hoveredValue
-        context.set("value", value)
+        context.set("value", event.value)
       },
       resetValue({ context }) {
         context.set("value", context.initial("value"))
