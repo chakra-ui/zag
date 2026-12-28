@@ -67,3 +67,12 @@ describe("parseColor / hsl and hsb", () => {
     }
   })
 })
+
+describe("parseColor / named", () => {
+  test("matches the CSS values and both gray spellings", () => {
+    expect(hex("mediumpurple")).toBe("#9370DB")
+    expect(hex("palevioletred")).toBe("#DB7093")
+    expect(hex("lightgray")).toBe("#D3D3D3")
+    expect(hex("lightgrey")).toBe("#D3D3D3")
+  })
+})
