@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { reorder } from "./reorder"
+import { reorder } from "../src/utils/reorder"
 
 describe("reorder", () => {
   test("keeps self before and self after unchanged", () => {

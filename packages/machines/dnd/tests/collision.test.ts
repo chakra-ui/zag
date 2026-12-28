@@ -1,7 +1,7 @@
 import { createRect } from "@zag-js/utils/geometry"
 import { describe, expect, test } from "vitest"
-import { closestGrid, midpointPlacement } from "./collision"
-import type { DropEntry } from "../dnd.types"
+import { closestGrid, midpointPlacement } from "../src/utils/collision"
+import type { DropEntry } from "../src/dnd.types"
 
 function createGridEntries(): DropEntry[] {
   return Array.from({ length: 9 }, (_, index) => {

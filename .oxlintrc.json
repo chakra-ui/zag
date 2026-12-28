@@ -57,6 +57,32 @@
   },
   "overrides": [
     {
+      "files": ["packages/**/src/**"],
+      "excludeFiles": ["packages/testing/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "paths": [{ "name": "vitest", "message": "Put tests in the package's `tests` folder, not `src`." }] }
+        ]
+      }
+    },
+    {
+      "files": ["packages/frameworks/*/tests/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/machines/**"],
+                "message": "Test a machine in its own package. Adapter tests cover the adapter only."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["website/**/*.tsx"],
       "plugins": ["react", "jsx-a11y", "nextjs"],
       "rules": {

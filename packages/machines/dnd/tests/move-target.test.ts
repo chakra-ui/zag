@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { getMoveTarget } from "./move-target"
+import { getMoveTarget } from "../src/utils/move-target"
 
 const order = ["a", "b", "c", "d"]
 

@@ -1,7 +1,8 @@
 import { defineConfig } from "tsdown"
 
 export default defineConfig({
-  entry: ["src/**/*.ts", "src/**/*.tsx"],
+  // A test in the build would also bundle vitest into the published package
+  entry: ["src/**/*.ts", "src/**/*.tsx", "!src/**/*.test.*"],
   format: ["esm", "cjs"],
   target: "es2020",
   unbundle: true,
