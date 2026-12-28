@@ -137,9 +137,14 @@ const addRelativePath = (file: File, path: string) => {
   return file
 }
 
-/** Reads a file entry, recording where it sits under the dropped folder */
+/** Reads a file entry, recording where it sits under the dropped folder. A file that can't be read is null. */
 const readFileEntry = (entry: FileSystemFileEntry, path: string) =>
-  new Promise<File | null>((resolve) => entry.file((file) => resolve(addRelativePath(file, path))))
+  new Promise<File | null>((resolve) => {
+    entry.file(
+      (file) => resolve(addRelativePath(file, path)),
+      () => resolve(null),
+    )
+  })
 
 // a dropped folder can hold far more than anyone means to upload
 const MAX_FOLDER_FILES = 1000
@@ -187,17 +192,19 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
 
 const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"])
 
+/** The files of a folder and its subfolders, as one flat list. What can't be read is skipped. */
 const getDirectoryFiles = (
   reader: FileSystemDirectoryReader,
   path: string,
   budget: Budget,
 ): Promise<Array<File | null>> =>
   new Promise((resolve) => {
-    const entryPromises: Promise<unknown>[] = []
+    const batches: Promise<Array<File | null | Array<File | null>>>[] = []
+    const done = () => resolve(Promise.all(batches).then((entries) => entries.flat(2)))
     const readDirectoryEntries = () => {
       reader.readEntries((entries) => {
         if (entries.length === 0 || budget.remaining <= 0) {
-          resolve(Promise.all(entryPromises).then((entries) => entries.flat() as Array<File | null>))
+          done()
           return
         }
         const promises = entries
@@ -212,9 +219,9 @@ const getDirectoryFiles = (
             return readFileEntry(entry as FileSystemFileEntry, path)
           })
           .filter((b) => b)
-        entryPromises.push(Promise.all(promises))
+        batches.push(Promise.all(promises))
         readDirectoryEntries()
-      })
+      }, done)
     }
     readDirectoryEntries()
   })

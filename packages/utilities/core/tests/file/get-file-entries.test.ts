@@ -1,13 +1,15 @@
 import { expect, test } from "vitest"
-import { getDroppedFiles, getFileEntries, isFile } from "../../src/file"
+import { getDroppedFiles, getFileEntries, isFile, readDroppedFiles } from "../../src/file"
 
 type Tree = { [name: string]: Tree | null }
+
+const unreadable = (_: unknown, onError?: (error: Error) => void) => onError?.(new Error("NotReadableError"))
 
 const fileEntry = (name: string) => ({
   name,
   isFile: true,
   isDirectory: false,
-  file: (cb: (file: File) => void) => cb({ name } as File),
+  file: (cb: (file: File) => void) => cb(new File([""], name)),
 })
 
 const directoryEntry = (name: string, tree: Tree): any => ({
@@ -26,6 +28,44 @@ test("getFileEntries / relativePath keeps nested directory separators", async ()
   ] as unknown as DataTransferItemList
   const files = (await getFileEntries(items, true)).flat(Infinity) as Array<File & { relativePath: string }>
   expect(files.map((file) => file.relativePath).sort()).toEqual(["a/b/c/d.txt", "a/x.txt"])
+})
+
+test("readDroppedFiles / keeps the files of nested folders", async () => {
+  const tree = { "1.txt": null, b: { "2.txt": null, c: { "3.txt": null } } }
+  const items = [{ kind: "file", webkitGetAsEntry: () => directoryEntry("a", tree) }]
+  const files = await new Promise<File[]>((resolve) => {
+    readDroppedFiles({ items } as unknown as DataTransfer, true, resolve)
+  })
+  expect(files).toMatchObject([
+    { relativePath: "a/1.txt" },
+    { relativePath: "a/b/2.txt" },
+    { relativePath: "a/b/c/3.txt" },
+  ])
+})
+
+test("getFileEntries / skips a file that can't be read", async () => {
+  const items = [
+    { kind: "file", webkitGetAsEntry: () => ({ ...fileEntry("locked.txt"), file: unreadable }) },
+    { kind: "file", webkitGetAsEntry: () => fileEntry("x.txt") },
+  ] as unknown as DataTransferItemList
+  const files = await getFileEntries(items, true)
+  expect(files.filter(Boolean)).toMatchObject([{ relativePath: "x.txt" }])
+})
+
+test("getFileEntries / keeps the rest of a folder when an entry can't be read", async () => {
+  const entries = [
+    fileEntry("x.txt"),
+    { ...fileEntry("locked.txt"), file: unreadable },
+    { ...directoryEntry("locked", {}), createReader: () => ({ readEntries: unreadable }) },
+  ]
+  const batches = [entries, []]
+  const folder = {
+    ...directoryEntry("a", {}),
+    createReader: () => ({ readEntries: (cb: (entries: any[]) => void) => cb(batches.shift() ?? []) }),
+  }
+  const items = [{ kind: "file", webkitGetAsEntry: () => folder }] as unknown as DataTransferItemList
+  const files = (await getFileEntries(items, true)).flat()
+  expect(files.filter(Boolean)).toMatchObject([{ relativePath: "a/x.txt" }])
 })
 
 test("getFileEntries / skips the files the OS leaves in folders", async () => {
