@@ -9,13 +9,6 @@ async function paste(page: Page, value: string) {
   await page.keyboard.press("ControlOrMeta+v")
 }
 
-async function typeWithIme(page: Page, { composing, committed }: { composing: string; committed: string }) {
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send("Input.imeSetComposition", { text: composing, selectionStart: 1, selectionEnd: 1 })
-  await cdp.send("Input.insertText", { text: committed })
-  await cdp.detach()
-}
-
 /** Clicks a button without moving focus to it */
 const clickKeepingFocus = (page: Page, name: string) =>
   page.getByRole("button", { name }).evaluate((el) => (el as HTMLElement).click())
@@ -751,17 +744,19 @@ test.describe("pin input / ime", () => {
     await page.goto("/pin-input/basic")
   })
 
-  test("a composition fills one slot when it ends", async ({ page }) => {
+  test("a composition fills one slot when it ends", async () => {
     await I.focusInput(0)
-    await typeWithIme(page, { composing: "１", committed: "1" })
+    await I.setComposition("１")
+    await I.commitComposition("1")
 
     await I.seeValue(["1", "", ""])
     await I.seeInputIsFocused(1)
   })
 
-  test("a full-width digit from an IME is rejected", async ({ page }) => {
+  test("a full-width digit from an IME is rejected", async () => {
     await I.focusInput(0)
-    await typeWithIme(page, { composing: "２", committed: "２" })
+    await I.setComposition("２")
+    await I.commitComposition("２")
 
     await I.seeValue(["", "", ""])
     await I.seeInputIsFocused(0)

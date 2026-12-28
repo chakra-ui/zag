@@ -579,6 +579,41 @@ describe("driver / modifiers and unhover", () => {
     expect(field.value).toBe("ab")
   })
 
+  test("a composition replaces its pending text until it's committed", async () => {
+    const field = render(`<input value="x" />`) as HTMLInputElement
+    const events: string[] = []
+    field.addEventListener("compositionstart", () => events.push("start"))
+    field.addEventListener("input", (event) => events.push(`input ${(event as InputEvent).isComposing}`))
+    field.addEventListener("compositionend", (event) => events.push(`end ${event.data}`))
+    field.focus()
+    const driver = new DomDriver(field)
+
+    await driver.setComposition("k")
+    await driver.setComposition("か")
+    expect(field.value).toBe("xか")
+
+    await driver.commitComposition("カ")
+    expect(field.value).toBe("xカ")
+    expect(events).toEqual(["start", "input true", "input true", "input true", "end カ"])
+  })
+
+  test("keys pressed while composing belong to the input method", async () => {
+    const field = render(`<input />`) as HTMLInputElement
+    const composing: boolean[] = []
+    field.addEventListener("keydown", (event) => composing.push(event.isComposing))
+    field.focus()
+    const driver = new DomDriver(field, { input: false })
+
+    await driver.setComposition("か")
+    await driver.press("a")
+    expect(field.value).toBe("か")
+
+    await driver.commitComposition("か")
+    await driver.press("a")
+    expect(field.value).toBe("かa")
+    expect(composing).toEqual([true, false])
+  })
+
   test.skipIf(isBrowser)("ControlOrMeta presses Control off macOS", async () => {
     vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32")
     const input = render(`<input />`) as HTMLInputElement

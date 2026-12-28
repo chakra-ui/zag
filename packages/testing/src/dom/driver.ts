@@ -226,6 +226,15 @@ export class DomDriver implements Driver {
     }
   }
 
+  // Input adapters can't compose, so these always use built-in events
+  async setComposition(text: string) {
+    input.setComposition(this.doc, text)
+  }
+
+  async commitComposition(text: string) {
+    input.commitComposition(this.doc, text)
+  }
+
   async fill(target: Target, value: string) {
     // The input adapter can't clear a field, so this always uses built-in events
     input.fill(this.one(target), value)

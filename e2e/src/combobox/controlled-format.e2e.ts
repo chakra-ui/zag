@@ -1,16 +1,5 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
-import { test, type Page } from "../../_test"
-
-/** Updates the pending IME composition text */
-async function compose(page: Page, text: string) {
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length })
-}
-
-async function commitComposition(page: Page, text: string) {
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send("Input.insertText", { text })
-}
+import { test } from "../../_test"
 
 let I: ComboboxModel
 
@@ -60,12 +49,12 @@ test.describe("combobox / controlled format", () => {
   test("commits a composition once it ends", async ({ page, ui }) => {
     I = new ComboboxModel({ page, label: "Uppercase" })
     await I.clickInput()
-    await compose(page, "a")
-    await compose(page, "ab")
+    await I.setComposition("a")
+    await I.setComposition("ab")
     await I.seeContent()
     await I.seeInputValue("ab")
 
-    await commitComposition(page, "ab")
+    await I.commitComposition("ab")
     await I.seeInputValue("AB")
     await ui.seeCaretAt(2)
   })

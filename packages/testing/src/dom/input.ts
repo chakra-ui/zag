@@ -322,10 +322,14 @@ function keyEvent(el: Element, type: string, key: string, modifiers: Modifier[] 
       bubbles: true,
       cancelable: true,
       composed: true,
+      isComposing: compositions.has(el),
       ...modifierKeys(modifiers),
     }),
   )
 }
+
+// Fields with pending IME text, and the text they had before it
+const compositions = new WeakMap<Element, string>()
 
 function isMac() {
   if (typeof navigator === "undefined") return false
@@ -415,7 +419,8 @@ export function press(combo: string, { doc, target }: KeyInit) {
   const shortcut = modifiers.some((modifier) => modifier !== "Shift")
   const el = target ?? activeElement(doc) ?? doc.body
   const down = keyEvent(el, "keydown", key, modifiers)
-  if (down) {
+  // While composing, keys belong to the input method
+  if (down && !compositions.has(el)) {
     if (key.length === 1 && !shortcut && keyEvent(el, "keypress", key, modifiers) && isTextInput(el)) {
       insertText(el, key)
     }
@@ -425,6 +430,44 @@ export function press(combo: string, { doc, target }: KeyInit) {
   }
   const up = keyEvent(el, "keyup", key, modifiers)
   if (down && up && key === " " && isToggle(el)) (el as HTMLElement).click()
+}
+
+function composition(el: Element, type: string, data: string) {
+  const view = win(el)
+  el.dispatchEvent(new view.CompositionEvent(type, { bubbles: true, cancelable: true, composed: true, data }))
+}
+
+function getComposingField(doc: Document) {
+  const el = activeElement(doc)
+  if (!el || !isTextInput(el)) throw new Error("a composition needs a focused input or textarea")
+  return el
+}
+
+/** Replaces the pending IME text, which goes at the end of the field like typed text */
+export function setComposition(doc: Document, text: string) {
+  const el = getComposingField(doc)
+  if (!compositions.has(el)) {
+    composition(el, "compositionstart", "")
+    compositions.set(el, el.value)
+  }
+  composition(el, "compositionupdate", text)
+  beforeInput(el, text, "insertCompositionText")
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set
+  const next = compositions.get(el) + text
+  if (setter) setter.call(el, next)
+  else el.value = next
+  const view = win(el)
+  el.dispatchEvent(
+    new view.InputEvent("input", { bubbles: true, data: text, inputType: "insertCompositionText", isComposing: true }),
+  )
+}
+
+/** Ends the composition with this text */
+export function commitComposition(doc: Document, text: string) {
+  setComposition(doc, text)
+  const el = getComposingField(doc)
+  compositions.delete(el)
+  composition(el, "compositionend", text)
 }
 
 export function fill(el: Element, value: string) {

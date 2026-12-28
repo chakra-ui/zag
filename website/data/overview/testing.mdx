@@ -133,6 +133,7 @@ looking them up:
 | Grabbers   | `grab<Thing>`                                         | `grabValue()`, `grabIsOpen()`, `grabHighlightedItem()`              | Read once and return plain data |
 | Assertions | `see<Thing>` / `dontSee<Thing>`                       | `seeContent()`, `seeItemIsHighlighted("Ghana")`, `dontSeeContent()` | Retry until true or the timeout |
 | Keyboard   | `pressKey(key, times?)`, `type(text)`                 | `pressKey("ArrowDown", 2)`, `type("ni")`                            | Act on the focused element      |
+| IME        | `setComposition(text)`, `commitComposition(text)`     | `setComposition("か")`, `commitComposition("カ")`                   | Chromium only in Playwright     |
 | Pointer    | `clickOutside()`                                      | `clickOutside()`                                                    | Press outside the component     |
 
 Parameters follow fixed rules:

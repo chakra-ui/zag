@@ -194,6 +194,19 @@ export abstract class Model {
   }
 
   /**
+   * Replaces the pending text of an input method (IME) in the focused field, like `か` before it's confirmed. The first
+   * call starts the composition. In Playwright, Chromium only
+   */
+  setComposition(text: string) {
+    return this.act({ name: "setComposition", args: [text], run: () => this.driver.setComposition(text) })
+  }
+
+  /** Confirms the pending text as `text`, which ends the composition. In Playwright, Chromium only */
+  commitComposition(text: string) {
+    return this.act({ name: "commitComposition", args: [text], run: () => this.driver.commitComposition(text) })
+  }
+
+  /**
    * Runs axe on the component: its root and its parts, including ones rendered elsewhere, like a dialog's content.
    * Runs once, without retrying. Needs `axe-core` installed
    */

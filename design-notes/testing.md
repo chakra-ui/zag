@@ -161,7 +161,8 @@ mostly did:
 | Grabbers   | `grab*`, return plain data right away                                                       | `grabValue()`, `grabHighlightedItem()`, `grabIsOpen()`, `grabIsChecked()`    |
 | Assertions | `see*` with a `dontSee*` counterpart; retry until `timeout`                                 | `seeContent()` / `dontSeeContent()`, `seeIsChecked()` / `dontSeeIsChecked()` |
 
-- Every model has `pressKey(key, times?)`, `type(text)` and `clickOutside()` from the base class
+- Every model has `pressKey(key, times?)`, `type(text)`, `setComposition(text)`, `commitComposition(text)` and
+  `clickOutside()` from the base class
 - `click*` names a pointer action on a part. `selectOption`, `check` and `uncheck` name the outcome and take whichever
   input path `interactionType` says; `check` and `uncheck` only act when the state differs, like Codecept's
   `checkOption`

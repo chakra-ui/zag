@@ -1,4 +1,4 @@
-import { test, type Locator, type Page } from "@playwright/test"
+import { test, type CDPSession, type Locator, type Page } from "@playwright/test"
 import { resolveOptions } from "../config"
 import { runInPage, type InPageQuery } from "../in-page"
 import { axeRunOptions, loadAxe, toViolations } from "../axe"
@@ -72,6 +72,7 @@ function expectTimeout() {
 /** Drives a page through Playwright with real input */
 export class PlaywrightDriver implements Driver {
   private readonly getRoot: () => Promise<Locator>
+  private cdp: Promise<CDPSession> | undefined
 
   constructor(
     root: RootLocator,
@@ -231,6 +232,22 @@ export class PlaywrightDriver implements Driver {
   async type(text: string, target?: Target) {
     if (target) await (await this.locate(target)).first().pressSequentially(text, { timeout: this.options.timeout })
     else await (await this.page()).keyboard.type(text)
+  }
+
+  // Playwright has no IME input, so this goes through Chromium's protocol
+  private cdpSession() {
+    this.cdp ??= this.page().then((page) => page.context().newCDPSession(page))
+    return this.cdp
+  }
+
+  async setComposition(text: string) {
+    const cdp = await this.cdpSession()
+    await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length })
+  }
+
+  async commitComposition(text: string) {
+    const cdp = await this.cdpSession()
+    await cdp.send("Input.insertText", { text })
   }
 
   async fill(target: Target, value: string) {
