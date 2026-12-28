@@ -246,6 +246,7 @@ export const routes: RouteDefinition[] = [
   { path: "/timer/stopwatch", component: lazy(() => import("./pages/timer/stopwatch")) },
   { path: "/toast/stacked", component: lazy(() => import("./pages/toast/stacked")) },
   { path: "/toast/overlap", component: lazy(() => import("./pages/toast/overlap")) },
+  { path: "/toast/rtl", component: lazy(() => import("./pages/toast/rtl")) },
   { path: "/toggle-group/basic", component: lazy(() => import("./pages/toggle-group/basic")) },
   { path: "/toc/basic", component: lazy(() => import("./pages/toc/basic")) },
   { path: "/toc/indicator", component: lazy(() => import("./pages/toc/indicator")) },

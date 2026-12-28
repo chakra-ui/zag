@@ -2,4 +2,6 @@
 "@zag-js/toast": patch
 ---
 
-- Fix toast group placement double-flipping in RTL (`dir="rtl"`) by using logical placement checks for `alignItems` and `insetInlineStart`/`insetInlineEnd` while mapping physical `offsets` and safe-area insets to the active edge.
+- Fix toasts showing on the wrong side in RTL.
+
+- Fix the page freezing in Solid when a second toast is shown.

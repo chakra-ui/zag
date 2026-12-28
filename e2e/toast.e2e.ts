@@ -201,3 +201,23 @@ test.describe("toast / overlapping", () => {
     await I.seeToastsStacked()
   })
 })
+
+test.describe("toast / rtl", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ToastModel(page)
+    await I.goto("rtl")
+  })
+
+  test("a start placement sits on the right", async ({ page }) => {
+    await page.getByRole("button", { name: "Show at start" }).click()
+    await I.seeToastOnSide("right")
+  })
+
+  test("an end placement sits on the left, and moves to the right in ltr", async ({ page }) => {
+    await page.getByRole("button", { name: "Show at end" }).click()
+    await I.seeToastOnSide("left")
+
+    await page.getByRole("checkbox", { name: "RTL" }).uncheck()
+    await I.seeToastOnSide("right")
+  })
+})
