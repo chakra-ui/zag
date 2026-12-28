@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process"
+import { execFile, execFileSync } from "node:child_process"
 import { promisify } from "node:util"
 import { getWorkspacePackages } from "./get-packages"
 
@@ -39,7 +39,9 @@ async function main() {
 
   for (const { name, version, tag } of outdated) {
     console.log(`npm dist-tag add ${name}@${version} ${tag}`)
-    if (!dryRun) await run("npm", ["dist-tag", "add", `${name}@${version}`, tag])
+    if (dryRun) continue
+    // npm may ask for two-factor confirmation, so it needs the terminal
+    execFileSync("npm", ["dist-tag", "add", `${name}@${version}`, tag], { stdio: "inherit" })
   }
 }
 
