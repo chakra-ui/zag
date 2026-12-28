@@ -124,7 +124,7 @@ export function spreadProps(node: Element, attrs: Attrs, machineId?: string): ()
 
     // Special handling for children attribute
     if (attrName === "children") {
-      node.innerHTML = value
+      node.textContent = value
       return
     }
 
