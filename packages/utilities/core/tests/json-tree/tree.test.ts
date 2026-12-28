@@ -12,6 +12,7 @@ import {
   keyPathToKey,
   nodeToString,
   nodeToValue,
+  type JsonNode,
 } from "../../src/json-tree"
 import { elementText, printTree } from "./test-utils"
 
@@ -296,5 +297,38 @@ describe("key paths", () => {
         "value": "$.a.b",
       }
     `)
+  })
+})
+
+/** Values shared by more than one node of the tree */
+function getSharedValues(data: unknown) {
+  const collect = (node: JsonNode): string[] => [nodeToValue(node), ...(node.children ?? []).flatMap(collect)]
+  const values = collect(jsonToTree(data))
+  return values.filter((value, index) => values.indexOf(value) !== index)
+}
+
+describe("entries", () => {
+  test("map keys that read the same have their own nodes", () => {
+    const objectKeys = new Map([
+      [{ id: 1 }, "a"],
+      [{ id: 2 }, "b"],
+    ])
+    const mixedKeys = new Map<unknown, string>([
+      [1, "a"],
+      ["1", "b"],
+    ])
+    expect(getSharedValues(objectKeys)).toEqual([])
+    expect(getSharedValues(mixedKeys)).toEqual([])
+  })
+
+  test("repeated search params have their own nodes", () => {
+    expect(getSharedValues(new URLSearchParams("tag=a&tag=b"))).toEqual([])
+  })
+
+  test("repeated headers have their own nodes", () => {
+    const headers = new Headers()
+    headers.append("set-cookie", "a=1")
+    headers.append("set-cookie", "b=2")
+    expect(getSharedValues(headers)).toEqual([])
   })
 })

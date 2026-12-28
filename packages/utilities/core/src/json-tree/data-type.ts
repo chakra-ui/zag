@@ -136,17 +136,15 @@ const entriesNode = (keyPath: JsonNodeKeyPath, value: unknown[], children: JsonN
 function pairEntries(
   { keyPath, createNode }: Pick<JsonNodeCreatorParams, "keyPath" | "createNode">,
   entries: Array<[unknown, unknown]>,
-  // form data can repeat a name, so its entries are keyed by position
-  byIndex = false,
 ) {
   const children = entries.map(([key, value], index): JsonNode => {
     const name = toText(key)
-    const segment = byIndex ? index : name
     return {
       keyPath: [...keyPath, ENTRIES_KEY, index],
       value: { [name]: value },
       type: "object",
-      children: [createNode([ENTRIES_KEY, segment, "key"], key), createNode([ENTRIES_KEY, segment, "value"], value)],
+      // keyed by position, since two keys can read the same
+      children: [createNode([ENTRIES_KEY, index, "key"], key), createNode([ENTRIES_KEY, index, "value"], value)],
     }
   })
   return entriesNode(keyPath, entries, children)
@@ -790,7 +788,7 @@ export const FormDataType = dataType<FormData>({
     value: params.value,
     keyPath: params.keyPath,
     type: "formdata",
-    children: [pairEntries(params, Array.from(params.value.entries()), true)],
+    children: [pairEntries(params, Array.from(params.value.entries()))],
   }),
 })
 
