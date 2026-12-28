@@ -1,7 +1,7 @@
 import { createListNavigation } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, isActiveElement, isFocusOutside, raf } from "@zag-js/dom-query"
-import { replaceInputText, setCaret, trackCaret } from "@zag-js/dom-query/caret"
+import { replaceInputText, restoreCursor, setCaret, trackCaret } from "@zag-js/dom-query/caret"
 import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -59,6 +59,7 @@ export const machine = createMachine({
       caretFrame: AnimationFrame.create(),
       editFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
+      resetFrame: AnimationFrame.create(),
     }
   },
 
@@ -116,7 +117,7 @@ export const machine = createMachine({
 
   watch({ context, prop, track, action, send }) {
     track([() => context.get("value")], () => {
-      action(["syncInputValue", "refreshSuggestions"])
+      action(["syncInputElement", "refreshSuggestions"])
     })
     track([() => context.get("highlightedValue")], () => {
       action(["scrollToHighlightedItem"])
@@ -132,6 +133,9 @@ export const machine = createMachine({
   on: {
     "VALUE.SET": {
       actions: ["setValue", "requestSuggestionsIfActive", "refreshIfRefused"],
+    },
+    "VALUE.RESET": {
+      actions: ["setValue", "syncInputAfterReset", "requestSuggestionsIfActive", "refreshIfRefused"],
     },
     "VALUE.APPLY": {
       actions: ["applyValue", "requestSuggestionsIfActive", "refreshIfRefused"],
@@ -214,7 +218,7 @@ export const machine = createMachine({
               actions: ["abortRequest", "clearHighlightedValue"],
             },
             "INPUT.CHANGE": {
-              actions: ["cancelPendingEdit", "setValueFromInput", "reconcileInputValue", "requestSuggestions"],
+              actions: ["cancelPendingEdit", "setValueFromInput", "syncInputValue", "requestSuggestions"],
             },
             "CARET.CHANGE": {
               guard: "caretMoved",
@@ -298,7 +302,7 @@ export const machine = createMachine({
                 actions: [
                   "cancelPendingEdit",
                   "setValueFromInput",
-                  "reconcileInputValue",
+                  "syncInputValue",
                   "requestSuggestions",
                   "invokeOnOpen",
                 ],
@@ -310,14 +314,14 @@ export const machine = createMachine({
                 actions: [
                   "cancelPendingEdit",
                   "setValueFromInput",
-                  "reconcileInputValue",
+                  "syncInputValue",
                   "requestSuggestions",
                   "invokeOnOpen",
                 ],
               },
               {
                 target: "closed.focused",
-                actions: ["cancelPendingEdit", "setValueFromInput", "reconcileInputValue", "requestSuggestions"],
+                actions: ["cancelPendingEdit", "setValueFromInput", "syncInputValue", "requestSuggestions"],
               },
             ],
             "CARET.CHANGE": {
@@ -487,7 +491,7 @@ export const machine = createMachine({
               actions: [
                 "cancelPendingEdit",
                 "setValueFromInput",
-                "reconcileInputValue",
+                "syncInputValue",
                 "clearHighlightedValue",
                 "requestSuggestions",
               ],
@@ -650,20 +654,21 @@ export const machine = createMachine({
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            send({ type: "VALUE.SET", value: prop("defaultValue") })
+            send({ type: "VALUE.RESET", value: prop("defaultValue") })
           },
         })
       },
     },
 
     actions: {
-      setValueFromInput({ context, refs, event }) {
+      setValueFromInput({ context, refs, event, flush }) {
         const editReason = refs.get("editReason")
         // Typing after a pick drops the pending highlight
         if (!editReason) refs.set("highlightNext", null)
         refs.set("valueReason", editReason ?? "input-change")
         refs.set("editReason", undefined)
-        context.set("value", event.value)
+        // Render before the next frame, so `syncInputValue` doesn't take a slow owner for a refusal
+        flush(() => context.set("value", event.value))
         context.set("caret", event.caret ?? event.value.length)
       },
 
@@ -702,13 +707,21 @@ export const machine = createMachine({
         selectItem(params, params.event.value, false)
       },
 
-      syncInputValue({ context, scope }) {
+      syncInputElement({ context, scope }) {
         const inputEl = dom.getInputEl(scope)
         if (!inputEl) return
         const value = context.get("value")
         // assign even if unchanged: React's value tracker only sees assignments
         inputEl.value = value
         raf(() => syncScroll(scope))
+      },
+
+      // The browser resets the input after the event, and empties it when it has no `value` attribute
+      syncInputAfterReset({ context, refs, scope }) {
+        refs.get("resetFrame").request(() => {
+          const inputEl = dom.getInputEl(scope)
+          if (inputEl) inputEl.value = context.get("value")
+        })
       },
 
       requestSuggestions(params) {
@@ -753,6 +766,7 @@ export const machine = createMachine({
         refs.get("caretFrame").cancel()
         refs.get("editFrame").cancel()
         refs.get("syncFrame").cancel()
+        refs.get("resetFrame").cancel()
       },
 
       // A native edit fires `input` from inside its own frame, so this only drops edits still waiting
@@ -762,13 +776,17 @@ export const machine = createMachine({
       },
 
       // A controlled value can refuse the edit: put the input back to what the owner kept
-      reconcileInputValue({ context, refs, scope, event, send }) {
+      syncInputValue({ context, refs, scope, event, send }) {
         refs.get("syncFrame").request(() => {
           const inputEl = dom.getInputEl(scope)
           const value = context.get("value")
-          if (!inputEl || inputEl.value === value || inputEl.value !== event.value) return
+          if (!inputEl || value === event.value) return
+          // Some frameworks have put the text back already, which moves the caret to the end
+          if (inputEl.value !== event.value && inputEl.value !== value) return
+          const caret = event.caret ?? event.value.length
           inputEl.value = value
-          restoreCaret(scope, Math.min(context.get("caret"), value.length))
+          restoreCursor(inputEl, { value: event.value, start: caret, end: caret })
+          syncScroll(scope)
           send({ type: "SUGGESTIONS.REFRESH" })
         })
       },
@@ -902,7 +920,7 @@ function requestSuggestions(params: MachineParams) {
   refs.set("controller", controller)
 
   // A controlled value isn't updated until the parent re-renders, so prefer the typed text
-  const fromEvent = event.type === "INPUT.CHANGE" || event.type === "VALUE.APPLY" || event.type === "VALUE.SET"
+  const fromEvent = ["INPUT.CHANGE", "VALUE.APPLY", "VALUE.SET", "VALUE.RESET"].includes(event.type)
   const value = fromEvent ? (event.value as string) : context.get("value")
   const caret = fromEvent ? (event.caret ?? value.length) : context.get("caret")
   const tokens = fillTokenGaps(value, prop("tokenize")(value))

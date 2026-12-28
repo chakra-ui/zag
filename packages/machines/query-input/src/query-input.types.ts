@@ -310,6 +310,7 @@ export interface QueryInputSchema<T extends CollectionItem = CollectionItem> {
     caretFrame: AnimationFrame
     editFrame: AnimationFrame
     syncFrame: AnimationFrame
+    resetFrame: AnimationFrame
   }
   computed: {
     tokens: Token[]
