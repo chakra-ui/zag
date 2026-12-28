@@ -25,16 +25,19 @@ export function highlightFirst(props: HighlightWordProps): HighlightChunk[] {
     }))
   }
 
-  const searchText = ignoreCase ? text.toLowerCase() : text
-  const searchQuery = ignoreCase ? (typeof query === "string" ? query.toLowerCase() : query) : query
+  if (!query) {
+    return [{ text, match: false }]
+  }
 
-  const start = typeof searchText === "string" ? searchText.indexOf(searchQuery as string) : -1
+  // Match on the original text: lowercasing can change length (e.g. "İ"), shifting offsets
+  const match = ignoreCase ? text.match(new RegExp(escapeRegex(query as string), "iu")) : null
+  const start = ignoreCase ? (match?.index ?? -1) : text.indexOf(query as string)
 
   if (start === -1) {
     return [{ text, match: false }]
   }
 
-  const end = start + (searchQuery as string).length
+  const end = start + (match ? match[0].length : (query as string).length)
   const spans = [{ start, end }]
 
   return normalizeSpan(spans, text.length).map((chunk) => ({

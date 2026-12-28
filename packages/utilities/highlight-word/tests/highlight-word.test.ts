@@ -46,6 +46,16 @@ describe("highlightWord / First Occurrence", () => {
     `)
   })
 
+  test("ignoring case when lowercasing changes length", () => {
+    // "İ".toLowerCase() is two code units, so offsets from a lowercased copy do not map back
+    const result = highlightWord({ text: "İstanbul", query: "stan", ignoreCase: true })
+    expect(result).toEqual([
+      { text: "İ", match: false },
+      { text: "stan", match: true },
+      { text: "bul", match: false },
+    ])
+  })
+
   test("query is not found", () => {
     const result = highlightWord({ text: "Hello World", query: "foo" })
     expect(result).toMatchInlineSnapshot(`
