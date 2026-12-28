@@ -3,5 +3,4 @@
 "@zag-js/vanilla": patch
 ---
 
-- Render string `children` as text instead of HTML. The editable preview no longer parses its value as markup, so a
-  value like `<img src=x onerror=...>` shows as text, as it does in React and Solid.
+- Fix the editable preview rendering its value as HTML instead of text, which let a saved value run scripts.
