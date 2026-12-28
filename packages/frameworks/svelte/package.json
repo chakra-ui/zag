@@ -31,7 +31,7 @@
     "@zag-js/utils": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/package": "3.0.3",
+    "@sveltejs/package": "4.0.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "clean-package": "2.2.0",
     "clsx": "^2.1.1",
