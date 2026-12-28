@@ -21,14 +21,22 @@ function getContextReads(getProps: (api: Api) => unknown) {
   return reads
 }
 
-test.each<[string, (api: Api) => unknown]>([
-  ["root", (api) => api.getRootProps()],
-  ["label", (api) => api.getLabelProps()],
-  ["hidden input", (api) => api.getHiddenInputProps()],
-])("the %s doesn't depend on the indicator's measurements", (_part, getProps) => {
+function expectNoIndicatorReads(getProps: (api: Api) => unknown) {
   const reads = getContextReads(getProps)
   expect(reads).not.toContain("ssr")
   expect(reads).not.toContain("indicatorRect")
+}
+
+test("the root doesn't depend on the indicator's measurements", () => {
+  expectNoIndicatorReads((api) => api.getRootProps())
+})
+
+test("the label doesn't depend on the indicator's measurements", () => {
+  expectNoIndicatorReads((api) => api.getLabelProps())
+})
+
+test("the hidden input doesn't depend on the indicator's measurements", () => {
+  expectNoIndicatorReads((api) => api.getHiddenInputProps())
 })
 
 test("the item tracks whether the indicator is pending", () => {
