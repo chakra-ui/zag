@@ -29,6 +29,7 @@ import {
   getAreaHueColor,
   getChannelValue,
   getEditableColor,
+  getHueFormat,
   getSliderColor,
   hasHue,
   sharesAreaHue,
@@ -551,7 +552,8 @@ export const machine = createMachine<ColorPickerSchema>({
           context.set("value", nextValue)
         } else {
           const color = getEditableColor({ value: current, areaColor: computed("areaValue"), format, channel })
-          nextValue = Number.isNaN(value) ? current : setEditedColor(params, color.withChannelValue(channel, value))
+          const edited = Number.isNaN(value) ? color : color.withChannelValue(channel, value)
+          nextValue = edited.isEqual(color) ? current : setEditedColor(params, edited)
         }
 
         syncChannelInputs({
@@ -680,9 +682,8 @@ function fitGamut(prop: Params<ColorPickerSchema>["prop"], color: Color) {
 type ValueParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "prop">
 
 /** `color` in the picker's format and gamut; a gray made by the conversion takes the hue of `hueSource` */
-function toValue(params: ValueParams, color: Color, hueSource?: Color): Color {
-  const { context, prop } = params
-  const format = context.get("format")
+function toValue(params: ValueParams, color: Color, hueSource?: Color, format = params.context.get("format")): Color {
+  const { prop } = params
   if (color.getFormat() === format) return fitGamut(prop, color)
   const next = withHueOf(color.toFormat(format), hueSource ?? getHueSource(params, color))
   return fitGamut(prop, next)
@@ -702,12 +703,17 @@ function editColor(params: ValueParams, sliderFormat: ColorFormat | undefined, e
   const areaColor = computed("areaValue")
 
   if (sliderFormat) {
-    setEditedColor(params, edit(getSliderColor({ value: context.get("value"), areaColor, format, sliderFormat })))
+    const current = getSliderColor({ value: context.get("value"), areaColor, format, sliderFormat })
+    const color = edit(current)
+    if (!color.isEqual(current)) setEditedColor(params, color)
     return
   }
 
   const color = edit(areaColor)
-  const value = toValue(params, withHueOf(fromAreaColor(color, format), getAreaHueColor(color, format)))
+  if (color.isEqual(areaColor)) return
+  const hueFormat = getHueFormat(format)
+  const edited = withHueOf(fromAreaColor(color, hueFormat), getAreaHueColor(color, hueFormat))
+  const value = toValue(params, edited, undefined, hueFormat)
   context.set("areaColor", { color, value })
   context.set("value", value)
 }
@@ -717,9 +723,10 @@ function setEditedColor(params: ValueParams, color: Color): Color {
   const { context, computed } = params
 
   // The edit's own hue wins, even on a gray
-  const value = toValue(params, color, hasHue(color) ? color : undefined)
+  const format = context.get("format")
+  const value = hasHue(color) ? toValue(params, color, color, getHueFormat(format)) : toValue(params, color)
 
-  if (sharesAreaHue(context.get("format"), color.getFormat())) {
+  if (sharesAreaHue(format, color.getFormat())) {
     context.set("areaColor", { color: color.toFormat(computed("areaValue").getFormat()), value })
   }
   context.set("value", value)

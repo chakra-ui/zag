@@ -679,3 +679,31 @@ describe("highlightWord / exactMatch word boundaries", () => {
     ])
   })
 })
+
+describe("highlightWord / letters that change length in lowercase", () => {
+  const marked = (props: Parameters<typeof highlightWord>[0]) =>
+    highlightWord(props)
+      .map(({ text, match }) => (match ? `[${text}]` : text))
+      .join("")
+
+  test("matches the letter by its base letter", () => {
+    expect(marked({ text: "İstanbul", query: "i", ignoreCase: true })).toBe("[İ]stanbul")
+    expect(marked({ text: "İzmir, İstanbul", query: "i", ignoreCase: true, matchAll: true })).toBe(
+      "[İ]zm[i]r, [İ]stanbul",
+    )
+  })
+
+  test("marks the right letters after it", () => {
+    expect(marked({ text: "İstanbul", query: "stanbul", ignoreCase: true })).toBe("İ[stanbul]")
+    expect(marked({ text: "İİ 👍 tan", query: ["TAN", "👍"], ignoreCase: true })).toBe("İİ [👍] [tan]")
+  })
+
+  test("matches the letter itself", () => {
+    expect(marked({ text: "in İstanbul", query: "İstanbul", ignoreCase: true })).toBe("in [İstanbul]")
+    expect(marked({ text: "in İstanbul", query: "İSTANBUL", ignoreCase: true, exactMatch: true })).toBe("in [İstanbul]")
+  })
+
+  test("doesn't match the base letter when case matters", () => {
+    expect(marked({ text: "İstanbul", query: "i" })).toBe("İstanbul")
+  })
+})

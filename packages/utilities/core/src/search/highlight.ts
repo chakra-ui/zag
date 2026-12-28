@@ -36,6 +36,21 @@ export function highlightRanges(props: HighlightRangesProps): HighlightChunk[] {
   return chunks
 }
 
+const DOTTED_I = /İ/g
+
+/** Lowercases "İ", the only letter that gets longer: "i" and a combining dot */
+const foldDottedI = (text: string): string => text.replace(DOTTED_I, "i\u0307")
+
+/** Maps ranges in `foldDottedI(text)` back to `text`, taking in any "İ" they touch */
+function unfoldRanges(text: string, ranges: Array<{ start: number; end: number }>) {
+  const indexes: number[] = []
+  for (let i = 0; i < text.length; i++) {
+    indexes.push(i)
+    if (text[i] === "İ") indexes.push(i)
+  }
+  return ranges.map(({ start, end }) => ({ start: indexes[start], end: indexes[end - 1] + 1 }))
+}
+
 /**
  * Splits `text` into chunks, marking where `query` occurs as matches.
  * Matches the first occurrence unless `matchAll` is set, which an array query sets by default.
@@ -47,7 +62,7 @@ export function highlightWord(props: HighlightWordProps): HighlightChunk[] {
   const terms = (Array.isArray(query) ? query : [query])
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
-    .map(escapeRegex)
+    .map((term) => escapeRegex(ignoreCase ? foldDottedI(term) : term))
   if (terms.length === 0) return [{ text, match: false }]
 
   const pattern = terms.join("|")
@@ -56,10 +71,10 @@ export function highlightWord(props: HighlightWordProps): HighlightChunk[] {
   const regex = new RegExp(source, `${ignoreCase ? "i" : ""}gu`)
 
   const ranges: HighlightRange[] = []
-  for (const match of text.matchAll(regex)) {
+  for (const match of (ignoreCase ? foldDottedI(text) : text).matchAll(regex)) {
     if (!match[0]) continue
     ranges.push({ start: match.index, end: match.index + match[0].length })
     if (!matchAll) break
   }
-  return highlightRanges({ text, ranges })
+  return highlightRanges({ text, ranges: ignoreCase ? unfoldRanges(text, ranges) : ranges })
 }

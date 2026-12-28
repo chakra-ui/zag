@@ -131,7 +131,7 @@ export function connect<T extends PropTypes>(
     return {
       value: color,
       valueAsString: color.toString("hex"),
-      checked: color.isEqual(value),
+      checked: color.isEqual(value.toFormat(format)),
       disabled: props.disabled || !interactive,
     }
   }

@@ -43,6 +43,12 @@ export function getAreaHueColor(color: Color, format: ColorFormat): Color {
   return fromAreaColor(getVividColor(color), format)
 }
 
+/** The format an edited hue is kept in: RGB and OKLab can't hold one on a gray */
+export function getHueFormat(format: ColorFormat): ColorFormat {
+  if (format === "rgba") return "hsba"
+  return format === "oklab" ? "oklch" : format
+}
+
 export interface AreaMemory {
   color: Color
   value: Color

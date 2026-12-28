@@ -132,19 +132,46 @@ const entriesNode = (keyPath: JsonNodeKeyPath, value: unknown[], children: JsonN
   isNonEnumerable: true,
 })
 
+/**
+ * An id for each entry of a collection, from its key, so an entry keeps it when others are deleted or reordered.
+ * Keys that read the same, like `1` and `"1"`, get their type or a number added.
+ */
+function getEntryIds(keys: unknown[]): string[] {
+  const names = keys.map(toText)
+  const nameCount = new Map<string, number>()
+  for (const name of names) nameCount.set(name, (nameCount.get(name) ?? 0) + 1)
+
+  const used = new Set<string>()
+  const lastIndex = new Map<string, number>()
+
+  return keys.map((key, index) => {
+    const name = names[index]
+    const base = typeof key !== "string" && nameCount.get(name)! > 1 ? `${name} (${typeof key})` : name
+    let n = lastIndex.get(base) ?? 1
+    let id = n === 1 ? base : `${base} (${n})`
+    while (used.has(id)) id = `${base} (${++n})`
+    lastIndex.set(base, n)
+    used.add(id)
+    return id
+  })
+}
+
 /** `[[Entries]]` of key-value pairs, each shown as an object with `key` and `value` */
 function pairEntries(
   { keyPath, createNode }: Pick<JsonNodeCreatorParams, "keyPath" | "createNode">,
   entries: Array<[unknown, unknown]>,
 ) {
+  const ids = getEntryIds(entries.map(([key]) => key))
   const children = entries.map(([key, value], index): JsonNode => {
     const name = toText(key)
     return {
       keyPath: [...keyPath, ENTRIES_KEY, index],
       value: { [name]: value },
       type: "object",
-      // keyed by position, since two keys can read the same
-      children: [createNode([ENTRIES_KEY, index, "key"], key), createNode([ENTRIES_KEY, index, "value"], value)],
+      children: [
+        createNode([ENTRIES_KEY, ids[index], "key"], key),
+        createNode([ENTRIES_KEY, ids[index], "value"], value),
+      ],
     }
   })
   return entriesNode(keyPath, entries, children)
