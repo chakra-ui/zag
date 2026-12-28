@@ -64,7 +64,14 @@ All notable changes to this project will be documented in this file.
   - Fix `moveBefore`, `moveAfter` and `reorder` corrupting the list for unknown or repeated items.
   - Fix select and listbox typeahead jumping between matches while typing a longer query.
 
-- **Color Picker**: Fix parsing `lightgray` throwing, and `mediumpurple` and `palevioletred` giving the wrong color.
+- **Color Picker**
+  - Fix channel sliders throwing or not moving with the keyboard for channels the format doesn't store, like the hue in
+    `rgba`. `getChannelValueText` and `setChannelValue` no longer throw for them either.
+  - Fix the hue slider sticking on dark colors and grays when the value is stored as RGB or hex.
+  - Fix `PageUp` and `PageDown` on channel sliders not stepping by the channel's page size.
+  - Fix the value changing format while editing. Dragging in an `rgba` picker now gives `onValueChange` an RGB color
+    instead of HSB, so use `value.toFormat("hsba")` to read its hue or saturation.
+  - Fix parsing `lightgray` throwing, and `mediumpurple` and `palevioletred` giving the wrong color.
 
 - **Combobox**: Fix Enter submitting the form in Svelte when the typed value won't be accepted.
 
@@ -176,7 +183,10 @@ All notable changes to this project will be documented in this file.
   - Fix `onComplete` firing one interval late, and firing again instead of restarting when a finished timer is started.
   - Fix `onTick` reporting the previous tick's time in React.
 
-- **Toast**: Fix overlapping toasts created together briefly rendering too short.
+- **Toast**
+  - Fix toasts showing on the wrong side in RTL. If you swapped `start` and `end` to work around this, swap them back.
+  - Fix the page freezing in Solid when a second toast is shown.
+  - Fix overlapping toasts created together briefly rendering too short.
 
 - **Tooltip**
   - Fix a dismissed tooltip reopening when the pointer moves inside the trigger.
