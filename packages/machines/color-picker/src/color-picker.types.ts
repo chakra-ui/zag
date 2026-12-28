@@ -169,12 +169,13 @@ export type ColorPickerSchema = {
     rtl: boolean
     interactive: boolean
     valueAsString: string
+    editingColor: Color
     areaValue: Color
   }
   context: {
     format: ColorFormat
     value: Color
-    hueEdit: { color: Color; value: Color } | null
+    lastEdit: Color | null
     activeId: string | null
     activeChannel: Partial<ColorAxes> | null
     activeOrientation: Orientation | null

@@ -1,7 +1,7 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { colorPickerControls } from "@zag-js/shared"
-import { useId, useState } from "react"
+import { useId } from "react"
 import { Show } from "../../components/show"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
@@ -24,23 +24,13 @@ const EyeDropIcon = () => (
 )
 
 export default function Page() {
-  const controls = useControls({
-    ...colorPickerControls,
-    valueMode: { type: "select", options: ["uncontrolled", "hex", "fixed"] as const, defaultValue: "uncontrolled" },
-  })
-  const { valueMode, ...context } = controls.context
-  const [hex, setHex] = useState("#111827")
-  const value = valueMode === "fixed" ? "#ff0000" : hex
+  const controls = useControls(colorPickerControls)
 
   const service = useMachine(colorPicker.machine, {
     id: useId(),
     name: "color",
     defaultValue: colorPicker.parse("hsl(0, 100%, 50%)"),
-    ...context,
-    value: valueMode === "uncontrolled" ? undefined : colorPicker.parse(value),
-    onValueChange({ value }) {
-      if (valueMode === "hex") setHex(value.toString("hex"))
-    },
+    ...controls.context,
     inline: true,
   })
 
@@ -105,9 +95,6 @@ export default function Page() {
                   <div {...api.getSwatchProps({ value: api.value })} />
                 </div>
                 <p data-testid="value-text">{api.valueAsString}</p>
-                <p data-testid="channel-text">
-                  {api.getChannelValueText("hue", "en-US")} {api.getChannelValueText("saturation", "en-US")}
-                </p>
               </div>
 
               <input {...api.getChannelInputProps({ channel: "hex" })} />
