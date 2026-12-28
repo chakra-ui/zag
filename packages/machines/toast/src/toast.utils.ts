@@ -27,12 +27,8 @@ export function getGroupPlacementStyle(service: ToastGroupService, placement: Pl
   const computedOffset = getOffsets(offsets)
 
   const rtl = prop("dir") === "rtl"
-  const computedPlacement = placement
-    .replace("-start", rtl ? "-right" : "-left")
-    .replace("-end", rtl ? "-left" : "-right")
-
-  const isRighty = computedPlacement.includes("right")
-  const isLefty = computedPlacement.includes("left")
+  const isStart = placement.endsWith("-start")
+  const isEnd = placement.endsWith("-end")
 
   const styles: Style = {
     position: "fixed",
@@ -53,29 +49,31 @@ export function getGroupPlacementStyle(service: ToastGroupService, placement: Pl
   }
 
   let alignItems: Style["alignItems"] = "center"
-  if (isRighty) alignItems = "flex-end"
-  if (isLefty) alignItems = "flex-start"
+  if (isEnd) alignItems = "flex-end"
+  if (isStart) alignItems = "flex-start"
 
   styles.alignItems = alignItems
 
-  if (computedPlacement.includes("top")) {
+  if (placement.startsWith("top")) {
     const offset = computedOffset.top
     styles.top = `max(env(safe-area-inset-top, 0px), ${offset})`
   }
 
-  if (computedPlacement.includes("bottom")) {
+  if (placement.startsWith("bottom")) {
     const offset = computedOffset.bottom
     styles.bottom = `max(env(safe-area-inset-bottom, 0px), ${offset})`
   }
 
-  if (!computedPlacement.includes("left")) {
-    const offset = computedOffset.right
-    styles.insetInlineEnd = `calc(env(safe-area-inset-right, 0px) + ${offset})`
+  if (!isStart) {
+    const offset = rtl ? computedOffset.left : computedOffset.right
+    const safeArea = rtl ? "safe-area-inset-left" : "safe-area-inset-right"
+    styles.insetInlineEnd = `calc(env(${safeArea}, 0px) + ${offset})`
   }
 
-  if (!computedPlacement.includes("right")) {
-    const offset = computedOffset.left
-    styles.insetInlineStart = `calc(env(safe-area-inset-left, 0px) + ${offset})`
+  if (!isEnd) {
+    const offset = rtl ? computedOffset.right : computedOffset.left
+    const safeArea = rtl ? "safe-area-inset-right" : "safe-area-inset-left"
+    styles.insetInlineStart = `calc(env(${safeArea}, 0px) + ${offset})`
   }
 
   return styles
