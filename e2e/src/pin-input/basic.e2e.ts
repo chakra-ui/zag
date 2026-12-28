@@ -820,6 +820,18 @@ test.describe("pin input / multi-character input", () => {
     await I.seeValue(["1", "4", "5"])
   })
 
+  test("inserting after a slot's character leaves the earlier slots alone", async ({ page, ui }) => {
+    await I.focusInput(0)
+    await I.type("123")
+    await I.seeValue(["1", "2", "3"])
+    await I.focusInput(1)
+    await ui.seeSelectedText("2")
+
+    await ui.moveCaretTo(1)
+    await insertText(page, { index: 1, text: "45" })
+    await I.seeValue(["1", "4", "5"])
+  })
+
   test("a full code inserted into a later slot fills from the first slot", async ({ page }) => {
     await I.focusInput(0)
     await I.type("9")

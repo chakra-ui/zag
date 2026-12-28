@@ -239,7 +239,8 @@ export function connect<T extends PropTypes>(
           const slotValue = computed("slotValues")[index] || ""
           if (isMultiCharInsert(value, slotValue)) {
             event.currentTarget.value = slotValue
-            pasteValue(service, value, "input-change")
+            // `value` also has the slot's old character when it wasn't selected
+            pasteValue(service, evt.data ?? value, "input-change")
             return
           }
 
