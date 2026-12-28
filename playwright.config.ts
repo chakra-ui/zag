@@ -2,6 +2,9 @@ import { defineConfig, type PlaywrightTestConfig } from "@playwright/test"
 
 const CI = !!process.env.CI
 
+// Match the browser's `timezoneId`, so tests agree with the page on what today is
+process.env.TZ = "UTC"
+
 type InferServer<T> = Exclude<T extends Array<infer U> ? U : T, undefined>
 
 type WebServer = InferServer<PlaywrightTestConfig["webServer"]>

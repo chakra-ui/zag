@@ -184,6 +184,7 @@ export interface CarouselSchema {
   computed: ComputedContext
   refs: {
     focusFrame: AnimationFrame
+    scrollFrame: AnimationFrame
     scrollEndTimeout: Timeout
     autoplayCountdown: Countdown
   }

@@ -49,7 +49,7 @@ const api = computed(() => datePicker.connect(service, normalizeProps))
     <p>{{ `Visible range: ${api.visibleRangeText.formatted}` }}</p>
 
     <output class="date-output">
-      <div>Selected: {{ api.valueAsString.length ? api.valueAsString : "-" }}</div>
+      <div>Selected: {{ api.valueAsString.join(", ") || "-" }}</div>
       <div>Focused: {{ api.focusedValueAsString }}</div>
     </output>
 

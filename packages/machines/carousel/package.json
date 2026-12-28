@@ -38,6 +38,7 @@
     "@zag-js/core": "workspace:*",
     "@zag-js/types": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
+    "@zag-js/focus-visible": "workspace:*",
     "@zag-js/scroll-snap": "workspace:*",
     "@zag-js/utils": "workspace:*"
   },
