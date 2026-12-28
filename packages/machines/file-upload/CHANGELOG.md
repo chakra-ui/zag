@@ -1,5 +1,47 @@
 # @zag-js/file-upload
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3851](https://github.com/chakra-ui/zag/pull/3851)
+  [`18f8365`](https://github.com/chakra-ui/zag/commit/18f83650e4a6516089d23af288013b951285e7b2) Thanks
+  [@fazal-bhinder](https://github.com/fazal-bhinder)! - - Fix `accept` ignoring `application/*` and `font/*` in a list,
+  and rejecting every file for `*/*`.
+  - Fix `accept` letting in files of an unknown type when it has a blank entry, like a trailing comma.
+
+- [#3933](https://github.com/chakra-ui/zag/pull/3933)
+  [`0e92043`](https://github.com/chakra-ui/zag/commit/0e9204328ebfb33e56bd18ca13994cd849b1b8a7) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix the form submitting no files after the file picker is canceled, and
+  submitting a file that was rejected.
+
+- [#3935](https://github.com/chakra-ui/zag/pull/3935)
+  [`93dd791`](https://github.com/chakra-ui/zag/commit/93dd7911a9533337b23513233647af954d613bb4) Thanks
+  [@prem22k](https://github.com/prem22k)! - - Fix a file or folder that can't be read stopping the whole drop. The other
+  files are now added and the dropzone leaves the dragging state.
+
+- [#3863](https://github.com/chakra-ui/zag/pull/3863)
+  [`aad35ae`](https://github.com/chakra-ui/zag/commit/aad35ae2ac77083530d0839222f0000f849308bd) Thanks
+  [@sameerkali](https://github.com/sameerkali)! - - **Date Picker**: Set `data-invalid` on the root and trigger when
+  `invalid` is true, like the label, control and input.
+  - **File Upload**: Set `data-invalid` on the root when `invalid` is true, like the dropzone, trigger and label.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`18f8365`](https://github.com/chakra-ui/zag/commit/18f83650e4a6516089d23af288013b951285e7b2),
+  [`93dd791`](https://github.com/chakra-ui/zag/commit/93dd7911a9533337b23513233647af954d613bb4),
+  [`28bea6a`](https://github.com/chakra-ui/zag/commit/28bea6afa4595196bb51918ac43c466f1cc70f58),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`89a8d28`](https://github.com/chakra-ui/zag/commit/89a8d284550b429d01c71ddfcf2f999e40f7ea1e),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/file-utils@1.50.0
+  - @zag-js/i18n-utils@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

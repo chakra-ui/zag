@@ -1,5 +1,28 @@
 # @zag-js/splitter
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3901](https://github.com/chakra-ui/zag/pull/3901)
+  [`f83aa30`](https://github.com/chakra-ui/zag/commit/f83aa30bb08ae2de5041b37673d5bbc4c3ca4b53) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the resize cursor pointing the wrong way at the minimum and
+  maximum sizes in RTL.
+
+- [#3895](https://github.com/chakra-ui/zag/pull/3895)
+  [`a54e357`](https://github.com/chakra-ui/zag/commit/a54e357e27a6871105e375b7d4f69b9008bda458) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix dragging in RTL moving the handle the opposite way from the pointer.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

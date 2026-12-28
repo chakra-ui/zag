@@ -1,5 +1,27 @@
 # @zag-js/i18n-utils
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3912](https://github.com/chakra-ui/zag/pull/3912)
+  [`28bea6a`](https://github.com/chakra-ui/zag/commit/28bea6afa4595196bb51918ac43c466f1cc70f58) Thanks
+  [@seifeddineamireche](https://github.com/seifeddineamireche)! - - Fix `formatDate` throwing in every locale without an
+  "AM" or "PM", such as `fr-FR` and `en-GB`.
+
+  - Fix `formatDate` formatting the letters of an inserted name, and skipping keys separated by one character.
+
+  - Fix `formatDate` using `timeZone` only for the zone name, and not for the date and time.
+
+  - Format only the requested part: `h` is `4` instead of `4 AM`, `a` is `AM` instead of `4 AM`, `G` is `AD` instead of
+    the full date, and `H` is `4` instead of `04`.
+
+  - Fix `formatDate` ignoring the calendar and digits of the locale in numbers.
+
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

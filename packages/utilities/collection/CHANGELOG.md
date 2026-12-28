@@ -1,5 +1,33 @@
 # @zag-js/collection
 
+## 1.50.0
+
+### Minor Changes
+
+- [`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Add `getFirstEnabledValue` to `ListCollection`. It returns the
+  first of the given values that isn't disabled.
+
+### Patch Changes
+
+- [#3882](https://github.com/chakra-ui/zag/pull/3882)
+  [`998651c`](https://github.com/chakra-ui/zag/commit/998651c845a1454f5ac1dbbbcc43929abe014953) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix `moveBefore`, `moveAfter` and `reorder` corrupting the list for unknown
+  or repeated items.
+
+- [#3853](https://github.com/chakra-ui/zag/pull/3853)
+  [`3df96fa`](https://github.com/chakra-ui/zag/commit/3df96fa98a59617021d60d556739e015c734bd1f) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix select and listbox typeahead moving to another item on each key
+  of a longer query. Typing `ca` now stays on "Cambodia" instead of moving on to "Cameroon".
+
+- [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `Selection` accepting a disabled item. In listbox,
+  `api.selectValue` now ignores one.
+- Updated dependencies [[`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

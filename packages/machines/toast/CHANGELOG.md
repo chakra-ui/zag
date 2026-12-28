@@ -1,5 +1,34 @@
 # @zag-js/toast
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3852](https://github.com/chakra-ui/zag/pull/3852)
+  [`698e95a`](https://github.com/chakra-ui/zag/commit/698e95a5fae29c5c679f918bf443fb9d87312b59) Thanks
+  [@anss2006](https://github.com/anss2006)! - - Fix the middle of several overlapping toasts created together briefly
+  rendering too short.
+
+- [#3919](https://github.com/chakra-ui/zag/pull/3919)
+  [`41bf808`](https://github.com/chakra-ui/zag/commit/41bf808b30b3ba274f95371529b92f62ab05d696) Thanks
+  [@alex13slem](https://github.com/alex13slem)! - - Fix toasts showing on the wrong side in RTL.
+
+  - Fix the page freezing in Solid when a second toast is shown.
+
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dismissable@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

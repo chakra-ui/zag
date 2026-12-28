@@ -1,5 +1,25 @@
 # @zag-js/preact
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3906](https://github.com/chakra-ui/zag/pull/3906)
+  [`d800df3`](https://github.com/chakra-ui/zag/commit/d800df3b123d79484886feb38f5abddf10d36c8b) Thanks
+  [@onurergut](https://github.com/onurergut)! - - Fix a machine reading a stale value when several events arrive before
+  the next render.
+
+  - Fix a value set several times before a render losing updates, reporting the same change twice, or not reporting a
+    change back to the first value.
+
+- Updated dependencies [[`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/store@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

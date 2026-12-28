@@ -1,5 +1,42 @@
 # @zag-js/menu
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a tooltip on the trigger opening when the popup closes and
+  returns focus to it.
+
+- [#3859](https://github.com/chakra-ui/zag/pull/3859)
+  [`60dbae1`](https://github.com/chakra-ui/zag/commit/60dbae19bccf27a054595560f5a0f571a2aca868) Thanks
+  [@AlexRixten](https://github.com/AlexRixten)! - - Fix Space not selecting an item found by typeahead after the search
+  ends.
+
+  - Fix Space selecting an item in the middle of a typeahead search.
+
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dismissable@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/popper@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/rect-utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

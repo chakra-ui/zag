@@ -1,5 +1,21 @@
 # @zag-js/highlight-word
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3918](https://github.com/chakra-ui/zag/pull/3918)
+  [`0cb8285`](https://github.com/chakra-ui/zag/commit/0cb8285758a2ce250e432caef184154a68460979) Thanks
+  [@baimocn](https://github.com/baimocn)! - - Fix `highlightWord` highlighting the wrong characters with `ignoreCase`
+  when lowercasing the text changes its length, like `İ`.
+
+  - Fix `highlightWord` splitting the text in two for an empty query with `exactMatch`.
+
+- [#3858](https://github.com/chakra-ui/zag/pull/3858)
+  [`1771fa7`](https://github.com/chakra-ui/zag/commit/1771fa70e0b85adc0b31230ab678d82b6f411cc4) Thanks
+  [@romespancer](https://github.com/romespancer)! - - Fix `highlightWord` highlighting only part of a word when a
+  shorter query that starts it is listed first.
+
 ## 1.49.5
 
 No changes in this release.

@@ -1,5 +1,23 @@
 # @zag-js/utils
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3929](https://github.com/chakra-ui/zag/pull/3929)
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c) Thanks
+  [@seifeddineamireche](https://github.com/seifeddineamireche)! - - Fix `isEqual` throwing on objects without a
+  prototype.
+
+- [#3888](https://github.com/chakra-ui/zag/pull/3888)
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e) Thanks
+  [@zaidazmi](https://github.com/zaidazmi)! - - Fix `setRafInterval` running on after being stopped from its own
+  callback.
+
+- [#3879](https://github.com/chakra-ui/zag/pull/3879)
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911) Thanks
+  [@Ayush277](https://github.com/Ayush277)! - - Fix `isEqual` treating different dates, maps, sets and files as equal.
+
 ## 1.49.5
 
 No changes in this release.

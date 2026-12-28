@@ -1,5 +1,21 @@
 # @zag-js/svelte
 
+## 1.50.0
+
+### Patch Changes
+
+- [`f6b1d8b`](https://github.com/chakra-ui/zag/commit/f6b1d8bbc4667503b813415ca163ea5a564d0ffe) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the `flush_sync_ignored` warning in Svelte 5.61.1+ when a
+  machine flushes from an effect, for example when an accordion or collapsible renders open.
+  - Fix the same warning when a machine updates a synced value from an effect, as toast, tour and image cropper do.
+  - Fix a machine skipping a transition when two events are sent in the same task.
+- Updated dependencies [[`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

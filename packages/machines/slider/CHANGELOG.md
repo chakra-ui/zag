@@ -1,5 +1,63 @@
 # @zag-js/slider
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3890](https://github.com/chakra-ui/zag/pull/3890)
+  [`e736c21`](https://github.com/chakra-ui/zag/commit/e736c21b51646eee7a770c0350a8130d27186c2b) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `onValueChangeEnd` firing when the value didn't change, like
+  an arrow key at `max`.
+
+  - Fix `onValueChangeEnd` reporting the previous value in React after `api.setValue` in a timeout or promise.
+
+- [#3886](https://github.com/chakra-ui/zag/pull/3886)
+  [`060f04a`](https://github.com/chakra-ui/zag/commit/060f04a384151ab36034eeee447c2a22108df460) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix `End` setting the thumb to a value between steps when the range doesn't
+  divide evenly by `step`.
+
+  - Fix arrow keys moving a range slider's thumb to a value between steps.
+
+  - Fix `Shift` + arrow and page keys not moving by exactly `largeStep`, or moving the thumb back near `max`.
+
+  - Fix pressing or dragging below stacked thumbs not moving the lower thumb.
+
+- [#3906](https://github.com/chakra-ui/zag/pull/3906)
+  [`d800df3`](https://github.com/chakra-ui/zag/commit/d800df3b123d79484886feb38f5abddf10d36c8b) Thanks
+  [@onurergut](https://github.com/onurergut)! - - Fix `api.setValue` limiting each thumb by the old position of its
+  neighbours, so `[20, 40]` set to `[60, 80]` ended up as `[40, 80]`.
+
+  - Fix `api.setValue` throwing when given more values than there are thumbs.
+
+  - Fix `value` and `defaultValue` moving both thumbs, or throwing, when they're closer than `minStepsBetweenThumbs`.
+    Only the thumb that needs to move does.
+
+  - Sort values passed out of order.
+
+  - Fix `onValueChangeEnd` not firing in React when a controlled slider changes from a timeout or promise. It now
+    reports the last value sent to `onValueChange`, even if the parent ignores or adjusts it.
+
+- [#3849](https://github.com/chakra-ui/zag/pull/3849)
+  [`02f5db6`](https://github.com/chakra-ui/zag/commit/02f5db65ec00997270a7f5e262c87d66c59ee729) Thanks
+  [@dylanpulver](https://github.com/dylanpulver)! - - Fix missing `data-invalid` and `aria-invalid` on the thumb.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

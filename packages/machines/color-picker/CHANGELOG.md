@@ -1,5 +1,59 @@
 # @zag-js/color-picker
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [#3877](https://github.com/chakra-ui/zag/pull/3877)
+  [`0d75052`](https://github.com/chakra-ui/zag/commit/0d7505214d75439ec83eb4c1d6e6cc735f920184) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix missing `aria-invalid` on the area thumb, channel slider
+  thumbs and channel inputs.
+
+- [#3931](https://github.com/chakra-ui/zag/pull/3931)
+  [`efff568`](https://github.com/chakra-ui/zag/commit/efff5687035d9b35acfd32b8c4565f180417ac3d) Thanks
+  [@PohTeyToe](https://github.com/PohTeyToe)! - - Fix channel sliders throwing or not moving on arrow keys, `Home` and
+  `End` for channels the format doesn't store, like the hue in `rgba`.
+
+  - Fix the hue slider sticking on dark colors and grays when the value is stored as RGB or hex.
+
+  - Fix `getChannelValueText` and `setChannelValue` throwing for channels the format doesn't store.
+
+  - Fix `PageUp` and `PageDown` on channel sliders to step by the channel's page size.
+
+  - Fix typing a color changing the value's format, like a hex color turning an `hsla` value into RGB.
+
+- [#3897](https://github.com/chakra-ui/zag/pull/3897)
+  [`f8c7d1f`](https://github.com/chakra-ui/zag/commit/f8c7d1f7de2404d4a3dfb4235d7a0259932ceccb) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the input still being spellchecked in Preact.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a tooltip on the trigger opening when the popup closes and
+  returns focus to it.
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`cce5cab`](https://github.com/chakra-ui/zag/commit/cce5cab43c55452fa5fbd98efd761b781cbbe979),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dismissable@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/color-utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/popper@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

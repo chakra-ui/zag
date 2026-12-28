@@ -1,5 +1,21 @@
 # @zag-js/vanilla
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3934](https://github.com/chakra-ui/zag/pull/3934)
+  [`a49a83f`](https://github.com/chakra-ui/zag/commit/a49a83f8be5059cb1e2986172e464ba2792b65b9) Thanks
+  [@AlexRixten](https://github.com/AlexRixten)! - - Fix the editable preview rendering its value as HTML instead of
+  text, which let a saved value run scripts.
+- Updated dependencies [[`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/store@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

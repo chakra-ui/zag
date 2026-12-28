@@ -1,5 +1,39 @@
 # @zag-js/password-input
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3897](https://github.com/chakra-ui/zag/pull/3897)
+  [`f8c7d1f`](https://github.com/chakra-ui/zag/commit/f8c7d1f7de2404d4a3dfb4235d7a0259932ceccb) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the input still being spellchecked in Preact.
+
+- [#3894](https://github.com/chakra-ui/zag/pull/3894)
+  [`904217a`](https://github.com/chakra-ui/zag/commit/904217a42614b79dc29df3bb90ffd0b373724181) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix the visibility trigger not working when the input is read-only.
+
+- [#3900](https://github.com/chakra-ui/zag/pull/3900)
+  [`6d36cb5`](https://github.com/chakra-ui/zag/commit/6d36cb5ddda2f1e7a1e3d3d5de561b4db8df224a) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix browsers not treating the input as a password field when it
+  starts visible.
+
+- [#3897](https://github.com/chakra-ui/zag/pull/3897)
+  [`f8c7d1f`](https://github.com/chakra-ui/zag/commit/f8c7d1f7de2404d4a3dfb4235d7a0259932ceccb) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the visibility trigger moving focus to the input when the
+  input wasn't focused.
+  - Turn `autocomplete` off while the password is visible, and restore it when masked.
+  - Turn `autocorrect` off, so a visible password isn't changed while typing.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes
