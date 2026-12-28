@@ -110,6 +110,7 @@ export const tabs: SidebarTabConfig[] = [
         "hotkeys",
         "input-mask",
         "positioning",
+        "range",
         "scroll-lock",
       ],
       Gestures: ["press", "long-press", "drag", "swipe"],

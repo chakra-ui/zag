@@ -1,0 +1,59 @@
+```svelte
+<!-- Layer.svelte -->
+<script lang="ts">
+  import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
+  import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+  import { normalizeProps, portal } from "@zag-js/svelte"
+  import type { Snippet } from "svelte"
+
+  let { label, children }: { label: string; children: Snippet } = $props()
+
+  const popper = getPlacementStyles({ placement: "bottom-start" })
+  // turns the style object into Svelte style props
+  const floatingProps = normalizeProps.element({ style: { ...popper.floating, zIndex: "calc(var(--layer-index) + 1)" } })
+
+  let triggerEl: HTMLButtonElement
+  let contentEl: HTMLDivElement
+  let open = $state(false)
+
+  $effect(() => {
+    if (!open) return
+    const stopPlacement = getPlacement(triggerEl, contentEl, { placement: "bottom-start" })
+    const stopLayer = trackDismissableElement(contentEl, {
+      type: "popover",
+      exclude: [triggerEl],
+      onLayerChange(layer) {
+        contentEl.style.setProperty("--layer-index", String(layer.index))
+      },
+      onDismiss({ reason }) {
+        open = false
+        if (reason === "escape-key") triggerEl.focus()
+      },
+    })
+    contentEl.focus({ preventScroll: true })
+    return () => {
+      stopPlacement()
+      stopLayer()
+    }
+  })
+</script>
+
+<button bind:this={triggerEl} aria-haspopup="dialog" aria-expanded={open} onclick={() => (open = !open)}>
+  {label}
+</button>
+<!-- stays mounted, so a layer hears when its parent closes -->
+<div use:portal {...floatingProps} bind:this={contentEl} role="dialog" aria-label={label} tabindex="-1" hidden={!open}>
+  {@render children()}
+</div>
+```
+
+```svelte
+<!-- Filters.svelte -->
+<script lang="ts">
+  import Layer from "./Layer.svelte"
+</script>
+
+<Layer label="Filters">
+  <Layer label="Labels">Escape closes only this one</Layer>
+</Layer>
+```

@@ -1,0 +1,48 @@
+```tsx
+import {
+  createHotkeyRecorder,
+  createHotkeyStore,
+  formatHotkey,
+  type HotkeyRecorder,
+} from "@zag-js/hotkeys"
+import { createEffect, createSignal, onSettled } from "solid-js"
+
+export function ShortcutField(props: { label: string; action: VoidFunction }) {
+  const [hotkey, setHotkey] = createSignal("C")
+  const [recording, setRecording] = createSignal(false)
+  const [preview, setPreview] = createSignal("")
+  let recorder: HotkeyRecorder | undefined
+
+  createEffect(hotkey, (hotkey) => {
+    const store = createHotkeyStore()
+    store.register({ id: "run", hotkey, action: () => props.action() })
+    store.init({ target: document })
+    return () => store.destroy()
+  })
+
+  onSettled(() => {
+    const instance = createHotkeyRecorder({
+      target: document,
+      onRecord: ({ value }) => setHotkey(value),
+    })
+    instance.subscribe((state) => {
+      setRecording(state.recording)
+      setPreview(state.value?.display ?? "")
+    })
+    recorder = instance
+    return () => instance.destroy()
+  })
+
+  return (
+    <div>
+      {props.label}
+      <button
+        onClick={() => recorder?.start()}
+        onBlur={() => recorder?.cancel()}
+      >
+        {recording() ? preview() || "Press keys…" : formatHotkey(hotkey())}
+      </button>
+    </div>
+  )
+}
+```

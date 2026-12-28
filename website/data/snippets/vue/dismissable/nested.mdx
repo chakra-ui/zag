@@ -1,0 +1,81 @@
+```html
+<!-- Layer.vue -->
+<script setup lang="ts">
+  import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
+  import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+  import { ref, watch } from "vue"
+
+  defineProps<{ label: string }>()
+
+  const popper = getPlacementStyles({ placement: "bottom-start" })
+
+  const triggerRef = ref<HTMLButtonElement | null>(null)
+  const contentRef = ref<HTMLDivElement | null>(null)
+  const open = ref(false)
+
+  watch(
+    open,
+    (isOpen, _, onCleanup) => {
+      if (!isOpen) return
+      const content = contentRef.value!
+      const stopPlacement = getPlacement(triggerRef.value, content, {
+        placement: "bottom-start",
+      })
+      const stopLayer = trackDismissableElement(content, {
+        type: "popover",
+        exclude: [triggerRef.value],
+        onLayerChange(layer) {
+          content.style.setProperty("--layer-index", String(layer.index))
+        },
+        onDismiss({ reason }) {
+          open.value = false
+          if (reason === "escape-key") triggerRef.value?.focus()
+        },
+      })
+      content.focus({ preventScroll: true })
+      onCleanup(() => {
+        stopPlacement()
+        stopLayer()
+      })
+    },
+    { flush: "post" },
+  )
+</script>
+
+<template>
+  <button
+    ref="triggerRef"
+    aria-haspopup="dialog"
+    :aria-expanded="open"
+    @click="open = !open"
+  >
+    {{ label }}
+  </button>
+  <!-- stays mounted, so a layer hears when its parent closes -->
+  <Teleport to="body">
+    <div
+      ref="contentRef"
+      role="dialog"
+      :aria-label="label"
+      tabindex="-1"
+      :style="[popper.floating, { zIndex: 'calc(var(--layer-index) + 1)' }]"
+      :hidden="!open"
+    >
+      <slot />
+    </div>
+  </Teleport>
+</template>
+```
+
+```html
+<!-- Filters.vue -->
+<script setup lang="ts">
+  import Layer from "./Layer.vue"
+</script>
+
+<template>
+  <Layer label="Filters">
+    <Layer label="Labels">Escape closes only this one</Layer>
+  </Layer>
+</template>
+```

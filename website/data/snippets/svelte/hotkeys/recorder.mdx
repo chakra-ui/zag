@@ -1,0 +1,39 @@
+```svelte
+<script lang="ts">
+  import { createHotkeyRecorder, createHotkeyStore, formatHotkey, type HotkeyRecorder } from "@zag-js/hotkeys"
+
+  let { label, onrun }: { label: string; onrun: () => void } = $props()
+
+  let hotkey = $state("C")
+  let recording = $state(false)
+  let preview = $state("")
+  let recorder: HotkeyRecorder | undefined
+
+  $effect(() => {
+    const store = createHotkeyStore()
+    store.register({ id: "run", hotkey, action: () => onrun() })
+    store.init({ target: document })
+    return () => store.destroy()
+  })
+
+  $effect(() => {
+    const instance = createHotkeyRecorder({
+      target: document,
+      onRecord: ({ value }) => (hotkey = value),
+    })
+    instance.subscribe((state) => {
+      recording = state.recording
+      preview = state.value?.display ?? ""
+    })
+    recorder = instance
+    return () => instance.destroy()
+  })
+</script>
+
+<div>
+  {label}
+  <button onclick={() => recorder?.start()} onblur={() => recorder?.cancel()}>
+    {recording ? preview || "Press keys…" : formatHotkey(hotkey)}
+  </button>
+</div>
+```

@@ -4083,6 +4083,9 @@ importers:
       '@zag-js/dialog':
         specifier: workspace:*
         version: link:../packages/machines/dialog
+      '@zag-js/dnd':
+        specifier: workspace:*
+        version: link:../packages/machines/dnd
       '@zag-js/docs':
         specifier: workspace:*
         version: link:../packages/docs

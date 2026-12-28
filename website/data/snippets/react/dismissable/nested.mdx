@@ -1,0 +1,73 @@
+```tsx
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+import { Portal } from "@zag-js/react"
+import { useEffect, useRef, useState } from "react"
+
+const popper = getPlacementStyles({ placement: "bottom-start" })
+
+function Layer(props: { label: string; children: React.ReactNode }) {
+  const { label, children } = props
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const content = contentRef.current!
+    const stopPlacement = getPlacement(triggerRef.current, content, {
+      placement: "bottom-start",
+    })
+    const stopLayer = trackDismissableElement(content, {
+      type: "popover",
+      exclude: [triggerRef.current],
+      onLayerChange(layer) {
+        content.style.setProperty("--layer-index", String(layer.index))
+      },
+      onDismiss({ reason }) {
+        setOpen(false)
+        if (reason === "escape-key") triggerRef.current?.focus()
+      },
+    })
+    content.focus({ preventScroll: true })
+    return () => {
+      stopPlacement()
+      stopLayer()
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {label}
+      </button>
+      {/* stays mounted, so a layer hears when its parent closes */}
+      <Portal>
+        <div
+          ref={contentRef}
+          role="dialog"
+          aria-label={label}
+          tabIndex={-1}
+          style={{ ...popper.floating, zIndex: "calc(var(--layer-index) + 1)" }}
+          hidden={!open}
+        >
+          {children}
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function Filters() {
+  return (
+    <Layer label="Filters">
+      <Layer label="Labels">Escape closes only this one</Layer>
+    </Layer>
+  )
+}
+```

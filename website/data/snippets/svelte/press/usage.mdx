@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  import { trackPress } from "@zag-js/dom-query/press"
+
+  let { onpress }: { onpress: () => void } = $props()
+
+  let buttonEl = $state<HTMLButtonElement | null>(null)
+  let pressed = $state(false)
+
+  $effect(() => {
+    return trackPress({
+      pointerNode: buttonEl,
+      isValidKey: (event) => event.key === "Enter" || event.key === " ",
+      onPressStart: () => (pressed = true),
+      onPressEnd: () => (pressed = false),
+      onPress: () => onpress(),
+    })
+  })
+</script>
+
+<button bind:this={buttonEl} data-pressed={pressed || undefined}>Press me</button>
+```

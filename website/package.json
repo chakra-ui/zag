@@ -30,6 +30,7 @@
     "@zag-js/date-input": "workspace:*",
     "@zag-js/date-picker": "workspace:*",
     "@zag-js/dialog": "workspace:*",
+    "@zag-js/dnd": "workspace:*",
     "@zag-js/docs": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
     "@zag-js/drawer": "workspace:*",

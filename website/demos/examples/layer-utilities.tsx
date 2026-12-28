@@ -1,9 +1,15 @@
+import {
+  trackDismissableElement,
+  type DismissReason,
+} from "@zag-js/dom-query/dismissable"
 import { inertOutside } from "@zag-js/dom-query/inert"
 import {
   createLiveRegion,
   type LiveRegion,
 } from "@zag-js/dom-query/live-region"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+import { Portal } from "@zag-js/react"
 import { useEffect, useRef, useState } from "react"
 import styles from "../../styles/machines/layer-utilities.module.css"
 import { Button, Ghost, Log, Logs, Row, Stack } from "./shared"
@@ -26,7 +32,7 @@ function readPageLock() {
   return { locked, gap: gap || "—" }
 }
 
-function ScrollLockToggle() {
+export function ScrollLockToggle() {
   const [dialog, setDialog] = useState(false)
   const [drawer, setDrawer] = useState(false)
   useScrollLock(dialog)
@@ -61,7 +67,7 @@ function ScrollLockToggle() {
 
 const INERT_SECONDS = 10
 
-function InertOutsidePanel() {
+export function InertOutsidePanel() {
   const panelRef = useRef<HTMLDivElement>(null)
   const [left, setLeft] = useState(0)
   const active = left > 0
@@ -136,7 +142,7 @@ function useRegionText(level: Level) {
   return text
 }
 
-function LiveRegionAnnounce() {
+export function LiveRegionAnnounce() {
   const regions = useRef<Record<Level, LiveRegion> | null>(null)
   const [entries, setEntries] = useState<Entry[]>([])
   const [ready, setReady] = useState(false)
@@ -209,7 +215,116 @@ function RegionTexts() {
   )
 }
 
+/* -----------------------------------------------------------------------------
+ * Dismissable
+ * -----------------------------------------------------------------------------*/
+
+interface LayerProps {
+  label: string
+  onDismiss: (label: string, reason: DismissReason) => void
+  children: React.ReactNode
+}
+
+const layerPopper = getPlacementStyles({ placement: "bottom-start" })
+
+function Layer(props: LayerProps) {
+  const { label, onDismiss, children } = props
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+
+  // the layer outlives renders, so it reads the latest callback from here
+  const onDismissRef = useRef(onDismiss)
+  useEffect(() => {
+    onDismissRef.current = onDismiss
+  })
+
+  useEffect(() => {
+    if (!open) return
+    const content = contentRef.current
+    const stopPlacement = getPlacement(triggerRef.current, content, {
+      placement: "bottom-start",
+    })
+    const stopLayer = trackDismissableElement(content, {
+      type: "popover",
+      exclude: [triggerRef.current],
+      onLayerChange(layer) {
+        content?.style.setProperty("--layer-index", String(layer.index))
+      },
+      onDismiss({ reason }) {
+        setOpen(false)
+        onDismissRef.current(label, reason)
+        if (reason === "escape-key") triggerRef.current?.focus()
+      },
+    })
+    content?.focus({ preventScroll: true })
+    return () => {
+      stopPlacement?.()
+      stopLayer()
+    }
+  }, [open, label])
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.LayerTrigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {label}
+      </button>
+      {/* stays mounted, so a layer hears when its parent closes */}
+      <Portal>
+        <div
+          ref={contentRef}
+          role="dialog"
+          aria-label={label}
+          tabIndex={-1}
+          hidden={!open}
+          className={styles.Layer}
+          style={layerPopper.floating}
+        >
+          {children}
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function DismissableNested() {
+  const [log, setLog] = useState<string[]>([])
+
+  const onDismiss = (label: string, reason: DismissReason) =>
+    setLog((prev) => [`${label}: ${reason}`, ...prev].slice(0, 4))
+
+  return (
+    <Stack align="center">
+      {/* above the button, so the layers don't cover it */}
+      <ol className={styles.Dismissals} aria-label="Dismissed layers">
+        {log.length === 0 && (
+          <li className={styles.Empty}>Nothing dismissed yet</li>
+        )}
+        {log.map((entry, index) => (
+          <li key={index}>{entry}</li>
+        ))}
+      </ol>
+      <Layer label="Filters" onDismiss={onDismiss}>
+        <p className={styles.Text}>Open a second layer from this one.</p>
+        <Layer label="Labels" onDismiss={onDismiss}>
+          <p className={styles.Text}>
+            Press Escape to close this one, or click outside to close both.
+          </p>
+        </Layer>
+      </Layer>
+    </Stack>
+  )
+}
+
 export const layerUtilitiesExamples = {
+  DismissableNested,
   ScrollLockToggle,
   InertOutsidePanel,
   LiveRegionAnnounce,

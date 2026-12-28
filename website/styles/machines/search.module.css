@@ -1,0 +1,69 @@
+@layer recipes {
+  .Root {
+    width: 24rem;
+    max-width: 100%;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+  }
+
+  .Input {
+    width: 100%;
+    height: 2.5rem;
+    padding-inline: 0.875rem;
+    border-bottom: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface) var(--demo-radius-surface) 0 0;
+    background: transparent;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+
+    &::placeholder {
+      color: var(--demo-fg-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  /* Tall enough for every command, so the page doesn't jump while typing */
+  .List {
+    height: 14.75rem;
+    padding: 0.375rem;
+    margin: 0;
+    list-style: none;
+  }
+
+  .Item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .Match {
+    background: transparent;
+    color: var(--demo-accent);
+    font-weight: 600;
+  }
+
+  .Keywords {
+    overflow: hidden;
+    color: var(--demo-fg-subtle);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+  }
+
+  .Empty {
+    padding: 2rem 0.5rem;
+    color: var(--demo-fg-subtle);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+}

@@ -1,0 +1,71 @@
+```svelte
+<script lang="ts">
+  import * as asyncList from "@zag-js/async-list"
+  import { useMachine } from "@zag-js/svelte"
+
+  interface Person {
+    name: string
+    team: string
+  }
+
+  type Sorting = asyncList.SortDescriptor<Person>
+
+  function sortPeople(items: Person[], sorting: Sorting | undefined) {
+    if (!sorting) return items
+    const { column, direction } = sorting
+    const sorted = items
+      .slice()
+      .sort((a, b) => a[column].localeCompare(b[column]))
+    return direction === "descending" ? sorted.reverse() : sorted
+  }
+
+  const service = useMachine(
+    asyncList.machine as asyncList.Machine<Person, string, Sorting>,
+    {
+      // load when it mounts
+      autoReload: true,
+      initialFilter: "",
+      keepPreviousItems: true,
+      async load({ signal, filter, sorting }) {
+        const res = await fetch(`/api/people?name=${filter}`, { signal })
+        if (!res.ok) throw new Error("Couldn’t load people")
+        return { items: sortPeople(await res.json(), sorting) }
+      },
+      // sorts the loaded rows, without a request
+      sort: ({ items, sorting }) => ({ items: sortPeople(items, sorting) }),
+    },
+  )
+  const api = $derived(asyncList.connect(service))
+
+  function toggleSort() {
+    api.setSorting((prev) => ({
+      column: "name",
+      direction: prev?.direction === "ascending" ? "descending" : "ascending",
+    }))
+  }
+</script>
+
+{#if api.error}
+  <button onclick={() => api.reload()}>Try again</button>
+{:else}
+  <input type="search" aria-label="Filter people" oninput={(event) => api.setFilter(event.currentTarget.value)} />
+  <table aria-busy={api.isLoading}>
+    <thead>
+      <tr>
+        <th aria-sort={api.sorting?.direction ?? "none"}>
+          <button onclick={toggleSort}>Name</button>
+        </th>
+        <th>Team</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each api.items as person (person.name)}
+        <tr>
+          <td>{person.name}</td>
+          <td>{person.team}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/if}
+```

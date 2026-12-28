@@ -1,0 +1,43 @@
+```html
+<script setup lang="ts">
+  import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+  import { onBeforeUnmount, ref } from "vue"
+
+  const position = ref({ x: 0, y: 0 })
+  let stop: VoidFunction | undefined
+
+  onBeforeUnmount(() => stop?.())
+
+  function onPointerDown(event: PointerEvent) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget as HTMLButtonElement
+    const from = position.value
+
+    stop = trackDrag(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      cancelOnEscape: true,
+      onMove({ offset }) {
+        position.value = { x: from.x + offset.x, y: from.y + offset.y }
+      },
+      onEnd({ moved, cancelled }) {
+        if (cancelled) position.value = from
+        else if (!moved) openDetails() // a click
+      },
+    })
+  }
+</script>
+
+<template>
+  <button
+    :style="{
+      touchAction: 'none',
+      translate: `${position.x}px ${position.y}px`,
+    }"
+    @pointerdown="onPointerDown"
+  >
+    Drag me
+  </button>
+</template>
+```

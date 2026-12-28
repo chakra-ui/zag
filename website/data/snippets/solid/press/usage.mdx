@@ -1,0 +1,25 @@
+```tsx
+import { trackPress } from "@zag-js/dom-query/press"
+import { createSignal, onSettled } from "solid-js"
+
+export function PressButton(props: { onPress: VoidFunction }) {
+  let ref: HTMLButtonElement | undefined
+  const [pressed, setPressed] = createSignal(false)
+
+  onSettled(() =>
+    trackPress({
+      pointerNode: ref!,
+      isValidKey: (event) => event.key === "Enter" || event.key === " ",
+      onPressStart: () => setPressed(true),
+      onPressEnd: () => setPressed(false),
+      onPress: () => props.onPress(),
+    }),
+  )
+
+  return (
+    <button ref={ref} data-pressed={pressed() || undefined}>
+      Press me
+    </button>
+  )
+}
+```

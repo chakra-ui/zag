@@ -1,0 +1,64 @@
+@layer recipes {
+  .Panel {
+    width: 22rem;
+    max-width: 100%;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+
+    &:focus {
+      outline: 0;
+    }
+  }
+
+  .Row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+
+    & + & {
+      border-top: 1px solid var(--demo-border);
+    }
+  }
+
+  .Keys {
+    min-width: 6.5rem;
+    height: var(--demo-size-control);
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-raised);
+    color: var(--demo-fg);
+    font-family: var(--demo-font-mono);
+    font-size: 0.75rem;
+
+    &:hover {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &[data-recording] {
+      border-color: var(--demo-accent);
+      background: var(--demo-accent-tint);
+    }
+  }
+
+  .Hint {
+    margin: 0;
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+
+    &[data-error="true"] {
+      color: var(--demo-fg-error);
+    }
+  }
+}

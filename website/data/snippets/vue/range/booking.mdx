@@ -1,0 +1,99 @@
+```html
+<script setup lang="ts">
+  import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+  import {
+    applyRangeEdit,
+    createRangeEdit,
+    createRangeScale,
+    type RangeEdge,
+    type RangeResult,
+    type TrackRange,
+  } from "@zag-js/utils/range"
+  import { computed, ref, shallowRef } from "vue"
+
+  interface Booking extends TrackRange {
+    title: string
+  }
+
+  // minutes from midnight, from 9:00 to 15:00
+  const day = { min: 9 * 60, max: 15 * 60 }
+  const scale = createRangeScale(day)
+
+  const props = defineProps<{ initialBookings: Booking[] }>()
+
+  const trackRef = ref<HTMLDivElement | null>(null)
+  const bookings = shallowRef(props.initialBookings)
+  const draft = shallowRef<RangeResult<Booking> | null>(null)
+
+  function startEdit(event: PointerEvent, booking: Booking, edge?: RangeEdge) {
+    if (!isDragStart(event)) return
+    // an edge sits inside its booking, which would start a move
+    event.stopPropagation()
+
+    const rect = trackRef.value!.getBoundingClientRect()
+    const track = createRangeScale({ ...day, rect })
+    const startPoint = { x: event.clientX, y: event.clientY }
+    const value = track.valueAt(startPoint)
+    const edit = edge
+      ? createRangeEdit({ type: "resize", edge, range: booking, value })
+      : createRangeEdit({ type: "move", range: booking, value })
+    let latest: RangeResult<Booking> | null = null
+
+    trackDrag(document, {
+      startPoint,
+      pointerId: event.pointerId,
+      threshold: 4,
+      cancelOnEscape: true,
+      onMove({ point }) {
+        latest = edit.update(track.valueAt(point), {
+          ...day,
+          step: 15,
+          minSize: 30,
+          overlap: "reject",
+          others: bookings.value.filter((other) => other.id !== booking.id),
+        })
+        draft.value = latest
+      },
+      onEnd({ cancelled }) {
+        draft.value = null
+        if (cancelled || !latest?.valid) return
+        bookings.value = applyRangeEdit(bookings.value, latest.changes)
+      },
+    })
+  }
+
+  const shown = computed(() =>
+    draft.value
+      ? applyRangeEdit(bookings.value, draft.value.changes)
+      : bookings.value,
+  )
+
+  function getStyle(booking: Booking) {
+    const place = scale.getPlacement(booking)
+    return {
+      position: "absolute" as const,
+      left: `${(place?.offset ?? 0) * 100}%`,
+      width: `${(place?.size ?? 0) * 100}%`,
+      touchAction: "none",
+    }
+  }
+</script>
+
+<template>
+  <div ref="trackRef" style="position: relative; height: 56px">
+    <div
+      v-for="booking in shown"
+      :key="booking.id"
+      :data-invalid="
+        (draft?.range.id === booking.id && !draft.valid) || undefined
+      "
+      :style="getStyle(booking)"
+      @pointerdown="startEdit($event, booking)"
+    >
+      <span @pointerdown="startEdit($event, booking, 'start')" />
+      {{ booking.title }}
+      <span @pointerdown="startEdit($event, booking, 'end')" />
+    </div>
+  </div>
+</template>
+```

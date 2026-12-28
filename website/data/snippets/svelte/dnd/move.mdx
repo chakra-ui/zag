@@ -1,13 +1,29 @@
 ```svelte
 <script lang="ts">
+  import type * as dnd from "@zag-js/dnd"
   import { mergeProps } from "@zag-js/svelte"
 
+  interface Props {
+    api: dnd.Api
+    item: { id: string; name: string }
+  }
+
+  const { api, item }: Props = $props()
+  const value = $derived(item.id)
+
   const onkeydown = (event: KeyboardEvent) => {
-    if (!event.altKey || event.key !== "ArrowDown") return
-    event.preventDefault()
-    api.move({ value, to: "next" })
+    if (!event.altKey) return
+    if (event.key === "ArrowUp") api.move({ value, to: "prev" })
+    if (event.key === "ArrowDown") api.move({ value, to: "next" })
   }
 </script>
 
-<button {...mergeProps(api.getDraggableProps({ value }), { onkeydown })}></button>
+<li>
+  <div {...mergeProps(api.getDraggableProps({ value }), api.getDropTargetProps({ value }), { onkeydown })}>
+    {item.name}
+  </div>
+  <!-- outside the draggable, so pressing them doesn't start a drag -->
+  <button onclick={() => api.move({ value, to: "prev" })}>Move up</button>
+  <button onclick={() => api.move({ value, to: "next" })}>Move down</button>
+</li>
 ```

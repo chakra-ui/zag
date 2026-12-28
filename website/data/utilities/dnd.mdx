@@ -31,7 +31,11 @@ the mutation.
 import * as dnd from "@zag-js/dnd"
 ```
 
+<Example id="DndSortableList">
+
 <CodeSnippet id="dnd/usage.mdx" />
+
+</Example>
 
 Each item is a string `value`; the machine never stores your objects. Look them
 up with `list.find(value)` or `list.findMany(values)`.
@@ -179,9 +183,10 @@ Copy instead of move by skipping `remove` and giving the copies new ids.
 
 ## Keyboard and screen readers
 
-Focus a drag handle. `Enter` or `Space` starts a session. `Tab` moves to the
-next valid drop target. Arrow keys move within the list (or across a grid when
-`columnCount` is set). `Enter` drops. `Escape` cancels.
+Focus a drag handle. `Enter` or `Space` starts a session. `Tab` and `Shift+Tab`
+move between valid drop targets, and the arrow keys switch between before and
+after. With `columnCount` set, the arrow keys move across the grid instead.
+`Enter` drops. `Escape` cancels.
 
 `getDragHandleProps` and `getDraggableProps` set `aria-description` from
 `translations.instructions`. Override `translations` to change pickup, drag

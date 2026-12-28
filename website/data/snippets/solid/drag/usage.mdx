@@ -1,0 +1,45 @@
+```tsx
+import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+import { createSignal, onCleanup } from "solid-js"
+
+export function DraggableBox() {
+  const [position, setPosition] = createSignal({ x: 0, y: 0 })
+  let stop: VoidFunction | undefined
+
+  onCleanup(() => stop?.())
+
+  function onPointerDown(
+    event: PointerEvent & { currentTarget: HTMLButtonElement },
+  ) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget
+    const from = position()
+
+    stop = trackDrag(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      cancelOnEscape: true,
+      onMove({ offset }) {
+        setPosition({ x: from.x + offset.x, y: from.y + offset.y })
+      },
+      onEnd({ moved, cancelled }) {
+        if (cancelled) setPosition(from)
+        else if (!moved) openDetails() // a click
+      },
+    })
+  }
+
+  return (
+    <button
+      style={{
+        "touch-action": "none",
+        translate: `${position().x}px ${position().y}px`,
+      }}
+      onPointerDown={onPointerDown}
+    >
+      Drag me
+    </button>
+  )
+}
+```

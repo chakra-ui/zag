@@ -1,0 +1,26 @@
+```tsx
+import { trackPress } from "@zag-js/dom-query/press"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+export function PressButton(props: { onPress: VoidFunction }) {
+  const { onPress } = props
+  const ref = useRef<HTMLButtonElement>(null)
+  const [pressed, setPressed] = useState(false)
+
+  useEffect(() => {
+    return trackPress({
+      pointerNode: ref.current,
+      isValidKey: (event) => event.key === "Enter" || event.key === " ",
+      onPressStart: () => setPressed(true),
+      onPressEnd: () => setPressed(false),
+      onPress,
+    })
+  }, [onPress])
+
+  return (
+    <button ref={ref} data-pressed={pressed || undefined}>
+      Press me
+    </button>
+  )
+}
+```

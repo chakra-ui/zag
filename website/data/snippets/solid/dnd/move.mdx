@@ -1,13 +1,44 @@
 ```tsx
+import type * as dnd from "@zag-js/dnd"
 import { mergeProps } from "@zag-js/solid"
+import type { Accessor } from "solid-js"
 
-;<button
-  {...mergeProps(api().getDraggableProps({ value }), {
-    onKeyDown(event: KeyboardEvent) {
-      if (!event.altKey || event.key !== "ArrowDown") return
-      event.preventDefault()
-      api().move({ value, to: "next" })
-    },
-  })}
-/>
+interface RowProps {
+  api: Accessor<dnd.Api>
+  item: { id: string; name: string }
+}
+
+export function Row(props: RowProps) {
+  const api = () => props.api()
+  const value = () => props.item.id
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!event.altKey) return
+    if (event.key === "ArrowUp") api().move({ value: value(), to: "prev" })
+    if (event.key === "ArrowDown") api().move({ value: value(), to: "next" })
+  }
+
+  return (
+    <li>
+      <div
+        {...mergeProps(
+          api().getDraggableProps({ value: value() }),
+          api().getDropTargetProps({ value: value() }),
+          {
+            onKeyDown,
+          },
+        )}
+      >
+        {props.item.name}
+      </div>
+      {/* outside the draggable, so pressing them doesn't start a drag */}
+      <button onClick={() => api().move({ value: value(), to: "prev" })}>
+        Move up
+      </button>
+      <button onClick={() => api().move({ value: value(), to: "next" })}>
+        Move down
+      </button>
+    </li>
+  )
+}
 ```

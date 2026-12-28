@@ -25,22 +25,11 @@ import { trackPress } from "@zag-js/dom-query/press"
 
 ## Usage
 
-```ts
-import { trackPress } from "@zag-js/dom-query/press"
+<Example id="PressEvents">
 
-const cleanup = trackPress({
-  pointerNode: button,
-  onPressStart() {
-    button.dataset.pressed = ""
-  },
-  onPressEnd() {
-    delete button.dataset.pressed
-  },
-  onPress() {
-    save()
-  },
-})
-```
+<CodeSnippet id="press/usage.mdx" />
+
+</Example>
 
 Every press calls `onPressStart` and then `onPressEnd`. A press that counts also
 calls `onPress`, right after `onPressEnd`.

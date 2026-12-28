@@ -56,20 +56,11 @@ doesn't open it.
 Pass `interval` to call `onHold` again while held, like a stepper's buttons.
 `count` starts at `1`. Return `false` to stop repeating, like at a bound.
 
-```ts
-trackLongPress(doc, {
-  startPoint,
-  pointerId,
-  target: incrementButton,
-  delay: 400,
-  // speed up after ten steps
-  interval: (count) => (count > 10 ? 30 : 60),
-  onHold({ count }) {
-    value += 1
-    if (value >= max) return false
-  },
-})
-```
+<Example id="GesturesLongPressRepeat">
+
+<CodeSnippet id="long-press/repeat.mdx" />
+
+</Example>
 
 With `interval`, leaving `target` pauses the press instead of cancelling it.
 Coming back calls `onHold` right away and starts the `delay` again.

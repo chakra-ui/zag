@@ -1,0 +1,51 @@
+```html
+<script setup lang="ts">
+  import { isDragStart } from "@zag-js/dom-query/drag"
+  import { LONG_PRESS_STYLE, trackLongPress } from "@zag-js/dom-query/press"
+  import { onBeforeUnmount, ref } from "vue"
+
+  const MAX = 50
+
+  const quantity = ref(10)
+  let stop: VoidFunction | undefined
+
+  onBeforeUnmount(() => stop?.())
+
+  // returns whether there's room for another step
+  function increment() {
+    quantity.value = Math.min(MAX, quantity.value + 1)
+    return quantity.value < MAX
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget as HTMLButtonElement
+
+    stop = trackLongPress(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      target: el,
+      delay: 400,
+      // speed up after ten steps
+      interval: (count) => (count > 10 ? 30 : 100),
+      onHold: increment,
+    })
+  }
+</script>
+
+<template>
+  <div>
+    <output>{{ quantity }}</output>
+    <!-- click is a tap or a key; the one that ends a hold is swallowed -->
+    <button
+      aria-label="Increase"
+      :aria-disabled="quantity === MAX"
+      :style="LONG_PRESS_STYLE"
+      @pointerdown="onPointerDown"
+      @click="increment"
+    >
+      +
+    </button>
+  </div>
+</template>
+```

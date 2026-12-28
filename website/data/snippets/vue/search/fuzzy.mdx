@@ -1,0 +1,41 @@
+```html
+<script setup lang="ts">
+  import {
+    createFuzzySearch,
+    getFuzzyMatchRanges,
+    highlightRanges,
+  } from "@zag-js/utils/search"
+  import { computed, ref } from "vue"
+
+  const commands = [
+    { label: "Toggle dark theme", keywords: ["appearance", "night"] },
+    { label: "Open file", keywords: [] },
+    { label: "Open settings", keywords: ["preferences", "options"] },
+  ]
+
+  const fuzzy = createFuzzySearch<(typeof commands)[number]>({
+    itemToString: (item) => item.label,
+    itemToKeywords: (item) => item.keywords,
+  })
+
+  const query = ref("")
+  const results = computed(() => fuzzy.search(commands, query.value))
+
+  const highlight = (text: string) =>
+    highlightRanges({ text, ranges: getFuzzyMatchRanges(text, query.value) })
+</script>
+
+<template>
+  <div>
+    <input v-model="query" type="search" aria-label="Search commands" />
+    <ul>
+      <li v-for="item in results" :key="item.label">
+        <template v-for="(chunk, index) in highlight(item.label)" :key="index">
+          <mark v-if="chunk.match">{{ chunk.text }}</mark>
+          <template v-else>{{ chunk.text }}</template>
+        </template>
+      </li>
+    </ul>
+  </div>
+</template>
+```

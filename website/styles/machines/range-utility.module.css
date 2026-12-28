@@ -1,0 +1,114 @@
+@layer recipes {
+  .Root {
+    container-type: inline-size;
+    width: 34rem;
+    max-width: 100%;
+    padding-inline: 1rem;
+  }
+
+  .Axis {
+    position: relative;
+    height: 1.25rem;
+    color: var(--demo-fg-subtle);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+
+    & span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+  }
+
+  .Track {
+    position: relative;
+    height: 3.5rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-control);
+    /* A line every hour of the six */
+    background: repeating-linear-gradient(
+      to right,
+      var(--demo-bg-surface) 0 calc(100% / 6 - 1px),
+      var(--demo-border) calc(100% / 6 - 1px) calc(100% / 6)
+    );
+  }
+
+  .Booking {
+    position: absolute;
+    inset-block: 0.25rem;
+    display: flex;
+    align-items: center;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-strong);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    touch-action: none;
+    user-select: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    /* No room for grips beside the title */
+    @container (max-width: 24rem) {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    &[data-dragging] {
+      z-index: 1;
+      box-shadow: var(--demo-shadow-popup);
+    }
+
+    &[data-invalid] {
+      border-color: var(--demo-border-error);
+      color: var(--demo-fg-error);
+    }
+  }
+
+  .Title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .Edge {
+    position: absolute;
+    inset-block: 0;
+    width: 0.625rem;
+    cursor: ew-resize;
+
+    &[data-edge="start"] {
+      left: 0;
+    }
+
+    &[data-edge="end"] {
+      right: 0;
+    }
+
+    /* The grip */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 30%;
+      left: calc(50% - 1px);
+      width: 2px;
+      border-radius: 1px;
+      background: var(--demo-border-strong);
+
+      @container (max-width: 24rem) {
+        display: none;
+      }
+    }
+  }
+
+  .Hint {
+    margin: 0;
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+}

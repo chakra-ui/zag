@@ -1,0 +1,34 @@
+```svelte
+<script lang="ts">
+  import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+
+  let position = $state.raw({ x: 0, y: 0 })
+  let stop: VoidFunction | undefined
+
+  $effect(() => () => stop?.())
+
+  function onpointerdown(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget
+    const from = position
+
+    stop = trackDrag(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      cancelOnEscape: true,
+      onMove({ offset }) {
+        position = { x: from.x + offset.x, y: from.y + offset.y }
+      },
+      onEnd({ moved, cancelled }) {
+        if (cancelled) position = from
+        else if (!moved) openDetails() // a click
+      },
+    })
+  }
+</script>
+
+<button style:touch-action="none" style:translate="{position.x}px {position.y}px" {onpointerdown}>
+  Drag me
+</button>
+```

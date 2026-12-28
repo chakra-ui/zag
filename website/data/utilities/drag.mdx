@@ -29,30 +29,11 @@ import { trackDrag } from "@zag-js/dom-query/drag"
 Start it in `pointerdown`, and check the press with `isDragStart`: the main
 button, not a second finger, not already handled.
 
-```ts
-import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+<Example id="GesturesDrag">
 
-let position = { x: 0, y: 0 }
+<CodeSnippet id="drag/usage.mdx" />
 
-handle.addEventListener("pointerdown", (event) => {
-  if (!isDragStart(event)) return
-
-  trackDrag(handle.ownerDocument, {
-    startPoint: { x: event.clientX, y: event.clientY },
-    pointerId: event.pointerId,
-    capture: handle,
-    onMove({ offset }) {
-      box.style.translate = `${position.x + offset.x}px ${position.y + offset.y}px`
-    },
-    onEnd({ offset, moved, cancelled }) {
-      if (!moved) return openDetails()
-      if (!cancelled)
-        position = { x: position.x + offset.x, y: position.y + offset.y }
-      box.style.translate = `${position.x}px ${position.y}px`
-    },
-  })
-})
-```
+</Example>
 
 `onMove` runs at most once a frame, with:
 

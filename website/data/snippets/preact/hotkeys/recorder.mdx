@@ -1,0 +1,49 @@
+```tsx
+import {
+  createHotkeyRecorder,
+  createHotkeyStore,
+  formatHotkey,
+  type HotkeyRecorder,
+} from "@zag-js/hotkeys"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+export function ShortcutField(props: { label: string; action: VoidFunction }) {
+  const { label, action } = props
+  const recorderRef = useRef<HotkeyRecorder>(undefined)
+  const [hotkey, setHotkey] = useState("C")
+  const [recording, setRecording] = useState(false)
+  const [preview, setPreview] = useState("")
+
+  useEffect(() => {
+    const store = createHotkeyStore()
+    store.register({ id: label, hotkey, action })
+    store.init({ target: document })
+    return () => store.destroy()
+  }, [label, hotkey, action])
+
+  useEffect(() => {
+    const recorder = createHotkeyRecorder({
+      target: document,
+      onRecord: ({ value }) => setHotkey(value),
+    })
+    recorder.subscribe((state) => {
+      setRecording(state.recording)
+      setPreview(state.value?.display ?? "")
+    })
+    recorderRef.current = recorder
+    return () => recorder.destroy()
+  }, [])
+
+  return (
+    <div>
+      {label}
+      <button
+        onClick={() => recorderRef.current?.start()}
+        onBlur={() => recorderRef.current?.cancel()}
+      >
+        {recording ? preview || "Press keys…" : formatHotkey(hotkey)}
+      </button>
+    </div>
+  )
+}
+```

@@ -1,0 +1,51 @@
+```tsx
+import {
+  createFuzzySearch,
+  getFuzzyMatchRanges,
+  highlightRanges,
+} from "@zag-js/utils/search"
+import { createMemo, createSignal, For } from "solid-js"
+
+const commands = [
+  { label: "Toggle dark theme", keywords: ["appearance", "night"] },
+  { label: "Open file", keywords: [] },
+  { label: "Open settings", keywords: ["preferences", "options"] },
+]
+
+const fuzzy = createFuzzySearch<(typeof commands)[number]>({
+  itemToString: (item) => item.label,
+  itemToKeywords: (item) => item.keywords,
+})
+
+export function CommandSearch() {
+  const [query, setQuery] = createSignal("")
+  const results = createMemo(() => fuzzy.search(commands, query()))
+
+  const highlight = (text: string) =>
+    highlightRanges({ text, ranges: getFuzzyMatchRanges(text, query()) })
+
+  return (
+    <div>
+      <input
+        type="search"
+        aria-label="Search commands"
+        value={query()}
+        onInput={(event) => setQuery(event.currentTarget.value)}
+      />
+      <ul>
+        <For each={results()}>
+          {(item) => (
+            <li>
+              <For each={highlight(item.label)}>
+                {(chunk) =>
+                  chunk.match ? <mark>{chunk.text}</mark> : chunk.text
+                }
+              </For>
+            </li>
+          )}
+        </For>
+      </ul>
+    </div>
+  )
+}
+```

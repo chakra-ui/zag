@@ -1,0 +1,104 @@
+```tsx
+import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+import {
+  applyRangeEdit,
+  createRangeEdit,
+  createRangeScale,
+  type RangeEdge,
+  type RangeResult,
+  type TrackRange,
+} from "@zag-js/utils/range"
+import { createSignal, For, Show } from "solid-js"
+
+interface Booking extends TrackRange {
+  title: string
+}
+
+// minutes from midnight, from 9:00 to 15:00
+const day = { min: 9 * 60, max: 15 * 60 }
+const scale = createRangeScale(day)
+
+export function DayTrack(props: { initialBookings: Booking[] }) {
+  let trackRef: HTMLDivElement | undefined
+  const [bookings, setBookings] = createSignal(props.initialBookings)
+  const [draft, setDraft] = createSignal<RangeResult<Booking> | null>(null)
+
+  function startEdit(event: PointerEvent, booking: Booking, edge?: RangeEdge) {
+    if (!isDragStart(event)) return
+    // an edge sits inside its booking, which would start a move
+    event.stopPropagation()
+
+    const rect = trackRef!.getBoundingClientRect()
+    const track = createRangeScale({ ...day, rect })
+    const startPoint = { x: event.clientX, y: event.clientY }
+    const value = track.valueAt(startPoint)
+    const edit = edge
+      ? createRangeEdit({ type: "resize", edge, range: booking, value })
+      : createRangeEdit({ type: "move", range: booking, value })
+    let latest: RangeResult<Booking> | null = null
+
+    trackDrag(document, {
+      startPoint,
+      pointerId: event.pointerId,
+      threshold: 4,
+      cancelOnEscape: true,
+      onMove({ point }) {
+        latest = edit.update(track.valueAt(point), {
+          ...day,
+          step: 15,
+          minSize: 30,
+          overlap: "reject",
+          others: bookings().filter((other) => other.id !== booking.id),
+        })
+        setDraft(latest)
+      },
+      onEnd({ cancelled }) {
+        setDraft(null)
+        if (cancelled || !latest?.valid) return
+        const { changes } = latest
+        setBookings((prev) => applyRangeEdit(prev, changes))
+      },
+    })
+  }
+
+  const shown = () => {
+    const edit = draft()
+    return edit ? applyRangeEdit(bookings(), edit.changes) : bookings()
+  }
+
+  const isInvalid = (id: string) => draft()?.range.id === id && !draft()?.valid
+
+  return (
+    <div ref={trackRef} style={{ position: "relative", height: "56px" }}>
+      <For each={shown()} keyed={(booking) => booking.id}>
+        {(booking) => (
+          <Show when={scale.getPlacement(booking())}>
+            {(place) => (
+              <div
+                data-invalid={isInvalid(booking().id) || undefined}
+                style={{
+                  position: "absolute",
+                  left: `${place().offset * 100}%`,
+                  width: `${place().size * 100}%`,
+                  "touch-action": "none",
+                }}
+                onPointerDown={(event) => startEdit(event, booking())}
+              >
+                <span
+                  onPointerDown={(event) =>
+                    startEdit(event, booking(), "start")
+                  }
+                />
+                {booking().title}
+                <span
+                  onPointerDown={(event) => startEdit(event, booking(), "end")}
+                />
+              </div>
+            )}
+          </Show>
+        )}
+      </For>
+    </div>
+  )
+}
+```

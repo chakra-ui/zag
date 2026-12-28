@@ -1,17 +1,39 @@
 ```html
 <script setup lang="ts">
+  import type * as dnd from "@zag-js/dnd"
   import { mergeProps } from "@zag-js/vue"
+  import { computed } from "vue"
+
+  const props = defineProps<{
+    api: dnd.Api
+    item: { id: string; name: string }
+  }>()
+
+  const value = computed(() => props.item.id)
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (!event.altKey || event.key !== "ArrowDown") return
-    event.preventDefault()
-    api.value.move({ value, to: "next" })
+    if (!event.altKey) return
+    if (event.key === "ArrowUp")
+      props.api.move({ value: value.value, to: "prev" })
+    if (event.key === "ArrowDown")
+      props.api.move({ value: value.value, to: "next" })
   }
+
+  const rowProps = computed(() =>
+    mergeProps(
+      props.api.getDraggableProps({ value: value.value }),
+      props.api.getDropTargetProps({ value: value.value }),
+      { onKeydown },
+    ),
+  )
 </script>
 
 <template>
-  <button
-    v-bind="mergeProps(api.getDraggableProps({ value }), { onKeydown })"
-  />
+  <li>
+    <div v-bind="rowProps">{{ item.name }}</div>
+    <!-- outside the draggable, so pressing them doesn't start a drag -->
+    <button @click="api.move({ value, to: 'prev' })">Move up</button>
+    <button @click="api.move({ value, to: 'next' })">Move down</button>
+  </li>
 </template>
 ```

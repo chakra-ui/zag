@@ -147,4 +147,126 @@
     font-size: 0.8125rem;
     text-align: center;
   }
+
+  .Hint {
+    margin: 0;
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+
+    & code {
+      font-family: var(--demo-font-mono);
+      font-size: 0.75rem;
+    }
+  }
+
+  .Stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+  }
+
+  .Step {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg-muted);
+    touch-action: manipulation;
+
+    &:hover {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &[aria-disabled="true"] {
+      background: transparent;
+      color: var(--demo-fg-faint);
+    }
+  }
+
+  .Quantity {
+    min-width: 3rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .Press {
+    min-width: 10rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    touch-action: manipulation;
+    user-select: none;
+    transition: scale var(--demo-duration-fast) ease-out;
+
+    &:hover {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &[data-pressed] {
+      background: var(--demo-bg-selected);
+      scale: 0.97;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .Area {
+    position: relative;
+    width: 26rem;
+    max-width: 100%;
+    height: 12rem;
+    border: 1px dashed var(--demo-border-strong);
+    border-radius: var(--demo-radius-surface);
+  }
+
+  .Box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    touch-action: none;
+    user-select: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &[data-dragging] {
+      border-color: var(--demo-border-strong);
+      box-shadow: var(--demo-shadow-popup);
+    }
+  }
 }

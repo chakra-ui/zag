@@ -1,0 +1,38 @@
+```svelte
+<script lang="ts">
+  import {
+    createFuzzySearch,
+    getFuzzyMatchRanges,
+    highlightRanges,
+  } from "@zag-js/utils/search"
+
+  const commands = [
+    { label: "Toggle dark theme", keywords: ["appearance", "night"] },
+    { label: "Open file", keywords: [] },
+    { label: "Open settings", keywords: ["preferences", "options"] },
+  ]
+
+  const fuzzy = createFuzzySearch<(typeof commands)[number]>({
+    itemToString: (item) => item.label,
+    itemToKeywords: (item) => item.keywords,
+  })
+
+  let query = $state("")
+  const results = $derived(fuzzy.search(commands, query))
+
+  const highlight = (text: string) => highlightRanges({ text, ranges: getFuzzyMatchRanges(text, query) })
+</script>
+
+<div>
+  <input bind:value={query} type="search" aria-label="Search commands" />
+  <ul>
+    {#each results as item (item.label)}
+      <li>
+        {#each highlight(item.label) as chunk}
+          {#if chunk.match}<mark>{chunk.text}</mark>{:else}{chunk.text}{/if}
+        {/each}
+      </li>
+    {/each}
+  </ul>
+</div>
+```

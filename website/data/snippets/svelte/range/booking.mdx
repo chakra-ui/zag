@@ -1,0 +1,87 @@
+```svelte
+<script lang="ts">
+  import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+  import {
+    applyRangeEdit,
+    createRangeEdit,
+    createRangeScale,
+    type RangeEdge,
+    type RangeResult,
+    type TrackRange,
+  } from "@zag-js/utils/range"
+
+  interface Booking extends TrackRange {
+    title: string
+  }
+
+  // minutes from midnight, from 9:00 to 15:00
+  const day = { min: 9 * 60, max: 15 * 60 }
+  const scale = createRangeScale(day)
+
+  let { initialBookings }: { initialBookings: Booking[] } = $props()
+
+  let trackEl: HTMLDivElement
+  // svelte-ignore state_referenced_locally
+  let bookings = $state.raw(initialBookings)
+  let draft = $state.raw<RangeResult<Booking> | null>(null)
+
+  function startEdit(event: PointerEvent, booking: Booking, edge?: RangeEdge) {
+    if (!isDragStart(event)) return
+    // an edge sits inside its booking, which would start a move
+    event.stopPropagation()
+
+    const rect = trackEl.getBoundingClientRect()
+    const track = createRangeScale({ ...day, rect })
+    const startPoint = { x: event.clientX, y: event.clientY }
+    const value = track.valueAt(startPoint)
+    const edit = edge
+      ? createRangeEdit({ type: "resize", edge, range: booking, value })
+      : createRangeEdit({ type: "move", range: booking, value })
+    let latest: RangeResult<Booking> | null = null
+
+    trackDrag(document, {
+      startPoint,
+      pointerId: event.pointerId,
+      threshold: 4,
+      cancelOnEscape: true,
+      onMove({ point }) {
+        latest = edit.update(track.valueAt(point), {
+          ...day,
+          step: 15,
+          minSize: 30,
+          overlap: "reject",
+          others: bookings.filter((other) => other.id !== booking.id),
+        })
+        draft = latest
+      },
+      onEnd({ cancelled }) {
+        draft = null
+        if (cancelled || !latest?.valid) return
+        bookings = applyRangeEdit(bookings, latest.changes)
+      },
+    })
+  }
+
+  const shown = $derived(draft ? applyRangeEdit(bookings, draft.changes) : bookings)
+</script>
+
+<div bind:this={trackEl} style="position: relative; height: 56px">
+  {#each shown as booking (booking.id)}
+    {@const place = scale.getPlacement(booking)}
+    {#if place}
+      <div
+        role="group"
+        data-invalid={(draft?.range.id === booking.id && !draft.valid) || undefined}
+        style="position: absolute; touch-action: none"
+        style:left="{place.offset * 100}%"
+        style:width="{place.size * 100}%"
+        onpointerdown={(event) => startEdit(event, booking)}
+      >
+        <span role="presentation" onpointerdown={(event) => startEdit(event, booking, "start")}></span>
+        {booking.title}
+        <span role="presentation" onpointerdown={(event) => startEdit(event, booking, "end")}></span>
+      </div>
+    {/if}
+  {/each}
+</div>
+```

@@ -1,0 +1,47 @@
+```tsx
+import {
+  createFuzzySearch,
+  getFuzzyMatchRanges,
+  highlightRanges,
+} from "@zag-js/utils/search"
+import { useState } from "preact/hooks"
+
+const commands = [
+  { label: "Toggle dark theme", keywords: ["appearance", "night"] },
+  { label: "Open file", keywords: [] },
+  { label: "Open settings", keywords: ["preferences", "options"] },
+]
+
+const fuzzy = createFuzzySearch<(typeof commands)[number]>({
+  itemToString: (item) => item.label,
+  itemToKeywords: (item) => item.keywords,
+})
+
+export function CommandSearch() {
+  const [query, setQuery] = useState("")
+  const results = fuzzy.search(commands, query)
+
+  return (
+    <div>
+      <input
+        type="search"
+        aria-label="Search commands"
+        value={query}
+        onInput={(event) => setQuery(event.currentTarget.value)}
+      />
+      <ul>
+        {results.map((item) => (
+          <li key={item.label}>
+            {highlightRanges({
+              text: item.label,
+              ranges: getFuzzyMatchRanges(item.label, query),
+            }).map((chunk, index) =>
+              chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```

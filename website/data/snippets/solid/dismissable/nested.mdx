@@ -1,0 +1,76 @@
+```tsx
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+import { Portal, type JSX } from "@solidjs/web"
+import { createEffect, createSignal } from "solid-js"
+
+const popper = getPlacementStyles({ placement: "bottom-start" })
+
+function Layer(props: { label: string; children: JSX.Element }) {
+  let triggerRef: HTMLButtonElement | undefined
+  let contentRef: HTMLDivElement | undefined
+  const [open, setOpen] = createSignal(false)
+
+  createEffect(open, (open) => {
+    if (!open) return
+    const trigger = triggerRef!
+    const content = contentRef!
+    const stopPlacement = getPlacement(trigger, content, {
+      placement: "bottom-start",
+    })
+    const stopLayer = trackDismissableElement(content, {
+      type: "popover",
+      exclude: [trigger],
+      onLayerChange(layer) {
+        content.style.setProperty("--layer-index", String(layer.index))
+      },
+      onDismiss({ reason }) {
+        setOpen(false)
+        if (reason === "escape-key") trigger.focus()
+      },
+    })
+    content.focus({ preventScroll: true })
+    return () => {
+      stopPlacement()
+      stopLayer()
+    }
+  })
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        aria-haspopup="dialog"
+        aria-expanded={open() ? "true" : "false"}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        {props.label}
+      </button>
+      {/* stays mounted, so a layer hears when its parent closes */}
+      <Portal>
+        <div
+          ref={contentRef}
+          role="dialog"
+          aria-label={props.label}
+          tabindex={-1}
+          style={{
+            ...popper.floating,
+            "z-index": "calc(var(--layer-index) + 1)",
+          }}
+          hidden={!open()}
+        >
+          {props.children}
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function Filters() {
+  return (
+    <Layer label="Filters">
+      <Layer label="Labels">Escape closes only this one</Layer>
+    </Layer>
+  )
+}
+```

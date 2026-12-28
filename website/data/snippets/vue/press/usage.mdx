@@ -1,0 +1,28 @@
+```html
+<script setup lang="ts">
+  import { trackPress } from "@zag-js/dom-query/press"
+  import { onBeforeUnmount, onMounted, ref } from "vue"
+
+  const emit = defineEmits<{ press: [] }>()
+
+  const buttonRef = ref<HTMLButtonElement | null>(null)
+  const pressed = ref(false)
+  let stop: VoidFunction | undefined
+
+  onMounted(() => {
+    stop = trackPress({
+      pointerNode: buttonRef.value,
+      isValidKey: (event) => event.key === "Enter" || event.key === " ",
+      onPressStart: () => (pressed.value = true),
+      onPressEnd: () => (pressed.value = false),
+      onPress: () => emit("press"),
+    })
+  })
+
+  onBeforeUnmount(() => stop?.())
+</script>
+
+<template>
+  <button ref="buttonRef" :data-pressed="pressed || undefined">Press me</button>
+</template>
+```

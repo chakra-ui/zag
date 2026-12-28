@@ -5,6 +5,7 @@ description:
   video clips.
 package: "@zag-js/utils"
 source: "packages/utilities/core/src/range"
+group: "Interactions"
 ---
 
 Draw, move and resize ranges on tracks, like bookings, calendar events, Gantt
@@ -82,6 +83,14 @@ frame-sized steps line up.
 `createRangeEdit` starts an edit on press and keeps the grab offset, so the
 range doesn't jump. On each move, pass the value under the pointer and that
 track's rules.
+
+<Example id="RangeBooking">
+
+<CodeSnippet id="range/booking.mdx" />
+
+</Example>
+
+The core of it:
 
 ```ts
 import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"

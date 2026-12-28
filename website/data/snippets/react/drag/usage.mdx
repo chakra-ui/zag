@@ -1,0 +1,43 @@
+```tsx
+import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+import { useEffect, useRef, useState } from "react"
+
+export function DraggableBox() {
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const stopRef = useRef<VoidFunction>(undefined)
+
+  useEffect(() => () => stopRef.current?.(), [])
+
+  function onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!isDragStart(event.nativeEvent)) return
+    const el = event.currentTarget
+    const from = position
+
+    stopRef.current = trackDrag(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      cancelOnEscape: true,
+      onMove({ offset }) {
+        setPosition({ x: from.x + offset.x, y: from.y + offset.y })
+      },
+      onEnd({ moved, cancelled }) {
+        if (cancelled) setPosition(from)
+        else if (!moved) openDetails() // a click
+      },
+    })
+  }
+
+  return (
+    <button
+      style={{
+        touchAction: "none",
+        translate: `${position.x}px ${position.y}px`,
+      }}
+      onPointerDown={onPointerDown}
+    >
+      Drag me
+    </button>
+  )
+}
+```

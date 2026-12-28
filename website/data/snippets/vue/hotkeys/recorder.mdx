@@ -1,0 +1,52 @@
+```html
+<script setup lang="ts">
+  import {
+    createHotkeyRecorder,
+    createHotkeyStore,
+    formatHotkey,
+    type HotkeyRecorder,
+  } from "@zag-js/hotkeys"
+  import { onBeforeUnmount, onMounted, ref, watchEffect } from "vue"
+
+  defineProps<{ label: string }>()
+  const emit = defineEmits<{ run: [] }>()
+
+  const hotkey = ref("C")
+  const recording = ref(false)
+  const preview = ref("")
+  let recorder: HotkeyRecorder | undefined
+
+  onMounted(() => {
+    watchEffect((onCleanup) => {
+      const store = createHotkeyStore()
+      store.register({
+        id: "run",
+        hotkey: hotkey.value,
+        action: () => emit("run"),
+      })
+      store.init({ target: document })
+      onCleanup(() => store.destroy())
+    })
+
+    recorder = createHotkeyRecorder({
+      target: document,
+      onRecord: ({ value }) => (hotkey.value = value),
+    })
+    recorder.subscribe((state) => {
+      recording.value = state.recording
+      preview.value = state.value?.display ?? ""
+    })
+  })
+
+  onBeforeUnmount(() => recorder?.destroy())
+</script>
+
+<template>
+  <div>
+    {{ label }}
+    <button @click="recorder?.start()" @blur="recorder?.cancel()">
+      {{ recording ? preview || "Press keys…" : formatHotkey(hotkey) }}
+    </button>
+  </div>
+</template>
+```
