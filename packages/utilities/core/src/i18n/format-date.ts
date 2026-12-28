@@ -1,6 +1,7 @@
 import { cached } from "./cache"
 
 const getDateFormat = /*#__PURE__*/ cached<Intl.DateTimeFormatOptions, typeof Intl.DateTimeFormat>(Intl.DateTimeFormat)
+const getNumberFormat = /*#__PURE__*/ cached<Intl.NumberFormatOptions, typeof Intl.NumberFormat>(Intl.NumberFormat)
 
 const TOKEN_SEPARATOR = "[\\s.\\-/\\\\,$!?:;<>]"
 
@@ -10,70 +11,43 @@ const DATE_TOKEN = /*#__PURE__*/ new RegExp(
   "g",
 )
 
-function ordinal(n: number) {
+function ordinal(n: number, text: string) {
   let suffix = "th"
   if (n % 10 === 1 && n % 100 !== 11) suffix = "st"
   else if (n % 10 === 2 && n % 100 !== 12) suffix = "nd"
   else if (n % 10 === 3 && n % 100 !== 13) suffix = "rd"
-  return `${n}${suffix}`
-}
-
-const pad = (n: number, length: number) => String(n).padStart(length, "0")
-
-interface DateFields {
-  year: number
-  month: number
-  day: number
-  hour: number
-  minute: number
-  second: number
-}
-
-/** What the clock and calendar show in `timeZone`, or on this machine without one */
-function getFields(date: Date, timeZone?: string): DateFields {
-  if (!timeZone) {
-    return {
-      year: date.getFullYear(),
-      month: date.getMonth() + 1,
-      day: date.getDate(),
-      hour: date.getHours(),
-      minute: date.getMinutes(),
-      second: date.getSeconds(),
-    }
-  }
-
-  const parts: Intl.DateTimeFormatPart[] = getDateFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(date)
-  const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value)
-  return {
-    year: read("year"),
-    month: read("month"),
-    day: read("day"),
-    hour: read("hour"),
-    minute: read("minute"),
-    second: read("second"),
-  }
+  return `${text}${suffix}`
 }
 
 function formatToken(date: Date, token: string, locale: string, timeZone?: string): string | number | undefined {
-  const { year, month, day, hour, minute, second } = getFields(date, timeZone)
-
-  const part = (type: Intl.DateTimeFormatPartTypes, options: Intl.DateTimeFormatOptions) =>
-    getDateFormat(locale, { ...options, timeZone })
+  const part = (type: string, options: Intl.DateTimeFormatOptions, partLocale = locale) =>
+    getDateFormat(partLocale, { ...options, timeZone })
       .formatToParts(date)
       .find((p: Intl.DateTimeFormatPart) => p.type === type)?.value ?? ""
 
-  const quarter = Math.ceil(month / 3)
-  const week = Math.ceil(day / 7)
-  const hour12 = hour % 12 || 12
+  // some locales only have names for months, so read numbers in English and keep the locale's calendar
+  const field = (type: string, options: Intl.DateTimeFormatOptions, calendar?: string) => {
+    const ca = calendar ?? getDateFormat(locale).resolvedOptions().calendar
+    return part(type, options, `en-u-ca-${ca}-nu-latn`)
+  }
+
+  const digits = (n: number, length = 1) =>
+    getNumberFormat(locale, { minimumIntegerDigits: length, useGrouping: false }).format(n)
+
+  // calendars that name their years, like Chinese, have a related year instead
+  const getYear = () => Number(field("year", { year: "numeric" }) || field("relatedYear", { year: "numeric" }))
+  const getMonth = () => field("month", { month: "numeric" })
+  // a repeated month has a suffix, like "6bis"
+  const formatMonth = (length?: number) => getMonth().replace(/\d+/, (n) => digits(Number(n), length))
+  const getDay = () => Number(field("day", { day: "numeric" }))
+  const getHour = () => Number(field("hour", { hour: "numeric", hourCycle: "h23" }))
+  const getHour12 = () => getHour() % 12 || 12
+  const getMinute = () => Number(field("minute", { minute: "numeric" }))
+  const getSecond = () => Number(field("second", { second: "numeric" }))
+
+  // quarters and weeks stay Gregorian, since some calendars have 13 months
+  const getQuarter = () => Math.ceil(Number(field("month", { month: "numeric" }, "gregory")) / 3)
+  const getWeek = () => Math.ceil(Number(field("day", { day: "numeric" }, "gregory")) / 7)
 
   switch (token) {
     // era
@@ -89,40 +63,40 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
     // year
     case "y":
     case "Y":
-      return year
+      return digits(getYear())
     case "yo":
     case "Yo":
-      return ordinal(year)
+      return ordinal(getYear(), digits(getYear()))
     case "yy":
     case "YY":
-      return pad(year % 100, 2)
+      return digits(getYear() % 100, 2)
     case "yyy":
     case "YYY":
-      return pad(year, 3)
+      return digits(getYear(), 3)
     case "yyyy":
     case "YYYY":
-      return pad(year, 4)
+      return digits(getYear(), 4)
 
     // quarter
     case "Q":
     case "QQQQQ":
-      return quarter
+      return digits(getQuarter())
     case "Qo":
-      return ordinal(quarter)
+      return ordinal(getQuarter(), digits(getQuarter()))
     case "QQ":
-      return pad(quarter, 2)
+      return digits(getQuarter(), 2)
     case "QQQ":
-      return `Q${quarter}`
+      return `Q${digits(getQuarter())}`
     case "QQQQ":
-      return `${ordinal(quarter)} quarter`
+      return `${ordinal(getQuarter(), digits(getQuarter()))} quarter`
 
     // month
     case "M":
-      return month
+      return formatMonth()
     case "Mo":
-      return ordinal(month)
+      return ordinal(parseInt(getMonth()), formatMonth())
     case "MM":
-      return pad(month, 2)
+      return formatMonth(2)
     case "MMM":
       return part("month", { month: "short" })
     case "MMMM":
@@ -132,24 +106,24 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
 
     // week of month
     case "w":
-      return week
+      return digits(getWeek())
     case "wo":
-      return ordinal(week)
+      return ordinal(getWeek(), digits(getWeek()))
     case "ww":
-      return pad(week, 2)
+      return digits(getWeek(), 2)
 
     // day
     case "d":
     case "D":
-      return day
+      return digits(getDay())
     case "do":
     case "Do":
-      return ordinal(day)
+      return ordinal(getDay(), digits(getDay()))
     case "dd":
     case "DD":
-      return pad(day, 2)
+      return digits(getDay(), 2)
     case "DDD":
-      return pad(day, 3)
+      return digits(getDay(), 3)
 
     // weekday
     case "E":
@@ -165,33 +139,33 @@ function formatToken(date: Date, token: string, locale: string, timeZone?: strin
 
     // hour
     case "h":
-      return hour12
+      return digits(getHour12())
     case "ho":
-      return ordinal(hour12)
+      return ordinal(getHour12(), digits(getHour12()))
     case "hh":
-      return pad(hour12, 2)
+      return digits(getHour12(), 2)
     case "H":
-      return hour
+      return digits(getHour())
     case "Ho":
-      return ordinal(hour)
+      return ordinal(getHour(), digits(getHour()))
     case "HH":
-      return pad(hour, 2)
+      return digits(getHour(), 2)
 
     // minute
     case "m":
-      return minute
+      return digits(getMinute())
     case "mo":
-      return ordinal(minute)
+      return ordinal(getMinute(), digits(getMinute()))
     case "mm":
-      return pad(minute, 2)
+      return digits(getMinute(), 2)
 
     // second
     case "s":
-      return second
+      return digits(getSecond())
     case "so":
-      return ordinal(second)
+      return ordinal(getSecond(), digits(getSecond()))
     case "ss":
-      return pad(second, 2)
+      return digits(getSecond(), 2)
 
     // timestamp
     case "T":

@@ -165,4 +165,44 @@ describe("formatDate", () => {
     expect(formatDate(date, "HH:mm", "en-US", "Asia/Kolkata")).toBe("17:30")
     expect(formatDate(date, "HH:mm", "en-US", "Europe/London")).toBe("13:00")
   })
+
+  test("uses the calendar of the locale for every part of the date", () => {
+    const date = new Date(Date.UTC(2026, 11, 28, 16, 9, 8))
+    expect(formatDate(date, "yyyy-MM-dd MMMM", "en-US-u-ca-hebrew", "UTC")).toBe("5787-04-18 Tevet")
+    expect(formatDate(date, "y/M/d", "en-US-u-ca-hebrew", "UTC")).toBe("5787/4/18")
+    expect(formatDate(date, "yyyy-MM-dd", "th-TH", "UTC")).toBe("2569-12-28")
+  })
+
+  test("gives a numeric month in locales that only have month names", () => {
+    const date = new Date(Date.UTC(2026, 11, 28))
+    expect(formatDate(date, "yyyy-MM-dd", "he-IL-u-ca-hebrew", "UTC")).toBe("5787-04-18")
+  })
+
+  test("uses the related year in calendars that name their years", () => {
+    const date = new Date(Date.UTC(2026, 11, 28))
+    expect(formatDate(date, "yyyy-MM-dd", "en-US-u-ca-chinese", "UTC")).toBe("2026-11-20")
+    expect(formatDate(date, "yy-M-d", "zh-CN-u-ca-chinese", "UTC")).toBe("26-11-20")
+  })
+
+  test("marks the leap month in a calendar that repeats a month", () => {
+    const date = new Date(Date.UTC(2025, 7, 1))
+    expect(formatDate(date, "yyyy-MM-dd", "en-US-u-ca-chinese", "UTC")).toBe("2025-06bis-08")
+  })
+
+  test("uses the digits of the locale", () => {
+    const date = new Date(Date.UTC(2026, 11, 28, 16, 9, 8))
+    expect(formatDate(date, "HH:mm:ss", "ar-EG", "UTC")).toBe("١٦:٠٩:٠٨")
+    expect(formatDate(date, "yyyy-MM-dd", "ar-EG", "UTC")).toBe("٢٠٢٦-١٢-٢٨")
+    expect(formatDate(date, "HH:mm:ss", "en-US-u-nu-arab", "UTC")).toBe("١٦:٠٩:٠٨")
+  })
+
+  test("crosses midnight in the time zone", () => {
+    const date = new Date(Date.UTC(2026, 11, 31, 20, 9, 8))
+    expect(formatDate(date, "yyyy-MM-dd HH:mm:ss", "en-US", "Asia/Tokyo")).toBe("2027-01-01 05:09:08")
+  })
+
+  test("crosses midnight in the time zone in another calendar", () => {
+    const date = new Date(Date.UTC(2026, 11, 31, 20, 9, 8))
+    expect(formatDate(date, "yyyy-MM-dd MMMM", "en-US-u-ca-hebrew", "Asia/Tokyo")).toBe("5787-04-22 Tevet")
+  })
 })
