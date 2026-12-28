@@ -78,4 +78,32 @@ describe("json tree / entry ids", () => {
     data.delete(1)
     expect(valueIds(data).string).toBe(before.string)
   })
+
+  test("a key that reads like a generated id keeps its own when reordered", () => {
+    const entries: Array<[unknown, string]> = [
+      [1, "number"],
+      ["1", "string"],
+      ["1 (number)", "lookalike"],
+    ]
+    const before = valueIds(new Map(entries))
+    const after = valueIds(new Map([...entries].reverse()))
+    expect(after).toEqual(before)
+    expect(new Set(Object.values(before)).size).toBe(3)
+
+    const alone = valueIds(new Map([["1 (number)", "lookalike"]]))
+    expect(before.lookalike).toBe(alone.lookalike)
+  })
+
+  test("a repeated key doesn't take the id of a key that reads like it", () => {
+    const { other } = valueIds(new URLSearchParams([["a (2)", "other"]]))
+    const ids = valueIds(
+      new URLSearchParams([
+        ["a", "first"],
+        ["a", "second"],
+        ["a (2)", "other"],
+      ]),
+    )
+    expect(ids.other).toBe(other)
+    expect(new Set(Object.values(ids)).size).toBe(3)
+  })
 })

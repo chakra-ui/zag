@@ -38,17 +38,29 @@ export function getEntryIds(keys: unknown[]): string[] {
   const nameCount = new Map<string, number>()
   for (const name of names) nameCount.set(name, (nameCount.get(name) ?? 0) + 1)
 
-  const used = new Set<string>()
+  // Every key's own name is reserved, so a generated id never takes it
+  const reserved = new Set(names)
+  const taken = new Set<string>()
   const lastIndex = new Map<string, number>()
 
   return keys.map((key, index) => {
     const name = names[index]
-    const base = typeof key !== "string" && nameCount.get(name)! > 1 ? `${name} (${typeof key})` : name
-    let n = lastIndex.get(base) ?? 1
-    let id = n === 1 ? base : `${base} (${n})`
-    while (used.has(id)) id = `${base} (${++n})`
+    const isString = typeof key === "string"
+
+    if (!taken.has(name) && (isString || nameCount.get(name) === 1)) {
+      taken.add(name)
+      return name
+    }
+
+    const base = isString ? name : `${name} (${typeof key})`
+    let n = lastIndex.get(base) ?? 0
+    let id: string
+    do {
+      n++
+      id = n === 1 ? base : `${base} (${n})`
+    } while (reserved.has(id) || taken.has(id))
     lastIndex.set(base, n)
-    used.add(id)
+    taken.add(id)
     return id
   })
 }
