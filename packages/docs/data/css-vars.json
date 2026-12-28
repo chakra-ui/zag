@@ -73,6 +73,7 @@
       "--drawer-snap-point-offset-y": "The offset position for drawer snap point",
       "--drawer-swipe-movement-x": "The drawer swipe movement x value for the Content",
       "--drawer-swipe-movement-y": "The drawer swipe movement y value for the Content",
+      "--drawer-swipe-progress": "The drawer swipe progress value for the Content",
       "--drawer-swipe-strength": "The drawer swipe strength value for the Content",
       "--nested-drawers": "The nested drawers value for the Content",
       "--drawer-height": "The height of the Content",
