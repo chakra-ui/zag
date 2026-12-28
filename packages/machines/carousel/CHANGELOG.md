@@ -1,5 +1,48 @@
 # @zag-js/carousel
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [#3908](https://github.com/chakra-ui/zag/pull/3908)
+  [`9cd6170`](https://github.com/chakra-ui/zag/commit/9cd617089c9a6a34bfa777963131afdd565e2c2d) Thanks
+  [@seifeddineamireche](https://github.com/seifeddineamireche)! - - Fix arrow keys, Home and End changing the page
+  instead of moving the caret in a text field inside a slide.
+  - Fix arrow keys moving in the opposite direction in rtl.
+
+- [#3913](https://github.com/chakra-ui/zag/pull/3913)
+  [`b3d6f66`](https://github.com/chakra-ui/zag/commit/b3d6f66deed6f3f4f4dcfe145d1d6396f5f10f05) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix slides added after mount staying hidden from screen readers.
+  - Fix the page resetting to the first when the carousel is hidden, like in a closed dialog.
+  - Fix the page and indicators not following when <kbd>Tab</kbd> reaches a slide out of view.
+  - Fix `scrollToIndex` losing the current page when the slide isn't the first of its page.
+  - Fix page changes animating when the user prefers reduced motion.
+  - Fix slides resting between two pages when the carousel resizes during a page change.
+
+- [#3901](https://github.com/chakra-ui/zag/pull/3901)
+  [`f83aa30`](https://github.com/chakra-ui/zag/commit/f83aa30bb08ae2de5041b37673d5bbc4c3ca4b53) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the page not updating when wheeling away from the first page
+  in RTL.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/scroll-snap@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

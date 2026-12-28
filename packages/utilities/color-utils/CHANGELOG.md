@@ -1,5 +1,18 @@
 # @zag-js/color-utils
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3928](https://github.com/chakra-ui/zag/pull/3928)
+  [`cce5cab`](https://github.com/chakra-ui/zag/commit/cce5cab43c55452fa5fbd98efd761b781cbbe979) Thanks
+  [@seifeddineamireche](https://github.com/seifeddineamireche)! - - Fix `parseColor` throwing on `lightgray` and
+  returning the wrong color for `mediumpurple` and `palevioletred`.
+- Updated dependencies [[`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

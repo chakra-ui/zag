@@ -1,5 +1,41 @@
 # @zag-js/number-input
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [`ddb0fa1`](https://github.com/chakra-ui/zag/commit/ddb0fa1733144b2d77f0417ee4ddde79deb9a883) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Keep the caret where the user moved it when the input syncs its
+  value a frame late.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3884](https://github.com/chakra-ui/zag/pull/3884)
+  [`7da78dd`](https://github.com/chakra-ui/zag/commit/7da78ddcd2cb8011a9be79ab391c760e0ef23554) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a read-only number input changing its value on blur.
+
+  - Fix the scrubber showing the resize cursor when read-only.
+
+- [#3880](https://github.com/chakra-ui/zag/pull/3880)
+  [`1e30c1f`](https://github.com/chakra-ui/zag/commit/1e30c1f1c313258f44e4b8e3870ca82a2cf7a223) Thanks
+  [@Vkladg](https://github.com/Vkladg)! - - Fix a read-only number input changing its value when scrubbed or scrolled
+  with the mouse wheel.
+- Updated dependencies [[`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1),
+  [`7999188`](https://github.com/chakra-ui/zag/commit/79991889bca2ebced6200d4ab1e586977760b98c),
+  [`592f53f`](https://github.com/chakra-ui/zag/commit/592f53fd04be5549d9f755f51357ed97831b542e),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`f71cbaf`](https://github.com/chakra-ui/zag/commit/f71cbafb230d5abdd46af6ee84fb2c9e98897911)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

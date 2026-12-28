@@ -1,5 +1,23 @@
 # @zag-js/dom-query
 
+## 1.50.0
+
+### Minor Changes
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Add `returnFocusTo` and `isFocusReturning`, to tell focus
+  returning after a popup closes from focus the user moved.
+
+### Patch Changes
+
+- [#3907](https://github.com/chakra-ui/zag/pull/3907)
+  [`59b2ac9`](https://github.com/chakra-ui/zag/commit/59b2ac91064ef7c6dc2b257cf79f63d0d54be2c1) Thanks
+  [@seifeddineamireche](https://github.com/seifeddineamireche)! - - Add `isSelectAllKey` to check for Cmd + A on macOS
+  and Ctrl + A elsewhere.
+- Updated dependencies []:
+  - @zag-js/types@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes
