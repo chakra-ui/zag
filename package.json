@@ -41,6 +41,7 @@
     "lint": "oxlint --disable-nested-config",
     "version": "changeset version",
     "release": "changeset publish",
+    "sync-dist-tags": "tsx scripts/sync-dist-tags.ts",
     "version-snapshot": "changeset version --snapshot v1-beta",
     "release-snapshot": "changeset publish --tag v1-beta",
     "test-js": "vitest packages/codemod packages/core packages/utilities packages/machines",

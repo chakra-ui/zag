@@ -58,6 +58,12 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
+      - name: Sync npm dist-tags
+        if: github.ref == 'refs/heads/v2' && steps.changesets.outputs.published == 'true'
+        run: pnpm sync-dist-tags
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       # Safety net for tags changesets/action failed to create due to ref contention.
       # Compare by name: local tags are annotated, remote ones (github-api) are lightweight,
       # so `git push --tags` would reject every tag as "already exists".
