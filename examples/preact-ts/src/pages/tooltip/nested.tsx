@@ -1,5 +1,6 @@
 import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
 import * as tooltip from "@zag-js/tooltip"
+import type { ComponentProps } from "preact"
 import { useId } from "preact/hooks"
 import "@styles/tooltip.css"
 
@@ -18,7 +19,7 @@ export default function Page() {
           aria-label="Report.pdf"
           tabIndex={0}
           style={{ width: 320, padding: 12, display: "flex", justifyContent: "space-between" }}
-          {...row.getTriggerProps()}
+          {...(row.getTriggerProps() as ComponentProps<"div">)}
         >
           Report.pdf
           <button {...download.getTriggerProps()}>Download</button>

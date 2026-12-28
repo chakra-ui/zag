@@ -90,7 +90,7 @@
     "@zag-js/virtualizer": "workspace:*",
     "image-conversion": "2.1.1",
     "lucide-preact": "1.66.0",
-    "preact": "11.1.1",
+    "preact": "11.3.0",
     "preact-iso": "2.12.2",
     "preact-render-to-string": "6.8.2",
     "zod": "4.6.7"

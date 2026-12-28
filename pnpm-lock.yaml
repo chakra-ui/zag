@@ -1051,7 +1051,7 @@ importers:
         version: 3.12.4
       '@tanstack/preact-form':
         specifier: 1.30.5
-        version: 1.30.5(preact@11.1.1)
+        version: 1.30.5(preact@11.3.0)
       '@tanstack/virtual-core':
         specifier: 3.19.6
         version: 3.19.6
@@ -1291,23 +1291,23 @@ importers:
         version: 2.1.1
       lucide-preact:
         specifier: 1.66.0
-        version: 1.66.0(preact@11.1.1)
+        version: 1.66.0(preact@11.3.0)
       preact:
-        specifier: 11.1.1
-        version: 11.1.1(preact-render-to-string@6.8.2)
+        specifier: 11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.2)
       preact-iso:
         specifier: 2.12.2
-        version: 2.12.2(preact-render-to-string@6.8.2)(preact@11.1.1)
+        version: 2.12.2(preact-render-to-string@6.8.2)(preact@11.3.0)
       preact-render-to-string:
         specifier: 6.8.2
-        version: 6.8.2(preact@11.1.1)
+        version: 6.8.2(preact@11.3.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
       '@preact/preset-vite':
         specifier: 2.10.6
-        version: 2.10.6(@babel/core@7.29.0(supports-color@10.2.2))(preact@11.1.1)(rollup@4.63.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))
+        version: 2.10.6(@babel/core@7.29.0(supports-color@10.2.2))(preact@11.3.0)(rollup@4.63.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -10913,14 +10913,6 @@ packages:
     peerDependencies:
       preact: '>=10 || >= 11.0.0-0'
 
-  preact@11.1.1:
-    resolution: {integrity: sha512-vpFVfai437pbuLri7XVeslCPfrEZX6Z1S2gV+MOFrA/kji+NKUXvH7y01EnVjA1guLigfkVp77Sqipd4SIllCg==}
-    peerDependencies:
-      preact-render-to-string: '>=6.7.0'
-    peerDependenciesMeta:
-      preact-render-to-string:
-        optional: true
-
   preact@11.3.0:
     resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
     peerDependencies:
@@ -14659,12 +14651,12 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@preact/preset-vite@2.10.6(@babel/core@7.29.0(supports-color@10.2.2))(preact@11.1.1)(rollup@4.63.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))':
+  '@preact/preset-vite@2.10.6(@babel/core@7.29.0(supports-color@10.2.2))(preact@11.3.0)(rollup@4.63.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.0(supports-color@10.2.2)
       '@babel/plugin-transform-react-jsx': 7.28.6(@babel/core@7.29.0(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-react-jsx-development': 7.27.1(@babel/core@7.29.0(supports-color@10.2.2))(supports-color@10.2.2)
-      '@prefresh/vite': 2.4.12(preact@11.1.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))
+      '@prefresh/vite': 2.4.12(preact@11.3.0)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))
       '@rollup/pluginutils': 5.4.0(rollup@4.63.1)
       babel-plugin-transform-hook-names: 1.0.2(@babel/core@7.29.0(supports-color@10.2.2))
       debug: 4.4.3(supports-color@10.2.2)
@@ -14680,20 +14672,20 @@ snapshots:
 
   '@prefresh/babel-plugin@0.5.3': {}
 
-  '@prefresh/core@1.5.11(preact@11.1.1)':
+  '@prefresh/core@1.5.11(preact@11.3.0)':
     dependencies:
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
 
   '@prefresh/utils@1.2.1': {}
 
-  '@prefresh/vite@2.4.12(preact@11.1.1)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))':
+  '@prefresh/vite@2.4.12(preact@11.3.0)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.0(supports-color@10.2.2)
       '@prefresh/babel-plugin': 0.5.3
-      '@prefresh/core': 1.5.11(preact@11.1.1)
+      '@prefresh/core': 1.5.11(preact@11.3.0)
       '@prefresh/utils': 1.2.1
       '@rollup/pluginutils': 4.2.1
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
       vite: 8.4.0(@types/node@26.6.12)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
@@ -15463,16 +15455,16 @@ snapshots:
 
   '@tanstack/pacer-lite@0.1.1': {}
 
-  '@tanstack/preact-form@1.30.5(preact@11.1.1)':
+  '@tanstack/preact-form@1.30.5(preact@11.3.0)':
     dependencies:
       '@tanstack/form-core': 1.33.5
-      '@tanstack/preact-store': 0.13.5(preact@11.1.1)
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      '@tanstack/preact-store': 0.13.5(preact@11.3.0)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
 
-  '@tanstack/preact-store@0.13.5(preact@11.1.1)':
+  '@tanstack/preact-store@0.13.5(preact@11.3.0)':
     dependencies:
       '@tanstack/store': 0.11.2
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
 
   '@tanstack/react-form@1.33.6(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -17913,9 +17905,9 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-preact@1.66.0(preact@11.1.1):
+  lucide-preact@1.66.0(preact@11.3.0):
     dependencies:
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
 
   lucide-react@1.85.0(@types/react@19.2.18)(react@19.3.1):
     dependencies:
@@ -19383,22 +19375,14 @@ snapshots:
 
   powershell-utils@0.2.1: {}
 
-  preact-iso@2.12.2(preact-render-to-string@6.8.2)(preact@11.1.1):
+  preact-iso@2.12.2(preact-render-to-string@6.8.2)(preact@11.3.0):
     dependencies:
-      preact: 11.1.1(preact-render-to-string@6.8.2)
-      preact-render-to-string: 6.8.2(preact@11.1.1)
-
-  preact-render-to-string@6.8.2(preact@11.1.1):
-    dependencies:
-      preact: 11.1.1(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.2)
+      preact-render-to-string: 6.8.2(preact@11.3.0)
 
   preact-render-to-string@6.8.2(preact@11.3.0):
     dependencies:
       preact: 11.3.0(preact-render-to-string@6.8.2)
-
-  preact@11.1.1(preact-render-to-string@6.8.2):
-    optionalDependencies:
-      preact-render-to-string: 6.8.2(preact@11.1.1)
 
   preact@11.3.0(preact-render-to-string@6.8.2):
     optionalDependencies:
