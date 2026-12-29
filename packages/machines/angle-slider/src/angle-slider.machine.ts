@@ -4,14 +4,7 @@ import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderSchema, ValueChangeReason } from "./angle-slider.types"
-import {
-  clampAngle,
-  constrainAngle,
-  getPointerValue,
-  MIN_VALUE,
-  MAX_VALUE,
-  snapAngleToStep,
-} from "./angle-slider.utils"
+import { clampAngle, constrainAngle, getAngle, MIN_VALUE, MAX_VALUE, snapAngleToStep } from "./angle-slider.utils"
 
 export const machine = createMachine<AngleSliderSchema>({
   props({ props }) {
@@ -162,9 +155,8 @@ export const machine = createMachine<AngleSliderSchema>({
       setPointerValue({ scope, event, context, prop, refs }) {
         const controlEl = dom.getControlEl(scope)
         if (!controlEl) return
-        const angularOffset = refs.get("thumbDragOffset")
-        const value = context.get("value")
-        const deg = getPointerValue(controlEl, event.point, angularOffset, value, prop("dir"))
+        const angularOffset = refs.get("thumbDragOffset") ?? 0
+        const deg = getAngle(controlEl, event.point, prop("dir")) - angularOffset
         context.set("value", constrainAngle(deg, prop("step")))
       },
       setValueToMin({ context }) {

@@ -130,8 +130,7 @@ export function connect<T extends PropTypes>(
 
           let angularOffset = null
           if (isOverThumb) {
-            // Use raw angle for offset; value is already in correct dir space
-            const clickAngle = getAngle(controlEl, point)
+            const clickAngle = getAngle(controlEl, point, dir)
             angularOffset = clickAngle - value
           }
 
