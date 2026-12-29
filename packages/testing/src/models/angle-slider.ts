@@ -3,12 +3,17 @@ import type { Point } from "../types"
 
 const root = partSelector("angle-slider", "root")
 
-export interface NearOptions {
+export interface AngleOptions {
+  /** 0 at the top, clockwise */
+  degrees: number
+}
+
+export interface CloseToOptions extends AngleOptions {
   /** How far off the value may be, in degrees */
   within: number
 }
 
-export interface DragThumbOptions {
+export interface DragThumbOptions extends AngleOptions {
   /** Where to grab the thumb, as a fraction of its box. @default { x: 0.5, y: 0.5 } */
   grab?: Point | undefined
 }
@@ -38,6 +43,10 @@ export class AngleSliderModel extends Model {
     return this.find({ from: this.rootPart, name: "valueText", css: partSelector("angle-slider", "value-text") })
   }
 
+  get markers() {
+    return this.find({ from: this.rootPart, name: "markers", css: partSelector("angle-slider", "marker") })
+  }
+
   get hiddenInput() {
     return this.find({ from: this.rootPart, name: "hiddenInput", css: 'input[type="hidden"]' })
   }
@@ -61,13 +70,23 @@ export class AngleSliderModel extends Model {
 
   // Actions
 
-  /** Presses the control at this angle, which moves the thumb there */
-  clickControlAtAngle(degrees: number) {
+  clickLabel() {
     return this.act({
-      name: "clickControlAtAngle",
-      args: [degrees],
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
+
+  /** Clicks the control at this angle, which moves the thumb there */
+  clickControl(options: AngleOptions) {
+    return this.act({
+      name: "clickControl",
+      args: [options],
       run: async (interactionType) => {
-        const { point } = await this.pointAt(degrees)
+        const { point } = await this.pointAt(options.degrees)
         await this.driver.click(this.control, {
           interactionType: interactionType === "keyboard" ? "mouse" : interactionType,
           position: point,
@@ -77,11 +96,11 @@ export class AngleSliderModel extends Model {
   }
 
   /** Drags the thumb to this angle */
-  dragThumbTo(degrees: number, options: DragThumbOptions = {}) {
-    const grab = options.grab ?? { x: 0.5, y: 0.5 }
+  dragThumb(options: DragThumbOptions) {
+    const { degrees, grab = { x: 0.5, y: 0.5 } } = options
     return this.act({
-      name: "dragThumbTo",
-      args: options.grab ? [degrees, { grab }] : [degrees],
+      name: "dragThumb",
+      args: [options],
       run: async () => {
         await this.waitFor(this.thumb)
         const thumb = await this.driver.box(this.thumb)
@@ -91,6 +110,31 @@ export class AngleSliderModel extends Model {
           from: { x: thumb.width * grab.x, y: thumb.height * grab.y },
           to: { x: box.x + point.x - thumb.x, y: box.y + point.y - thumb.y },
         })
+      },
+    })
+  }
+
+  /** Presses the control at this angle and leaves the pointer down, until `releasePointer` */
+  pressPointerAt(options: AngleOptions) {
+    return this.act({
+      name: "pressPointerAt",
+      args: [options],
+      run: async () => {
+        const { point } = await this.pointAt(options.degrees)
+        await this.driver.movePointerTo(this.control, { position: point })
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer to this angle, pressed or not */
+  movePointerTo(options: AngleOptions) {
+    return this.act({
+      name: "movePointerTo",
+      args: [options],
+      run: async () => {
+        const { point } = await this.pointAt(options.degrees)
+        await this.driver.movePointerTo(this.control, { position: point })
       },
     })
   }
@@ -139,10 +183,11 @@ export class AngleSliderModel extends Model {
   }
 
   /** The value is within `within` degrees of this angle, for pointer input that can't land exactly */
-  seeValueNear(degrees: number, { within }: NearOptions) {
+  seeValueCloseTo(options: CloseToOptions) {
+    const { degrees, within } = options
     return this.see({
-      name: "seeValueNear",
-      args: [degrees, { within }],
+      name: "seeValueCloseTo",
+      args: [options],
       check: async () => {
         const actual = await this.grabValue()
         return { pass: actual != null && Math.abs(actual - degrees) <= within, actual: `value is ${actual}` }
@@ -165,6 +210,121 @@ export class AngleSliderModel extends Model {
     return this.see({
       name: "seeThumbIsFocused",
       check: async () => ({ pass: !!(await this.first(this.thumb))?.focused, actual: "thumb is not focused" }),
+    })
+  }
+
+  seeThumbIsDisabled() {
+    return this.see({
+      name: "seeThumbIsDisabled",
+      check: async () => {
+        const attrs = (await this.first(this.thumb))?.attrs
+        return {
+          pass: attrs?.["aria-disabled"] === "true" && attrs["data-disabled"] != null,
+          actual: `aria-disabled is ${attrs?.["aria-disabled"]}, data-disabled is ${attrs?.["data-disabled"]}`,
+        }
+      },
+    })
+  }
+
+  dontSeeThumbIsDisabled() {
+    return this.see({
+      name: "dontSeeThumbIsDisabled",
+      check: async () => {
+        const el = await this.first(this.thumb)
+        return {
+          pass: !!el && el.attrs["aria-disabled"] == null && el.attrs["data-disabled"] == null,
+          actual: el ? "thumb is disabled" : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  seeThumbIsReadOnly() {
+    return this.see({
+      name: "seeThumbIsReadOnly",
+      check: async () => {
+        const attrs = (await this.first(this.thumb))?.attrs
+        return {
+          pass: attrs?.["aria-readonly"] === "true" && attrs["data-readonly"] != null,
+          actual: `aria-readonly is ${attrs?.["aria-readonly"]}, data-readonly is ${attrs?.["data-readonly"]}`,
+        }
+      },
+    })
+  }
+
+  dontSeeThumbIsReadOnly() {
+    return this.see({
+      name: "dontSeeThumbIsReadOnly",
+      check: async () => {
+        const el = await this.first(this.thumb)
+        return {
+          pass: !!el && el.attrs["aria-readonly"] == null && el.attrs["data-readonly"] == null,
+          actual: el ? "thumb is read-only" : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  seeThumbIsInvalid() {
+    return this.see({
+      name: "seeThumbIsInvalid",
+      check: async () => {
+        const attrs = (await this.first(this.thumb))?.attrs
+        return {
+          pass: attrs?.["aria-invalid"] === "true" && attrs["data-invalid"] != null,
+          actual: `aria-invalid is ${attrs?.["aria-invalid"]}, data-invalid is ${attrs?.["data-invalid"]}`,
+        }
+      },
+    })
+  }
+
+  dontSeeThumbIsInvalid() {
+    return this.see({
+      name: "dontSeeThumbIsInvalid",
+      check: async () => {
+        const el = await this.first(this.thumb)
+        return {
+          pass: !!el && el.attrs["aria-invalid"] == null && el.attrs["data-invalid"] == null,
+          actual: el ? "thumb is invalid" : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  /** The root, value text and every marker are marked invalid */
+  seeIsInvalid() {
+    return this.see({
+      name: "seeIsInvalid",
+      check: async () => {
+        const [el, valueText, markers] = await Promise.all([
+          this.first(this.rootPart),
+          this.first(this.valueText),
+          this.driver.snapshot(this.markers),
+        ])
+        if (el?.attrs["data-invalid"] == null) return { pass: false, actual: "root is valid" }
+        if (valueText && valueText.attrs["data-invalid"] == null) return { pass: false, actual: "value text is valid" }
+        const valid = markers.filter((marker) => marker.attrs["data-invalid"] == null)
+        return { pass: valid.length === 0, actual: `${valid.length} of ${markers.length} markers are valid` }
+      },
+    })
+  }
+
+  /** None of the root, value text and markers are marked invalid */
+  dontSeeIsInvalid() {
+    return this.see({
+      name: "dontSeeIsInvalid",
+      check: async () => {
+        const [el, valueText, markers] = await Promise.all([
+          this.first(this.rootPart),
+          this.first(this.valueText),
+          this.driver.snapshot(this.markers),
+        ])
+        if (!el) return { pass: false, actual: "root is not rendered" }
+        if (el.attrs["data-invalid"] != null) return { pass: false, actual: "root is invalid" }
+        if (valueText?.attrs["data-invalid"] != null) return { pass: false, actual: "value text is invalid" }
+        const invalid = markers.filter((marker) => marker.attrs["data-invalid"] != null)
+        return { pass: invalid.length === 0, actual: `${invalid.length} of ${markers.length} markers are invalid` }
+      },
     })
   }
 

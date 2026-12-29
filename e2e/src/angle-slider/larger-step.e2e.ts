@@ -1,0 +1,37 @@
+import { AngleSliderModel } from "@zag-js/testing/playwright"
+import { test } from "../../_test"
+
+let I: AngleSliderModel
+
+test.describe("angle-slider / larger step", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new AngleSliderModel({ page })
+    await page.goto("/angle-slider/larger-step")
+  })
+
+  test("arrow keys move by the step", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowRight")
+    await I.seeValue(45)
+
+    await I.pressKey("ArrowRight")
+    await I.seeValue(90)
+
+    await I.pressKey("ArrowLeft")
+    await I.seeValue(45)
+  })
+
+  test("clicking the control snaps to the closest step", async () => {
+    await I.clickControl({ degrees: 100 })
+    await I.seeValue(90)
+  })
+
+  test("clicking just before the top snaps to 0", async () => {
+    await I.clickControl({ degrees: 90 })
+    await I.seeValue(90)
+
+    await I.clickControl({ degrees: 350 })
+    await I.seeValue(0)
+  })
+})

@@ -3,7 +3,8 @@ import type { ClickOptions, Point, WheelOptions } from "../types"
 
 const root = partSelector("number-input", "root")
 
-export interface NearOptions {
+export interface CloseToOptions {
+  value: number
   /** How far off the value may be. @default 1 */
   within?: number | undefined
 }
@@ -212,11 +213,11 @@ export class NumberInputModel extends Model {
   }
 
   /** The text field holds a number within `within` of this one */
-  seeInputValueNear(value: number, options: NearOptions = {}) {
-    const within = options.within ?? 1
+  seeInputValueCloseTo(options: CloseToOptions) {
+    const { value, within = 1 } = options
     return this.see({
-      name: "seeInputValueNear",
-      args: options.within != null ? [value, { within }] : [value],
+      name: "seeInputValueCloseTo",
+      args: [options],
       check: async () => {
         const actual = await this.inputValue()
         return { pass: Math.abs(Number(actual) - value) <= within, actual: `input value is ${JSON.stringify(actual)}` }

@@ -25,9 +25,9 @@ test.describe("number input / scrubbing", () => {
     await I.fillInput("50")
     // 2px per step
     await scrubBy(page, { x: 20, y: 0 })
-    await I.seeInputValueNear(60)
+    await I.seeInputValueCloseTo({ value: 60 })
     await scrubBy(page, { x: -40, y: 0 })
-    await I.seeInputValueNear(40)
+    await I.seeInputValueCloseTo({ value: 40 })
   })
 
   test("rtl: scrubbing should be mirrored", async ({ page, controls }) => {
@@ -35,9 +35,9 @@ test.describe("number input / scrubbing", () => {
     await I.fillInput("50")
     // 2px per step
     await scrubBy(page, { x: 20, y: 0 })
-    await I.seeInputValueNear(40)
+    await I.seeInputValueCloseTo({ value: 40 })
     await scrubBy(page, { x: -40, y: 0 })
-    await I.seeInputValueNear(60)
+    await I.seeInputValueCloseTo({ value: 60 })
   })
 
   test("should keep scrubbing when the pixel sensitivity is 0", async ({ page, controls }) => {
@@ -62,6 +62,6 @@ test.describe("number input / scrubbing", () => {
     await controls.select("scrubberDirection", "vertical")
     await I.fillInput("50")
     await scrubBy(page, { x: 0, y: -20 })
-    await I.seeInputValueNear(60)
+    await I.seeInputValueCloseTo({ value: 60 })
   })
 })
