@@ -20,6 +20,14 @@ beforeEach(() => {
 
 const flatPaths: Record<string, string[]> = { a: ["a"], b: ["b"], c: ["c"] }
 
+const deepPaths: Record<string, string[]> = {
+  src: ["src"],
+  lib: ["src", "lib"],
+  a: ["src", "lib", "a"],
+  b: ["src", "lib", "b"],
+  readme: ["readme"],
+}
+
 function mountTree(props: Partial<dnd.Props>, rows = paths) {
   return mountMachine({
     machine: dnd.machine,
@@ -119,6 +127,40 @@ test("an arrow key checks the gap below an open folder once", async () => {
   await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
   expect(api().dropTarget).toBe("app")
   expect(canDrop).toHaveBeenCalledTimes(1)
+})
+
+test("arrow keys reach a gap that only allows a shallower level", async () => {
+  const { api, send } = mountTree({ dropPlacements: ["before"] })
+  await send({ type: "KEYBOARD.GRAB", value: "app" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(api().dropTarget).toBe("readme")
+  expect(api().dropPlacement).toBe("before")
+})
+
+test("changing the level steps past a level that canDrop refuses", async () => {
+  const canDrop = vi.fn((details: dnd.CanDropDetails) => details.target !== "lib")
+  const { api, send } = mountTree({ canDrop }, deepPaths)
+  await send({ type: "KEYBOARD.GRAB", value: "a" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(api().dropTarget).toBe("b")
+
+  await send({ type: "KEYBOARD.TREE_DEPTH", step: -1 })
+  expect(api().dropTarget).toBe("src")
+  expect(api().dropPlacement).toBe("after")
+})
+
+test("changing the level starts from the level that's shown", async () => {
+  const canDrop = vi.fn((details: dnd.CanDropDetails) => details.target !== "b")
+  const { api, send } = mountTree({ canDrop }, deepPaths)
+  await send({ type: "KEYBOARD.GRAB", value: "a" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(api().dropTarget).toBe("lib")
+
+  await send({ type: "KEYBOARD.TREE_DEPTH", step: -1 })
+  expect(api().dropTarget).toBe("src")
 })
 
 test("canDrop gets every dragged value", async () => {

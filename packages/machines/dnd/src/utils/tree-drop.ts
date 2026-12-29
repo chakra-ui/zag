@@ -60,7 +60,7 @@ export function getTreeGap(options: TreeGapOptions): TreeGap | null {
   return { above, below, depth: clampDepth(depth, minDepth, maxDepth), minDepth, maxDepth, isBelow }
 }
 
-const clampDepth = (depth: number, min: number, max: number) => Math.max(min, Math.min(depth, max))
+export const clampDepth = (depth: number, min: number, max: number) => Math.max(min, Math.min(depth, max))
 
 /** Where the only dragged row is. `-1` with several, since dropping them side by side always moves something */
 export function getSourceIndex(rows: TreeRow[], dragValues: Set<string>): number {

@@ -20,6 +20,7 @@ import type {
 import { closestEdge, closestGrid, midpointPlacement } from "./utils/collision"
 import { getMoveTarget } from "./utils/move-target"
 import {
+  clampDepth,
   getSourceIndex,
   getTreeDrops,
   getTreeGap,
@@ -826,7 +827,7 @@ function moveInTree(params: ActionParams) {
 }
 
 function changeTreeDepth(params: ActionParams) {
-  const { event, refs } = params
+  const { context, event, refs } = params
   const spot = refs.get("treeSpot")
   if (!spot || spot.placement === "on") return
 
@@ -836,13 +837,18 @@ function changeTreeDepth(params: ActionParams) {
   const gap = getTreeGap({ rows, index, placement: spot.placement, dragValues })
   if (!gap) return
 
-  const previous = refs.get("treeDepth")
-  const current = Math.max(gap.minDepth, Math.min(previous, gap.maxDepth))
-  refs.set("treeDepth", Math.max(gap.minDepth, Math.min(current + event.step, gap.maxDepth)))
+  const { minDepth, maxDepth } = gap
   const sourceIndex = getSourceIndex(rows, dragValues)
-  const result = findTreeGapDrop(params, { rows, gap, sourceIndex })
-  if (result) applyTreeGapDrop(params, result)
-  else refs.set("treeDepth", previous)
+  // The level shown can differ from `treeDepth` when that one isn't allowed
+  const current = context.get("dropIndicator")?.depth ?? clampDepth(refs.get("treeDepth"), minDepth, maxDepth)
+
+  for (let depth = current + event.step; depth >= minDepth && depth <= maxDepth; depth += event.step) {
+    const result = findTreeDropAtDepth(params, { rows, gap, sourceIndex, depth })
+    if (!result) continue
+    refs.set("treeDepth", depth)
+    applyTreeGapDrop(params, result)
+    return
+  }
 }
 
 function isDropAllowed(params: ActionParams, position: DropPosition): boolean {
@@ -860,14 +866,39 @@ interface TreeGapResult {
   drop: TreeDrop | null
 }
 
-/** Returns null when no drop in the gap is allowed */
-function findTreeGapDrop(params: ActionParams, options: TreeGapDropOptions): TreeGapResult | null {
-  const steps = params.refs.get("treeDepth") - options.gap.depth
-  const drops = getTreeDrops({ ...options, steps })
+/** Returns null when the drop isn't allowed at that level */
+function findTreeDropAtDepth(
+  params: ActionParams,
+  options: TreeGapDropOptions & { depth: number },
+): TreeGapResult | null {
+  const { rows, gap, sourceIndex, depth } = options
+  const drops = getTreeDrops({ rows, gap, sourceIndex, steps: depth - gap.depth })
   if (drops.length === 0) return { drop: null }
 
   const drop = drops.find((candidate) => isDropAllowed(params, candidate))
   return drop ? { drop } : null
+}
+
+/** Tries the level the user is on, then the nearest others. Returns null when none is allowed */
+function findTreeGapDrop(params: ActionParams, options: TreeGapDropOptions): TreeGapResult | null {
+  const { minDepth, maxDepth } = options.gap
+  const start = clampDepth(params.refs.get("treeDepth"), minDepth, maxDepth)
+
+  for (let distance = 0; distance <= maxDepth - minDepth; distance++) {
+    const shallower = start - distance
+    if (shallower >= minDepth) {
+      const result = findTreeDropAtDepth(params, { ...options, depth: shallower })
+      if (result) return result
+    }
+
+    const deeper = start + distance
+    if (distance > 0 && deeper <= maxDepth) {
+      const result = findTreeDropAtDepth(params, { ...options, depth: deeper })
+      if (result) return result
+    }
+  }
+
+  return null
 }
 
 function applyTreeGapDrop(params: ActionParams, { drop }: TreeGapResult) {
