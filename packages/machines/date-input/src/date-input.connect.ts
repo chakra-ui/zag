@@ -252,6 +252,13 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
           send({ type: "SEGMENT.BLUR", index: -1 })
         },
         onKeyDown(event) {
+          // Like a native input, read-only or not
+          if (event.key === "Enter" && !event.defaultPrevented && !isComposingEvent(event)) {
+            event.preventDefault()
+            send({ type: "SEGMENT.ENTER" })
+            return
+          }
+
           if (
             event.defaultPrevented ||
             event.ctrlKey ||

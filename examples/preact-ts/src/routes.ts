@@ -145,6 +145,7 @@ export const routes: RouteDefinition[] = [
   },
   { path: "/date-input/timezone", component: lazy(() => import("./pages/date-input/timezone")) },
   { path: "/date-input/controlled-refused", component: lazy(() => import("./pages/date-input/controlled-refused")) },
+  { path: "/date-input/form", component: lazy(() => import("./pages/date-input/form")) },
   { path: "/date-picker/basic", component: lazy(() => import("./pages/date-picker/basic")) },
   { path: "/date-picker/composition-inline", component: lazy(() => import("./pages/date-picker/composition-inline")) },
   {

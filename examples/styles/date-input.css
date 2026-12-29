@@ -80,3 +80,9 @@
     color: var(--z-accent-contrast);
   }
 }
+
+.date-input-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}

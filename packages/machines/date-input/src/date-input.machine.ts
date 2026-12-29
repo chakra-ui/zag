@@ -307,6 +307,9 @@ export const machine = createMachine<DateInputSchema>({
           target: "idle",
           actions: ["confirmPlaceholder", "clearEnteredKeys", "invokeOnBlur"],
         },
+        "SEGMENT.ENTER": {
+          actions: ["requestFormSubmit"],
+        },
         "SEGMENT.INPUT": {
           actions: ["setSegmentValue", "announceSegmentValue"],
         },
@@ -353,7 +356,7 @@ export const machine = createMachine<DateInputSchema>({
       },
 
       trackFormControl({ context, scope, send }) {
-        const inputEl = scope.getById<HTMLInputElement>(dom.getHiddenInputId(scope, 0))
+        const inputEl = dom.getHiddenInputEl(scope, 0)
         return trackFormControl(inputEl, {
           onFieldsetDisabledChange(disabled) {
             context.set("fieldsetDisabled", disabled)
@@ -433,6 +436,9 @@ export const machine = createMachine<DateInputSchema>({
         refs.get("syncFrame").cancel()
       },
 
+      requestFormSubmit({ scope }) {
+        dom.getHiddenInputEl(scope, 0)?.form?.requestSubmit()
+      },
       cancelFocusActiveSegment({ refs }) {
         refs.get("focusSegmentFrame").cancel()
       },
