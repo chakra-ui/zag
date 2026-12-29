@@ -53,6 +53,8 @@ function createCollection(rootNode: Node) {
   return tree.collection<Node>({
     nodeToValue: (node) => node.id,
     nodeToString: (node) => node.name,
+    // An emptied folder is still a folder
+    nodeToChildrenCount: (node) => node.children?.length,
     rootNode,
   })
 }
@@ -83,7 +85,14 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         />
 
         <div {...treeApi.getNodeCellProps(nodeProps)} className={styles.cell}>
-          <span {...dndApi.getDragHandleProps({ value: node.id })} className={styles.dragHandle}>
+          <span
+            {...dndApi.getDragHandleProps({ value: node.id })}
+            className={styles.dragHandle}
+            role="button"
+            aria-label={`Move ${node.name}`}
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
             <GripVerticalIcon size={14} />
           </span>
           {nodeState.isBranch && (
@@ -98,7 +107,7 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         <div
           {...dndApi.getDropIndicatorProps({ value: node.id, placement: "after" })}
           className={styles.dropIndicator}
-          style={{ ["--depth" as string]: nodeState.depth }}
+          style={{ ["--depth" as string]: nodeState.depth + (nodeState.expanded ? 1 : 0) }}
         />
       </div>
 
@@ -141,35 +150,38 @@ export default function Page() {
       return collection.stringify(value) ?? value
     },
     canDrop(source, target, placement) {
-      if (source === target && placement === "on") return false
       const sourcePath = collection.getIndexPath(source)
       const targetPath = collection.getIndexPath(target)
-      if (sourcePath && targetPath) {
-        return !collection.contains(sourcePath, targetPath)
-      }
-      return true
+      // A folder can't go inside itself
+      if (!sourcePath || !targetPath || collection.contains(sourcePath, targetPath)) return false
+
+      // Files in a closed folder are hidden
+      const parents = collection.getParentNodes(target)
+      if (!parents.every((node) => expandedValue.includes(node.id))) return false
+
+      const node = collection.at(targetPath)
+      return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
     onDrop({ source, target, placement }) {
       const sourcePath = collection.getIndexPath(source)
       const targetPath = collection.getIndexPath(target)
       if (!sourcePath || !targetPath) return
 
-      let toPath: number[]
-      switch (placement) {
-        case "before":
-          toPath = targetPath
-          break
-        case "after":
-          toPath = [...targetPath.slice(0, -1), targetPath[targetPath.length - 1] + 1]
-          break
-        case "on":
-          toPath = [...targetPath, 0]
-          setExpandedValue((prev) => [...new Set([...prev, target])])
-          break
+      // Right below an open folder is the start of its files
+      const isInside = placement === "on" || (placement === "after" && expandedValue.includes(target))
+
+      if (isInside) {
+        setCollection(collection.move([sourcePath], [...targetPath, 0]))
+        setExpandedValue((prev) => [...new Set([...prev, target])])
+        return
       }
 
-      const newCollection = collection.move([sourcePath], toPath)
-      setCollection(newCollection)
+      const index = targetPath[targetPath.length - 1] + (placement === "after" ? 1 : 0)
+      setCollection(collection.move([sourcePath], [...targetPath.slice(0, -1), index]))
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => treeApi.focus(source))
     },
   })
   const dndApi = dnd.connect(dndService, normalizeProps)

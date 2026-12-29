@@ -38,7 +38,14 @@ const nodeState = computed(() => props.treeApi.getNodeState(nodeProps.value))
       />
 
       <div v-bind="treeApi.getNodeCellProps(nodeProps)" :class="styles.cell">
-        <span v-bind="dndApi.getDragHandleProps({ value: node.id })" :class="styles.dragHandle">
+        <span
+          v-bind="dndApi.getDragHandleProps({ value: node.id })"
+          :class="styles.dragHandle"
+          role="button"
+          :aria-label="`Move ${node.name}`"
+          :tabindex="-1"
+          @click.stop
+        >
           <GripVertical :size="14" />
         </span>
         <span v-if="nodeState.isBranch" v-bind="treeApi.getNodeIndicatorProps({ ...nodeProps, type: 'expanded' })">
@@ -52,7 +59,7 @@ const nodeState = computed(() => props.treeApi.getNodeState(nodeProps.value))
       <div
         v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'after' })"
         :class="styles.dropIndicator"
-        :style="{ '--depth': nodeState.depth }"
+        :style="{ '--depth': nodeState.depth + (nodeState.expanded ? 1 : 0) }"
       />
     </div>
 

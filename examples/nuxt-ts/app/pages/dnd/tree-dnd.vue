@@ -49,6 +49,8 @@ function createCollection(rootNode: Node) {
   return tree.collection<Node>({
     nodeToValue: (node) => node.id,
     nodeToString: (node) => node.name,
+    // An emptied folder is still a folder
+    nodeToChildrenCount: (node) => node.children?.length,
     rootNode,
   })
 }
@@ -77,34 +79,38 @@ const dndService = useMachine(dnd.machine, {
     return collection.value.stringify(value) ?? value
   },
   canDrop(source, target, placement) {
-    if (source === target && placement === "on") return false
     const sourcePath = collection.value.getIndexPath(source)
     const targetPath = collection.value.getIndexPath(target)
-    if (sourcePath && targetPath) {
-      return !collection.value.contains(sourcePath, targetPath)
-    }
-    return true
+    // A folder can't go inside itself
+    if (!sourcePath || !targetPath || collection.value.contains(sourcePath, targetPath)) return false
+
+    // Files in a closed folder are hidden
+    const parents = collection.value.getParentNodes(target)
+    if (!parents.every((node) => expandedValue.value.includes(node.id))) return false
+
+    const node = collection.value.at(targetPath)
+    return placement !== "on" || (!!node && collection.value.isBranchNode(node))
   },
   onDrop({ source, target, placement }) {
     const sourcePath = collection.value.getIndexPath(source)
     const targetPath = collection.value.getIndexPath(target)
     if (!sourcePath || !targetPath) return
 
-    let toPath: number[]
-    switch (placement) {
-      case "before":
-        toPath = targetPath
-        break
-      case "after":
-        toPath = [...targetPath.slice(0, -1), (targetPath[targetPath.length - 1] ?? 0) + 1]
-        break
-      case "on":
-        toPath = [...targetPath, 0]
-        expandedValue.value = [...new Set([...expandedValue.value, target])]
-        break
+    // Right below an open folder is the start of its files
+    const isInside = placement === "on" || (placement === "after" && expandedValue.value.includes(target))
+
+    if (isInside) {
+      collection.value = collection.value.move([sourcePath], [...targetPath, 0])
+      expandedValue.value = [...new Set([...expandedValue.value, target])]
+      return
     }
 
-    collection.value = collection.value.move([sourcePath], toPath)
+    const index = targetPath[targetPath.length - 1]! + (placement === "after" ? 1 : 0)
+    collection.value = collection.value.move([sourcePath], [...targetPath.slice(0, -1), index])
+  },
+  onDragEnd({ source }) {
+    // Once the row has moved
+    requestAnimationFrame(() => treeApi.value.focus(source))
   },
 })
 const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
