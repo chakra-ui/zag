@@ -20,6 +20,7 @@ import type {
 import { closestEdge, closestGrid, midpointPlacement } from "./utils/collision"
 import { getMoveTarget } from "./utils/move-target"
 import {
+  getSourceIndex,
   getTreeDrop,
   getTreeGap,
   getTreeSpots,
@@ -780,19 +781,13 @@ function setTreeStart(params: ActionParams) {
 
 /** Steps past the spots `canDrop` refuses. Stops where the item started, with no drop target */
 function moveInTree(params: ActionParams) {
-  const { context, event, prop, refs, scope } = params
-  const source = context.get("dragSource")!
+  const { event, prop, refs, scope } = params
   const dragValues = new Set(getDragValues(params))
-  const canDrop = prop("canDrop")
-  const placements = prop("dropPlacements")
-  const hasGaps = placements.some((placement) => placement !== "on")
+  const hasGaps = prop("dropPlacements").some((placement) => placement !== "on")
 
   const rows = getKeyboardTreeRows(params)
-  const spots = getTreeSpots({
-    rows,
-    dragValues,
-    canDropOn: (value) => placements.includes("on") && canDrop?.(source, value, "on") !== false,
-  })
+  const spots = getTreeSpots({ rows, dragValues })
+  const sourceIndex = getSourceIndex(rows, dragValues)
 
   const current = refs.get("treeSpot")
   let index = spots.findIndex((spot) => spot.value === current?.value && spot.placement === current.placement)
@@ -805,14 +800,15 @@ function moveInTree(params: ActionParams) {
     const spot = spots[index]
     if (!spot) return
     if (spot.placement === "on") {
+      if (!isDropAllowed(params, spot.value, "on")) continue
       setTreeDropOn(params, spot.value)
     } else {
       if (!hasGaps) continue
-      const gap = getTreeGap({ rows, hit: spot, dragValues })
-      if (!gap || !dropInTreeGap(params, rows, gap, dragValues)) continue
+      const gap = getTreeGap({ rows, index: spot.index, placement: spot.placement, dragValues })
+      if (!gap || !dropInTreeGap(params, { rows, gap, sourceIndex })) continue
     }
 
-    refs.set("treeSpot", spot)
+    refs.set("treeSpot", { value: spot.value, placement: spot.placement })
     dom.focusDropTarget(scope, spot.value)
     return
   }
@@ -825,24 +821,40 @@ function changeTreeDepth(params: ActionParams) {
 
   const rows = getKeyboardTreeRows(params)
   const dragValues = new Set(getDragValues(params))
-  const gap = getTreeGap({ rows, hit: spot, dragValues })
+  const index = rows.findIndex((row) => row.value === spot.value)
+  const gap = getTreeGap({ rows, index, placement: spot.placement, dragValues })
   if (!gap) return
 
   const previous = refs.get("treeDepth")
   const current = Math.max(gap.minDepth, Math.min(previous, gap.maxDepth))
   refs.set("treeDepth", Math.max(gap.minDepth, Math.min(current + event.step, gap.maxDepth)))
-  if (!dropInTreeGap(params, rows, gap, dragValues)) refs.set("treeDepth", previous)
+  const sourceIndex = getSourceIndex(rows, dragValues)
+  if (!dropInTreeGap(params, { rows, gap, sourceIndex })) refs.set("treeDepth", previous)
 }
 
-function dropInTreeGap(params: ActionParams, rows: TreeRow[], gap: TreeGap, dragValues: Set<string>): boolean {
+function isDropAllowed({ context, prop }: ActionParams, target: string, placement: DropPlacement): boolean {
+  if (!prop("dropPlacements").includes(placement)) return false
+  return prop("canDrop")?.(context.get("dragSource")!, target, placement) !== false
+}
+
+interface TreeGapDropOptions {
+  rows: TreeRow[]
+  gap: TreeGap
+  sourceIndex: number
+}
+
+/** Returns false when the drop isn't allowed */
+function dropInTreeGap(params: ActionParams, options: TreeGapDropOptions): boolean {
   const { context, prop, refs } = params
-  const drop = getTreeDrop({ rows, gap, dragValues, steps: refs.get("treeDepth") - gap.depth })
+  const { rows, gap, sourceIndex } = options
+  const steps = refs.get("treeDepth") - gap.depth
+  const drop = getTreeDrop({ rows, gap, sourceIndex, steps, placements: prop("dropPlacements") })
   if (!drop) {
     clearDropTarget(context)
     return true
   }
 
-  if (prop("canDrop")?.(context.get("dragSource")!, drop.target, drop.placement) === false) return false
+  if (!isDropAllowed(params, drop.target, drop.placement)) return false
   setTreeDrop(params, drop)
   return true
 }
@@ -850,9 +862,7 @@ function dropInTreeGap(params: ActionParams, rows: TreeRow[], gap: TreeGap, drag
 function updateTreeDropTarget(params: ActionParams) {
   const { context, event, scope, prop, refs } = params
   const { point } = event
-  const source = context.get("dragSource")!
   const dragValues = new Set(getDragValues(params))
-  const canDrop = prop("canDrop")
   const placements = prop("dropPlacements")
 
   const entries = dom.getDropEntries(scope, true)
@@ -871,7 +881,7 @@ function updateTreeDropTarget(params: ActionParams) {
   refs.get("stickyTimer").cancel()
 
   if (hit.placement === "on") {
-    if (!isDraggedRow(rows[index], dragValues) && canDrop?.(source, hit.value, "on") !== false) {
+    if (!isDraggedRow(rows[index], dragValues) && isDropAllowed(params, hit.value, "on")) {
       refs.set("gapAnchor", null)
       setTreeDropOn(params, hit.value)
       return
@@ -879,7 +889,7 @@ function updateTreeDropTarget(params: ActionParams) {
     hit = { value: hit.value, placement: midpointPlacement(point, entries[index].rect, prop("orientation")) }
   }
 
-  const gap = getTreeGap({ rows, hit, dragValues })
+  const gap = getTreeGap({ rows, index, placement: hit.placement, dragValues })
   if (!gap || !placements.some((placement) => placement !== "on")) {
     clearDropTarget(context)
     return
@@ -895,8 +905,8 @@ function updateTreeDropTarget(params: ActionParams) {
   // Past the last level that fits, so moving back takes effect right away
   refs.set("gapAnchor", { above, x: steps === moved ? anchorX : point.x - steps * indent })
 
-  const drop = getTreeDrop({ rows, gap, dragValues, steps })
-  if (!drop || canDrop?.(source, drop.target, drop.placement) === false) {
+  const drop = getTreeDrop({ rows, gap, sourceIndex: getSourceIndex(rows, dragValues), steps, placements })
+  if (!drop || !isDropAllowed(params, drop.target, drop.placement)) {
     clearDropTarget(context)
     return
   }

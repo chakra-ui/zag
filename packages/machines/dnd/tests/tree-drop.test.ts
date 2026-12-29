@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest"
-import { getTreeDrop, getTreeGap, getTreeSpots, getTreeStartSpot, type TreeRow } from "../src/utils/tree-drop"
+import type { DropPlacement } from "../src/dnd.types"
+import {
+  getSourceIndex,
+  getTreeDrop,
+  getTreeGap,
+  getTreeSpots,
+  getTreeStartSpot,
+  type TreeRow,
+} from "../src/utils/tree-drop"
 
 // src (app, index), public (logo), readme
 const rows: TreeRow[] = [
@@ -16,12 +24,14 @@ interface DropOptions {
   over: string
   placement: "before" | "after"
   steps?: number
+  placements?: DropPlacement[]
 }
 
-function drop({ drag, over, placement, steps = 0 }: DropOptions) {
+function drop({ drag, over, placement, steps = 0, placements = ["before", "after", "on"] }: DropOptions) {
   const dragValues = new Set(drag)
-  const gap = getTreeGap({ rows, hit: { value: over, placement }, dragValues })
-  return gap && getTreeDrop({ rows, gap, dragValues, steps })
+  const index = rows.findIndex((row) => row.value === over)
+  const gap = getTreeGap({ rows, index, placement, dragValues })
+  return gap && getTreeDrop({ rows, gap, sourceIndex: getSourceIndex(rows, dragValues), steps, placements })
 }
 
 describe("getTreeDrop", () => {
@@ -99,20 +109,38 @@ describe("getTreeDrop", () => {
   })
 })
 
+describe("getTreeDrop / dropPlacements", () => {
+  test("lands before the next row when after is left out", () => {
+    expect(drop({ drag: ["readme"], over: "app", placement: "after", placements: ["before"] })).toMatchObject({
+      target: "index",
+      placement: "before",
+    })
+  })
+
+  test("lands after the previous row when before is left out", () => {
+    expect(drop({ drag: ["readme"], over: "index", placement: "before", placements: ["after"] })).toMatchObject({
+      target: "app",
+      placement: "after",
+    })
+  })
+})
+
 describe("getTreeSpots", () => {
-  test("lists every gap, and the closed folders that take a drop", () => {
+  test("lists every gap, and the closed rows", () => {
     const spots = getTreeSpots({
       rows: [...rows, { value: "empty", path: ["empty"] }],
       dragValues: new Set(["app"]),
-      canDropOn: (value) => ["src", "public", "empty"].includes(value),
     })
 
     expect(spots.map((spot) => `${spot.placement} ${spot.value}`)).toEqual([
       "before src",
       "after src",
+      "on index",
       "after index",
       "after public",
+      "on logo",
       "after logo",
+      "on readme",
       "after readme",
       "on empty",
       "after empty",
