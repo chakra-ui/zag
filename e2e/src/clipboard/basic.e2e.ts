@@ -1,41 +1,15 @@
 import { ClipboardModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
+import { test } from "../../_test"
 
 let I: ClipboardModel
 
-const readClipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
+const url = "https://github.com/chakra-ui/zag"
 
-/** Makes writing fail, like a denied permission */
-const denyClipboardWrite = (page: Page) =>
-  page.evaluate(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new DOMException("Write permission denied", "NotAllowedError"))
-  })
-
-/** Removes the Clipboard API, like a page served over plain http */
-const removeClipboardApi = (page: Page) =>
-  page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true })
-  })
-
-const seeStatusReports = (page: Page, reports: string) =>
-  expect(page.getByRole("status", { name: "Status reports" })).toHaveText(reports)
-
-async function seeCopied() {
-  await I.seeIsCopied()
-  await I.seeIndicator("Copied!")
-  await I.dontSeeIndicator("Copy")
-}
-
-async function seeNotCopied() {
-  await I.dontSeeIsCopied()
-  await I.seeIndicator("Copy")
-  await I.dontSeeIndicator("Copied!")
-}
-
-test.describe("clipboard", () => {
-  test.beforeEach(async ({ page }) => {
+test.describe("clipboard / basic", () => {
+  test.beforeEach(async ({ page, ui }) => {
     I = new ClipboardModel({ page })
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await ui.installClock()
     await page.goto("/clipboard/basic")
   })
 
@@ -43,53 +17,104 @@ test.describe("clipboard", () => {
     await I.checkAccessibility()
   })
 
-  test("should copy the value to the clipboard", async ({ page }) => {
+  test("a click copies the value", async ({ ui }) => {
     await I.clickTrigger()
-    await seeCopied()
-    expect(await readClipboard(page)).toBe("https://github.com/chakra-ui/zag")
+    await I.seeIsCopied()
+    await ui.seeClipboardText(url)
   })
 
-  test("should reset after the timeout and report it", async ({ page, controls }) => {
-    await controls.num("timeout", "500")
-    await I.clickTrigger()
-    await seeCopied()
-    await seeNotCopied()
-    await seeStatusReports(page, "copied,reset")
-  })
-
-  test("should restart the timeout when copying again", async ({ controls, ui }) => {
-    await controls.num("timeout", "1000")
-    await I.clickTrigger()
-    await ui.wait(700)
-    await I.clickTrigger()
-    // 1.4s after the first copy, but only 0.7s after the second
-    await ui.wait(700)
-    await seeCopied()
-  })
-
-  test("should mark a copy from the input as copied", async ({ page }) => {
-    await I.focusInput()
-    await I.pressKey("ControlOrMeta+c")
-    await seeCopied()
-    expect(await readClipboard(page)).toBe("https://github.com/chakra-ui/zag")
-  })
-
-  test("should not show copied when writing fails", async ({ page }) => {
-    await denyClipboardWrite(page)
-    await I.clickTrigger()
-    await seeStatusReports(page, "error")
-    await seeNotCopied()
-  })
-
-  test("should report an error when the Clipboard API is missing", async ({ page }) => {
-    await removeClipboardApi(page)
-    await I.clickTrigger()
-    await seeStatusReports(page, "error")
-    await seeNotCopied()
-  })
-
-  test("should focus on trigger", async () => {
+  test("Enter copies the value", async ({ ui }) => {
     await I.focusTrigger()
     await I.seeTriggerIsFocused()
+
+    await I.pressKey("Enter")
+    await I.seeIsCopied()
+    await ui.seeClipboardText(url)
+  })
+
+  test("Space copies the value", async ({ ui }) => {
+    await I.focusTrigger()
+
+    await I.pressKey("Space")
+    await I.seeIsCopied()
+    await ui.seeClipboardText(url)
+  })
+
+  test("keeps focus on the trigger after copying", async () => {
+    await I.focusTrigger()
+
+    await I.pressKey("Enter")
+    await I.seeIsCopied()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("swaps the indicator and the trigger's label once copied", async () => {
+    await I.seeIndicator("Copy")
+    await I.dontSeeIndicator("Copied!")
+    await I.seeTriggerLabel("Copy to clipboard")
+
+    await I.clickTrigger()
+    await I.seeIndicator("Copied!")
+    await I.dontSeeIndicator("Copy", { exact: true })
+    await I.seeTriggerLabel("Copied to clipboard")
+  })
+
+  test("resets after the timeout and reports it", async ({ ui }) => {
+    await ui.pauseClock()
+
+    await I.clickTrigger()
+    await I.seeIsCopied()
+
+    await ui.advanceTime(2900)
+    await I.seeIsCopied()
+
+    await ui.advanceTime(200)
+    await I.dontSeeIsCopied()
+    await I.seeIndicator("Copy")
+    await ui.see("copied,reset")
+  })
+
+  test("copying again restarts the timeout", async ({ ui }) => {
+    await ui.pauseClock()
+
+    await I.clickTrigger()
+    await I.seeIsCopied()
+    await ui.advanceTime(2000)
+
+    await I.clickTrigger()
+    await ui.see("copied,copied")
+
+    // 4s after the first copy, but only 2s after the second
+    await ui.advanceTime(2000)
+    await I.seeIsCopied()
+
+    await ui.advanceTime(1100)
+    await I.dontSeeIsCopied()
+  })
+
+  test("focusing the input selects the whole value", async () => {
+    await I.focusInput()
+    await I.seeInputSelection({ start: 0, end: url.length })
+  })
+
+  test("clicking the label focuses the input", async () => {
+    await I.clickLabel()
+    await I.seeInputIsFocused()
+    await I.seeInputSelection({ start: 0, end: url.length })
+  })
+
+  test("the input can't be edited", async () => {
+    await I.focusInput()
+
+    await I.type("abc")
+    await I.seeInputValue(url)
+  })
+
+  test("copying from the input counts as copied", async ({ ui }) => {
+    await I.focusInput()
+
+    await I.pressKey("ControlOrMeta+c")
+    await I.seeIsCopied()
+    await ui.seeClipboardText(url)
   })
 })

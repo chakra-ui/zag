@@ -66,6 +66,21 @@ export class ClipboardModel extends Model {
     })
   }
 
+  /** Clicks the label with a pointer, which focuses the input */
+  clickLabel(options: ClickOptions = {}) {
+    return this.act({
+      name: "clickLabel",
+      options,
+      run: async (interactionType) => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, {
+          interactionType: interactionType === "keyboard" ? "mouse" : interactionType,
+          force: options.force,
+        })
+      },
+    })
+  }
+
   focusInput() {
     return this.act({
       name: "focusInput",
@@ -145,6 +160,39 @@ export class ClipboardModel extends Model {
       check: async () => {
         const actual = await this.grabValue()
         return { pass: actual === value, actual: `value is ${JSON.stringify(actual)}` }
+      },
+    })
+  }
+
+  seeInputSelection({ start, end }: { start: number; end: number }) {
+    return this.see({
+      name: "seeInputSelection",
+      args: [{ start, end }],
+      check: async () => {
+        const selection = (await this.first(this.input))?.selection
+        return {
+          pass: selection?.start === start && selection.end === end,
+          actual: `selection is ${JSON.stringify(selection)}`,
+        }
+      },
+    })
+  }
+
+  seeInputIsFocused() {
+    return this.see({
+      name: "seeInputIsFocused",
+      check: async () => ({ pass: !!(await this.first(this.input))?.focused, actual: "input is not focused" }),
+    })
+  }
+
+  /** What a screen reader calls the trigger, which changes once copied */
+  seeTriggerLabel(label: string) {
+    return this.see({
+      name: "seeTriggerLabel",
+      args: [label],
+      check: async () => {
+        const actual = (await this.first(this.trigger))?.name
+        return { pass: actual === label, actual: `label is ${JSON.stringify(actual)}` }
       },
     })
   }

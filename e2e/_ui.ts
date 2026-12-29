@@ -52,6 +52,13 @@ export class Ui {
     return this.step(title("pressKeyUp", key, times), async () => repeat(times, () => this.page.keyboard.up(key)))
   }
 
+  /** Checks what was copied. Chromium only, and needs the `clipboard-read` permission */
+  seeClipboardText(text: string) {
+    return this.step(title("seeClipboardText", text), async () =>
+      expect.poll(() => this.page.evaluate(() => navigator.clipboard.readText())).toBe(text),
+    )
+  }
+
   /** Unlike `hover`, fires `pointermove` along the way */
   movePointerTo(selector: string, steps = 1) {
     return this.step(title("movePointerTo", selector, steps), async () => {
