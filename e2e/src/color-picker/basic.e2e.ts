@@ -195,7 +195,7 @@ test.describe("color-picker", () => {
     await unblockBlur(page)
 
     await I.clickTrigger()
-    await I.dragChannelSliderThumb("alpha", 0.5)
+    await I.dragChannelSliderThumb({ channel: "alpha", at: 0.5 })
     await I.seeChannelInputValue("alpha", "0.5", { within: "control" })
   })
 
@@ -211,13 +211,13 @@ test.describe("color-picker", () => {
 
   test("[slider] should change hue when clicking the hue bar", async ({ page }) => {
     await I.clickTrigger()
-    await I.clickChannelSliderTrack("hue", 0.5)
+    await I.clickChannelSliderTrack({ channel: "hue", at: 0.5 })
     await seeValueText(page, "hsla(180, 100%, 50%, 1)")
   })
 
   test("[slider] should change alpha when clicking the alpha bar", async ({ page }) => {
     await I.clickTrigger()
-    await I.clickChannelSliderTrack("alpha", 0.5)
+    await I.clickChannelSliderTrack({ channel: "alpha", at: 0.5 })
     await seeValueText(page, "hsla(0, 100%, 50%, 0.5)")
   })
 

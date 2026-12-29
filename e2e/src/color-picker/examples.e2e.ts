@@ -406,7 +406,7 @@ test.describe("color-picker / oklch gamut", () => {
   test("the area stays painted after the oklch chroma slider moves", async ({ page }) => {
     await I.clickTrigger()
     await I.seeAreaThumbIsFocused()
-    await I.dragChannelSliderThumb("chroma", 1)
+    await I.dragChannelSliderThumb({ channel: "chroma", at: 1 })
     await expect(page.locator("[data-color-picker-area-background]")).not.toHaveCSS("background-image", "none")
   })
 
@@ -415,7 +415,7 @@ test.describe("color-picker / oklch gamut", () => {
     await I.seeAreaThumbIsFocused()
     await I.fillChannelInput("chroma", "0.1", { within: "content" })
     await I.pressKey("Enter")
-    await I.clickChannelSliderTrack("chroma", 0.5)
+    await I.clickChannelSliderTrack({ channel: "chroma", at: 0.5 })
     await I.seeChannelInputValue("chroma", "0.25", { within: "content" })
   })
 
@@ -463,9 +463,9 @@ test.describe("color-picker / oklch gamut", () => {
     await page.mouse.move(thumb!.x + thumb!.width / 2, thumb!.y + thumb!.height / 2)
     await page.mouse.down()
     await page.mouse.move(track!.x + track!.width * 0.9, track!.y + track!.height / 2, { steps: 10 })
-    await I.seeChannelSliderThumbAt("chroma", 0.9)
+    await I.seeChannelSliderThumbAt({ channel: "chroma", at: 0.9 })
 
     await page.mouse.up()
-    await I.seeChannelSliderThumbAt("chroma", 0.386)
+    await I.seeChannelSliderThumbAt({ channel: "chroma", at: 0.386 })
   })
 })

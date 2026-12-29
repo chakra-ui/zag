@@ -4,6 +4,21 @@ import type { ClickOptions } from "../types"
 const root = partSelector("pin-input", "root")
 const input = partSelector("pin-input", "input")
 
+export interface InputValueOptions {
+  index: number
+  value: string
+}
+
+export interface InputEnterKeyHintOptions {
+  index: number
+  hint: string
+}
+
+export interface InputModeOptions {
+  index: number
+  mode: string
+}
+
 /**
  * Drives a pin input. Inputs are found by their `index`, starting at 0, the same index they were rendered with.
  */
@@ -72,10 +87,11 @@ export class PinInputModel extends Model {
   }
 
   /** Replaces the input's value in one input event, like autofill or typing over a selection */
-  fillInput(index: number, value: string) {
+  fillInput(options: InputValueOptions) {
+    const { index, value } = options
     return this.act({
       name: "fillInput",
-      args: [index, value],
+      args: [options],
       run: async () => {
         await this.waitFor(this.input(index))
         await this.driver.fill(this.input(index), value)
@@ -104,10 +120,11 @@ export class PinInputModel extends Model {
     })
   }
 
-  seeInputValue(index: number, value: string) {
+  seeInputValue(options: InputValueOptions) {
+    const { index, value } = options
     return this.see({
       name: "seeInputValue",
-      args: [index, value],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.input(index)))?.value
         return { pass: actual === value, actual: `value is ${JSON.stringify(actual ?? null)}` }
@@ -157,10 +174,11 @@ export class PinInputModel extends Model {
   }
 
   /** The virtual keyboard's enter key label: `next` or `done` */
-  seeInputEnterKeyHint(index: number, hint: string) {
+  seeInputEnterKeyHint(options: InputEnterKeyHintOptions) {
+    const { index, hint } = options
     return this.see({
       name: "seeInputEnterKeyHint",
-      args: [index, hint],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.input(index)))?.attrs.enterkeyhint
         return { pass: actual === hint, actual: `enterkeyhint=${actual}` }
@@ -168,10 +186,11 @@ export class PinInputModel extends Model {
     })
   }
 
-  seeInputAutocomplete(index: number, value: string) {
+  seeInputAutocomplete(options: InputValueOptions) {
+    const { index, value } = options
     return this.see({
       name: "seeInputAutocomplete",
-      args: [index, value],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.input(index)))?.attrs.autocomplete
         return { pass: actual === value, actual: `autocomplete=${actual}` }
@@ -180,10 +199,11 @@ export class PinInputModel extends Model {
   }
 
   /** The virtual keyboard the input asks for: `numeric` or `text` */
-  seeInputMode(index: number, mode: string) {
+  seeInputMode(options: InputModeOptions) {
+    const { index, mode } = options
     return this.see({
       name: "seeInputMode",
-      args: [index, mode],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.input(index)))?.attrs.inputmode
         return { pass: actual === mode, actual: `inputmode=${actual}` }

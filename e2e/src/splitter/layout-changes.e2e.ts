@@ -12,9 +12,9 @@ test.describe("splitter / layout changes", () => {
     await page.goto("/splitter/pixel-constraints")
     const wide = await I.grabPanelWidth("sidebar")
     await ui.resizeWindow({ width: 500, height: 800 })
-    await I.seePanelWidth("sidebar", 240)
+    await I.seePanelWidth({ id: "sidebar", width: 240 })
     await ui.resizeWindow({ width: 1280, height: 720 })
-    await I.seePanelWidth("sidebar", wide)
+    await I.seePanelWidth({ id: "sidebar", width: wide })
   })
 
   test("hiding and showing a panel keeps the layout", async ({ page, ui }) => {

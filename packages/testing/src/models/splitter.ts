@@ -15,8 +15,20 @@ export interface DragResizeTriggerOptions extends Partial<Point> {
 }
 
 export interface PanelWidthOptions {
+  id: string
+  width: number
   /** How far the width may be off, in px. @default 0 */
   tolerance?: number | undefined
+}
+
+export interface ResizeTriggerValueOptions {
+  id: string
+  value: number
+}
+
+export interface ResizeTriggerOrientationOptions {
+  id: string
+  orientation: Orientation
 }
 
 /**
@@ -130,10 +142,11 @@ export class SplitterModel extends Model {
 
   // Assertions
 
-  seeResizeTriggerValue(id: string, value: number) {
+  seeResizeTriggerValue(options: ResizeTriggerValueOptions) {
+    const { id, value } = options
     return this.see({
       name: "seeResizeTriggerValue",
-      args: [id, value],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.resizeTrigger(id)))?.attrs["aria-valuenow"]
         return { pass: actual === String(value), actual: `aria-valuenow=${actual}` }
@@ -141,10 +154,11 @@ export class SplitterModel extends Model {
     })
   }
 
-  seeResizeTriggerMinValue(id: string, value: number) {
+  seeResizeTriggerMinValue(options: ResizeTriggerValueOptions) {
+    const { id, value } = options
     return this.see({
       name: "seeResizeTriggerMinValue",
-      args: [id, value],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.resizeTrigger(id)))?.attrs["aria-valuemin"]
         return { pass: actual === String(value), actual: `aria-valuemin=${actual}` }
@@ -201,10 +215,11 @@ export class SplitterModel extends Model {
   }
 
   /** The separator line's `aria-orientation`, perpendicular to the panel layout */
-  seeResizeTriggerOrientation(id: string, orientation: Orientation) {
+  seeResizeTriggerOrientation(options: ResizeTriggerOrientationOptions) {
+    const { id, orientation } = options
     return this.see({
       name: "seeResizeTriggerOrientation",
-      args: [id, orientation],
+      args: [options],
       check: async () => {
         const actual = (await this.first(this.resizeTrigger(id)))?.attrs["aria-orientation"]
         return { pass: actual === orientation, actual: `aria-orientation=${actual}` }
@@ -229,10 +244,11 @@ export class SplitterModel extends Model {
     })
   }
 
-  seePanelWidth(id: string, width: number, { tolerance = 0 }: PanelWidthOptions = {}) {
+  seePanelWidth(options: PanelWidthOptions) {
+    const { id, width, tolerance = 0 } = options
     return this.see({
       name: "seePanelWidth",
-      args: tolerance ? [id, width, { tolerance }] : [id, width],
+      args: [options],
       check: async () => {
         const actual = await this.grabPanelWidth(id)
         return { pass: Math.abs(actual - width) <= tolerance, actual: `width is ${actual}px` }

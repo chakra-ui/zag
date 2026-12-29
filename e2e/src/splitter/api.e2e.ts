@@ -13,7 +13,7 @@ test.describe("splitter / api", () => {
   test("resizePanel takes a size with a unit", async ({ page, ui }) => {
     await page.goto("/splitter/events")
     await ui.clickButton("Resize A to 200px")
-    await I.seePanelWidth("a", 200, { tolerance: 2 })
+    await I.seePanelWidth({ id: "a", width: 200, tolerance: 2 })
   })
 
   test("onResize doesn't fire on mount", async ({ page }) => {

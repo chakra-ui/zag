@@ -32,6 +32,17 @@ export interface SwatchOptions {
 
 const byChannel = (part: string, channel: string) => `${partSelector("color-picker", part)}[data-channel="${channel}"]`
 
+export interface ChannelSliderPointOptions {
+  channel: ColorChannel
+  /** A fraction of the track's width, from its start */
+  at: number
+}
+
+export interface ChannelSliderThumbAtOptions extends ChannelSliderPointOptions {
+  /** How far off it can be. @default 0.05 */
+  within?: number | undefined
+}
+
 /**
  * Drives a color picker through its trigger, area, channel sliders, channel inputs and swatches. The popup content
  * renders inside the root; inline pickers have no trigger
@@ -256,10 +267,11 @@ export class ColorPickerModel extends Model {
   }
 
   /** Clicks the track `at` a fraction of its width, from its start */
-  clickChannelSliderTrack(channel: ColorChannel, at: number) {
+  clickChannelSliderTrack(options: ChannelSliderPointOptions) {
+    const { channel, at } = options
     return this.act({
       name: "clickChannelSliderTrack",
-      args: [channel, at],
+      args: [options],
       run: async (interactionType) => {
         const target = this.channelSliderTrack(channel)
         await this.waitFor(target)
@@ -271,10 +283,11 @@ export class ColorPickerModel extends Model {
   }
 
   /** Drags the slider thumb to `at` a fraction of the track's width */
-  dragChannelSliderThumb(channel: ColorChannel, at: number) {
+  dragChannelSliderThumb(options: ChannelSliderPointOptions) {
+    const { channel, at } = options
     return this.act({
       name: "dragChannelSliderThumb",
-      args: [channel, at],
+      args: [options],
       run: async () => {
         const target = this.channelSliderThumb(channel)
         await this.waitFor(target)
@@ -506,11 +519,11 @@ export class ColorPickerModel extends Model {
   }
 
   /** The slider thumb's center sits `at` a fraction of the track, give or take `within` */
-  seeChannelSliderThumbAt(channel: ColorChannel, at: number, options: { within?: number | undefined } = {}) {
-    const within = options.within ?? 0.05
+  seeChannelSliderThumbAt(options: ChannelSliderThumbAtOptions) {
+    const { channel, at, within = 0.05 } = options
     return this.see({
       name: "seeChannelSliderThumbAt",
-      args: options.within != null ? [channel, at, { within }] : [channel, at],
+      args: [options],
       check: async () => {
         const actual = await this.grabChannelSliderThumbPosition(channel)
         return { pass: actual != null && Math.abs(actual - at) <= within, actual: `${channel} thumb is at ${actual}` }

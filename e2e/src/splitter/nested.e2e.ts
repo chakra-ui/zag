@@ -18,6 +18,6 @@ test.describe("splitter / nested", () => {
     expect(resized).not.toBe(initial)
 
     await outer.dragResizeTrigger("left:center", { x: 40 })
-    await inner.seeResizeTriggerValue("top:middle", resized)
+    await inner.seeResizeTriggerValue({ id: "top:middle", value: resized })
   })
 })

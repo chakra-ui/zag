@@ -13,9 +13,9 @@ test.describe("splitter / keyboard", () => {
     await page.goto("/splitter/events")
     await I.focusResizeTrigger("a:b")
     await I.pressKey("End")
-    await I.seeResizeTriggerValue("a:b", 40)
+    await I.seeResizeTriggerValue({ id: "a:b", value: 40 })
     await I.pressKey("Home")
-    await I.seeResizeTriggerValue("a:b", 5)
+    await I.seeResizeTriggerValue({ id: "a:b", value: 5 })
   })
 
   test("double-click resets the panel before the handle", async ({ page }) => {

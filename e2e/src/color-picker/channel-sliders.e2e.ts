@@ -58,7 +58,7 @@ test.describe("color-picker / hue and alpha sliders", () => {
   })
 
   test("dragging the hue slider should update the color", async ({ page }) => {
-    await I.dragChannelSliderThumb("hue", 0.25)
+    await I.dragChannelSliderThumb({ channel: "hue", at: 0.25 })
     await I.seeChannelSliderValueText("hue", "90°")
     await I.seeValueText("hsla(90, 90%, 55%, 0.8)")
     await I.seeChannelInputValue("hex", "#8CF425", { within: "content" })
@@ -66,7 +66,7 @@ test.describe("color-picker / hue and alpha sliders", () => {
   })
 
   test("dragging the alpha slider should update the alpha", async ({ page }) => {
-    await I.dragChannelSliderThumb("alpha", 0.4)
+    await I.dragChannelSliderThumb({ channel: "alpha", at: 0.4 })
     await I.seeChannelSliderValueText("alpha", "40%")
     await I.seeValueText("hsla(210, 90%, 55%, 0.4)")
     await I.seeChannelInputValue("hex", "#258CF4", { within: "content" })
@@ -93,7 +93,7 @@ test.describe("color-picker / channel slider focus ring", () => {
   })
 
   test("clicking the track focuses the thumb without a focus ring", async () => {
-    await I.clickChannelSliderTrack("hue", 0.7)
+    await I.clickChannelSliderTrack({ channel: "hue", at: 0.7 })
     await I.dontSeeChannelSliderThumbFocusRing("hue")
   })
 })

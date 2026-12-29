@@ -50,7 +50,7 @@ test.describe("scheduler", () => {
   })
 
   test("an event crossing midnight appears on both days", async () => {
-    await I.seeNumberOfEvents("night-shift", 2)
+    await I.seeNumberOfEvents({ id: "night-shift", count: 2 })
   })
 
   test("[pointer] dragging an event fires onEventDrop", async ({ page }) => {

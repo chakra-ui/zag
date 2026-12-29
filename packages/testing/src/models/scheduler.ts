@@ -68,6 +68,26 @@ const dateAttr = (date: string) => `[data-date^="${quote(date.slice(0, 10))}"]`
 
 const center = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 
+export interface NumberOfEventsOptions {
+  id: string
+  count: number
+}
+
+export interface NumberOfSeriesEventsOptions {
+  seriesId: string
+  count: number
+}
+
+export interface SeriesDatesOptions {
+  seriesId: string
+  dates: string[]
+}
+
+export interface EventInResourceOptions {
+  id: string
+  resource: string
+}
+
 /**
  * Drives a scheduler through its header, views, events and slots. Events are found by `data-event-id`; an event that
  * crosses days renders once per day, and the first is used. Days are `YYYY-MM-DD`
@@ -497,10 +517,11 @@ export class SchedulerModel extends Model {
   }
 
   /** The event renders this many times, once per day it crosses */
-  seeNumberOfEvents(id: string, count: number) {
+  seeNumberOfEvents(options: NumberOfEventsOptions) {
+    const { id, count } = options
     return this.see({
       name: "seeNumberOfEvents",
-      args: [id, count],
+      args: [options],
       check: async () => {
         const actual = (await this.driver.snapshot(this.event(id))).length
         return { pass: actual === count, actual: `event renders ${actual} times` }
@@ -509,10 +530,11 @@ export class SchedulerModel extends Model {
   }
 
   /** The recurring series renders this many instances */
-  seeNumberOfSeriesEvents(seriesId: string, count: number) {
+  seeNumberOfSeriesEvents(options: NumberOfSeriesEventsOptions) {
+    const { seriesId, count } = options
     return this.see({
       name: "seeNumberOfSeriesEvents",
-      args: [seriesId, count],
+      args: [options],
       check: async () => {
         const actual = (await this.driver.snapshot(this.seriesEvents(seriesId))).length
         return { pass: actual === count, actual: `series renders ${actual} instances` }
@@ -521,10 +543,11 @@ export class SchedulerModel extends Model {
   }
 
   /** The recurring series renders on exactly these days */
-  seeSeriesDates(seriesId: string, dates: string[]) {
+  seeSeriesDates(options: SeriesDatesOptions) {
+    const { seriesId, dates } = options
     return this.see({
       name: "seeSeriesDates",
-      args: [seriesId, dates],
+      args: [options],
       check: async () => {
         const actual = await this.grabSeriesDates(seriesId)
         return { pass: actual.join() === [...dates].sort().join(), actual: `series renders on ${actual.join(", ")}` }
@@ -616,10 +639,11 @@ export class SchedulerModel extends Model {
   }
 
   /** The event renders in the resource's day column or timeline lane */
-  seeEventInResource(id: string, resource: string) {
+  seeEventInResource(options: EventInResourceOptions) {
+    const { id, resource } = options
     return this.see({
       name: "seeEventInResource",
-      args: [id, resource],
+      args: [options],
       check: async () => ({
         pass: !!(await this.first(this.eventInResource(id, resource)))?.visible,
         actual: `event is not in ${resource}`,
@@ -627,10 +651,11 @@ export class SchedulerModel extends Model {
     })
   }
 
-  dontSeeEventInResource(id: string, resource: string) {
+  dontSeeEventInResource(options: EventInResourceOptions) {
+    const { id, resource } = options
     return this.see({
       name: "dontSeeEventInResource",
-      args: [id, resource],
+      args: [options],
       check: async () => ({
         pass: !(await this.first(this.eventInResource(id, resource))),
         actual: `event is in ${resource}`,

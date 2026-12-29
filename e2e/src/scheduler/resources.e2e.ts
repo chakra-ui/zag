@@ -25,9 +25,9 @@ test.describe("scheduler / resources", () => {
   })
 
   test("scopes each event to its own resource column", async ({ page }) => {
-    await I.seeEventInResource("r-1", "amelia")
-    await I.seeEventInResource("r-2", "brooke")
-    await I.seeEventInResource("r-3", "chidi")
+    await I.seeEventInResource({ id: "r-1", resource: "amelia" })
+    await I.seeEventInResource({ id: "r-2", resource: "brooke" })
+    await I.seeEventInResource({ id: "r-3", resource: "chidi" })
 
     // an event must not leak into a sibling resource. Amelia holds the deliberate conflict pair.
     await expect(

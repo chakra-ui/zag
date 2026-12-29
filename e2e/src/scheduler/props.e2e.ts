@@ -164,7 +164,7 @@ test.describe("scheduler / all-day", () => {
 
   test("a multi-day event renders as one bar, not one chip per day", async ({ page }) => {
     // `offsite` runs anchor+1 -> anchor+3, wholly inside the anchor week
-    await I.seeNumberOfEvents("offsite", 1)
+    await I.seeNumberOfEvents({ id: "offsite", count: 1 })
     expect(await I.grabAllDayPlacement("offsite")).toEqual({ column: anchorColumn(1), span: 3 })
     await expect(event(page, "offsite")).not.toHaveAttribute("data-clip-end", "")
   })

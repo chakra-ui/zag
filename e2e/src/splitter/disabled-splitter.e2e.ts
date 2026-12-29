@@ -21,6 +21,6 @@ test.describe("splitter / disabled splitter", () => {
 
   test("the API still works", async ({ ui }) => {
     await ui.clickButton("Resize A to 200px")
-    await I.seePanelWidth("a", 200, { tolerance: 2 })
+    await I.seePanelWidth({ id: "a", width: 200, tolerance: 2 })
   })
 })

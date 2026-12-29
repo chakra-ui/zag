@@ -12,9 +12,9 @@ test.describe("splitter / controlled", () => {
 
   test("follows sizes set by the parent", async ({ ui }) => {
     await ui.clickButton("Left wide")
-    await I.seeResizeTriggerValue("left:center", 50)
+    await I.seeResizeTriggerValue({ id: "left:center", value: 50 })
     await ui.clickButton("Center wide")
-    await I.seeResizeTriggerValue("left:center", 15)
+    await I.seeResizeTriggerValue({ id: "left:center", value: 15 })
   })
 
   test("reports drags back to the parent", async ({ page }) => {

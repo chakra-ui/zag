@@ -20,9 +20,9 @@ test.describe("scheduler / timeline", () => {
   })
 
   test("scopes each event to its resource lane", async () => {
-    await I.seeEventInResource("r-1", "amelia")
-    await I.seeEventInResource("r-2", "brooke")
-    await I.dontSeeEventInResource("r-2", "amelia")
+    await I.seeEventInResource({ id: "r-1", resource: "amelia" })
+    await I.seeEventInResource({ id: "r-2", resource: "brooke" })
+    await I.dontSeeEventInResource({ id: "r-2", resource: "amelia" })
   })
 
   test("a multi-day event spans proportionally to its duration", async () => {
@@ -58,15 +58,15 @@ test.describe("scheduler / timeline", () => {
   test("[pointer] dragging an event to another lane moves it to that resource", async () => {
     await I.dragEventOnto("r-maintenance", { resource: "brooke" })
 
-    await I.seeEventInResource("r-maintenance", "brooke")
-    await I.dontSeeEventInResource("r-maintenance", "chidi")
+    await I.seeEventInResource({ id: "r-maintenance", resource: "brooke" })
+    await I.dontSeeEventInResource({ id: "r-maintenance", resource: "chidi" })
   })
 
   test("[pointer] a disabled resource's lane takes no events", async () => {
     await I.dragEventOnto("r-maintenance", { resource: "dara" })
 
-    await I.seeEventInResource("r-maintenance", "chidi")
-    await I.dontSeeEventInResource("r-maintenance", "dara")
+    await I.seeEventInResource({ id: "r-maintenance", resource: "chidi" })
+    await I.dontSeeEventInResource({ id: "r-maintenance", resource: "dara" })
   })
 
   test("[pointer] dragging the end handle shortens the event, keeping its start", async () => {
@@ -116,12 +116,12 @@ test.describe("scheduler / timeline", () => {
   test("[keyboard] arrows across lanes move the event to another resource", async () => {
     await I.focusEvent("r-maintenance")
     await I.pressKey("ArrowUp")
-    await I.seeEventInResource("r-maintenance", "brooke")
+    await I.seeEventInResource({ id: "r-maintenance", resource: "brooke" })
     await I.seeEventIsFocused("r-maintenance")
 
     // Dara is disabled, so Down from Chidi stays put
     await I.pressKey("ArrowDown", 2)
-    await I.seeEventInResource("r-maintenance", "chidi")
+    await I.seeEventInResource({ id: "r-maintenance", resource: "chidi" })
     await I.seeEventIsFocused("r-maintenance")
   })
 
@@ -145,7 +145,7 @@ test.describe("scheduler / timeline", () => {
     await I.pressKey("Shift+ArrowUp")
 
     expect(await I.grabTimelineSpan("r-maintenance")).toEqual(before)
-    await I.seeEventInResource("r-maintenance", "chidi")
+    await I.seeEventInResource({ id: "r-maintenance", resource: "chidi" })
   })
 
   test("[pointer] Escape puts a dragged event back, and says so", async () => {

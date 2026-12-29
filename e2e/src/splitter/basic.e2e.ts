@@ -37,13 +37,13 @@ test.describe("splitter", () => {
   test("should grow the panel with ArrowRight", async () => {
     await I.focusResizeTrigger("b:c")
     await I.pressKey("ArrowRight", 3)
-    await I.seeResizeTriggerValue("b:c", 36)
+    await I.seeResizeTriggerValue({ id: "b:c", value: 36 })
   })
 
   test("should shrink the panel with ArrowLeft", async () => {
     await I.focusResizeTrigger("b:c")
     await I.pressKey("ArrowLeft", 3)
-    await I.seeResizeTriggerValue("b:c", 30)
+    await I.seeResizeTriggerValue({ id: "b:c", value: 30 })
   })
 
   test("should resize with the keyboard when focused after hover", async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe("splitter", () => {
 
     const value = await I.grabResizeTriggerValue("a:b")
     await I.pressKey("ArrowRight")
-    await I.seeResizeTriggerValue("a:b", value + 1)
+    await I.seeResizeTriggerValue({ id: "a:b", value: value + 1 })
   })
 
   test("should keep pointer focus without showing the focus ring", async ({ page }) => {
@@ -64,13 +64,13 @@ test.describe("splitter", () => {
 
     const value = await I.grabResizeTriggerValue("a:b")
     await I.pressKey("ArrowRight")
-    await I.seeResizeTriggerValue("a:b", value + 1)
+    await I.seeResizeTriggerValue({ id: "a:b", value: value + 1 })
   })
 
   test("should expose the separator orientation, perpendicular to the panel layout", async ({ controls }) => {
-    await I.seeResizeTriggerOrientation("a:b", "vertical")
+    await I.seeResizeTriggerOrientation({ id: "a:b", orientation: "vertical" })
     await controls.select("orientation", "vertical")
-    await I.seeResizeTriggerOrientation("a:b", "horizontal")
+    await I.seeResizeTriggerOrientation({ id: "a:b", orientation: "horizontal" })
   })
 
   test("should lay out vertically", async ({ controls }) => {
