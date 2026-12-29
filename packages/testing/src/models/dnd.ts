@@ -11,9 +11,12 @@ const dropIndicator = partSelector("dnd", "drop-indicator")
 
 export type DropPlacement = "before" | "after" | "on"
 
-export interface DragItemToOptions extends TextMatchOptions {
-  /** Which edge of the drop target to release on, or `on` for its middle. @default "before" */
+export interface DropPointOptions extends TextMatchOptions {
+  /** Which edge of the drop target to point at, or `on` for its middle. @default "before" */
   placement?: DropPlacement | undefined
+}
+
+export interface DragItemToOptions extends DropPointOptions {
   /** Pointer moves between press and release. @default 5 */
   steps?: number | undefined
 }
@@ -76,6 +79,12 @@ export class DndModel extends Model {
     return { root: this.rootPart, items: this.items, dragPreview: this.dragPreview }
   }
 
+  // From the drop target's top-left corner, just inside the edge so the placement is unambiguous
+  private dropPoint(box: { width: number; height: number }, placement: DropPlacement) {
+    const y = { before: 3, on: box.height / 2, after: box.height - 3 }[placement]
+    return { x: box.width / 2, y }
+  }
+
   // Actions
 
   /** Clicks the item, like to select it before a multi-item drag */
@@ -113,13 +122,42 @@ export class DndModel extends Model {
         await this.waitFor(drop)
         const [from, to] = await Promise.all([this.driver.box(handle), this.driver.box(drop)])
         if (!from || !to) throw new Error("drag handle or drop target has no box")
-        // Just inside the edge, so the placement is unambiguous
-        const y = { before: to.y + 3, on: to.y + to.height / 2, after: to.y + to.height - 3 }[placement]
+        const point = this.dropPoint(to, placement)
         await this.driver.drag(handle, {
           from: { x: from.width / 2, y: from.height / 2 },
-          to: { x: to.x + to.width / 2 - from.x, y: y - from.y },
+          to: { x: to.x + point.x - from.x, y: to.y + point.y - from.y },
           steps,
         })
+      },
+    })
+  }
+
+  /** Presses the item's handle and leaves the pointer down, until `releasePointer` */
+  pressDragHandle(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.act({
+      name: "pressDragHandle",
+      args: [label],
+      run: async () => {
+        const handle = this.dragHandle(label, options)
+        await this.waitFor(handle)
+        await this.driver.movePointerTo(handle)
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer straight to the drop target, without crossing what's between */
+  movePointerTo(target: TextMatch, options: DropPointOptions = {}) {
+    const { placement = "before" } = options
+    return this.act({
+      name: "movePointerTo",
+      args: placement === "before" ? [target] : [target, { placement }],
+      run: async () => {
+        const drop = this.dropTarget(target, options)
+        await this.waitFor(drop)
+        const box = await this.driver.box(drop)
+        if (!box) throw new Error("drop target has no box")
+        await this.driver.movePointerTo(drop, { position: this.dropPoint(box, placement) })
       },
     })
   }

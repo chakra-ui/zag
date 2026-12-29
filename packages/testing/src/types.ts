@@ -92,7 +92,8 @@ export interface DispatchPointerOptions {
   position?: Point | undefined
 }
 
-export type Modifier = "Alt" | "Control" | "Meta" | "Shift"
+/** `ControlOrMeta` is `Meta` on macOS, else `Control` */
+export type Modifier = "Alt" | "Control" | "ControlOrMeta" | "Meta" | "Shift"
 
 export interface Point {
   x: number

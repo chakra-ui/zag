@@ -724,6 +724,28 @@ describe("driver / modifiers and unhover", () => {
     expect(keys).toEqual(["Meta"])
   })
 
+  test.skipIf(isBrowser)("ControlOrMeta clicks with Control off macOS", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32")
+    const button = render(`<button>Save</button>`)
+    const keys: string[] = []
+    button.addEventListener("click", (event) => keys.push(event.ctrlKey ? "Control" : event.metaKey ? "Meta" : ""))
+
+    await new DomDriver(button).click(self, { interactionType: "mouse", modifiers: ["ControlOrMeta"] })
+
+    expect(keys).toEqual(["Control"])
+  })
+
+  test.skipIf(isBrowser)("ControlOrMeta clicks with Meta on macOS", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel")
+    const button = render(`<button>Save</button>`)
+    const keys: string[] = []
+    button.addEventListener("click", (event) => keys.push(event.ctrlKey ? "Control" : event.metaKey ? "Meta" : ""))
+
+    await new DomDriver(button).click(self, { interactionType: "mouse", modifiers: ["ControlOrMeta"] })
+
+    expect(keys).toEqual(["Meta"])
+  })
+
   test("a shortcut doesn't type its letter", async () => {
     const input = render(`<input />`) as HTMLInputElement
     input.focus()

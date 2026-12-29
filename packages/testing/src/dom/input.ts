@@ -129,10 +129,11 @@ export interface ClickInit {
 }
 
 function modifierKeys(modifiers: Modifier[] = []) {
+  const mod = modifiers.includes("ControlOrMeta")
   return {
     altKey: modifiers.includes("Alt"),
-    ctrlKey: modifiers.includes("Control"),
-    metaKey: modifiers.includes("Meta"),
+    ctrlKey: modifiers.includes("Control") || (mod && !isMac()),
+    metaKey: modifiers.includes("Meta") || (mod && isMac()),
     shiftKey: modifiers.includes("Shift"),
   }
 }
