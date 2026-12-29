@@ -1,7 +1,7 @@
 import * as clipboard from "@zag-js/clipboard"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
-import { HiCheck, HiOutlineClipboard } from "react-icons/hi"
+import { LuCheck, LuCopy } from "react-icons/lu"
 import styles from "../../styles/machines/clipboard.module.css"
 import { Button, Log, Row, Stack } from "./shared"
 
@@ -14,21 +14,21 @@ function useClipboard(props: Partial<clipboard.Props> = {}) {
   return clipboard.connect(service, normalizeProps)
 }
 
-function Copy(props: { api: clipboard.Api }) {
-  const { api } = props
+function Copy(props: { api: clipboard.Api; label?: string }) {
+  const { api, label = "Share link" } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <label className={styles.Label} {...api.getLabelProps()}>
-        Copy this link
+        {label}
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
         <input className={styles.Input} {...api.getInputProps()} />
         <button className={styles.Trigger} {...api.getTriggerProps()}>
           <span {...api.getIndicatorProps({ copied: true })}>
-            <HiCheck />
+            <LuCheck />
           </span>
           <span {...api.getIndicatorProps({ copied: false })}>
-            <HiOutlineClipboard />
+            <LuCopy />
           </span>
         </button>
       </div>
@@ -37,13 +37,13 @@ function Copy(props: { api: clipboard.Api }) {
 }
 
 export function ClipboardValue() {
-  const api = useClipboard({ value: "Hello, world!" })
-  return <Copy api={api} />
+  const api = useClipboard({ value: "ZAG-7F3K-92QD" })
+  return <Copy api={api} label="Invite code" />
 }
 
 export function ClipboardDefaultValue() {
-  const api = useClipboard({ defaultValue: "Hello, world!" })
-  return <Copy api={api} />
+  const api = useClipboard({ defaultValue: "npm install @zag-js/clipboard" })
+  return <Copy api={api} label="Install command" />
 }
 
 const values = ["https://zagjs.com", "https://ark-ui.com"]
@@ -90,7 +90,7 @@ export function ClipboardCopied() {
   return (
     <Stack>
       <Copy api={api} />
-      <span className={styles.Status} data-copied={api.copied || undefined}>
+      <span className={styles.Status}>
         {api.copied ? "Copied to clipboard" : "Not copied yet"}
       </span>
     </Stack>

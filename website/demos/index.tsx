@@ -587,7 +587,7 @@ const components = {
       name="clipboard"
       component={Clipboard}
       defaultProps={{
-        value: "Hello, World!",
+        value: "https://zagjs.com",
         timeout: 1500,
       }}
     />
