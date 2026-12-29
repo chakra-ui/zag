@@ -2,5 +2,4 @@
 "@zag-js/collection": patch
 ---
 
-Fix Select and Listbox typeahead so typing `izm` finds `İzmir` and typing `ev` finds `Évora`. Matching ignores case and
-accents according to the user's locale.
+Fix Select and Listbox typeahead skipping accented labels such as `İzmir` and `Évora`.
