@@ -1,34 +1,36 @@
-```html {7,13-15,25}
+```html {8}
 <script setup>
   const dndService = useMachine(
     dnd.machine,
     computed(() => ({
       id: `${id}-dnd`,
-      dropPlacements: ["on"],
+      dropPlacements: ["before", "after", "on"],
       selectedValues: selectedValue.value,
-      canDrop(source, target) {
-        const to = collection.value.getIndexPath(target)
-        if (!collection.value.isBranchNode(collection.value.at(to)))
-          return false
-        // No folder being dragged can go inside itself
-        const values = selectedValue.value.includes(source)
-          ? selectedValue.value
-          : [source]
-        return values.every(
-          (value) =>
-            !collection.value.contains(
-              collection.value.getIndexPath(value),
-              to,
-            ),
-        )
-      },
+      getValuePath: (value) =>
+        collection.value.getValuePath(collection.value.getIndexPath(value)),
+      canDrop: (source, target, placement) =>
+        placement !== "on" ||
+        collection.value.isBranchNode(collection.value.findNode(target)),
       onDrop(details) {
         collection.value = collection.value.drop(details)
-        expandedValue.value = [
-          ...new Set([...expandedValue.value, details.target]),
-        ]
+        if (details.placement === "on") {
+          expandedValue.value = [
+            ...new Set([...expandedValue.value, details.target]),
+          ]
+        }
       },
     })),
   )
+  const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
 </script>
+
+<template>
+  <!-- In the root -->
+  <div
+    v-if="dndApi.getDragPreviewState().visible"
+    v-bind="dndApi.getDragPreviewProps()"
+  >
+    {{ dndApi.dragValues.length }} items
+  </div>
+</template>
 ```

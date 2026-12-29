@@ -4,32 +4,17 @@
     id: useId(),
     dropPlacements: ["before", "after", "on"],
     getValueText: (value) => collection.value.stringify(value) ?? value,
-    canDrop(source, target, placement) {
-      const from = collection.value.getIndexPath(source)
-      const to = collection.value.getIndexPath(target)
-      // A folder can't go inside itself
-      if (collection.value.contains(from, to)) return false
-      // Files in a closed folder are hidden
-      const parents = collection.value.getParentNodes(target)
-      if (!parents.every((node) => expandedValue.value.includes(node.id)))
-        return false
-      return (
-        placement !== "on" ||
-        collection.value.isBranchNode(collection.value.at(to))
-      )
-    },
-    onDrop({ values, target, placement }) {
-      // Right below an open folder is the start of its files
-      const isInside =
-        placement === "on" ||
-        (placement === "after" && expandedValue.value.includes(target))
-      collection.value = collection.value.drop({
-        values,
-        target,
-        placement: isInside ? "on" : placement,
-      })
-      if (isInside) {
-        expandedValue.value = [...new Set([...expandedValue.value, target])]
+    getValuePath: (value) =>
+      collection.value.getValuePath(collection.value.getIndexPath(value)),
+    canDrop: (source, target, placement) =>
+      placement !== "on" ||
+      collection.value.isBranchNode(collection.value.findNode(target)),
+    onDrop(details) {
+      collection.value = collection.value.drop(details)
+      if (details.placement === "on") {
+        expandedValue.value = [
+          ...new Set([...expandedValue.value, details.target]),
+        ]
       }
     },
     onDragEnd({ source }) {
@@ -68,6 +53,14 @@
     <div
       v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'after' })"
     />
+  </div>
+
+  <!-- In the root -->
+  <div
+    v-if="dndApi.getDragPreviewState().visible"
+    v-bind="dndApi.getDragPreviewProps()"
+  >
+    {{ collection.stringify(dndApi.dragSource) }}
   </div>
 </template>
 ```

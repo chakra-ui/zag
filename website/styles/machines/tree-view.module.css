@@ -172,6 +172,19 @@
     }
   }
 
+  .DragPreview {
+    /* Clear of the pointer, so it doesn't cover the drop line */
+    margin: 0.75rem 0 0 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-popover);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    box-shadow: var(--demo-shadow-popup);
+  }
+
   .Chevron {
     display: inline-flex;
     align-items: center;

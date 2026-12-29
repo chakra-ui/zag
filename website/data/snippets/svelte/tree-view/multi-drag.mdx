@@ -1,22 +1,25 @@
-```svelte {5,10,16}
+```svelte {6}
 <script>
   const dndService = useMachine(dnd.machine, () => ({
     id: `${id}-dnd`,
-    dropPlacements: ["on"],
+    dropPlacements: ["before", "after", "on"],
     selectedValues: selectedValue,
-    canDrop(source, target) {
-      const to = collection.getIndexPath(target)
-      if (!collection.isBranchNode(collection.at(to))) return false
-      // No folder being dragged can go inside itself
-      const values = selectedValue.includes(source) ? selectedValue : [source]
-      return values.every(
-        (value) => !collection.contains(collection.getIndexPath(value), to),
-      )
-    },
+    getValuePath: (value) =>
+      collection.getValuePath(collection.getIndexPath(value)),
+    canDrop: (source, target, placement) =>
+      placement !== "on" || collection.isBranchNode(collection.findNode(target)),
     onDrop(details) {
       collection = collection.drop(details)
-      expandedValue = [...new Set([...expandedValue, details.target])]
+      if (details.placement === "on") {
+        expandedValue = [...new Set([...expandedValue, details.target])]
+      }
     },
   }))
+  const dndApi = $derived(dnd.connect(dndService, normalizeProps))
 </script>
+
+<!-- In the root -->
+{#if dndApi.getDragPreviewState().visible}
+  <div {...dndApi.getDragPreviewProps()}>{dndApi.dragValues.length} items</div>
+{/if}
 ```

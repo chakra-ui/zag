@@ -283,6 +283,9 @@ Combine the tree with [Drag and Drop](/utilities/dnd) to move files between
 folders. Return `false` from `canDrop` to reject a move, and update your
 collection in `onDrop`.
 
+Pass `getValuePath` to let people choose the level of a drop. Below the last
+file of a folder, drag left to move the row out of the folder.
+
 <Example id="TreeViewDragAndDrop">
 
 <CodeSnippet id="tree-view/drag-and-drop.mdx" />
@@ -292,7 +295,11 @@ collection in `onDrop`.
 - **Root:** wrap the tree in an element with `dndApi.getRootProps()`.
 - **Keyboard:** give each handle `tabIndex={-1}`, so the tree stays one tab
   stop. `Arrow Right` moves focus to a row's handle, and `Enter` picks the row
-  up.
+  up. Then `Up` and `Down` move it, and `Left` and `Right` change its level.
+- **Drop line:** indent it with the `--depth` variable that
+  `getDropIndicatorProps` sets.
+- **Preview:** give it a small margin, so it doesn't cover the drop line under
+  the pointer.
 - **Empty folders:** pass `nodeToChildrenCount: (node) => node.children?.length`
   to `tree.collection`. Without it, a folder turns into a file when its last
   file moves out.

@@ -3,25 +3,15 @@ const dndService = useMachine(dnd.machine, {
   id: useId(),
   dropPlacements: ["before", "after", "on"],
   getValueText: (value) => collection.stringify(value) ?? value,
-  canDrop(source, target, placement) {
-    const from = collection.getIndexPath(source)
-    const to = collection.getIndexPath(target)
-    // A folder can't go inside itself
-    if (collection.contains(from, to)) return false
-    // Files in a closed folder are hidden
-    const parents = collection.getParentNodes(target)
-    if (!parents.every((node) => expandedValue.includes(node.id))) return false
-    return placement !== "on" || collection.isBranchNode(collection.at(to))
-  },
-  onDrop({ values, target, placement }) {
-    // Right below an open folder is the start of its files
-    const isInside =
-      placement === "on" ||
-      (placement === "after" && expandedValue.includes(target))
-    setCollection(
-      collection.drop({ values, target, placement: isInside ? "on" : placement }),
-    )
-    if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
+  getValuePath: (value) =>
+    collection.getValuePath(collection.getIndexPath(value)),
+  canDrop: (source, target, placement) =>
+    placement !== "on" || collection.isBranchNode(collection.findNode(target)),
+  onDrop(details) {
+    setCollection(collection.drop(details))
+    if (details.placement === "on") {
+      setExpandedValue((prev) => [...new Set([...prev, details.target])])
+    }
   },
   onDragEnd({ source }) {
     // Once the row has moved
@@ -52,4 +42,9 @@ const dndApi = dnd.connect(dndService, normalizeProps)
   </div>
   <div {...dndApi.getDropIndicatorProps({ value: node.id, placement: "after" })} />
 </div>
+
+// In the root
+{dndApi.getDragPreviewState().visible && (
+  <div {...dndApi.getDragPreviewProps()}>{collection.stringify(dndApi.dragSource)}</div>
+)}
 ```

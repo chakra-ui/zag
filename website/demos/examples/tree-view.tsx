@@ -240,11 +240,6 @@ function NodeRow(props: NodeViewProps) {
             value: node.id,
             placement: "after",
           })}
-          style={
-            {
-              "--depth": nodeState.depth + (nodeState.expanded ? 1 : 0),
-            } as React.CSSProperties
-          }
         />
       )}
     </Row>
@@ -304,6 +299,19 @@ export function FileTree(props: FileTreeProps) {
           />
         ))}
       </div>
+    </div>
+  )
+}
+
+function DragPreview(props: { api: tree.Api; dndApi: dnd.Api }) {
+  const { api, dndApi } = props
+  if (!dndApi.getDragPreviewState().visible) return null
+  const [first, ...others] = dndApi.dragValues
+  return (
+    <div className={styles.DragPreview} {...dndApi.getDragPreviewProps()}>
+      {others.length > 0
+        ? `${dndApi.dragValues.length} items`
+        : api.collection.stringify(first)}
     </div>
   )
 }
@@ -615,36 +623,19 @@ export function TreeViewDragAndDrop() {
   const service = useMachine(dnd.machine, {
     id: useId(),
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     getValueText: (value) => collection.stringify(value) ?? value,
-    canDrop(source, target, placement) {
-      const from = collection.getIndexPath(source)
-      const to = collection.getIndexPath(target)
-      // A folder can't go inside itself
-      if (!from || !to || collection.contains(from, to)) return false
-
-      // Files in a closed folder are hidden
-      const parents = collection.getParentNodes(target)
-      if (!parents.every((node) => expandedValue.includes(node.id)))
-        return false
-
-      const node = collection.at(to)
+    getValuePath: (value) =>
+      collection.getValuePath(collection.getIndexPath(value)),
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
     onDrop(details) {
-      const { values, target, placement } = details
-      // Right below an open folder is the start of its files
-      const isInside =
-        placement === "on" ||
-        (placement === "after" && expandedValue.includes(target))
-
-      setCollection(
-        collection.drop({
-          values,
-          target,
-          placement: isInside ? "on" : placement,
-        }),
-      )
-      if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
+      setCollection(collection.drop(details))
+      if (details.placement === "on") {
+        setExpandedValue((prev) => [...new Set([...prev, details.target])])
+      }
       setDrop(details)
     },
     onDragEnd({ source }) {
@@ -658,6 +649,7 @@ export function TreeViewDragAndDrop() {
     <Stack>
       <div {...dndApi.getRootProps()}>
         <FileTree api={api} dndApi={dndApi} />
+        <DragPreview api={api} dndApi={dndApi} />
       </div>
       <Log
         truncate
@@ -700,29 +692,23 @@ export function TreeViewMultiDrag() {
     onSelectionChange: (details) => setSelectedValue(details.selectedValue),
   })
 
-  const getPaths = (values: string[]) =>
-    values.flatMap((value) => {
-      const indexPath = collection.getIndexPath(value)
-      return indexPath ? [indexPath] : []
-    })
-
   const service = useMachine(dnd.machine, {
     id: useId(),
-    dropPlacements: ["on"],
+    dropPlacements: ["before", "after", "on"],
     selectedValues: selectedValue,
+    edgeThreshold: 8,
     getValueText: (value) => collection.stringify(value) ?? value,
-    canDrop(source, target) {
-      const to = collection.getIndexPath(target)
-      const node = to && collection.at(to)
-      if (!node || !collection.isBranchNode(node)) return false
-
-      // No folder being dragged can go inside itself
-      const values = selectedValue.includes(source) ? selectedValue : [source]
-      return getPaths(values).every((path) => !collection.contains(path, to))
+    getValuePath: (value) =>
+      collection.getValuePath(collection.getIndexPath(value)),
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
+      return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
     onDrop(details) {
       setCollection(collection.drop(details))
-      setExpandedValue((prev) => [...new Set([...prev, details.target])])
+      if (details.placement === "on") {
+        setExpandedValue((prev) => [...new Set([...prev, details.target])])
+      }
       setMoved(details.values)
     },
     onDragEnd({ source }) {
@@ -736,6 +722,7 @@ export function TreeViewMultiDrag() {
     <Stack>
       <div {...dndApi.getRootProps()}>
         <FileTree api={api} dndApi={dndApi} />
+        <DragPreview api={api} dndApi={dndApi} />
       </div>
       <ListLog label="onDrop values" value={moved} />
     </Stack>
