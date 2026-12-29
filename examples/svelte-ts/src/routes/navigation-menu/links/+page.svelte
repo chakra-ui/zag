@@ -33,10 +33,11 @@
               <ChevronDownIcon />
             </button>
             <Presence {...api.getContentProps({ value: section.value })}>
+              <input type="search" aria-label={`Search ${section.label.toLowerCase()}`} placeholder="Search…" />
               {#each section.pages as page (page)}
-                <a href={`#${page.toLowerCase().replaceAll(" ", "-")}`} {...getPageLinkProps(section.value, page)}
-                  >{page}</a
-                >
+                <a href={`#${page.toLowerCase().replaceAll(" ", "-")}`} {...getPageLinkProps(section.value, page)}>
+                  {page}
+                </a>
               {/each}
             </Presence>
           </div>
@@ -46,9 +47,7 @@
         </div>
       </div>
     </nav>
-    <p class="status">
-      You're on <strong>{currentPage}</strong>
-    </p>
+    <p class="status">You're on <strong>{currentPage}</strong></p>
   </div>
 </main>
 

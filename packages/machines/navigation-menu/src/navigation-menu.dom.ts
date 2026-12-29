@@ -101,6 +101,9 @@ export const getLinkEls = (ctx: Scope, value: string) => {
   return links.filter((el) => !isElementHidden(el))
 }
 
+export const isTriggerOrLink = (target: Element | null) =>
+  !!target?.closest(`[${parts.trigger.attr}], [${parts.link.attr}]`)
+
 export const getNavigableEls = (ctx: Scope) => {
   const listEl = getListEl(ctx)
   if (!listEl) return []

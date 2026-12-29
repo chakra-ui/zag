@@ -34,6 +34,7 @@ const getPageLinkProps = (value: string, page: string) =>
               <ChevronDown />
             </button>
             <Presence v-bind="api.getContentProps({ value: section.value })">
+              <input type="search" :aria-label="`Search ${section.label.toLowerCase()}`" placeholder="Search…" />
               <a
                 v-for="page in section.pages"
                 :key="page"

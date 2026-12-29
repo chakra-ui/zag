@@ -35,6 +35,7 @@ export default function Page() {
                       <ChevronDown />
                     </button>
                     <Presence {...api().getContentProps({ value: section.value })}>
+                      <input type="search" aria-label={`Search ${section.label.toLowerCase()}`} placeholder="Search…" />
                       <For each={section.pages}>
                         {(page) => (
                           <a

@@ -162,6 +162,8 @@ export function connect<T extends PropTypes>(
         "data-orientation": prop("orientation"),
         "data-disabled": dataAttr(itemState.disabled),
         onKeyDown(event) {
+          // Other controls in the panel, like a search field, keep their own keys
+          if (!dom.isTriggerOrLink(getEventTarget(event))) return
           switch (event.key) {
             case "ArrowDown":
             case "ArrowUp":
