@@ -90,12 +90,12 @@ export interface CollapsibleSchema {
   guard: "isOpenControlled"
 
   event:
-    | { type: "controlled.open" }
-    | { type: "controlled.close" }
-    | { type: "open"; src?: OpenChangeReason }
-    | { type: "close"; src?: OpenChangeReason }
-    | { type: "size.measure" }
-    | { type: "animation.end" }
+    | { type: "CONTROLLED.OPEN" }
+    | { type: "CONTROLLED.CLOSE" }
+    | { type: "OPEN"; src?: OpenChangeReason }
+    | { type: "CLOSE"; src?: OpenChangeReason }
+    | { type: "SIZE.MEASURE" }
+    | { type: "ANIMATION.END" }
 
   action:
     | "setInitial"

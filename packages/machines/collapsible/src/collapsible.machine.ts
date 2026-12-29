@@ -57,10 +57,10 @@ export const machine = createMachine<CollapsibleSchema>({
     closed: {
       effects: ["trackTabbableElements", "trackBeforeMatch"],
       on: {
-        "controlled.open": {
+        "CONTROLLED.OPEN": {
           target: "open",
         },
-        open: [
+        OPEN: [
           {
             guard: "isOpenControlled",
             actions: ["invokeOnOpen"],
@@ -76,13 +76,13 @@ export const machine = createMachine<CollapsibleSchema>({
     closing: {
       effects: ["trackExitAnimation"],
       on: {
-        "controlled.close": {
+        "CONTROLLED.CLOSE": {
           target: "closed",
         },
-        "controlled.open": {
+        "CONTROLLED.OPEN": {
           target: "open",
         },
-        open: [
+        OPEN: [
           {
             guard: "isOpenControlled",
             actions: ["invokeOnOpen"],
@@ -92,17 +92,7 @@ export const machine = createMachine<CollapsibleSchema>({
             actions: ["setInitial", "invokeOnOpen"],
           },
         ],
-        close: [
-          {
-            guard: "isOpenControlled",
-            actions: ["invokeOnExitComplete"],
-          },
-          {
-            target: "closed",
-            actions: ["setInitial", "computeSize", "invokeOnExitComplete"],
-          },
-        ],
-        "animation.end": {
+        "ANIMATION.END": {
           target: "closed",
           actions: ["invokeOnExitComplete", "clearInitial"],
         },
@@ -112,10 +102,10 @@ export const machine = createMachine<CollapsibleSchema>({
     open: {
       effects: ["trackEnterAnimation"],
       on: {
-        "controlled.close": {
+        "CONTROLLED.CLOSE": {
           target: "closing",
         },
-        close: [
+        CLOSE: [
           {
             guard: "isOpenControlled",
             actions: ["invokeOnClose"],
@@ -125,10 +115,10 @@ export const machine = createMachine<CollapsibleSchema>({
             actions: ["setInitial", "computeSize", "invokeOnClose"],
           },
         ],
-        "size.measure": {
+        "SIZE.MEASURE": {
           actions: ["measureSize"],
         },
-        "animation.end": {
+        "ANIMATION.END": {
           actions: ["clearInitial"],
         },
       },
@@ -153,14 +143,14 @@ export const machine = createMachine<CollapsibleSchema>({
           const hasNoAnimation = !animationName || animationName === "none"
 
           if (hasNoAnimation) {
-            send({ type: "animation.end" })
+            send({ type: "ANIMATION.END" })
             return
           }
 
           const onEnd = (event: AnimationEvent) => {
             const target = getEventTarget<Element>(event)
             if (target === contentEl) {
-              send({ type: "animation.end" })
+              send({ type: "ANIMATION.END" })
             }
           }
 
@@ -185,27 +175,47 @@ export const machine = createMachine<CollapsibleSchema>({
           if (!contentEl) return
 
           // if there's no animation, send ANIMATION.END immediately
-          const animationName = getComputedStyle(contentEl).animationName
+          const { animationName, animationIterationCount } = getComputedStyle(contentEl)
           const hasNoAnimation = !animationName || animationName === "none"
 
-          if (hasNoAnimation) {
-            send({ type: "animation.end" })
+          // An infinite animation never fires `animationend`
+          const isInfinite = animationIterationCount?.split(", ").every((count) => count === "infinite")
+
+          if (hasNoAnimation || isInfinite) {
+            send({ type: "ANIMATION.END" })
             return
           }
 
           const onEnd = (event: AnimationEvent) => {
             const target = getEventTarget<Element>(event)
             if (target === contentEl) {
-              send({ type: "animation.end" })
+              send({ type: "ANIMATION.END" })
             }
           }
 
+          // The animation was removed, and no other took its place
+          const onCancel = () => {
+            if (!hasRunningAnimation(contentEl)) send({ type: "ANIMATION.END" })
+          }
+
           contentEl.addEventListener("animationend", onEnd)
+
+          // One removed before its first frame fires no `animationcancel` on the element
+          const animations = getCssAnimations(contentEl)
+          animations.forEach((animation) => animation.addEventListener("cancel", onCancel))
+
+          // Both events can be missed, so finish once the animation should be over
+          const exitTimeout = Timeout.create()
+          const duration = getLongestDuration(animations)
+          if (duration > 0) exitTimeout.start(duration + EXIT_BUFFER_MS, () => send({ type: "ANIMATION.END" }))
+
           const restoreStyles = setStyle(contentEl, {
             animationFillMode: "forwards",
           })
           cleanup = () => {
+            exitTimeout.cancel()
             contentEl.removeEventListener("animationend", onEnd)
+            animations.forEach((animation) => animation.removeEventListener("cancel", onCancel))
             nextTick(() => restoreStyles())
           }
         })
@@ -217,7 +227,7 @@ export const machine = createMachine<CollapsibleSchema>({
       },
 
       trackBeforeMatch: ({ scope, prop, refs, send }) => {
-        if (!prop("hiddenUntilFound") || prop("disabled")) return
+        if (!prop("hiddenUntilFound")) return
 
         // Some adapters exit `closed` synchronously inside `send`, so check a flag, not timer handles
         let active = true
@@ -232,11 +242,13 @@ export const machine = createMachine<CollapsibleSchema>({
           if (contentEl.hidden) contentEl.setAttribute("hidden", "until-found")
 
           const onBeforeMatch = () => {
-            refs.set("revealedByFind", true)
-            send({ type: "open", src: "find-in-page" })
+            if (!prop("disabled")) {
+              refs.set("revealedByFind", true)
+              send({ type: "OPEN", src: "find-in-page" })
+            }
             if (!active) return
 
-            // Re-hide if still closed (ignored controlled `open`)
+            // Re-hide if still closed (disabled, or ignored controlled `open`)
             revertTimer.start(0, () => {
               revertFrame.request(() => {
                 refs.set("revealedByFind", false)
@@ -257,7 +269,7 @@ export const machine = createMachine<CollapsibleSchema>({
       },
 
       trackTabbableElements: ({ scope, prop }) => {
-        if (!prop("collapsedHeight") && !prop("collapsedWidth")) return
+        if (prop("collapsedHeight") == null && prop("collapsedWidth") == null) return
         const contentEl = dom.getContentEl(scope)
         if (!contentEl) return
 
@@ -351,7 +363,7 @@ export const machine = createMachine<CollapsibleSchema>({
       },
 
       toggleVisibility: ({ prop, send }) => {
-        send({ type: prop("open") ? "controlled.open" : "controlled.close" })
+        send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE" })
       },
     },
   },
@@ -366,4 +378,21 @@ function setMeasuredSize({ context, scope }: Pick<Params<CollapsibleSchema>, "co
   if (!contentEl) return
   const { height, width } = contentEl.getBoundingClientRect()
   context.set("size", { height, width })
+}
+
+const EXIT_BUFFER_MS = 50
+
+function getCssAnimations(el: HTMLElement) {
+  // jsdom has no `getAnimations`
+  return el.getAnimations?.().filter((animation) => "animationName" in animation) ?? []
+}
+
+function hasRunningAnimation(el: HTMLElement) {
+  return getCssAnimations(el).some((animation) => animation.playState === "running")
+}
+
+/** How long the longest animation takes in ms, leaving out infinite ones */
+function getLongestDuration(animations: Animation[]) {
+  const ends = animations.map((animation) => Number(animation.effect?.getComputedTiming().endTime))
+  return Math.max(0, ...ends.filter(Number.isFinite))
 }

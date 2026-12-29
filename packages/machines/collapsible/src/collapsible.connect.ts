@@ -48,10 +48,10 @@ export function connect<T extends PropTypes>(
     visible,
     open,
     measureSize() {
-      send({ type: "size.measure" })
+      send({ type: "SIZE.MEASURE" })
     },
     setOpen(nextOpen, reason = "script") {
-      send({ type: nextOpen ? "open" : "close", src: reason, replaces: "open" })
+      send({ type: nextOpen ? "OPEN" : "CLOSE", src: reason, replaces: "open" })
     },
 
     getRootState,
@@ -109,11 +109,11 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(rootState.disabled),
         disabled: rootState.disabled,
         "aria-controls": dom.getContentId(scope),
-        "aria-expanded": rootState.visible || false,
+        "aria-expanded": rootState.open,
         onClick(event) {
           if (event.defaultPrevented) return
           if (rootState.disabled) return
-          send({ type: rootState.open ? "close" : "open", src: "trigger-click" })
+          send({ type: rootState.open ? "CLOSE" : "OPEN", src: "trigger-click" })
         },
       })
     },
