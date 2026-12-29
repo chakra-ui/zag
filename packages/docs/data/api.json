@@ -197,6 +197,10 @@
         "type": "((details: ValueChangeDetails) => void) | undefined",
         "description": "The callback function for when the value changes ends."
       },
+      "getAriaValueText": {
+        "type": "((details: ValueTextDetails) => string) | undefined",
+        "description": "Function that returns a human readable value for the thumb, e.g. \"45°, North-east\".\nDefaults to the angle in degrees, like \"45°\"."
+      },
       "disabled": {
         "type": "boolean | undefined",
         "description": "Whether the slider is disabled."
@@ -3068,6 +3072,15 @@
         "type": "number | undefined",
         "description": "Number of columns in a grid layout. When set, enables grid-mode collision\ndetection and 4-directional keyboard navigation."
       },
+      "getValuePath": {
+        "type": "((value: string) => string[]) | undefined",
+        "description": "The values from the top level down to an item, itself included. Set it for a tree, to choose the level of a drop\nby dragging sideways. Dropping an item into itself is then refused."
+      },
+      "indent": {
+        "type": "number | undefined",
+        "description": "How far to drag sideways to move a level in or out of a tree, in pixels.",
+        "defaultValue": "24"
+      },
       "selectedValues": {
         "type": "string[] | undefined",
         "description": "The values of items currently selected. When the user drags one of the\nselected items, all selected items are included in the drag operation."
@@ -3086,7 +3099,7 @@
         "description": "Whether the given item value can be dragged."
       },
       "canDrop": {
-        "type": "((source: string, target: string, placement: DropPlacement) => boolean) | undefined",
+        "type": "((details: CanDropDetails) => boolean) | undefined",
         "description": "Whether a drop is allowed at the given target and placement.\nUse this to prevent dropping on self, descendants, etc."
       },
       "getValueText": {
@@ -3099,7 +3112,7 @@
       },
       "onDragOver": {
         "type": "((details: DragOverDetails) => void) | undefined",
-        "description": "Called when the drag moves over a new target."
+        "description": "Called when a pointer drag stays over a new target for `dragOverDelay`.\nUse it to open a closed folder."
       },
       "onDrop": {
         "type": "((details: DropDetails) => void) | undefined",
