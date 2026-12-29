@@ -762,3 +762,58 @@ test.describe("combobox / touch", () => {
     await I.seeInputIsFocused()
   })
 })
+
+test.describe("combobox / composition", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ComboboxModel({ page })
+    await page.goto("/combobox/basic")
+  })
+
+  test("the first composed character stays when it opens the list", async ({ page, ui }) => {
+    await I.focusInput()
+    await I.setComposition("z")
+
+    await I.seeContent()
+    await ui.seeKeepsValue(page.locator("[data-combobox-input]"), "z")
+  })
+
+  test("composed text stays when the highlight moves", async ({ page, ui }) => {
+    await I.focusInput()
+    await I.setComposition("z")
+    await I.setComposition("za")
+
+    await I.hoverItem("Zambia")
+    await I.seeItemIsHighlighted("Zambia")
+
+    await ui.seeKeepsValue(page.locator("[data-combobox-input]"), "za")
+  })
+
+  test("the list filters once the composition ends", async () => {
+    await I.focusInput()
+    await I.setComposition("zam")
+    await I.seeItem("Canada")
+
+    await I.commitComposition("zam")
+
+    await I.seeInputValue("zam")
+    await I.dontSeeItem("Canada")
+    await I.seeItem("Zambia")
+  })
+
+  test("a composition that ends empty leaves the input empty", async () => {
+    await I.focusInput()
+    await I.setComposition("z")
+    await I.setComposition("")
+
+    await I.seeInputValue("")
+  })
+
+  test("picking an item replaces the composed text", async () => {
+    await I.focusInput()
+    await I.setComposition("za")
+    await I.clickItem("Zambia")
+
+    await I.dontSeeContent()
+    await I.seeInputValue("Zambia")
+  })
+})

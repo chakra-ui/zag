@@ -302,6 +302,8 @@ export interface AutocompleteSchema<T extends CollectionItem = CollectionItem> {
     highlightedValue: string | null
     highlightedItem: T | null
     preview: string | null
+    /** Text an input method is still composing. Shown in the input, not committed yet */
+    composingText: string | null
     currentPlacement: Placement | undefined
   }
   refs: {

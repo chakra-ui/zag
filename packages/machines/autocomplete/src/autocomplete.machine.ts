@@ -139,6 +139,8 @@ export const machine = createMachine({
         },
       })),
       preview: bindable<string | null>(() => ({ defaultValue: null })),
+      // Not a ref: input props can be cached, and a stale one would be written over the text
+      composingText: bindable<string | null>(() => ({ defaultValue: null })),
       highlightedItem: bindable(() => ({
         defaultValue: prop("collection").find(prop("highlightedValue") ?? prop("defaultHighlightedValue")),
       })),
@@ -186,6 +188,7 @@ export const machine = createMachine({
       entry: ["restoreInputText", "clearHighlightedValue", "stopSuggesting"],
       states: {
         idle: {
+          entry: ["clearComposingText"],
           on: {
             "CONTROLLED.OPEN": { target: "open", actions: ["setInitialFocus"] },
             "INPUT.FOCUS": { target: "focused" },
@@ -469,6 +472,7 @@ export const machine = createMachine({
         context.set("value", "")
       },
       setInputValue({ context, event }) {
+        context.set("composingText", event.composing ? event.value : null)
         if (event.composing) return
         context.set("value", event.value)
       },
@@ -482,6 +486,7 @@ export const machine = createMachine({
         })
       },
       syncInputText({ context, scope, event }) {
+        context.set("composingText", null)
         if (event.type === "INPUT.CHANGE") return
         dom.setInputText(scope, context.get("value"))
       },
@@ -505,6 +510,9 @@ export const machine = createMachine({
         const label = prop("collection").stringify(context.get("highlightedValue"))
         const sameText = label?.toLocaleLowerCase() === preview.toLocaleLowerCase()
         context.set("value", label && sameText ? label : preview)
+      },
+      clearComposingText({ context }) {
+        context.set("composingText", null)
       },
       clearPreview({ context }) {
         context.set("preview", null)
@@ -690,6 +698,7 @@ function select({ context, prop, scope }: SelectParams, itemValue: string | null
   const value = collection.stringify(itemValue) ?? ""
   prop("onSelect")?.({ itemValue, value, modifiers: getModifierKeys(modifiers) })
   context.set("preview", null)
+  context.set("composingText", null)
   context.set("value", value)
   // the value may not change while the input shows another suggestion
   dom.setInputText(scope, context.get("value"))

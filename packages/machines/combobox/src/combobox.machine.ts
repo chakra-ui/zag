@@ -215,6 +215,10 @@ export const machine = createMachine({
           },
         }
       }),
+      // Not a ref: input props can be cached, and a stale one would be written over the text
+      composingText: bindable<string | null>(() => ({
+        defaultValue: null,
+      })),
       highlightedItem: bindable<string | null>(() => {
         const highlightedValue = prop("highlightedValue")
         const highlightedItem = prop("collection").find(highlightedValue)
@@ -337,7 +341,7 @@ export const machine = createMachine({
       states: {
         idle: {
           tags: ["idle"],
-          entry: ["clearHighlightedValue", "forgetClearedValue"],
+          entry: ["clearHighlightedValue", "forgetClearedValue", "clearComposingText"],
           on: {
             "CONTROLLED.OPEN": {
               target: "open.interacting",
@@ -1185,6 +1189,7 @@ export const machine = createMachine({
         dom.setHiddenInputValue(scope, computed("hiddenInputValue"))
       },
       syncInputValue({ context, scope, event }) {
+        context.set("composingText", null)
         const inputEl = dom.getInputEl(scope)
 
         if (!inputEl) return
@@ -1196,6 +1201,7 @@ export const machine = createMachine({
         })
       },
       setInputValue({ context, event }) {
+        context.set("composingText", event.composing ? event.value : null)
         if (event.composing) return
         context.set("inputValue", event.value)
       },
@@ -1209,6 +1215,9 @@ export const machine = createMachine({
           if (caretMoved) return
           dom.syncInputValue(scope, value, event.selection)
         })
+      },
+      clearComposingText({ context }) {
+        context.set("composingText", null)
       },
       clearInputValue({ context }) {
         context.set("inputValue", "")

@@ -372,7 +372,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         id: dom.getInputId(scope),
         type: "text",
         role: "combobox",
-        defaultValue: context.get("inputValue"),
+        defaultValue: context.get("composingText") ?? context.get("inputValue"),
         "aria-autocomplete": "list",
         "aria-controls": `${dom.getListId(scope)} ${dom.getContentId(scope)}`,
         "aria-expanded": open,

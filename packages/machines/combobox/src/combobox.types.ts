@@ -481,6 +481,8 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     rendered: { label: boolean }
     value: string[]
     inputValue: string
+    /** Text an input method is still composing. Shown in the input, not committed yet */
+    composingText: string | null
     highlightedValue: string | null
     currentPlacement?: Placement | undefined
     highlightedItem: T | null

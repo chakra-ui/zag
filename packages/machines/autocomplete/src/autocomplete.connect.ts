@@ -171,7 +171,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         role: "combobox",
         name: prop("name"),
         form: prop("form"),
-        defaultValue: context.get("preview") ?? value,
+        defaultValue: context.get("composingText") ?? context.get("preview") ?? value,
         placeholder: prop("placeholder"),
         disabled,
         readOnly,
