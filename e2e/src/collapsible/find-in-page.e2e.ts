@@ -1,37 +1,42 @@
-import type { Page } from "@playwright/test"
-import { expect, test } from "../../_test"
-import { part } from "../../_utils"
+import { CollapsibleModel } from "@zag-js/testing/playwright"
+import { test } from "../../_test"
 
-const trigger = part("collapsible", "trigger")
+let I: CollapsibleModel
 
-const content = part("collapsible", "content")
-
-test.describe("collapsible find in page", () => {
+test.describe("collapsible / find in page", () => {
   test.beforeEach(async ({ page }) => {
+    I = new CollapsibleModel({ page })
     await page.goto("/collapsible/find-in-page")
   })
 
-  /** Mirrors the browser's find-in-page reveal: fire `beforematch`, then drop `hidden` */
-  const revealByFind = (page: Page) =>
-    page.locator(content).evaluate((el) => {
-      el.dispatchEvent(new Event("beforematch"))
-      el.removeAttribute("hidden")
+  test("closed content stays searchable", async () => {
+    await I.seeContentIsSearchable()
+  })
+
+  test("a match opens the content", async () => {
+    await I.seeContentIsSearchable()
+
+    await I.findInPage()
+    await I.seeContent()
+    await I.seeTriggerIsExpanded()
+  })
+
+  test("following a link into the closed content opens it", async ({ page }) => {
+    await I.seeContentIsSearchable()
+
+    await page.getByRole("button", { name: "Full changelog" }).evaluate((trigger) => {
+      window.location.hash = trigger.getAttribute("aria-controls")!
     })
-
-  test("closed content stays searchable", async ({ page }) => {
-    await expect(page.locator(content)).toHaveAttribute("hidden", "until-found")
+    await I.seeContent()
   })
 
-  test("a match opens the content", async ({ page }) => {
-    await revealByFind(page)
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(trigger)).toHaveAttribute("aria-expanded", "true")
-  })
+  test("closing found content makes it searchable again", async () => {
+    await I.seeContentIsSearchable()
 
-  test("closing found content makes it searchable again", async ({ page }) => {
-    await revealByFind(page)
-    await expect(page.locator(content)).toBeVisible()
-    await page.click(trigger)
-    await expect(page.locator(content)).toHaveAttribute("hidden", "until-found")
+    await I.findInPage()
+    await I.seeContent()
+
+    await I.clickTrigger()
+    await I.seeContentIsSearchable()
   })
 })

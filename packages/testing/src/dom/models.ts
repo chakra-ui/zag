@@ -6,6 +6,7 @@ import { AvatarModel as BaseAvatarModel } from "../models/avatar"
 import { CarouselModel as BaseCarouselModel } from "../models/carousel"
 import { CheckboxModel as BaseCheckboxModel } from "../models/checkbox"
 import { ClipboardModel as BaseClipboardModel } from "../models/clipboard"
+import { CollapsibleModel as BaseCollapsibleModel } from "../models/collapsible"
 import { ColorPickerModel as BaseColorPickerModel } from "../models/color-picker"
 import { ComboboxModel as BaseComboboxModel } from "../models/combobox"
 import { DateInputModel as BaseDateInputModel } from "../models/date-input"
@@ -77,6 +78,9 @@ export type CheckboxModel = InstanceType<typeof CheckboxModel>
 
 export const ClipboardModel = domModel(BaseClipboardModel)
 export type ClipboardModel = InstanceType<typeof ClipboardModel>
+
+export const CollapsibleModel = domModel(BaseCollapsibleModel)
+export type CollapsibleModel = InstanceType<typeof CollapsibleModel>
 
 export const ColorPickerModel = domModel(BaseColorPickerModel)
 export type ColorPickerModel = InstanceType<typeof ColorPickerModel>

@@ -1,41 +1,105 @@
+import { CollapsibleModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
-import { a11y, clickControls, controls, part } from "../../_utils"
 
-const trigger = part("collapsible", "trigger")
+let I: CollapsibleModel
 
-const content = part("collapsible", "content")
-
-test.describe("collapsible", () => {
+test.describe("collapsible / basic", () => {
   test.beforeEach(async ({ page }) => {
+    I = new CollapsibleModel({ page })
     await page.goto("/collapsible/basic")
   })
 
-  test("should have no accessibility violation", async ({ page }) => {
-    await a11y(page)
+  test("should have no accessibility violation", async () => {
+    await I.dontSeeContent()
+    await I.checkAccessibility()
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await I.checkAccessibility()
   })
 
-  test("[toggle] should be open when clicked", async ({ page }) => {
-    await page.click(trigger)
-    await expect(page.locator(content)).toBeVisible()
+  test("a click opens it, and another closes it", async () => {
+    await I.clickTrigger()
+    await I.seeContent()
+    await I.seeTriggerIsExpanded()
 
-    await page.click(trigger)
-    await expect(page.locator(content)).not.toBeVisible()
+    await I.clickTrigger()
+    await I.dontSeeContent()
+    await I.dontSeeTriggerIsExpanded()
   })
 
-  test("[disabled] trigger should be disabled and skipped by tab", async ({ page }) => {
-    await clickControls(page)
-    await controls(page).bool("disabled")
-    await expect(page.locator(trigger)).toBeDisabled()
+  test("Enter toggles it and keeps focus on the trigger", async () => {
+    await I.focusTrigger()
+
+    await I.pressKey("Enter")
+    await I.seeContent()
+    await I.seeTriggerIsFocused()
+
+    await I.pressKey("Enter")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("Space toggles it and keeps focus on the trigger", async () => {
+    await I.focusTrigger()
+
+    await I.pressKey("Space")
+    await I.seeContent()
+    await I.seeTriggerIsFocused()
+
+    await I.pressKey("Space")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("Tab moves from the trigger into the open content", async ({ page }) => {
+    await I.clickTrigger()
+    await I.seeContent()
+
+    await I.focusTrigger()
+    await I.pressKey("Tab")
+    await expect(page.getByRole("link", { name: "Some Link" })).toBeFocused()
+  })
+
+  test("Tab skips the closed content", async ({ page }) => {
+    await I.clickTrigger()
+    await I.seeContent()
+
+    await I.clickTrigger()
+    await I.dontSeeContent()
+
+    await I.focusTrigger()
+    await I.pressKey("Tab")
+    await expect(page.getByRole("button", { name: "Open", exact: true })).toBeFocused()
+  })
+
+  test("opens and closes through the api", async ({ ui }) => {
+    await ui.clickButton("Open")
+    await I.seeContent()
+
+    await ui.clickButton("Close")
+    await I.dontSeeContent()
+  })
+
+  test("reopening while it closes keeps it open", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeContent()
+
+    await I.clickTrigger()
+    await I.clickTrigger()
+    await ui.waitForAnimations()
+    await I.seeContent()
+  })
+
+  test("[disabled] can't be toggled or reached by Tab", async ({ page, controls }) => {
+    await controls.bool("disabled", true)
+    await I.seeTriggerIsDisabled()
+
+    await I.clickTrigger({ force: true })
+    await I.dontSeeContent()
 
     await page.getByRole("button", { name: "Open", exact: true }).focus()
-    await page.keyboard.press("Shift+Tab")
-    await expect(page.locator(trigger)).not.toBeFocused()
-  })
-
-  test.skip("[closed] content should not be reachable via tab key", async ({ page }) => {
-    await page.click(trigger)
-    await page.click(trigger)
-    await page.keyboard.press("Tab")
-    await expect(page.getByRole("button", { name: "Open", exact: true })).toBeFocused()
+    await I.pressKey("Shift+Tab")
+    await I.dontSeeTriggerIsFocused()
   })
 })
