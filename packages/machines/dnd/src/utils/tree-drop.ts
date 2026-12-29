@@ -103,6 +103,8 @@ export function getTreeDrops(options: TreeDropOptions): TreeDrop[] {
 export interface TreeSpot extends CollisionResult {
   /** The row's place in `rows` */
   index: number
+  /** Whether the row is an open folder */
+  isOpen: boolean
 }
 
 interface TreeSpotsOptions {
@@ -110,18 +112,17 @@ interface TreeSpotsOptions {
   dragValues: Set<string>
 }
 
-/** Every spot the keyboard could step to, top to bottom: the gaps, and the closed rows themselves */
+/** Every spot the keyboard could step to, top to bottom: the gaps, and the rows themselves */
 export function getTreeSpots(options: TreeSpotsOptions): TreeSpot[] {
   const { rows, dragValues } = options
   const spots: TreeSpot[] = []
 
   rows.forEach((row, index) => {
     if (isDraggedRow(row, dragValues)) return
-    if (spots.length === 0) spots.push({ value: row.value, placement: "before", index })
-    // The gap below an open folder is already inside it
     const isOpen = rows[index + 1]?.path.length > row.path.length
-    if (!isOpen) spots.push({ value: row.value, placement: "on", index })
-    spots.push({ value: row.value, placement: "after", index })
+    if (spots.length === 0) spots.push({ value: row.value, placement: "before", index, isOpen })
+    spots.push({ value: row.value, placement: "on", index, isOpen })
+    spots.push({ value: row.value, placement: "after", index, isOpen })
   })
 
   return spots

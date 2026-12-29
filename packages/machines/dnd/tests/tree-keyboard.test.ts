@@ -70,6 +70,57 @@ test("arrow keys reach a gap when canDrop only refuses one side of it", async ()
   expect(api().dropPlacement).toBe("before")
 })
 
+test("arrow keys stop on an open folder when only on is allowed", async () => {
+  const { api, send } = mountTree({ dropPlacements: ["on"] })
+  await send({ type: "KEYBOARD.GRAB", value: "readme" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("index")
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("app")
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("src")
+  expect(api().dropPlacement).toBe("on")
+})
+
+test("arrow keys stop on an open folder when canDrop refuses the gap below it", async () => {
+  const canDrop = vi.fn((details: dnd.CanDropDetails) => details.target === "src" && details.placement === "on")
+  const { api, send } = mountTree({ dropPlacements: ["before", "after", "on"], canDrop })
+  await send({ type: "KEYBOARD.GRAB", value: "readme" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("src")
+  expect(api().dropPlacement).toBe("on")
+})
+
+test("arrow keys don't stop on an open folder when the gap below it is allowed", async () => {
+  const canDrop = vi.fn((details: dnd.CanDropDetails) => details.target === "src" || details.target === "app")
+  const { api, send } = mountTree({ dropPlacements: ["before", "on"], canDrop })
+  await send({ type: "KEYBOARD.GRAB", value: "readme" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("app")
+  expect(api().dropPlacement).toBe("before")
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+  expect(api().dropTarget).toBe("src")
+  expect(api().dropPlacement).toBe("before")
+})
+
+test("an arrow key checks the gap below an open folder once", async () => {
+  const canDrop = vi.fn(() => true)
+  const rows = { a: ["a"], src: ["src"], app: ["src", "app"] }
+  const { api, send } = mountTree({ dropPlacements: ["before", "after", "on"], canDrop }, rows)
+  await send({ type: "KEYBOARD.GRAB", value: "a" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(api().dropTarget).toBe("app")
+  expect(canDrop).toHaveBeenCalledTimes(1)
+})
+
 test("canDrop gets every dragged value", async () => {
   const canDrop = vi.fn(() => true)
   const { send } = mountTree({ canDrop, selectedValues: ["a", "b"] }, flatPaths)

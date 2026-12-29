@@ -128,7 +128,7 @@ describe("getTreeDrops / dropPlacements", () => {
 })
 
 describe("getTreeSpots", () => {
-  test("lists every gap, and the closed rows", () => {
+  test("lists every gap and row", () => {
     const spots = getTreeSpots({
       rows: [...rows, { value: "empty", path: ["empty"] }],
       dragValues: new Set(["app"]),
@@ -136,9 +136,11 @@ describe("getTreeSpots", () => {
 
     expect(spots.map((spot) => `${spot.placement} ${spot.value}`)).toEqual([
       "before src",
+      "on src",
       "after src",
       "on index",
       "after index",
+      "on public",
       "after public",
       "on logo",
       "after logo",

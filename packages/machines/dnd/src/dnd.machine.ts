@@ -788,6 +788,16 @@ function moveInTree(params: ActionParams) {
   const spots = getTreeSpots({ rows, dragValues })
   const sourceIndex = getSourceIndex(rows, dragValues)
 
+  // An open folder checks the gap below it too, so keep the last result
+  let last: { index: number; placement: DropPlacement; result: TreeGapResult | null } | undefined
+  const findDrop = (index: number, placement: DropPlacement) => {
+    if (last?.index === index && last.placement === placement) return last.result
+    const gap = hasGaps ? getTreeGap({ rows, index, placement, dragValues }) : null
+    const result = gap && findTreeGapDrop(params, { rows, gap, sourceIndex })
+    last = { index, placement, result }
+    return result
+  }
+
   const current = refs.get("treeSpot")
   let index = spots.findIndex((spot) => spot.value === current?.value && spot.placement === current.placement)
   if (index === -1 && event.step < 0) index = spots.length
@@ -799,12 +809,14 @@ function moveInTree(params: ActionParams) {
     const spot = spots[index]
     if (!spot) return
     if (spot.placement === "on") {
+      // The gap below an open folder is already inside it
+      if (spot.isOpen && findDrop(spot.index, "after")) continue
       if (!isDropAllowed(params, { target: spot.value, placement: "on" })) continue
       setTreeDropOn(params, spot.value)
     } else {
-      if (!hasGaps) continue
-      const gap = getTreeGap({ rows, index: spot.index, placement: spot.placement, dragValues })
-      if (!gap || !dropInTreeGap(params, { rows, gap, sourceIndex })) continue
+      const result = findDrop(spot.index, spot.placement)
+      if (!result) continue
+      applyTreeGapDrop(params, result)
     }
 
     refs.set("treeSpot", { value: spot.value, placement: spot.placement })
@@ -828,7 +840,9 @@ function changeTreeDepth(params: ActionParams) {
   const current = Math.max(gap.minDepth, Math.min(previous, gap.maxDepth))
   refs.set("treeDepth", Math.max(gap.minDepth, Math.min(current + event.step, gap.maxDepth)))
   const sourceIndex = getSourceIndex(rows, dragValues)
-  if (!dropInTreeGap(params, { rows, gap, sourceIndex })) refs.set("treeDepth", previous)
+  const result = findTreeGapDrop(params, { rows, gap, sourceIndex })
+  if (result) applyTreeGapDrop(params, result)
+  else refs.set("treeDepth", previous)
 }
 
 function isDropAllowed(params: ActionParams, position: DropPosition): boolean {
@@ -841,21 +855,24 @@ interface TreeGapDropOptions {
   sourceIndex: number
 }
 
-/** Returns false when the drop isn't allowed */
-function dropInTreeGap(params: ActionParams, options: TreeGapDropOptions): boolean {
-  const { context, refs } = params
-  const { rows, gap, sourceIndex } = options
-  const steps = refs.get("treeDepth") - gap.depth
-  const drops = getTreeDrops({ rows, gap, sourceIndex, steps })
-  if (drops.length === 0) {
-    clearDropTarget(context)
-    return true
-  }
+interface TreeGapResult {
+  /** `null` when the item is already there */
+  drop: TreeDrop | null
+}
+
+/** Returns null when no drop in the gap is allowed */
+function findTreeGapDrop(params: ActionParams, options: TreeGapDropOptions): TreeGapResult | null {
+  const steps = params.refs.get("treeDepth") - options.gap.depth
+  const drops = getTreeDrops({ ...options, steps })
+  if (drops.length === 0) return { drop: null }
 
   const drop = drops.find((candidate) => isDropAllowed(params, candidate))
-  if (!drop) return false
-  setTreeDrop(params, drop)
-  return true
+  return drop ? { drop } : null
+}
+
+function applyTreeGapDrop(params: ActionParams, { drop }: TreeGapResult) {
+  if (drop) setTreeDrop(params, drop)
+  else clearDropTarget(params.context)
 }
 
 function updateTreeDropTarget(params: ActionParams) {
