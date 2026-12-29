@@ -657,7 +657,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         style: getDismissableLayerStyle(layer, { pointerEvents: true }),
         onKeyDown(event) {
           if (!interactive) return
-          if (event.defaultPrevented) return
+          if (event.defaultPrevented || isComposingEvent(event)) return
           if (!contains(event.currentTarget, getEventTarget(event))) return
 
           if (event.key === "Tab") {
