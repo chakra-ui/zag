@@ -525,11 +525,22 @@ export const machine = createMachine<CarouselSchema>({
         const el = dom.getViewportEl(scope)
         if (!el) return
 
-        return trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "drag" }), {
-          delay: 200,
-          immediate: true,
-          timeout: refs.get("scrollEndTimeout"),
+        let stop: VoidFunction | undefined
+        const frame = AnimationFrame.create()
+
+        // The drag's last scroll can still end after release, so wait for the settling scroll to start
+        frame.request(() => {
+          stop = trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "drag" }), {
+            delay: 200,
+            immediate: true,
+            timeout: refs.get("scrollEndTimeout"),
+          })
         })
+
+        return () => {
+          frame.cancel()
+          stop?.()
+        }
       },
 
       // A scroll that settles on a copy jumps a lap to its real slide, which looks the same
