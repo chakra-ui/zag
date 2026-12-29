@@ -327,6 +327,20 @@ test.describe("combobox", () => {
     await I.dontSeeContent()
   })
 
+  test("[readOnly] an item can't be chosen when the list was already open", async ({ page }) => {
+    await I.focusInput()
+    await I.type("ca")
+    await I.seeContent()
+
+    // A real click would close the list
+    await page.getByRole("checkbox", { name: "readOnly" }).dispatchEvent("click")
+    await I.seeInputIsReadOnly()
+
+    await I.clickItem("Canada")
+    await I.seeInputValue("ca")
+    await I.dontSeeItemIsSelected("Canada")
+  })
+
   test("[keyboard] emptying the text clears the value", async ({ page }) => {
     await I.focusInput()
     await I.type("mal")

@@ -195,7 +195,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         send({ type: "ITEM.POINTER_LEAVE", value })
       },
       onClick(event: JSX.MouseEvent<HTMLElement>) {
-        if (isContextMenuEvent(event) || optionDisabled) return
+        if (!interactive || optionDisabled || isContextMenuEvent(event)) return
         const src = value === SELECT_ALL_VALUE ? "select-all" : "item-select"
         send({ type: "ITEM.CLICK", src, value, modifiers: getModifierKeys(event), skipFocus: skipFocus(event) })
       },
@@ -691,8 +691,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           send({ type: "ITEM.POINTER_LEAVE", value })
         },
         onClick(event) {
-          if (isContextMenuEvent(event)) return
-          if (itemState.disabled) return
+          if (!interactive || itemState.disabled || isContextMenuEvent(event)) return
           send({
             type: "ITEM.CLICK",
             src: "item-select",
