@@ -5,12 +5,14 @@ import type { ClickOptions, TextMatch, TextMatchOptions } from "../types"
 const root = partSelector("dnd", "root")
 const draggable = partSelector("dnd", "draggable")
 const dropTarget = partSelector("dnd", "drop-target")
+// A drop target that isn't draggable itself, like a tree row with a handle
+const row = `${draggable}, ${dropTarget}:not(${draggable}, :has(${draggable}))`
 const dropIndicator = partSelector("dnd", "drop-indicator")
 
-export type DropPlacement = "before" | "after"
+export type DropPlacement = "before" | "after" | "on"
 
 export interface DragItemToOptions extends TextMatchOptions {
-  /** Which edge of the drop target to release on. @default "before" */
+  /** Which edge of the drop target to release on, or `on` for its middle. @default "before" */
   placement?: DropPlacement | undefined
   /** Pointer moves between press and release. @default 5 */
   steps?: number | undefined
@@ -39,10 +41,17 @@ export class DndModel extends Model {
     })
   }
 
-  /** The handle inside the item */
+  /** The handle inside the item, or inside a drop target that only its handle can drag */
   dragHandle(label: TextMatch, options: TextMatchOptions = {}) {
     const name = `dragHandle(${formatTextMatch(label)})`
-    return this.find({ from: this.item(label, options), name, css: partSelector("dnd", "drag-handle") })
+    const from = this.find({
+      from: this.rootPart,
+      name: `row(${formatTextMatch(label)})`,
+      css: row,
+      text: label,
+      ...options,
+    })
+    return this.find({ from, name, css: partSelector("dnd", "drag-handle") })
   }
 
   dropTarget(label: TextMatch, options: TextMatchOptions = {}) {
@@ -91,7 +100,7 @@ export class DndModel extends Model {
     })
   }
 
-  /** Drags the item by its handle with a pointer and releases it near one edge of the drop target */
+  /** Drags the item by its handle with a pointer and releases it on the drop target */
   dragItemTo(label: TextMatch, target: TextMatch, options: DragItemToOptions = {}) {
     const { placement = "before", steps = 5 } = options
     return this.act({
@@ -105,7 +114,7 @@ export class DndModel extends Model {
         const [from, to] = await Promise.all([this.driver.box(handle), this.driver.box(drop)])
         if (!from || !to) throw new Error("drag handle or drop target has no box")
         // Just inside the edge, so the placement is unambiguous
-        const y = placement === "before" ? to.y + 3 : to.y + to.height - 3
+        const y = { before: to.y + 3, on: to.y + to.height / 2, after: to.y + to.height - 3 }[placement]
         await this.driver.drag(handle, {
           from: { x: from.width / 2, y: from.height / 2 },
           to: { x: to.x + to.width / 2 - from.x, y: y - from.y },
@@ -187,6 +196,28 @@ export class DndModel extends Model {
     })
   }
 
+  seeDragHandleIsFocused(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeDragHandleIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.dragHandle(label, options))
+        return { pass: !!el?.focused, actual: el ? "drag handle is not focused" : "drag handle is not rendered" }
+      },
+    })
+  }
+
+  dontSeeDragHandleIsFocused(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "dontSeeDragHandleIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.dragHandle(label, options))
+        return { pass: !!el && !el.focused, actual: el ? "drag handle is focused" : "drag handle is not rendered" }
+      },
+    })
+  }
+
   /** The drop indicator on this edge of the item is the active one */
   seeDropIndicator(label: string, placement: DropPlacement) {
     return this.see({
@@ -202,7 +233,7 @@ export class DndModel extends Model {
     })
   }
 
-  /** The drop target is the one being dragged over, on this edge */
+  /** The drop target is the one being dragged over, at this placement */
   seeDropTargetIsOver(label: string, placement: DropPlacement) {
     return this.see({
       name: "seeDropTargetIsOver",

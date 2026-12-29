@@ -2,6 +2,7 @@
 
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-react"
 import { JSX, useId, useState } from "react"
 import "@styles/tree-view.css"
@@ -50,6 +51,8 @@ const initialCollection = tree.collection<Node>({
     ],
   },
 })
+
+const { contains } = createFilter({ sensitivity: "base" })
 
 interface TreeNodeProps {
   node: Node
@@ -104,12 +107,14 @@ export default function Page() {
         <input
           type="text"
           className="tree-view-search"
+          aria-label="Search files"
           placeholder="Search files…"
           onChange={(e) => {
             if (e.currentTarget.value.length === 0) {
               setCollection(initialCollection)
+              api.setExpandedValue([])
             } else {
-              const filtered = initialCollection.filter((node) => node.name.includes(e.currentTarget.value))
+              const filtered = initialCollection.filter((node) => contains(node.name, e.currentTarget.value))
               setCollection(filtered)
               api.setExpandedValue(filtered.getBranchValues())
             }

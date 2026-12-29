@@ -1,6 +1,7 @@
 <script lang="ts">
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as tree from "@zag-js/tree-view"
+  import { createFilter } from "@zag-js/utils/search"
   import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-svelte"
   import "@styles/tree-view.css"
 
@@ -49,6 +50,8 @@
     },
   })
 
+  const { contains } = createFilter({ sensitivity: "base" })
+
   let collection = $state.raw(initialCollection)
 
   const id = $props.id()
@@ -95,13 +98,15 @@
     <input
       type="text"
       class="tree-view-search"
+      aria-label="Search files"
       placeholder="Search files…"
       oninput={(e) => {
         const value = e.currentTarget.value
         if (value.length === 0) {
           collection = initialCollection
+          api.setExpandedValue([])
         } else {
-          const filtered = initialCollection.filter((node) => node.name.includes(value))
+          const filtered = initialCollection.filter((node) => contains(node.name, value))
           collection = filtered
           api.setExpandedValue(filtered.getBranchValues())
         }

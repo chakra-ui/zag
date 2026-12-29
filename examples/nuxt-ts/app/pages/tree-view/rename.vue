@@ -58,6 +58,10 @@ const service = useMachine(
     collection: collection.value,
     // Only files can be renamed, not folders
     canRename: (node: Node) => !node.children,
+    onBeforeRename: (details: tree.RenameCompleteDetails) => {
+      const siblings = collection.value.getSiblingNodes(details.indexPath)
+      return !siblings.some((node) => node.id !== details.value && node.name === details.label)
+    },
     onRenameComplete: (details: tree.RenameCompleteDetails) => {
       console.log("Rename complete:", details)
       const node = collection.value.at(details.indexPath)

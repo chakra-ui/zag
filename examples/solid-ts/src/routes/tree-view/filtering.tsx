@@ -1,5 +1,6 @@
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-solid"
 import { Accessor, createMemo, createSignal, createUniqueId, For, Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -49,6 +50,8 @@ const initialCollection = tree.collection<Node>({
     ],
   },
 })
+
+const { contains } = createFilter({ sensitivity: "base" })
 
 interface TreeNodeProps {
   node: Node
@@ -106,13 +109,15 @@ export default function Page() {
         <input
           type="text"
           class="tree-view-search"
+          aria-label="Search files"
           placeholder="Search files…"
           onInput={(e) => {
             const value = e.currentTarget.value
             if (value.length === 0) {
               setCollection(initialCollection)
+              api().setExpandedValue([])
             } else {
-              const filtered = initialCollection.filter((node) => node.name.includes(value))
+              const filtered = initialCollection.filter((node) => contains(node.name, value))
               setCollection(filtered)
               api().setExpandedValue(filtered.getBranchValues())
             }

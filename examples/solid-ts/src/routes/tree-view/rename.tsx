@@ -103,6 +103,10 @@ export default function Page() {
     collection: collection(),
     // Only files can be renamed, not folders
     canRename: (node: Node) => !node.children,
+    onBeforeRename: (details: tree.RenameCompleteDetails) => {
+      const siblings = collection().getSiblingNodes(details.indexPath)
+      return !siblings.some((node) => node.id !== details.value && node.name === details.label)
+    },
     onRenameComplete: (details: tree.RenameCompleteDetails) => {
       const node = collection().at(details.indexPath)
       if (!node) return

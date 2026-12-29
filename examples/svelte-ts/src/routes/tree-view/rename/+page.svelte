@@ -65,6 +65,10 @@
         // Only allow renaming leaf nodes (files), not branches (folders)
         return !node.children
       },
+      onBeforeRename: (details) => {
+        const siblings = collection.getSiblingNodes(details.indexPath)
+        return !siblings.some((node) => node.id !== details.value && node.name === details.label)
+      },
       onRenameComplete: (details) => {
         console.log("Rename complete:", details)
         const node = collection.at(details.indexPath)
@@ -123,7 +127,8 @@
   <div {...api.getRootProps()}>
     <h3 {...api.getLabelProps()}>My Documents (Renameable)</h3>
     <p style="font-size: 14px; color: #666; margin-bottom: 10px">
-      Press F2 on any <strong>file</strong> to rename it (folders cannot be renamed). Empty names and duplicates are prevented.
+      Press F2 on any <strong>file</strong> to rename it (folders cannot be renamed). Empty names and duplicates are
+      prevented.
     </p>
     <div style="display: flex; gap: 10px; margin-bottom: 10px">
       <button onclick={() => api.collapse()}>Collapse All</button>

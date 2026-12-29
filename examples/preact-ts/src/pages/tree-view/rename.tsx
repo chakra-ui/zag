@@ -109,6 +109,10 @@ export default function Page() {
       // Only allow renaming leaf nodes (files), not branches (folders)
       return !node.children
     },
+    onBeforeRename: (details) => {
+      const siblings = collection.getSiblingNodes(details.indexPath)
+      return !siblings.some((node) => node.id !== details.value && node.name === details.label)
+    },
     onRenameComplete: (details) => {
       console.log("Rename complete:", details)
       const node = collection.at(details.indexPath)

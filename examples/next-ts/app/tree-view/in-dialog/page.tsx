@@ -1,8 +1,9 @@
 "use client"
 
 import * as dialog from "@zag-js/dialog"
-import { Portal, normalizeProps, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { CheckSquare, ChevronRightIcon, MinusSquare, Square, XIcon } from "lucide-react"
 import { JSX, useId, useRef, useState } from "react"
 import "@styles/dialog.css"
@@ -74,6 +75,8 @@ const collectLeafValues = (node: Node): string[] => {
   return node.children.flatMap(collectLeafValues)
 }
 const allLeafValues = (rootNode.children ?? []).flatMap(collectLeafValues)
+
+const { contains } = createFilter({ sensitivity: "base" })
 
 const iconMap = {
   true: CheckSquare,
@@ -184,7 +187,7 @@ export default function Page() {
       setCollection(initialCollection)
       return
     }
-    const filtered = initialCollection.filter((node) => node.name.toLowerCase().includes(value.toLowerCase()))
+    const filtered = initialCollection.filter((node) => contains(node.name, value))
     setCollection(filtered)
     treeApi.setExpandedValue(filtered.getBranchValues())
   }
@@ -209,8 +212,9 @@ export default function Page() {
           <div {...dialogApi.getBackdropProps()} />
           <div {...dialogApi.getPositionerProps()}>
             <div
-              {...dialogApi.getContentProps()}
-              style={{ display: "flex", flexDirection: "column", gap: "16px", maxHeight: "80vh", padding: "20px" }}
+              {...mergeProps(dialogApi.getContentProps(), {
+                style: { display: "flex", flexDirection: "column", gap: "16px", maxHeight: "80vh", padding: "20px" },
+              })}
             >
               <header
                 style={{
@@ -249,6 +253,7 @@ export default function Page() {
               </div>
 
               <div
+                {...treeApi.getRootProps()}
                 className="tree-view"
                 style={{ flex: 1, overflowY: "auto", border: "1px solid #e2e8f0", borderRadius: "6px", padding: "8px" }}
               >

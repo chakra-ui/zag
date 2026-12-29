@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as dialog from "@zag-js/dialog"
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { CheckSquare, MinusSquare, Square, XIcon } from "lucide-vue-next"
 import "@styles/dialog.css"
@@ -72,6 +73,8 @@ const collectLeafValues = (node: Node): string[] => {
 }
 const allLeafValues = (rootNode.children ?? []).flatMap(collectLeafValues)
 
+const { contains } = createFilter({ sensitivity: "base" })
+
 const iconMap = {
   true: CheckSquare,
   false: Square,
@@ -135,7 +138,7 @@ const handleSearch = (event: Event) => {
     collection.value = initialCollection
     return
   }
-  const filtered = initialCollection.filter((node) => node.name.toLowerCase().includes(value.toLowerCase()))
+  const filtered = initialCollection.filter((node) => contains(node.name, value))
   collection.value = filtered
   treeApi.value.setExpandedValue(filtered.getBranchValues())
 }
@@ -198,6 +201,7 @@ const handleOk = () => {
           </div>
 
           <div
+            v-bind="treeApi.getRootProps()"
             class="tree-view"
             style="flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px"
           >

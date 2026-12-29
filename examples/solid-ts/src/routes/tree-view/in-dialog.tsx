@@ -1,6 +1,7 @@
 import * as dialog from "@zag-js/dialog"
-import { normalizeProps, useMachine } from "@zag-js/solid"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { CheckSquareIcon, ChevronRightIcon, MinusSquareIcon, SquareIcon, XIcon } from "lucide-solid"
 import { createMemo, createSignal, createUniqueId, For, Show, type Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -74,6 +75,8 @@ const collectLeafValues = (node: Node): string[] => {
   return node.children.flatMap(collectLeafValues)
 }
 const allLeafValues = (rootNode.children ?? []).flatMap(collectLeafValues)
+
+const { contains } = createFilter({ sensitivity: "base" })
 
 const iconMap = {
   true: CheckSquareIcon,
@@ -179,7 +182,7 @@ export default function Page() {
       setCollection(initialCollection)
       return
     }
-    const filtered = initialCollection.filter((node) => node.name.toLowerCase().includes(value.toLowerCase()))
+    const filtered = initialCollection.filter((node) => contains(node.name, value))
     setCollection(filtered)
     treeApi().setExpandedValue(filtered.getBranchValues())
   }
@@ -204,14 +207,15 @@ export default function Page() {
           <div {...dialogApi().getBackdropProps()} />
           <div {...dialogApi().getPositionerProps()}>
             <div
-              {...dialogApi().getContentProps()}
-              style={{
-                display: "flex",
-                "flex-direction": "column",
-                gap: "16px",
-                "max-height": "80vh",
-                padding: "20px",
-              }}
+              {...mergeProps(dialogApi().getContentProps(), {
+                style: {
+                  display: "flex",
+                  "flex-direction": "column",
+                  gap: "16px",
+                  "max-height": "80vh",
+                  padding: "20px",
+                },
+              })}
             >
               <header
                 style={{
@@ -250,6 +254,7 @@ export default function Page() {
               </div>
 
               <div
+                {...treeApi().getRootProps()}
                 class="tree-view"
                 style={{
                   flex: 1,

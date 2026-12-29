@@ -3,6 +3,7 @@
   import * as dialog from "@zag-js/dialog"
   import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
   import * as tree from "@zag-js/tree-view"
+  import { createFilter } from "@zag-js/utils/search"
   import { CheckSquareIcon, ChevronRightIcon, MinusSquareIcon, SquareIcon, XIcon } from "lucide-svelte"
   import "@styles/dialog.css"
   import "@styles/tree-view.css"
@@ -73,6 +74,8 @@
   }
   const allLeafValues = (rootNode.children ?? []).flatMap(collectLeafValues)
 
+  const { contains } = createFilter({ sensitivity: "base" })
+
   const iconMap = {
     true: CheckSquareIcon,
     false: SquareIcon,
@@ -130,7 +133,7 @@
       collection = initialCollection
       return
     }
-    const filtered = initialCollection.filter((node) => node.name.toLowerCase().includes(value.toLowerCase()))
+    const filtered = initialCollection.filter((node) => contains(node.name, value))
     collection = filtered
     treeApi.setExpandedValue(filtered.getBranchValues())
   }
@@ -217,6 +220,7 @@
           </div>
 
           <div
+            {...treeApi.getRootProps()}
             class="tree-view"
             style="flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px"
           >

@@ -31,6 +31,23 @@ export class TreeViewModel extends Model {
     return this.find({ from: this.tree, name: `node(${formatTextMatch(label)})`, css: node, text: label, ...options })
   }
 
+  /** The control that opens a branch on its own, when clicking the row doesn't */
+  nodeExpandTrigger(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.find({
+      from: this.node(label, options),
+      name: `nodeExpandTrigger(${formatTextMatch(label)})`,
+      css: partSelector("tree-view", "node-expand-trigger"),
+    })
+  }
+
+  nodeCheckbox(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.find({
+      from: this.node(label, options),
+      name: `nodeCheckbox(${formatTextMatch(label)})`,
+      css: partSelector("tree-view", "node-checkbox"),
+    })
+  }
+
   /** The input shown while a node is being renamed */
   get renameInput() {
     return this.find({ from: this.tree, name: "renameInput", css: partSelector("tree-view", "node-rename-input") })
@@ -65,6 +82,26 @@ export class TreeViewModel extends Model {
     })
   }
 
+  clickNodeExpandTrigger(label: TextMatch, options: ClickOptions & TextMatchOptions = {}) {
+    return this.act({
+      name: "clickNodeExpandTrigger",
+      args: [label],
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.nodeExpandTrigger(label, options), interactionType, force: options.force }),
+    })
+  }
+
+  clickNodeCheckbox(label: TextMatch, options: ClickOptions & TextMatchOptions = {}) {
+    return this.act({
+      name: "clickNodeCheckbox",
+      args: [label],
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.nodeCheckbox(label, options), interactionType, force: options.force }),
+    })
+  }
+
   focusNode(label: TextMatch, options: TextMatchOptions = {}) {
     return this.act({
       name: "focusNode",
@@ -78,6 +115,11 @@ export class TreeViewModel extends Model {
 
   // Grabbers
 
+  /** Texts of the visible nodes, in order */
+  async grabNodes(): Promise<string[]> {
+    return (await this.driver.snapshot(this.nodes)).filter((el) => el.visible).map((el) => el.text)
+  }
+
   /** Texts of the selected nodes, in order */
   async grabSelectedNodes() {
     const nodes = await this.driver.snapshot(this.nodes)
@@ -90,6 +132,33 @@ export class TreeViewModel extends Model {
   }
 
   // Assertions
+
+  /** The visible nodes' text, in this order */
+  seeNodes(labels: string[]) {
+    return this.see({
+      name: "seeNodes",
+      args: [labels],
+      check: async () => {
+        const actual = await this.grabNodes()
+        return {
+          pass: JSON.stringify(actual) === JSON.stringify(labels),
+          actual: `nodes are ${JSON.stringify(actual)}`,
+        }
+      },
+    })
+  }
+
+  /** How deep the node is: 1 at the top of the tree */
+  seeNodeLevel(label: TextMatch, level: number, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeNodeLevel",
+      args: [label, level],
+      check: async () => {
+        const actual = (await this.first(this.node(label, options)))?.attrs["aria-level"]
+        return { pass: actual === String(level), actual: `aria-level is ${actual}` }
+      },
+    })
+  }
 
   seeNode(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
@@ -180,6 +249,84 @@ export class TreeViewModel extends Model {
       check: async () => {
         const expanded = (await this.first(this.node(label, options)))?.attrs["aria-expanded"]
         return { pass: expanded === "false", actual: `aria-expanded is ${expanded}` }
+      },
+    })
+  }
+
+  /** Every file in a branch, or the leaf itself, is checked */
+  seeNodeIsChecked(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeNodeIsChecked",
+      args: [label],
+      check: async () => {
+        const value = (await this.first(this.node(label, options)))?.attrs["data-checked"]
+        return { pass: value != null, actual: `data-checked is ${value}` }
+      },
+    })
+  }
+
+  dontSeeNodeIsChecked(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "dontSeeNodeIsChecked",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.node(label, options))
+        return {
+          pass: !!el && el.attrs["data-checked"] == null,
+          actual: el ? "data-checked is set" : "node is not rendered",
+        }
+      },
+    })
+  }
+
+  /** Only some files in the branch are checked */
+  seeNodeIsIndeterminate(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeNodeIsIndeterminate",
+      args: [label],
+      check: async () => {
+        const value = (await this.first(this.node(label, options)))?.attrs["data-indeterminate"]
+        return { pass: value != null, actual: `data-indeterminate is ${value}` }
+      },
+    })
+  }
+
+  dontSeeNodeIsIndeterminate(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "dontSeeNodeIsIndeterminate",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.node(label, options))
+        return {
+          pass: !!el && el.attrs["data-indeterminate"] == null,
+          actual: el ? "data-indeterminate is set" : "node is not rendered",
+        }
+      },
+    })
+  }
+
+  /** The branch is waiting for its children */
+  seeNodeIsLoading(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeNodeIsLoading",
+      args: [label],
+      check: async () => {
+        const value = (await this.first(this.node(label, options)))?.attrs["aria-busy"]
+        return { pass: value === "true", actual: `aria-busy is ${value}` }
+      },
+    })
+  }
+
+  dontSeeNodeIsLoading(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "dontSeeNodeIsLoading",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.node(label, options))
+        return {
+          pass: !!el && el.attrs["aria-busy"] !== "true",
+          actual: el ? "aria-busy is set" : "node is not rendered",
+        }
       },
     })
   }

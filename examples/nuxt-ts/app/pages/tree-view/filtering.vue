@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import * as tree from "@zag-js/tree-view"
+import { createFilter } from "@zag-js/utils/search"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/tree-view.css"
 
@@ -48,6 +49,8 @@ const initialCollection = tree.collection<Node>({
   },
 })
 
+const { contains } = createFilter({ sensitivity: "base" })
+
 const collection = shallowRef(initialCollection)
 const id = useId()
 
@@ -61,8 +64,9 @@ const onSearch = (event: Event) => {
   const value = (event.target as HTMLInputElement).value
   if (value.length === 0) {
     collection.value = initialCollection
+    api.value.setExpandedValue([])
   } else {
-    const filtered = initialCollection.filter((node) => node.name.includes(value))
+    const filtered = initialCollection.filter((node) => contains(node.name, value))
     collection.value = filtered
     api.value.setExpandedValue(filtered.getBranchValues())
   }
@@ -72,7 +76,13 @@ const onSearch = (event: Event) => {
 <template>
   <main class="tree-view">
     <div v-bind="api.getRootProps()">
-      <input type="text" class="tree-view-search" placeholder="Search files…" @input="onSearch" />
+      <input
+        type="text"
+        class="tree-view-search"
+        aria-label="Search files"
+        placeholder="Search files…"
+        @input="onSearch"
+      />
       <h3 v-bind="api.getLabelProps()">My Documents</h3>
       <div v-bind="api.getTreeProps()">
         <TreeNode
