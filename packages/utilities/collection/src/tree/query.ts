@@ -81,11 +81,11 @@ export function getTreeValue<T>(tree: TreeCollection<T>, path: IndexPath): strin
   return node === undefined ? undefined : tree.getNodeValue(node)
 }
 
-export function getTreeValuePath<T>(tree: TreeCollection<T>, path: IndexPath | undefined): string[] {
+export function getTreeValuePath<T>(tree: TreeCollection<T>, value: string | IndexPath | undefined): string[] {
   const data = getTreeIndex(tree)
-  if (!path) return []
+  if (value == null) return []
   const values: string[] = []
-  let index = getTreeOrdinal(tree, path) ?? 0
+  let index = resolveIndex(tree, value) ?? 0
   while (index > 0) {
     values.push(data.values[index])
     index = data.parent[index]

@@ -4,8 +4,7 @@
     id: useId(),
     dropPlacements: ["before", "after", "on"],
     getValueText: (value) => collection.value.stringify(value) ?? value,
-    getValuePath: (value) =>
-      collection.value.getValuePath(collection.value.getIndexPath(value)),
+    getValuePath: (value) => collection.value.getValuePath(value),
     canDrop: (source, target, placement) =>
       placement !== "on" ||
       collection.value.isBranchNode(collection.value.findNode(target)),

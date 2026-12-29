@@ -76,8 +76,8 @@ class IndexedTree<T> {
     return query.getTreeValue(this, path)
   }
 
-  getValuePath(this: TreeCollection<T>, path: IndexPath | undefined): string[] {
-    return query.getTreeValuePath(this, path)
+  getValuePath(this: TreeCollection<T>, value: string | IndexPath | undefined): string[] {
+    return query.getTreeValuePath(this, value)
   }
 
   getDepth(this: TreeCollection<T>, value: string): number {

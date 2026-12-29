@@ -5,7 +5,7 @@
     dropPlacements: ["before", "after", "on"],
     selectedValues: selectedValue,
     getValuePath: (value) =>
-      collection.getValuePath(collection.getIndexPath(value)),
+      collection.getValuePath(value),
     canDrop: (source, target, placement) =>
       placement !== "on" || collection.isBranchNode(collection.findNode(target)),
     onDrop(details) {

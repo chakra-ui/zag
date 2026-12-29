@@ -95,7 +95,7 @@ const dndService = useMachine(dnd.machine, {
     return collection.value.stringify(value) ?? value
   },
   getValuePath(value) {
-    return collection.value.getValuePath(collection.value.getIndexPath(value))
+    return collection.value.getValuePath(value)
   },
   canDrop(_source, target, placement) {
     const node = collection.value.findNode(target)

@@ -249,6 +249,11 @@ describe("tree / traversal", () => {
     `)
   })
 
+  it("value path from a value", () => {
+    expect(tree.getValuePath("child1-2")).toEqual(["branch1", "child1-2"])
+    expect(tree.getValuePath("missing")).toEqual([])
+  })
+
   it("file path tree", () => {
     expect(filePathToTree(["a/b/c", "a/b/d", "a/e", "f"]).rootNode).toMatchInlineSnapshot(`
       {

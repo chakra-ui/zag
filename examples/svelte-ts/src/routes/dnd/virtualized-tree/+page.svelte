@@ -98,7 +98,7 @@
       return collection.stringify(value) ?? value
     },
     getValuePath(value) {
-      return collection.getValuePath(collection.getIndexPath(value))
+      return collection.getValuePath(value)
     },
     canDrop(_source, target, placement) {
       const node = collection.findNode(target)
