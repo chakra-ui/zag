@@ -90,6 +90,7 @@ export const machine = createMachine<ColorPickerSchema>({
       inputSyncFrame: AnimationFrame.create(),
       formatSyncFrame: AnimationFrame.create(),
       channelDraft: null,
+      nextValue: null,
     }
   },
 
@@ -143,7 +144,7 @@ export const machine = createMachine<ColorPickerSchema>({
   computed: {
     rtl: ({ prop }) => prop("dir") === "rtl",
     disabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
-    interactive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
+    interactive: ({ prop, computed }) => !(computed("disabled") || prop("readOnly")),
     valueAsString: ({ context }) => context.get("value").toString(context.get("format")),
     areaValue: ({ context }) => {
       const value = context.get("value")
@@ -185,7 +186,7 @@ export const machine = createMachine<ColorPickerSchema>({
 
   on: {
     "VALUE.SET": {
-      actions: ["setValue"],
+      actions: ["setValue", "clearNextValue"],
     },
     "FORMAT.SET": {
       actions: ["setFormat", "syncFormatSelectElement"],
@@ -435,7 +436,7 @@ export const machine = createMachine<ColorPickerSchema>({
     },
     actions: {
       openEyeDropper(params) {
-        const { scope, context, prop, refs } = params
+        const { scope, context, prop, refs, computed } = params
         const win = scope.getWin()
         const isSupported = "EyeDropper" in win
         if (!isSupported) return
@@ -443,11 +444,10 @@ export const machine = createMachine<ColorPickerSchema>({
         picker
           .open()
           .then(({ sRGBHex }) => {
-            const color = toValue(params, parseColor(sRGBHex))
-            setValueWithReason({ context, refs }, color, "eyedropper")
-            return color
-          })
-          .then((value) => {
+            // It can turn disabled or read-only while the user picks
+            if (!computed("interactive")) return
+            const value = toValue(params, parseColor(sRGBHex))
+            setValueWithReason({ context, refs }, value, "eyedropper")
             prop("onValueChangeEnd")?.({
               value,
               valueAsString: value.toString(context.get("format")),
@@ -498,7 +498,10 @@ export const machine = createMachine<ColorPickerSchema>({
       setValue(params) {
         const { value, edited } = params.event
         if (edited) setEditedColor(params, value)
-        else params.context.set("value", toValue(params, value))
+        else requestValue(params, toValue(params, value))
+      },
+      clearNextValue({ refs }) {
+        refs.set("nextValue", null)
       },
       syncAreaColor({ context, computed }) {
         context.set("areaColor", { color: computed("areaValue"), value: context.get("value") })
@@ -528,15 +531,17 @@ export const machine = createMachine<ColorPickerSchema>({
           })
         })
       },
-      invokeOnChangeEnd({ context, prop, computed, event }) {
+      invokeOnChangeEnd({ context, prop, refs, event }) {
+        const value = refs.get("nextValue") ?? context.get("value")
+        refs.set("nextValue", null)
         prop("onValueChangeEnd")?.({
-          value: context.get("value"),
-          valueAsString: computed("valueAsString"),
+          value,
+          valueAsString: value.toString(context.get("format")),
           reason: getValueChangeReason(event),
         })
       },
       setChannelColorFromInput(params) {
-        const { context, computed, event, prop } = params
+        const { context, computed, event, prop, refs } = params
         if (event.type === "CHANNEL_INPUT.BLUR" && !event.edited) return
         const { channel, isTextField, value } = event
         const current = context.get("value")
@@ -549,8 +554,10 @@ export const machine = createMachine<ColorPickerSchema>({
           nextValue = current.withChannelValue("alpha", Number.isNaN(n) ? alpha : n)
           context.set("value", nextValue)
         } else if (isTextField) {
+          const text = value.trim()
           const color = tryCatch(
-            () => parse(channel === "hex" ? prefixHex(value) : value).withChannelValue("alpha", alpha),
+            // The hex input doesn't show alpha, so it keeps the current one
+            () => (channel === "hex" ? parse(prefixHex(text)).withChannelValue("alpha", alpha) : parse(text)),
             () => current,
           )
           nextValue = toValue(params, color)
@@ -559,6 +566,7 @@ export const machine = createMachine<ColorPickerSchema>({
           const color = getEditableColor({ value: current, areaColor: computed("areaValue"), format, channel })
           const edited = Number.isNaN(value) ? color : color.withChannelValue(channel, value)
           nextValue = edited.isEqual(color) ? current : setEditedColor(params, edited)
+          refs.set("nextValue", null)
         }
 
         prop("onValueChangeEnd")?.({
@@ -654,7 +662,13 @@ function fitGamut(prop: Params<ColorPickerSchema>["prop"], color: Color) {
   return gamut ? toGamut(color, gamut) : color
 }
 
-type ValueParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "prop">
+type ValueParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "prop" | "refs">
+
+/** Sets the color and remembers it for `onValueChangeEnd` */
+function requestValue({ context, refs }: Pick<ValueParams, "context" | "refs">, value: Color) {
+  refs.set("nextValue", value)
+  context.set("value", value)
+}
 
 /** `color` in the picker's format and gamut; a gray made by the conversion takes the hue of `hueSource` */
 function toValue(params: ValueParams, color: Color, hueSource?: Color, format = params.context.get("format")): Color {
@@ -690,7 +704,7 @@ function editColor(params: ValueParams, sliderFormat: ColorFormat | undefined, e
   const edited = withHueOf(fromAreaColor(color, hueFormat), getAreaHueColor(color, hueFormat))
   const value = toValue(params, edited, undefined, hueFormat)
   context.set("areaColor", { color, value })
-  context.set("value", value)
+  requestValue(params, value)
 }
 
 /** Sets a color whose channel was edited, remembering what the picker's format can't hold */
@@ -704,7 +718,7 @@ function setEditedColor(params: ValueParams, color: Color): Color {
   if (sharesAreaHue(format, color.getFormat())) {
     context.set("areaColor", { color: color.toFormat(computed("areaValue").getFormat()), value })
   }
-  context.set("value", value)
+  requestValue(params, value)
   return value
 }
 

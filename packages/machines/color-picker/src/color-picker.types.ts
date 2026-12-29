@@ -314,6 +314,8 @@ export type ColorPickerSchema = {
     formatSyncFrame: AnimationFrame
     /** Text typed into a channel input and not committed yet */
     channelDraft: { channel: string; value: string; el: HTMLInputElement } | null
+    /** The last color asked for, since a controlled `value` only updates after a render */
+    nextValue: Color | null
   }
   event: EventObject
   action: string

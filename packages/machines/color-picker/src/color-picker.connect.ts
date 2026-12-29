@@ -128,10 +128,13 @@ export function connect<T extends PropTypes>(
 
   function getSwatchTriggerState(props: SwatchTriggerProps): SwatchTriggerState {
     const color = normalizeColor(props.value).toFormat(format)
+    const current = value.toFormat(format)
+    const gamut = prop("gamut")
     return {
       value: color,
       valueAsString: color.toString("hex"),
-      checked: color.isEqual(value.toFormat(format)),
+      // Picking a color outside the gamut sets the closest one inside
+      checked: color.isEqual(current) || (!!gamut && toGamut(color, gamut).isEqual(current)),
       disabled: props.disabled || !interactive,
     }
   }
@@ -239,7 +242,8 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           event.preventDefault()
           const inputEl = query(dom.getControlEl(scope), "[data-channel=hex]")
-          inputEl?.focus({ preventScroll: true })
+          const focusEl = inputEl ?? dom.getTriggerEl(scope)
+          focusEl?.focus({ preventScroll: true })
         },
       })
     },
@@ -654,13 +658,6 @@ export function connect<T extends PropTypes>(
         min: channelRange?.minValue,
         max: channelRange?.maxValue,
         step: channelRange?.step,
-        onBeforeInput(event) {
-          if (isTextField || !interactive) return
-          const value = event.currentTarget.value
-          if (value.match(/[^0-9.]/g)) {
-            event.preventDefault()
-          }
-        },
         onFocus(event) {
           if (!interactive) return
           refs.set("channelDraft", null)
@@ -814,6 +811,8 @@ export function connect<T extends PropTypes>(
         ...parts.formatTrigger.attrs(scope.id),
         dir: dir,
         type: "button",
+        disabled,
+        "data-disabled": dataAttr(disabled),
         "aria-label": translations.formatTriggerLabel(getNextFormat(format)),
         onClick(event) {
           if (event.currentTarget.disabled) return
