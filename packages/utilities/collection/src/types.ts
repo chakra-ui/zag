@@ -105,3 +105,18 @@ export interface TreeSkipOptions<T> {
 export interface DescendantOptions {
   withBranch?: boolean
 }
+
+export interface TreeDropDetails {
+  /**
+   * The values of the nodes to move
+   */
+  values: string[]
+  /**
+   * The value of the node they're dropped on or next to
+   */
+  target: string
+  /**
+   * `on` makes them the target's first children, `before` and `after` its siblings
+   */
+  placement: "before" | "after" | "on"
+}

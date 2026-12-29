@@ -91,22 +91,12 @@ const dndService = useMachine(dnd.machine, {
     const node = collection.value.at(targetPath)
     return placement !== "on" || (!!node && collection.value.isBranchNode(node))
   },
-  onDrop({ source, target, placement }) {
-    const sourcePath = collection.value.getIndexPath(source)
-    const targetPath = collection.value.getIndexPath(target)
-    if (!sourcePath || !targetPath) return
-
+  onDrop({ values, target, placement }) {
     // Right below an open folder is the start of its files
     const isInside = placement === "on" || (placement === "after" && expandedValue.value.includes(target))
 
-    if (isInside) {
-      collection.value = collection.value.move([sourcePath], [...targetPath, 0])
-      expandedValue.value = [...new Set([...expandedValue.value, target])]
-      return
-    }
-
-    const index = targetPath[targetPath.length - 1]! + (placement === "after" ? 1 : 0)
-    collection.value = collection.value.move([sourcePath], [...targetPath.slice(0, -1), index])
+    collection.value = collection.value.drop({ values, target, placement: isInside ? "on" : placement })
+    if (isInside) expandedValue.value = [...new Set([...expandedValue.value, target])]
   },
   onDragEnd({ source }) {
     // Once the row has moved

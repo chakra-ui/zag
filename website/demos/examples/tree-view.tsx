@@ -631,23 +631,20 @@ export function TreeViewDragAndDrop() {
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
     onDrop(details) {
-      const { source, target, placement } = details
-      const from = collection.getIndexPath(source)
-      const to = collection.getIndexPath(target)
-      if (!from || !to) return
-
+      const { values, target, placement } = details
       // Right below an open folder is the start of its files
       const isInside =
         placement === "on" ||
         (placement === "after" && expandedValue.includes(target))
 
-      if (isInside) {
-        setCollection(collection.move([from], [...to, 0]))
-        setExpandedValue((prev) => [...new Set([...prev, target])])
-      } else {
-        const index = to[to.length - 1] + (placement === "after" ? 1 : 0)
-        setCollection(collection.move([from], [...to.slice(0, -1), index]))
-      }
+      setCollection(
+        collection.drop({
+          values,
+          target,
+          placement: isInside ? "on" : placement,
+        }),
+      )
+      if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
       setDrop(details)
     },
     onDragEnd({ source }) {
@@ -723,12 +720,10 @@ export function TreeViewMultiDrag() {
       const values = selectedValue.includes(source) ? selectedValue : [source]
       return getPaths(values).every((path) => !collection.contains(path, to))
     },
-    onDrop({ values, target }) {
-      const to = collection.getIndexPath(target)
-      if (!to) return
-      setCollection(collection.move(getPaths(values), [...to, 0]))
-      setExpandedValue((prev) => [...new Set([...prev, target])])
-      setMoved(values)
+    onDrop(details) {
+      setCollection(collection.drop(details))
+      setExpandedValue((prev) => [...new Set([...prev, details.target])])
+      setMoved(details.values)
     },
     onDragEnd({ source }) {
       // Once the rows have moved

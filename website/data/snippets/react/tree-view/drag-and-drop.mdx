@@ -13,20 +13,15 @@ const dndService = useMachine(dnd.machine, {
     if (!parents.every((node) => expandedValue.includes(node.id))) return false
     return placement !== "on" || collection.isBranchNode(collection.at(to))
   },
-  onDrop({ source, target, placement }) {
-    const from = collection.getIndexPath(source)
-    const to = collection.getIndexPath(target)
+  onDrop({ values, target, placement }) {
     // Right below an open folder is the start of its files
-    if (
+    const isInside =
       placement === "on" ||
       (placement === "after" && expandedValue.includes(target))
-    ) {
-      setCollection(collection.move([from], [...to, 0]))
-      setExpandedValue((prev) => [...new Set([...prev, target])])
-      return
-    }
-    const index = to.at(-1) + (placement === "after" ? 1 : 0)
-    setCollection(collection.move([from], [...to.slice(0, -1), index]))
+    setCollection(
+      collection.drop({ values, target, placement: isInside ? "on" : placement }),
+    )
+    if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
   },
   onDragEnd({ source }) {
     // Once the row has moved

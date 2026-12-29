@@ -1,4 +1,4 @@
-```tsx {4,9,17}
+```tsx {4,9,15}
 const dndService = useMachine(dnd.machine, {
   id: useId(),
   dropPlacements: ["on"],
@@ -12,11 +12,9 @@ const dndService = useMachine(dnd.machine, {
       (value) => !collection.contains(collection.getIndexPath(value), to),
     )
   },
-  onDrop({ values, target }) {
-    const to = collection.getIndexPath(target)
-    const paths = values.map((value) => collection.getIndexPath(value))
-    setCollection(collection.move(paths, [...to, 0]))
-    setExpandedValue((prev) => [...new Set([...prev, target])])
+  onDrop(details) {
+    setCollection(collection.drop(details))
+    setExpandedValue((prev) => [...new Set([...prev, details.target])])
   },
 })
 ```

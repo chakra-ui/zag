@@ -91,22 +91,12 @@
       const node = collection.at(targetPath)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
-    onDrop({ source, target, placement }) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (!sourcePath || !targetPath) return
-
+    onDrop({ values, target, placement }) {
       // Right below an open folder is the start of its files
       const isInside = placement === "on" || (placement === "after" && expandedValue.includes(target))
 
-      if (isInside) {
-        collection = collection.move([sourcePath], [...targetPath, 0])
-        expandedValue = [...new Set([...expandedValue, target])]
-        return
-      }
-
-      const index = targetPath[targetPath.length - 1] + (placement === "after" ? 1 : 0)
-      collection = collection.move([sourcePath], [...targetPath.slice(0, -1), index])
+      collection = collection.drop({ values, target, placement: isInside ? "on" : placement })
+      if (isInside) expandedValue = [...new Set([...expandedValue, target])]
     },
     onDragEnd({ source }) {
       // Once the row has moved

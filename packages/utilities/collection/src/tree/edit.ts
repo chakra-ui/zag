@@ -1,6 +1,6 @@
 import { createTreeCollection, getTreeIndex, type TreeCollection } from "./collection"
-import { getTreeOrdinal } from "./query"
-import type { IndexPath } from "../types"
+import { containsTreePath, getTreeIndexPath, getTreeOrdinal } from "./query"
+import type { IndexPath, TreeDropDetails } from "../types"
 
 export function withTreeRoot<T>(tree: TreeCollection<T>, rootNode: T): TreeCollection<T> {
   return rootNode === tree.rootNode ? tree : createTreeCollection({ ...getTreeIndex(tree).options, rootNode })
@@ -108,4 +108,17 @@ export function moveTreeNodes<T>(tree: TreeCollection<T>, paths: IndexPath[], to
     to,
     roots.map((index) => data.nodes[index]),
   )
+}
+
+export function dropTreeNodes<T>(tree: TreeCollection<T>, details: TreeDropDetails): TreeCollection<T> {
+  const { values, target, placement } = details
+  const to = getTreeIndexPath(tree, target)
+  const paths = values.map((value) => getTreeIndexPath(tree, value)).filter((path) => path != null)
+  if (!to || !paths.length || paths.some((path) => containsTreePath(path, to))) return tree
+
+  if (placement === "on") return moveTreeNodes(tree, paths, [...to, 0])
+  if (!to.length) return tree
+
+  const index = to[to.length - 1] + (placement === "after" ? 1 : 0)
+  return moveTreeNodes(tree, paths, [...to.slice(0, -1), index])
 }

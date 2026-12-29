@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { omit } from "@zag-js/utils/object"
-import { filePathToTree, flattenedToTree, createTreeCollection, type TreeCollection } from "../src"
+import {
+  filePathToTree,
+  flattenedToTree,
+  createTreeCollection,
+  type TreeCollection,
+  type TreeDropDetails,
+} from "../src"
 import { diagram } from "./tree-diagram"
 
 interface Node {
@@ -527,6 +533,126 @@ describe("tree / move", () => {
       ├── child1
       └── child2"
     `)
+  })
+})
+
+describe("tree / drop", () => {
+  const drop = (details: TreeDropDetails) => {
+    return draw(tree.drop(details).rootNode)
+  }
+
+  it("drops before the target", () => {
+    expect(drop({ values: ["child2"], target: "child1-2", placement: "before" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-1
+      │   ├── child2
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       └── child2-1
+      └── child1"
+    `)
+  })
+
+  it("drops after the target", () => {
+    expect(drop({ values: ["child1-1"], target: "child1-3", placement: "after" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   ├── child1-1
+      │   └── branch1-1
+      │       └── child2-1
+      ├── child1
+      └── child2"
+    `)
+  })
+
+  it("drops after a branch, not inside it", () => {
+    expect(drop({ values: ["child1-1"], target: "branch1", placement: "after" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       └── child2-1
+      ├── child1-1
+      ├── child1
+      └── child2"
+    `)
+  })
+
+  it("drops on a branch as its first child", () => {
+    expect(drop({ values: ["child1"], target: "branch1-1", placement: "on" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       ├── child1
+      │       └── child2-1
+      └── child2"
+    `)
+  })
+
+  it("drops on a node without children", () => {
+    expect(drop({ values: ["child2"], target: "child1", placement: "on" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       └── child2-1
+      └── child1
+          └── child2"
+    `)
+  })
+
+  it("keeps several nodes in tree order", () => {
+    expect(drop({ values: ["child2", "child1-1"], target: "child1", placement: "before" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       └── child2-1
+      ├── child1-1
+      ├── child2
+      └── child1"
+    `)
+  })
+
+  it("moves a branch once when its child is dragged too", () => {
+    expect(drop({ values: ["branch1-1", "child2-1"], target: "child1", placement: "after" })).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-1
+      │   ├── child1-2
+      │   └── child1-3
+      ├── child1
+      ├── branch1-1
+      │   └── child2-1
+      └── child2"
+    `)
+  })
+
+  it("returns the same tree when a branch is dropped inside itself", () => {
+    expect(tree.drop({ values: ["branch1"], target: "child2-1", placement: "after" })).toBe(tree)
+  })
+
+  it("returns the same tree when a node is dropped on itself", () => {
+    expect(tree.drop({ values: ["child1"], target: "child1", placement: "on" })).toBe(tree)
+  })
+
+  it("returns the same tree when the target doesn't exist", () => {
+    expect(tree.drop({ values: ["child1"], target: "missing", placement: "before" })).toBe(tree)
+  })
+
+  it("returns the same tree when no dragged node exists", () => {
+    expect(tree.drop({ values: ["missing"], target: "child1", placement: "before" })).toBe(tree)
   })
 })
 

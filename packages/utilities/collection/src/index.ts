@@ -42,6 +42,7 @@ export type {
   IndexPath,
   TreeCollectionMethods,
   TreeCollectionOptions,
+  TreeDropDetails,
   TreeNode,
   TreeSkipFn,
   ValuePath,

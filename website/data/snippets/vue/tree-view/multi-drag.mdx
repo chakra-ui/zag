@@ -1,4 +1,4 @@
-```html {7,13-15,29}
+```html {7,13-15,25}
 <script setup>
   const dndService = useMachine(
     dnd.machine,
@@ -22,13 +22,11 @@
             ),
         )
       },
-      onDrop({ values, target }) {
-        const to = collection.value.getIndexPath(target)
-        const paths = values.map((value) =>
-          collection.value.getIndexPath(value),
-        )
-        collection.value = collection.value.move(paths, [...to, 0])
-        expandedValue.value = [...new Set([...expandedValue.value, target])]
+      onDrop(details) {
+        collection.value = collection.value.drop(details)
+        expandedValue.value = [
+          ...new Set([...expandedValue.value, details.target]),
+        ]
       },
     })),
   )

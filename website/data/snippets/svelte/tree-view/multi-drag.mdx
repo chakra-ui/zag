@@ -1,4 +1,4 @@
-```svelte {5,10,18}
+```svelte {5,10,16}
 <script>
   const dndService = useMachine(dnd.machine, () => ({
     id: `${id}-dnd`,
@@ -13,11 +13,9 @@
         (value) => !collection.contains(collection.getIndexPath(value), to),
       )
     },
-    onDrop({ values, target }) {
-      const to = collection.getIndexPath(target)
-      const paths = values.map((value) => collection.getIndexPath(value))
-      collection = collection.move(paths, [...to, 0])
-      expandedValue = [...new Set([...expandedValue, target])]
+    onDrop(details) {
+      collection = collection.drop(details)
+      expandedValue = [...new Set([...expandedValue, details.target])]
     },
   }))
 </script>

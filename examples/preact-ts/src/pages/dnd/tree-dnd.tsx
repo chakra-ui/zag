@@ -162,22 +162,12 @@ export default function Page() {
       const node = collection.at(targetPath)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
-    onDrop({ source, target, placement }) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (!sourcePath || !targetPath) return
-
+    onDrop({ values, target, placement }) {
       // Right below an open folder is the start of its files
       const isInside = placement === "on" || (placement === "after" && expandedValue.includes(target))
 
-      if (isInside) {
-        setCollection(collection.move([sourcePath], [...targetPath, 0]))
-        setExpandedValue((prev) => [...new Set([...prev, target])])
-        return
-      }
-
-      const index = targetPath[targetPath.length - 1] + (placement === "after" ? 1 : 0)
-      setCollection(collection.move([sourcePath], [...targetPath.slice(0, -1), index]))
+      setCollection(collection.drop({ values, target, placement: isInside ? "on" : placement }))
+      if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
     },
     onDragEnd({ source }) {
       // Once the row has moved

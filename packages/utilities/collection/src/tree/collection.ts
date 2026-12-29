@@ -5,7 +5,7 @@ import { filterTree } from "./filter"
 import { flattenTree } from "./conversion"
 import { getVisibleTreeNodes } from "./visible"
 import type { DescendantOptions, FlatTreeNode, IndexPath, TreeSkipOptions } from "../types"
-import type { TreeCollectionOptions, TreeNode } from "../types"
+import type { TreeCollectionOptions, TreeDropDetails, TreeNode } from "../types"
 
 /** An immutable structural snapshot. Ordinal zero is the synthetic root. */
 interface TreeData<T> {
@@ -170,6 +170,11 @@ class IndexedTree<T> {
 
   move(this: TreeCollection<T>, paths: IndexPath[], to: IndexPath): TreeCollection<T> {
     return edit.moveTreeNodes(this, paths, to)
+  }
+
+  /** Moves nodes next to or into the target. Returns the same tree if the target is one of them or inside one. */
+  drop(this: TreeCollection<T>, details: TreeDropDetails): TreeCollection<T> {
+    return edit.dropTreeNodes(this, details)
   }
 
   filter(this: TreeCollection<T>, predicate: (node: T, path: IndexPath) => boolean): TreeCollection<T> {
