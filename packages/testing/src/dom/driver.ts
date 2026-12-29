@@ -261,6 +261,10 @@ export class DomDriver implements Driver {
     input.fill(this.one(target), value)
   }
 
+  async resetForm(target: Target) {
+    ;(this.one(target) as HTMLFormElement).reset()
+  }
+
   async blur(target: Target) {
     ;(this.one(target) as HTMLElement).blur()
   }

@@ -162,7 +162,7 @@ mostly did:
 | Assertions | `see*` with a `dontSee*` counterpart; retry until `timeout`                                 | `seeContent()` / `dontSeeContent()`, `seeIsChecked()` / `dontSeeIsChecked()` |
 
 - Every model has `pressKey(key, times?)`, `type(text)`, `paste(text)`, `setComposition(text)`,
-  `commitComposition(text)` and `clickOutside()` from the base class
+  `commitComposition(text)`, `clickOutside()` and `resetForm()` from the base class
 - `click*` names a pointer action on a part. `selectOption`, `check` and `uncheck` name the outcome and take whichever
   input path `interactionType` says; `check` and `uncheck` only act when the state differs, like Codecept's
   `checkOption`

@@ -65,7 +65,7 @@ test.describe("file-upload / hook form", () => {
     await uploadFiles(page, ["a.txt"])
     await I.seeItems(["a.txt"])
 
-    await page.locator("form").evaluate((form: HTMLFormElement) => form.reset())
+    await I.resetForm()
 
     await I.seeItems([])
   })

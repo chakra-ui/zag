@@ -121,10 +121,10 @@ export class PasswordInputModel extends Model {
     })
   }
 
-  seeInputSelection(start: number, end: number) {
+  seeInputSelection({ start, end }: { start: number; end: number }) {
     return this.see({
       name: "seeInputSelection",
-      args: [start, end],
+      args: [{ start, end }],
       check: async () => {
         const selection = (await this.first(this.input))?.selection
         return {

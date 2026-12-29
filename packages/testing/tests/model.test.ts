@@ -244,6 +244,23 @@ describe("driver / held pointer", () => {
   })
 })
 
+describe("model / form reset", () => {
+  test("resets the form around the component", async () => {
+    render(`<form>${switches}</form>`)
+    const input = document.querySelector("input")!
+    input.checked = true
+
+    await new SwitchModel({ text: "Wi-Fi" }).resetForm()
+    expect(input.checked).toBe(false)
+  })
+
+  test("fails when the component isn't in a form", async () => {
+    render(switches)
+    const reset = new SwitchModel({ text: "Wi-Fi", timeout: 50 }).resetForm()
+    await expect(reset).rejects.toThrow("form not found")
+  })
+})
+
 describe("model / keyboard selection", () => {
   test("selectOption moves up to an item above the highlighted one", async () => {
     const root = render(selectItems)

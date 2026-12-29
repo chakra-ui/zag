@@ -134,7 +134,7 @@ test.describe("combobox / form", () => {
     await I.seeInputValue("Zambia")
     await seeHiddenInputValue(page, "ZA")
 
-    await page.evaluate(() => document.querySelector("form")?.reset())
+    await I.resetForm()
     await I.seeInputValue("")
     await seeHiddenInputValue(page, "")
   })

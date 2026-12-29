@@ -65,9 +65,9 @@ test("preserve caret position when toggling password visibility", async () => {
   await I.type("123456")
   await I.pressKey("ArrowLeft")
   await I.clickVisibilityTrigger()
-  await I.seeInputSelection(5, 5)
+  await I.seeInputSelection({ start: 5, end: 5 })
   await I.clickVisibilityTrigger()
-  await I.seeInputSelection(5, 5)
+  await I.seeInputSelection({ start: 5, end: 5 })
 })
 
 test("read-only: still toggles password visibility", async ({ controls }) => {
@@ -90,10 +90,10 @@ test("pointer: keep the selection when toggling password visibility", async ({ p
   await input(page).evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 4))
   await I.clickVisibilityTrigger()
   await I.seePasswordIsVisible()
-  await I.seeInputSelection(2, 4)
+  await I.seeInputSelection({ start: 2, end: 4 })
   await I.clickVisibilityTrigger()
   await I.dontSeePasswordIsVisible()
-  await I.seeInputSelection(2, 4)
+  await I.seeInputSelection({ start: 2, end: 4 })
 })
 
 test("pointer: releasing outside the trigger doesn't toggle", async ({ page }) => {

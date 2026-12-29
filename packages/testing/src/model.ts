@@ -198,6 +198,18 @@ export abstract class Model {
     return this.act({ name: "paste", args: [text], run: () => this.driver.paste(text) })
   }
 
+  /** Resets the form around the component, and fails if there is none */
+  resetForm() {
+    return this.act({
+      name: "resetForm",
+      run: async () => {
+        const form = this.closest({ from: this.root(), name: "form", css: "form" })
+        await this.waitFor(form)
+        await this.driver.resetForm(form)
+      },
+    })
+  }
+
   /** Lifts a pointer an earlier step left down, where it is */
   releasePointer() {
     return this.act({ name: "releasePointer", run: () => this.driver.releasePointer() })

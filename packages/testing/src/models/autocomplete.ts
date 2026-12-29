@@ -1,9 +1,17 @@
 import { Model, partSelector } from "../model"
 import { formatTextMatch } from "../text"
-import type { ClickOptions, InteractionType, TextMatch, TextMatchOptions } from "../types"
+import type { Box, ClickOptions, InteractionType, TextMatch, TextMatchOptions } from "../types"
 
 const root = partSelector("autocomplete", "root")
 const item = partSelector("autocomplete", "item")
+
+const isInside = (inner: Box | null, outer: Box | null) =>
+  !!inner &&
+  !!outer &&
+  inner.y >= outer.y - 1 &&
+  inner.y + inner.height <= outer.y + outer.height + 1 &&
+  inner.x >= outer.x - 1 &&
+  inner.x + inner.width <= outer.x + outer.width + 1
 
 /** The trigger buttons aren't tabbable, so keyboard calls click with a mouse */
 const pointerOf = (interactionType: InteractionType) => (interactionType === "keyboard" ? "mouse" : interactionType)
@@ -170,10 +178,10 @@ export class AutocompleteModel extends Model {
   }
 
   /** The input's selected text runs from `start` to `end`, like an inline completion */
-  seeInputSelection(start: number, end: number) {
+  seeInputSelection({ start, end }: { start: number; end: number }) {
     return this.see({
       name: "seeInputSelection",
-      args: [start, end],
+      args: [{ start, end }],
       check: async () => {
         const selection = (await this.first(this.input))?.selection
         return {
@@ -286,6 +294,21 @@ export class AutocompleteModel extends Model {
           pass: highlighted == null && !marked,
           actual: `highlighted item is ${JSON.stringify(highlighted ?? marked?.text)}`,
         }
+      },
+    })
+  }
+
+  /** The suggestion is scrolled into the list's visible area */
+  seeItemIsInView(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsInView",
+      args: [label],
+      check: async () => {
+        const [box, itemBox] = await Promise.all([
+          this.driver.box(this.list),
+          this.driver.box(this.item(label, options)),
+        ])
+        return { pass: isInside(itemBox, box), actual: "item is out of view" }
       },
     })
   }
