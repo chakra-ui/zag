@@ -60,9 +60,9 @@ export const machine = createMachine<SwitchSchema>({
     isDisabled: ({ context, prop }) => prop("disabled") || context.get("fieldsetDisabled"),
   },
 
-  watch({ track, prop, context, action }) {
-    track([() => prop("disabled")], () => {
-      action(["removeFocusIfNeeded"])
+  watch({ track, computed, context, action }) {
+    track([() => computed("isDisabled")], () => {
+      action(["clearInteractionIfDisabled"])
     })
     track([() => context.get("checked")], () => {
       action(["syncInputElement"])
@@ -111,17 +111,18 @@ export const machine = createMachine<SwitchSchema>({
     },
     effects: {
       trackPressEvent({ computed, scope, context }) {
-        if (computed("isDisabled")) return
         return trackPress({
           pointerNode: dom.getRootEl(scope),
           keyboardNode: dom.getHiddenInputEl(scope),
           isValidKey: (event) => event.key === " ",
-          onPressStart: () => context.set("active", true),
+          onPressStart() {
+            if (computed("isDisabled")) return
+            context.set("active", true)
+          },
           onPressEnd: () => context.set("active", false),
         })
       },
-      trackFocusVisible({ computed, scope }) {
-        if (computed("isDisabled")) return
+      trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode() })
       },
       trackFormControlState({ context, send, scope }) {
@@ -160,10 +161,13 @@ export const machine = createMachine<SwitchSchema>({
           dom.syncHiddenInput(scope, !!context.get("checked"))
         })
       },
-      removeFocusIfNeeded({ context, prop }) {
-        if (prop("disabled")) {
-          context.set("focused", false)
-        }
+      // A disabled switch gets no blur or pointer leave to clear these
+      clearInteractionIfDisabled({ context, computed }) {
+        if (!computed("isDisabled")) return
+        context.set("focused", false)
+        context.set("focusVisible", false)
+        context.set("hovered", false)
+        context.set("active", false)
       },
       setChecked({ context, event }) {
         context.set("checked", event.checked)

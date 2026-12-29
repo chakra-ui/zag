@@ -130,6 +130,7 @@ export function connect<T extends PropTypes>(
         "aria-labelledby": rendered.label ? dom.getLabelId(scope) : prop("field")?.labelId,
         "aria-describedby": prop("field")?.ariaDescribedby,
         "aria-invalid": rootState.invalid,
+        "aria-readonly": rootState.readOnly || undefined,
         name: prop("name"),
         form: prop("form"),
         value: prop("value"),
