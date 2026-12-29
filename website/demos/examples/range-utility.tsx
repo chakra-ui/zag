@@ -176,7 +176,3 @@ export function RangeBooking() {
     </Stack>
   )
 }
-
-export const rangeUtilityExamples = {
-  RangeBooking,
-}

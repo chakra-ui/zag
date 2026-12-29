@@ -112,12 +112,3 @@ export function ClipboardTimeout() {
     </Stack>
   )
 }
-
-export const clipboardExamples = {
-  ClipboardValue,
-  ClipboardDefaultValue,
-  ClipboardValueChange,
-  ClipboardStatus,
-  ClipboardCopied,
-  ClipboardTimeout,
-}

@@ -97,7 +97,3 @@ export function DndSortableList() {
     </Stack>
   )
 }
-
-export const dndExamples = {
-  DndSortableList,
-}

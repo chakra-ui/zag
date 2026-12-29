@@ -113,10 +113,3 @@ export function ToggleIndicator() {
     </button>
   )
 }
-
-export const toggleExamples = {
-  ToggleControlled,
-  TogglePressedChange,
-  ToggleMixed,
-  ToggleIndicator,
-}

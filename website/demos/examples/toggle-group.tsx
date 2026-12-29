@@ -167,15 +167,3 @@ export function ToggleGroupProgrammatic() {
     </Stack>
   )
 }
-
-export const toggleGroupExamples = {
-  ToggleGroupControlled,
-  ToggleGroupValueChange,
-  ToggleGroupMultiple,
-  ToggleGroupDeselectable,
-  ToggleGroupDisabledItem,
-  ToggleGroupVertical,
-  ToggleGroupNoLoop,
-  ToggleGroupNoRovingFocus,
-  ToggleGroupProgrammatic,
-}

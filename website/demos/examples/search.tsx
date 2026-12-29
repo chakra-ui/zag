@@ -85,7 +85,3 @@ function Highlight(props: { text: string; query: string }) {
     </span>
   )
 }
-
-export const searchExamples = {
-  SearchFuzzy,
-}

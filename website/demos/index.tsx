@@ -1,56 +1,12 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { Accordion } from "./accordion"
-import { AngleSlider } from "./angle-slider"
-import { Avatar } from "./avatar"
-import { Carousel } from "./carousel"
-import { Checkbox } from "./checkbox"
-import { Clipboard } from "./clipboard"
-import { Collapsible } from "./collapsible"
-import { ColorPicker } from "./color-picker"
-import { Combobox } from "./combobox"
-import { Autocomplete } from "./autocomplete"
-import { ContextMenu } from "./context-menu"
-import { DateInput } from "./date-input"
-import { DatePicker } from "./date-picker"
-import { Dialog } from "./dialog"
-import { Editable } from "./editable"
-import { Field } from "./field"
-import { Fieldset } from "./fieldset"
-import { FileUpload } from "./file-upload"
-import { HoverCard } from "./hover-card"
-import { ImageCropper } from "./image-cropper"
-import { InfiniteScroll } from "./infinite-scroll"
-import { Menu } from "./menu"
-import { MenuAsync } from "./menu-async"
-import { Menubar } from "./menubar"
-import { Meter } from "./meter"
-import { NavigationMenu } from "./navigation-menu"
-import { NestedMenu } from "./nested-menu"
-import { NumberInput } from "./number-input"
-import { Pagination } from "./pagination"
-import { PinInput } from "./pin-input"
-import { Popover } from "./popover"
-import { Presence } from "./presence"
-import { ProgressCircular } from "./progress-circular"
-import { ProgressLinear } from "./progress-linear"
-import { QrCode } from "./qr-code"
-import { QueryInput } from "./query-input"
-import { Radio } from "./radio"
-import { RangeSlider } from "./range-slider"
-import { Rating } from "./rating"
-import { ScrollArea } from "./scroll-area"
-import { SegmentedControl } from "./segmented-control"
-import { Select } from "./select"
-import { SignaturePad } from "./signature-pad"
-import { Slider } from "./slider"
-import { Splitter } from "./splitter"
-import { Steps } from "./steps"
-import { Switch } from "./switch"
-import { Tabs } from "./tabs"
-import { TagsInput } from "./tags-input"
-import { Toc } from "./toc"
+import { ImSpinner3 } from "react-icons/im"
+import { css } from "styled-system/css"
+import { center } from "styled-system/patterns"
+import { DemoBoundary } from "../components/docs/demo-boundary"
+import { Playground } from "../components/docs/playground"
+import { lazyDemo } from "./lazy-demo"
 
 // Prevents SSR to avoid hydration mismatch with useId()
 const emptySubscribe = () => () => {}
@@ -62,27 +18,97 @@ function useIsClient() {
   )
 }
 
-import { ImSpinner3 } from "react-icons/im"
-import { css } from "styled-system/css"
-import { center } from "styled-system/patterns"
-import { Playground } from "../components/docs/playground"
-import { Drawer } from "./drawer"
-import { FloatingPanel } from "./floating-panel"
-import { GridList } from "./gridlist"
-import { Listbox } from "./listbox"
-import { Marquee } from "./marquee"
-import { NumberFlow } from "./number-flow"
-import { PasswordInput } from "./password-input"
-import { ScrollPicker } from "./scroll-picker"
-import { TimerCountdown } from "./timer-countdown"
-import { ToastGroup } from "./toast"
-import { Toggle } from "./toggle"
-import { ToggleGroup } from "./toggle-group"
-import { Toolbar } from "./toolbar"
-import { Tooltip } from "./tooltip"
-import { Tour } from "./tour"
-import { TreeView } from "./tree-view"
-import { Virtualizer } from "./virtualizer"
+const Accordion = lazyDemo(() => import("./accordion"), "Accordion")
+const AngleSlider = lazyDemo(() => import("./angle-slider"), "AngleSlider")
+const Avatar = lazyDemo(() => import("./avatar"), "Avatar")
+const Carousel = lazyDemo(() => import("./carousel"), "Carousel")
+const Checkbox = lazyDemo(() => import("./checkbox"), "Checkbox")
+const Clipboard = lazyDemo(() => import("./clipboard"), "Clipboard")
+const Collapsible = lazyDemo(() => import("./collapsible"), "Collapsible")
+const ColorPicker = lazyDemo(() => import("./color-picker"), "ColorPicker")
+const Combobox = lazyDemo(() => import("./combobox"), "Combobox")
+const Autocomplete = lazyDemo(() => import("./autocomplete"), "Autocomplete")
+const ContextMenu = lazyDemo(() => import("./context-menu"), "ContextMenu")
+const DateInput = lazyDemo(() => import("./date-input"), "DateInput")
+const DatePicker = lazyDemo(() => import("./date-picker"), "DatePicker")
+const Dialog = lazyDemo(() => import("./dialog"), "Dialog")
+const Editable = lazyDemo(() => import("./editable"), "Editable")
+const Field = lazyDemo(() => import("./field"), "Field")
+const Fieldset = lazyDemo(() => import("./fieldset"), "Fieldset")
+const FileUpload = lazyDemo(() => import("./file-upload"), "FileUpload")
+const HoverCard = lazyDemo(() => import("./hover-card"), "HoverCard")
+const ImageCropper = lazyDemo(() => import("./image-cropper"), "ImageCropper")
+const InfiniteScroll = lazyDemo(
+  () => import("./infinite-scroll"),
+  "InfiniteScroll",
+)
+const Menu = lazyDemo(() => import("./menu"), "Menu")
+const MenuAsync = lazyDemo(() => import("./menu-async"), "MenuAsync")
+const Menubar = lazyDemo(() => import("./menubar"), "Menubar")
+const Meter = lazyDemo(() => import("./meter"), "Meter")
+const NavigationMenu = lazyDemo(
+  () => import("./navigation-menu"),
+  "NavigationMenu",
+)
+const NestedMenu = lazyDemo(() => import("./nested-menu"), "NestedMenu")
+const NumberInput = lazyDemo(() => import("./number-input"), "NumberInput")
+const Pagination = lazyDemo(() => import("./pagination"), "Pagination")
+const PinInput = lazyDemo(() => import("./pin-input"), "PinInput")
+const Popover = lazyDemo(() => import("./popover"), "Popover")
+const Presence = lazyDemo(() => import("./presence"), "Presence")
+const ProgressCircular = lazyDemo(
+  () => import("./progress-circular"),
+  "ProgressCircular",
+)
+const ProgressLinear = lazyDemo(
+  () => import("./progress-linear"),
+  "ProgressLinear",
+)
+const QrCode = lazyDemo(() => import("./qr-code"), "QrCode")
+const QueryInput = lazyDemo(() => import("./query-input"), "QueryInput")
+const Radio = lazyDemo(() => import("./radio"), "Radio")
+const RangeSlider = lazyDemo(() => import("./range-slider"), "RangeSlider")
+const Rating = lazyDemo(() => import("./rating"), "Rating")
+const ScrollArea = lazyDemo(() => import("./scroll-area"), "ScrollArea")
+const SegmentedControl = lazyDemo(
+  () => import("./segmented-control"),
+  "SegmentedControl",
+)
+const Select = lazyDemo(() => import("./select"), "Select")
+const SignaturePad = lazyDemo(() => import("./signature-pad"), "SignaturePad")
+const Slider = lazyDemo(() => import("./slider"), "Slider")
+const Splitter = lazyDemo(() => import("./splitter"), "Splitter")
+const Steps = lazyDemo(() => import("./steps"), "Steps")
+const Switch = lazyDemo(() => import("./switch"), "Switch")
+const Tabs = lazyDemo(() => import("./tabs"), "Tabs")
+const TagsInput = lazyDemo(() => import("./tags-input"), "TagsInput")
+const Toc = lazyDemo(() => import("./toc"), "Toc")
+const Drawer = lazyDemo(() => import("./drawer"), "Drawer")
+const FloatingPanel = lazyDemo(
+  () => import("./floating-panel"),
+  "FloatingPanel",
+)
+const GridList = lazyDemo(() => import("./gridlist"), "GridList")
+const Listbox = lazyDemo(() => import("./listbox"), "Listbox")
+const Marquee = lazyDemo(() => import("./marquee"), "Marquee")
+const NumberFlow = lazyDemo(() => import("./number-flow"), "NumberFlow")
+const PasswordInput = lazyDemo(
+  () => import("./password-input"),
+  "PasswordInput",
+)
+const ScrollPicker = lazyDemo(() => import("./scroll-picker"), "ScrollPicker")
+const TimerCountdown = lazyDemo(
+  () => import("./timer-countdown"),
+  "TimerCountdown",
+)
+const ToastGroup = lazyDemo(() => import("./toast"), "ToastGroup")
+const Toggle = lazyDemo(() => import("./toggle"), "Toggle")
+const ToggleGroup = lazyDemo(() => import("./toggle-group"), "ToggleGroup")
+const Toolbar = lazyDemo(() => import("./toolbar"), "Toolbar")
+const Tooltip = lazyDemo(() => import("./tooltip"), "Tooltip")
+const Tour = lazyDemo(() => import("./tour"), "Tour")
+const TreeView = lazyDemo(() => import("./tree-view"), "TreeView")
+const Virtualizer = lazyDemo(() => import("./virtualizer"), "Virtualizer")
 
 const components = {
   Accordion: () => (
@@ -725,30 +751,35 @@ const components = {
   ),
 }
 
+function ShowcaseLoading() {
+  return (
+    <div
+      className={center({
+        minHeight: "24em",
+        borderWidth: "1px",
+        my: "16",
+        gap: "2.5",
+      })}
+    >
+      <ImSpinner3
+        className={css({
+          boxSize: "4",
+          animation: "spin 0.75s linear infinite",
+        })}
+      />
+      Loading...
+    </div>
+  )
+}
+
 export const Showcase = (props: { id: keyof typeof components }) => {
   const isClient = useIsClient()
-
-  if (!isClient) {
-    return (
-      <div
-        className={center({
-          minHeight: "24em",
-          borderWidth: "1px",
-          my: "16",
-          gap: "2.5",
-        })}
-      >
-        <ImSpinner3
-          className={css({
-            boxSize: "4",
-            animation: "spin 0.75s linear infinite",
-          })}
-        />
-        Loading...
-      </div>
-    )
-  }
+  if (!isClient) return <ShowcaseLoading />
 
   const Component = components[props.id] ?? "span"
-  return <Component />
+  return (
+    <DemoBoundary id={props.id} fallback={<ShowcaseLoading />}>
+      <Component />
+    </DemoBoundary>
+  )
 }

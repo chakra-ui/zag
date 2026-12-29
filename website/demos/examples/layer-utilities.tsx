@@ -322,10 +322,3 @@ export function DismissableNested() {
     </Stack>
   )
 }
-
-export const layerUtilitiesExamples = {
-  DismissableNested,
-  ScrollLockToggle,
-  InertOutsidePanel,
-  LiveRegionAnnounce,
-}

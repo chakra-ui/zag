@@ -164,8 +164,3 @@ export function PositioningPoint() {
     </Stack>
   )
 }
-
-export const positioningExamples = {
-  PositioningPlacement,
-  PositioningPoint,
-}

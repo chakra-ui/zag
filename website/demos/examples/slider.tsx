@@ -452,26 +452,3 @@ export function SliderRtl() {
     </div>
   )
 }
-
-export const sliderExamples = {
-  SliderDefaultValue,
-  SliderControlled,
-  SliderStep,
-  SliderValueChange,
-  SliderValueText,
-  SliderMarks,
-  SliderRange,
-  SliderRangeMinSteps,
-  SliderThumbCollision,
-  SliderVertical,
-  SliderOrigin,
-  SliderThumbAlignment,
-  SliderLogScale,
-  SliderDraggingIndicator,
-  SliderDisabledThumb,
-  SliderFocusChange,
-  SliderForm,
-  SliderDisabledReadOnly,
-  SliderInvalid,
-  SliderRtl,
-}

@@ -334,18 +334,3 @@ export function ImageCropperNudge() {
     </Stack>
   )
 }
-
-export const imageCropperExamples = {
-  ImageCropperInitialCrop,
-  ImageCropperAspectRatio,
-  ImageCropperFixed,
-  ImageCropperCircle,
-  ImageCropperTransform,
-  ImageCropperControlled,
-  ImageCropperCropChange,
-  ImageCropperResize,
-  ImageCropperSetCrop,
-  ImageCropperExport,
-  ImageCropperCoordinates,
-  ImageCropperNudge,
-}

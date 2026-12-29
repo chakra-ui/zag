@@ -442,20 +442,3 @@ export function SplitterRegistry() {
     </div>
   )
 }
-
-export const splitterExamples = {
-  SplitterDefaultSize,
-  SplitterMultiplePanels,
-  SplitterControlled,
-  SplitterResizeEvents,
-  SplitterVertical,
-  SplitterConstraints,
-  SplitterPixelSize,
-  SplitterKeyboard,
-  SplitterCollapsible,
-  SplitterCollapseEvents,
-  SplitterProgrammatic,
-  SplitterDisabled,
-  SplitterPersistence,
-  SplitterRegistry,
-}

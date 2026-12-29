@@ -329,16 +329,3 @@ export function MarqueeEdges() {
   const api = useMarquee()
   return <Logos api={api} edges />
 }
-
-export const marqueeExamples = {
-  MarqueeAutoFill,
-  MarqueeSide,
-  MarqueeVertical,
-  MarqueeSpeed,
-  MarqueeReverse,
-  MarqueePauseOnInteraction,
-  MarqueeControlled,
-  MarqueeDelay,
-  MarqueeLoopCount,
-  MarqueeEdges,
-}

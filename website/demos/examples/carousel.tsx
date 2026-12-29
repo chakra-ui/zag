@@ -331,20 +331,3 @@ export function CarouselProgrammatic() {
     </Stack>
   )
 }
-
-export const carouselExamples = {
-  CarouselSnapAlign,
-  CarouselThumbnails,
-  CarouselProgress,
-  CarouselProgrammatic,
-  CarouselVertical,
-  CarouselControlled,
-  CarouselSlidesPerPage,
-  CarouselSlidesPerMove,
-  CarouselLoop,
-  CarouselSeamlessLoop,
-  CarouselAutoSize,
-  CarouselMouseDrag,
-  CarouselAutoplay,
-  CarouselAutoplayControlled,
-}

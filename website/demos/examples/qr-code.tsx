@@ -375,14 +375,3 @@ export function QrCodeExport() {
     </div>
   )
 }
-
-export const qrCodeExamples = {
-  QrCodeControlled,
-  QrCodeValueChange,
-  QrCodeEcc,
-  QrCodeLogo,
-  QrCodeShapes,
-  QrCodeFinders,
-  QrCodeWifi,
-  QrCodeExport,
-}

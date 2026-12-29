@@ -155,7 +155,3 @@ export function HotkeysRecorder() {
     </Stack>
   )
 }
-
-export const hotkeysExamples = {
-  HotkeysRecorder,
-}

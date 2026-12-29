@@ -75,8 +75,3 @@ export function PresenceEnterComplete() {
     </Stack>
   )
 }
-
-export const presenceExamples = {
-  PresenceExitComplete,
-  PresenceEnterComplete,
-}

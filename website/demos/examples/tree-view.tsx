@@ -900,23 +900,3 @@ export function TreeViewVirtualized() {
     </Stack>
   )
 }
-
-export const treeViewExamples = {
-  TreeViewControlled,
-  TreeViewExpandedChange,
-  TreeViewSelectionChange,
-  TreeViewExpandCollapse,
-  TreeViewMultiple,
-  TreeViewNoExpandOnClick,
-  TreeViewDisabled,
-  TreeViewChecked,
-  TreeViewRename,
-  TreeViewBeforeRename,
-  TreeViewLazy,
-  TreeViewRowActions,
-  TreeViewDragAndDrop,
-  TreeViewMultiDrag,
-  TreeViewFilter,
-  TreeViewLinks,
-  TreeViewVirtualized,
-}

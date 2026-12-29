@@ -1291,21 +1291,3 @@ export function TourPreventInteraction() {
     />
   )
 }
-
-export const tourExamples = {
-  TourStepTypes,
-  TourActions,
-  TourPlacement,
-  TourHideArrow,
-  TourHideBackdrop,
-  TourProgress,
-  TourLifecycle,
-  TourStatus,
-  TourProgrammatic,
-  TourEffects,
-  TourWait,
-  TourWaitValue,
-  TourWaitPromise,
-  TourDismissBehavior,
-  TourPreventInteraction,
-}

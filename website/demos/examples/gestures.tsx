@@ -483,11 +483,3 @@ function SwipeCard(props: {
     </li>
   )
 }
-
-export const gesturesExamples = {
-  GesturesLongPress,
-  GesturesLongPressRepeat,
-  PressEvents,
-  GesturesDrag,
-  GesturesSwipe,
-}

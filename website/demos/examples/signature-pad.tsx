@@ -223,14 +223,3 @@ export function SignaturePadPen() {
     </Stack>
   )
 }
-
-export const signaturePadExamples = {
-  SignaturePadDefaultPaths,
-  SignaturePadControlled,
-  SignaturePadDrawEvents,
-  SignaturePadExport,
-  SignaturePadForm,
-  SignaturePadFieldStates,
-  SignaturePadColor,
-  SignaturePadPen,
-}

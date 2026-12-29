@@ -535,21 +535,3 @@ export function ToastSpacing() {
     </>
   )
 }
-
-export const toastExamples = {
-  ToastTypes,
-  ToastPlacement,
-  ToastOverlap,
-  ToastDuration,
-  ToastAction,
-  ToastAsyncAction,
-  ToastProgrammatic,
-  ToastPromise,
-  ToastPause,
-  ToastMax,
-  ToastPriority,
-  ToastStatus,
-  ToastSwipe,
-  ToastSpacing,
-  ToastProgress,
-}

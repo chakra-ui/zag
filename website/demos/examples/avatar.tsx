@@ -185,9 +185,3 @@ export function AvatarMenu() {
     </>
   )
 }
-
-export const avatarExamples = {
-  AvatarStatus,
-  AvatarStack,
-  AvatarMenu,
-}

@@ -4,11 +4,12 @@
   "license": "MIT",
   "version": "0.0.0",
   "scripts": {
-    "build": "panda codegen && next build",
-    "dev": "panda codegen && next dev",
+    "build": "panda codegen && pnpm demo-registry && next build",
+    "dev": "panda codegen && pnpm demo-registry && next dev",
     "start": "next start",
     "lint": "oxlint",
-    "typecheck": "panda codegen && fumadocs-mdx && tsc --noEmit",
+    "typecheck": "panda codegen && pnpm demo-registry && fumadocs-mdx && tsc --noEmit",
+    "demo-registry": "tsx scripts/demo-registry.ts",
     "machine-logic": "tsx scripts/machine-logic.ts"
   },
   "dependencies": {

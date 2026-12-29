@@ -280,15 +280,3 @@ export function TooltipAnimated() {
     </>
   )
 }
-
-export const tooltipExamples = {
-  TooltipControlled,
-  TooltipOpenChange,
-  TooltipDelays,
-  TooltipCloseBehavior,
-  TooltipInteractive,
-  TooltipDisabled,
-  TooltipPlacement,
-  TooltipMultipleTriggers,
-  TooltipAnimated,
-}

@@ -174,7 +174,7 @@ Use a code snippet when:
 - The demo would change the docs page itself, like rewriting its URL.
 - Another demo on the page already shows the same thing.
 
-When a scenario moves to a snippet, delete its demo component and its registration in `website/demos/examples`.
+When a scenario moves to a snippet, delete its demo component in `website/demos/examples`.
 
 ### Step 5: Keep the Usage intro short
 

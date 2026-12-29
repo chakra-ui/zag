@@ -484,18 +484,3 @@ export function MenuVirtualized() {
     </Stack>
   )
 }
-
-export const menuExamples = {
-  MenuSelection,
-  MenuOpenChange,
-  MenuControlled,
-  MenuModal,
-  MenuVirtualFocus,
-  MenuKeyboardHighlight,
-  MenuGroups,
-  MenuOptions,
-  MenuFilter,
-  MenuLinks,
-  MenuMultipleTriggers,
-  MenuVirtualized,
-}

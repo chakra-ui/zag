@@ -452,8 +452,6 @@ export const pagerLabel = css({
   "& svg": { boxSize: "3.5" },
 })
 
-export const placeholder = css({ fontSize: "13px", color: "ink.muted" })
-
 // Code sheet
 
 export const sheetHeader = css({

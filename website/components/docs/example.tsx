@@ -2,13 +2,14 @@
 
 import * as tabs from "@zag-js/tabs"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { examples } from "demos/examples"
+import { examples } from "demos/examples/registry"
 import { openInStackblitz } from "lib/open-in-stackblitz"
 import { useId, useSyncExternalStore } from "react"
 import { SiStackblitz } from "react-icons/si"
 import { cx } from "styled-system/css"
 import { example } from "styled-system/recipes"
 import * as bar from "./code-bar.css"
+import { DemoBoundary } from "./demo-boundary"
 
 // Demos read today's date and the time zone, which differ from the build
 const emptySubscribe = () => () => {}
@@ -69,7 +70,11 @@ export function Example(props: ExampleProps) {
         className={styles.stage}
         data-demo-stage
       >
-        {isClient && <Demo />}
+        {isClient && (
+          <DemoBoundary id={props.id!}>
+            <Demo />
+          </DemoBoundary>
+        )}
       </div>
       <div {...api.getContentProps({ value: "code" })} className={styles.code}>
         {props.children}

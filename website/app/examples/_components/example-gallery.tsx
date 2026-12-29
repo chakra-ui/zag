@@ -2,11 +2,18 @@
 
 import * as drawer from "@zag-js/drawer"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { DemoBoundary, MissingDemo } from "components/docs/demo-boundary"
 import { FrameworkSelect } from "components/docs/framework-select"
 import { Presence } from "components/docs/presence"
-import { examples } from "demos/examples"
+import { examples } from "demos/examples/registry"
 import Link from "next/link"
-import { Component, useEffect, useRef, useState, type ReactNode } from "react"
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -195,11 +202,9 @@ function ExampleTile(props: { item: GalleryItem; onShowCode: () => void }) {
         </div>
       </div>
       <div ref={stageRef} className={styles.stage}>
-        {inView && (
-          <DemoBoundary id={item.id}>
-            <LiveDemo id={item.id} />
-          </DemoBoundary>
-        )}
+        <DemoBoundary id={item.id}>
+          {inView && <LiveDemo id={item.id} />}
+        </DemoBoundary>
       </div>
     </article>
   )
@@ -207,8 +212,7 @@ function ExampleTile(props: { item: GalleryItem; onShowCode: () => void }) {
 
 function LiveDemo(props: { id: string }) {
   const Demo = examples[props.id as keyof typeof examples]
-  if (!Demo)
-    return <span className={styles.placeholder}>Missing demo “{props.id}”</span>
+  if (!Demo) return <MissingDemo id={props.id} />
   return <Demo />
 }
 
@@ -222,7 +226,9 @@ function useInView<T extends HTMLElement>() {
     if (!el || inView) return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setInView(true)
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        // A transition, so a demo that's already downloaded doesn't flash a spinner
+        startTransition(() => setInView(true))
       },
       { rootMargin: "600px 0px" },
     )
@@ -231,27 +237,4 @@ function useInView<T extends HTMLElement>() {
   }, [inView])
 
   return [ref, inView] as const
-}
-
-/** One broken demo shows an error in its tile, not a broken page */
-class DemoBoundary extends Component<
-  { id: string; children: ReactNode },
-  { error: Error | null }
-> {
-  state = { error: null as Error | null }
-
-  static getDerivedStateFromError(error: Error) {
-    return { error }
-  }
-
-  render() {
-    if (this.state.error) {
-      return (
-        <span className={styles.placeholder} data-demo-error>
-          “{this.props.id}” failed to render: {this.state.error.message}
-        </span>
-      )
-    }
-    return this.props.children
-  }
 }

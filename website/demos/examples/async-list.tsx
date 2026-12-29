@@ -182,7 +182,3 @@ function SortIcon(props: { direction: asyncList.SortDirection | undefined }) {
   if (props.direction === "descending") return <LuArrowDown aria-hidden />
   return <LuArrowUpDown aria-hidden />
 }
-
-export const asyncListExamples = {
-  AsyncListPeople,
-}

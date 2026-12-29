@@ -118,9 +118,3 @@ export function InputMaskCurrency() {
     </Stack>
   )
 }
-
-export const inputMaskExamples = {
-  InputMaskPhone,
-  InputMaskCard,
-  InputMaskCurrency,
-}

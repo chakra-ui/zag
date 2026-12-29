@@ -559,22 +559,3 @@ export function FileUploadPageDrop() {
     </div>
   )
 }
-
-export const fileUploadExamples = {
-  FileUploadSingle,
-  FileUploadOpenFromAnywhere,
-  FileUploadPageDrop,
-  FileUploadAccept,
-  FileUploadMaxFiles,
-  FileUploadFileSize,
-  FileUploadControlled,
-  FileUploadEvents,
-  FileUploadForm,
-  FileUploadImagePreview,
-  FileUploadValidate,
-  FileUploadProgress,
-  FileUploadButton,
-  FileUploadReadOnly,
-  FileUploadDirectory,
-  FileUploadTransform,
-}

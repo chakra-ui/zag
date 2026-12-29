@@ -956,32 +956,3 @@ export function SelectFieldStates() {
     </Stack>
   )
 }
-
-export const selectExamples = {
-  SelectInitialValue,
-  SelectMultiple,
-  SelectMaxSelected,
-  SelectSelectAll,
-  SelectControlled,
-  SelectClearTrigger,
-  SelectFormatValue,
-  SelectIcons,
-  SelectCustomObject,
-  SelectDisabledItem,
-  SelectProgrammatic,
-  SelectControlledOpen,
-  SelectControlledHighlight,
-  SelectPositioning,
-  SelectAlignWithTrigger,
-  SelectLoopFocus,
-  SelectKeyboardHighlight,
-  SelectVirtualFocus,
-  SelectModal,
-  SelectDeselectable,
-  SelectValueChange,
-  SelectGroups,
-  SelectSearch,
-  SelectDependent,
-  SelectVirtualized,
-  SelectFieldStates,
-}

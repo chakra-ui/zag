@@ -323,13 +323,3 @@ export function ScrollAreaEdgeFade() {
     </div>
   )
 }
-
-export const scrollAreaExamples = {
-  ScrollAreaOrientation,
-  ScrollAreaHorizontal,
-  ScrollAreaBothAxes,
-  ScrollAreaScrollToEdge,
-  ScrollAreaStickToBottom,
-  ScrollAreaProgress,
-  ScrollAreaEdgeFade,
-}
