@@ -57,6 +57,10 @@ and Arrow Left moves back out, so the keyboard can reach every button without a
 Tab stop per row. With `selectionMode: "none"`, a click or Enter opens the row
 and fires `onAction`.
 
+When the focused row is removed, focus moves to the next enabled row, or the
+previous one if there is none, so people can keep deleting from the keyboard.
+Once the last row is gone, the grid itself takes focus.
+
 <Example id="GridListActions">
 
 <CodeSnippet id="gridlist/actions.mdx" />

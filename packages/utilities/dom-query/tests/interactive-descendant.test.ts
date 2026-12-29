@@ -59,6 +59,24 @@ describe("isInteractiveDescendant", () => {
     expect(isInteractiveDescendant(row, outside)).toBe(false)
   })
 
+  it("is true for a button removed together with its row", () => {
+    const row = createRow()
+    const button = document.createElement("button")
+    row.append(button)
+    row.remove()
+
+    expect(isInteractiveDescendant(row, button)).toBe(true)
+  })
+
+  it("is true for a button removed from its row", () => {
+    const row = createRow()
+    const button = document.createElement("button")
+    row.append(button)
+    button.remove()
+
+    expect(isInteractiveDescendant(row, button)).toBe(true)
+  })
+
   it("crosses shadow roots", () => {
     const row = createRow()
     const host = document.createElement("div")

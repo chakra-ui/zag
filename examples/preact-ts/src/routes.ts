@@ -306,6 +306,7 @@ export const routes: RouteDefinition[] = [
   { path: "/gridlist/grouped", component: lazy(() => import("./pages/gridlist/grouped")) },
   { path: "/gridlist/links", component: lazy(() => import("./pages/gridlist/links")) },
   { path: "/gridlist/load-more", component: lazy(() => import("./pages/gridlist/load-more")) },
+  { path: "/gridlist/removable", component: lazy(() => import("./pages/gridlist/removable")) },
   { path: "/gridlist/virtualized", component: lazy(() => import("./pages/gridlist/virtualized")) },
   { path: "/hotkeys/basic", component: lazy(() => import("./pages/hotkeys/basic")) },
   { path: "/hotkeys/command-dialog", component: lazy(() => import("./pages/hotkeys/command-dialog")) },

@@ -32,9 +32,19 @@ async function setup() {
 const tabStops = (root: HTMLElement) =>
   [root, ...root.querySelectorAll<HTMLElement>("button")].filter((el) => el.tabIndex === 0)
 
-test("removing the item with the tab stop gives the tab stop back to the root", async () => {
+test("removing the focused item moves focus and the tab stop to the next one", async () => {
+  const { act, bold, italic, root } = await setup()
+  await act(() => bold.focus())
+  await act(() => bold.remove())
+
+  expect(document.activeElement).toBe(italic)
+  expect(tabStops(root)).toEqual([italic])
+})
+
+test("removing the item with the tab stop after focus left gives the tab stop back to the root", async () => {
   const { act, bold, root } = await setup()
   await act(() => bold.focus())
+  await act(() => bold.blur())
   await act(() => bold.remove())
 
   expect(tabStops(root)).toEqual([root])
@@ -43,6 +53,7 @@ test("removing the item with the tab stop gives the tab stop back to the root", 
 test("focusing an item after the root took the tab stop back leaves one tab stop", async () => {
   const { act, bold, root, underline } = await setup()
   await act(() => bold.focus())
+  await act(() => bold.blur())
   await act(() => bold.remove())
   await act(() => underline.focus())
 

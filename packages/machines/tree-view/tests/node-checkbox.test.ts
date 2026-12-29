@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
 import * as treeView from "../src"

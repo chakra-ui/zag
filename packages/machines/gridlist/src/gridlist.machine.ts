@@ -4,6 +4,7 @@ import { setup, type Params } from "@zag-js/core"
 import { AnimationFrame, contains, isFocusOutside, tryFocusElement, whenNode } from "@zag-js/dom-query"
 import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import { scrollIntoView } from "@zag-js/dom-query/scroll"
 import { isEqual } from "@zag-js/utils/object"
 import { createTypeahead } from "@zag-js/utils/search"
@@ -132,7 +133,7 @@ export const machine = createMachine({
     })
   },
 
-  effects: ["trackFocusVisible"],
+  effects: ["trackFocusVisible", "trackFocusRecovery"],
 
   on: {
     "FOCUSED_VALUE.SET": {
@@ -209,6 +210,18 @@ export const machine = createMachine({
           root: scope.getRootNode?.(),
           onChange(details) {
             refs.set("focusVisible", details.isFocusVisible)
+          },
+        })
+      },
+
+      trackFocusRecovery({ scope, prop }) {
+        return trackFocusRecovery(() => dom.getContentEl(scope), {
+          getItemEls: () => dom.getEnabledItemEls(scope),
+          getFallbackEls({ itemEl, nearestEls }) {
+            const value = itemEl?.dataset.value
+            // Rendered again as a new element, or virtualized and scrolled out
+            if (value != null && prop("collection").has(value)) return [dom.getItemEl(scope, value)]
+            return nearestEls
           },
         })
       },
@@ -399,7 +412,10 @@ export const machine = createMachine({
         const focusedValue = context.get("focusedValue")
         if (focusedValue == null || prop("collection").has(focusedValue)) return
         // Called from a watcher, where a synced value can't flush
-        queueMicrotask(() => context.set("focusedValue", null))
+        queueMicrotask(() => {
+          // Focus may have moved to another item by now
+          if (context.get("focusedValue") === focusedValue) context.set("focusedValue", null)
+        })
       },
 
       setFocused({ context }) {

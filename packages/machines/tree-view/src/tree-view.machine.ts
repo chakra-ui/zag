@@ -3,6 +3,7 @@ import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import { addOrRemove, diff, toArray } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { isArray } from "@zag-js/utils/guard"
@@ -257,6 +258,8 @@ export const machine = createMachine<TreeViewSchema>({
     },
   },
 
+  effects: ["trackFocusRecovery"],
+
   exit: ["clearPendingAborts", "cancelFrames", "resetTypeahead"],
 
   states: {
@@ -296,6 +299,22 @@ export const machine = createMachine<TreeViewSchema>({
       expandOnClick: ({ prop }) => !!prop("expandOnClick"),
       isRenameLabelValid: ({ event }) => event.label.trim() !== "",
     },
+
+    effects: {
+      trackFocusRecovery({ scope, prop, context }) {
+        return trackFocusRecovery(() => dom.getTreeEl(scope), {
+          getItemEls: () => dom.getEnabledNodeEls(scope),
+          getFallbackEls({ itemEl, nearestEls }) {
+            const value = itemEl?.dataset.value
+            const collection = prop("collection")
+            if (value == null || !collection.findNode(value)) return nearestEls
+            // Collapsed: go to the branch that hides it
+            return [dom.getNodeEl(scope, getVisibleValue(collection, context.get("expandedValue"), value))]
+          },
+        })
+      },
+    },
+
     actions: {
       resetTypeahead({ refs }) {
         refs.get("typeaheadState").reset()

@@ -12,15 +12,27 @@ const observer = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["hidden", "disabled", "inert", "style", "class"],
 })
 
+export interface LostItem {
+  /** The item that had focus, which may have left the page. Unset without `getItemEls` */
+  itemEl: HTMLElement | undefined
+  /** The items after it, then the ones before it, nearest first */
+  nearestEls: HTMLElement[]
+}
+
 export interface FocusRecoveryOptions {
-  /** Where focus goes when it's lost, in order: the first one still shown wins, else `content` */
-  getFallbackEls?: (() => Array<HTMLElement | null | undefined>) | undefined
+  /** The items in `content`, in order */
+  getItemEls?: (() => HTMLElement[]) | undefined
+  /**
+   * Where focus goes when it's lost, in order: the first one still shown wins, else `content`
+   * @default the nearest items
+   */
+  getFallbackEls?: ((lost: LostItem) => Array<HTMLElement | null | undefined>) | undefined
 }
 
 /**
  * Keeps focus in `content` when the element focused inside it is removed, hidden, disabled or made inert,
  * which drops focus to the body. Focus that moved somewhere else is left alone.
- * A getter waits for the content to mount.
+ * In a list, pass `getItemEls` to keep the user's place. A getter waits for the content to mount.
  */
 export function trackFocusRecovery(
   content: HTMLElement | null | (() => HTMLElement | null),
@@ -38,28 +50,51 @@ function attach(content: HTMLElement, options: FocusRecoveryOptions): VoidFuncti
   const getFocusedEl = () => getActiveElement(isShadowRoot(root) ? root : doc) ?? getActiveElement(doc)
 
   let focusedEl: HTMLElement | null = null
-  const initial = getFocusedEl()
-  if (contains(content, initial)) focusedEl = initial
+  // Read while focus is inside: once an element leaves, its place is gone
+  let itemEls: HTMLElement[] = []
+  let itemEl: HTMLElement | undefined
 
-  function isLost() {
-    if (!focusedEl) return false
-    // A deliberate blur, or a click on empty page, leaves the element in place
-    if (!isGone(focusedEl)) return false
+  function syncFocusedEl() {
+    const activeEl = getFocusedEl()
+    if (!contains(content, activeEl)) return
+    focusedEl = activeEl
+    syncItems()
+  }
+
+  function syncItems() {
+    itemEls = options.getItemEls?.() ?? []
+    itemEl = itemEls.find((el) => contains(el, focusedEl))
+  }
+
+  function isFocusDropped() {
     const activeEl = getActiveElement(doc)
     return activeEl == null || activeEl === doc.body
   }
 
   function recover() {
-    if (!isLost()) return
+    if (!focusedEl || !isFocusDropped()) return
+    const lostEl = focusedEl
     focusedEl = null
-    const fallback = options.getFallbackEls?.().find((el) => el && !isGone(el))
-    const target = fallback ?? content
-    target?.focus({ preventScroll: true })
+    // A deliberate blur, or a click on empty page, leaves the element in place
+    if (!isGone(lostEl)) return
+
+    const lost = getLostItem()
+    // The item comes first: only a control inside it may have gone away
+    const fallbackEls = [lost.itemEl, ...(options.getFallbackEls?.(lost) ?? lost.nearestEls)]
+    const target = fallbackEls.find((el) => el && !isGone(el)) ?? content
+    target.focus({ preventScroll: true })
+  }
+
+  function getLostItem(): LostItem {
+    if (!itemEl) return { itemEl, nearestEls: [] }
+    const index = itemEls.indexOf(itemEl)
+    return { itemEl, nearestEls: [...itemEls.slice(index + 1), ...itemEls.slice(0, index).reverse()] }
   }
 
   // Style, `disabled` and `inert` changes drop focus only after the next style recalc
   function check() {
-    recover()
+    // Once the current update is done, so the fallback reads its result
+    queueMicrotask(recover)
     frame.request(recover)
   }
 
@@ -67,23 +102,33 @@ function attach(content: HTMLElement, options: FocusRecoveryOptions): VoidFuncti
     return !el.isConnected || !contains(content, el) || isElementHidden(el) || el.matches(":disabled")
   }
 
+  syncFocusedEl()
+
+  // Capture: an item may stop its focus events from bubbling
+  const capture = { capture: true }
+
   const cleanups = [
-    addDomEvent(content, "focusin", () => {
-      // Not the event target: a focus handler can move focus on before this `focusin` is dispatched
-      const activeEl = getFocusedEl()
-      if (contains(content, activeEl)) focusedEl = activeEl
-    }),
-    addDomEvent(content, "focusout", (event) => {
-      // Focus is moving to a real element: nothing to recover
-      if (!event.relatedTarget) return check()
-      if (!contains(content, event.relatedTarget as Node)) focusedEl = null
-    }),
+    // Not the event target: a focus handler can move focus on before this `focusin` is dispatched
+    addDomEvent(content, "focusin", syncFocusedEl, capture),
+    addDomEvent(
+      content,
+      "focusout",
+      (event) => {
+        // Focus is moving to a real element: nothing to recover
+        if (!event.relatedTarget) return check()
+        if (!contains(content, event.relatedTarget as Node)) focusedEl = null
+      },
+      capture,
+    ),
     observer.observe(content, () => {
-      if (focusedEl) check()
+      if (!focusedEl) return
+      if (!isGone(focusedEl)) syncItems()
+      check()
     }),
   ]
 
   return () => {
+    focusedEl = null
     frame.cancel()
     cleanups.forEach((fn) => fn())
   }

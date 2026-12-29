@@ -1,6 +1,7 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import * as dom from "./toolbar.dom"
 import type { ToolbarSchema } from "./toolbar.types"
 
@@ -31,7 +32,7 @@ export const machine = createMachine<ToolbarSchema>({
     }
   },
 
-  effects: ["trackItemMutations"],
+  effects: ["trackItemMutations", "trackFocusRecovery"],
 
   exit: ["cancelFocusFrame"],
 
@@ -177,6 +178,12 @@ export const machine = createMachine<ToolbarSchema>({
         const root = dom.getRootEl(scope)
         if (!root) return
         return itemObserver.observe(root, () => send({ type: "ITEMS.MUTATE" }))
+      },
+
+      trackFocusRecovery({ scope }) {
+        return trackFocusRecovery(() => dom.getRootEl(scope), {
+          getItemEls: () => dom.getElements(scope),
+        })
       },
     },
   },

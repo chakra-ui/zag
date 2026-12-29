@@ -12,6 +12,7 @@ export const getRenameInputId = (ctx: Scope, value: string) => `${ctx.id}:rename
 // Element lookups — use querySelector with merged data attributes
 export const getTreeEl = (ctx: Scope) => ctx.query(ctx.selector(parts.tree))
 
+export const getEnabledNodeEls = (ctx: Scope) => ctx.queryAll(`${ctx.selector(parts.node)}:not([data-disabled])`)
 export const getNodeEl = (ctx: Scope, value: string) =>
   ctx.query(`${ctx.selector(parts.node)}[data-value="${escapeSelectorValue(value)}"]`)
 

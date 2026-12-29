@@ -33,9 +33,20 @@ async function setup() {
 const tabStops = (root: HTMLElement) =>
   [root, ...root.querySelectorAll<HTMLElement>("[data-toolbar-item]")].filter((el) => el.tabIndex === 0)
 
-test("removing the item with the tab stop gives the tab stop back to the root", async () => {
+test("removing the focused item moves focus and the tab stop to the next one", async () => {
+  const { act, api, copy, cut, root } = await setup()
+  await act(() => cut.focus())
+  await act(() => cut.remove())
+
+  expect(document.activeElement).toBe(copy)
+  expect(api().focusedValue).toBe("copy")
+  expect(tabStops(root)).toEqual([copy])
+})
+
+test("removing the item with the tab stop after focus left gives the tab stop back to the root", async () => {
   const { act, api, cut, root } = await setup()
   await act(() => cut.focus())
+  await act(() => cut.blur())
   await act(() => cut.remove())
 
   expect(api().focusedValue).toBe(null)
@@ -45,6 +56,7 @@ test("removing the item with the tab stop gives the tab stop back to the root", 
 test("focusing an item after the root took the tab stop back leaves one tab stop", async () => {
   const { act, cut, paste, root } = await setup()
   await act(() => cut.focus())
+  await act(() => cut.blur())
   await act(() => cut.remove())
   await act(() => paste.focus())
 

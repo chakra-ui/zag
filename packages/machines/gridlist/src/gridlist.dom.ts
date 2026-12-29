@@ -15,5 +15,6 @@ export const getItemGroupLabelId = (ctx: Scope, id: string | number) =>
 
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))
+export const getEnabledItemEls = (ctx: Scope) => ctx.queryAll(`${ctx.selector(parts.item)}:not([data-disabled])`)
 export const getItemEl = (ctx: Scope, id: string | number) =>
   ctx.query(`${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(String(id))}"]`)

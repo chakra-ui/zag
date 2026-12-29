@@ -1,6 +1,7 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import { addOrRemove } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { isArray, ensureProps } from "@zag-js/utils/guard"
@@ -33,7 +34,7 @@ export const machine = createMachine<ToggleGroupSchema>({
     return "idle"
   },
 
-  effects: ["trackItemMutations"],
+  effects: ["trackItemMutations", "trackFocusRecovery"],
 
   context({ prop, bindable }) {
     return {
@@ -232,6 +233,12 @@ export const machine = createMachine<ToggleGroupSchema>({
         const root = dom.getRootEl(scope)
         if (!root) return
         return itemObserver.observe(root, () => send({ type: "ITEMS.MUTATE" }))
+      },
+
+      trackFocusRecovery({ scope }) {
+        return trackFocusRecovery(() => dom.getRootEl(scope), {
+          getItemEls: () => dom.getElements(scope),
+        })
       },
     },
   },

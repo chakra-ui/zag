@@ -229,10 +229,13 @@ export function isTabbable(el: HTMLElement | EventTarget | null): el is HTMLElem
  * so the container can leave the interaction to it. Crosses shadow roots.
  */
 export function isInteractiveDescendant(container: HTMLElement | null, target: EventTarget | null): boolean {
-  if (!container || !isElement(target) || !contains(container, target)) return false
+  if (!container || !isElement(target)) return false
+  // A target whose own handler removed it is no longer in the container
+  if (target.isConnected && !contains(container, target)) return false
   let el: Element | null = target
   while (el && el !== container) {
-    if (isTabbable(el)) return true
+    // Not `isTabbable`: once removed, an element is never visible
+    if (el.matches(focusableSelector) && !hasNegativeTabIndex(el)) return true
     el = getParentElement(el)
   }
   return false

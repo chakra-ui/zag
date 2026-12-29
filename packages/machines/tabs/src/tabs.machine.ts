@@ -3,6 +3,7 @@ import { addDomEvent, AnimationFrame, isAnchorElement, isFocusOutside, whenNode 
 import { getFocusables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { isScrollable, scrollToNearest } from "@zag-js/dom-query/scroll"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import type { Rect } from "@zag-js/types"
 import { isEqual } from "@zag-js/utils/object"
 import { callAll } from "@zag-js/utils/functions"
@@ -157,7 +158,7 @@ export const machine = createMachine({
     },
   },
 
-  effects: ["trackTriggers"],
+  effects: ["trackTriggers", "trackFocusRecovery"],
 
   entry: ["syncIndicatorRect", "syncTabIndex", "syncTabStopValue", "syncSsr", "revealSelectedTab"],
 
@@ -384,6 +385,17 @@ export const machine = createMachine({
           () => dom.getListEl(scope),
           (el) => triggerObserver.observe(el, () => send({ type: "TRIGGERS.CHANGE" })),
         )
+      },
+
+      trackFocusRecovery({ scope, context, prop }) {
+        return trackFocusRecovery(() => dom.getListEl(scope), {
+          getItemEls: () => dom.getElements(scope),
+          getFallbackEls({ nearestEls }) {
+            if (prop("activationMode") === "manual") return nearestEls
+            // Focus selects here, so a neighbor would replace the tab the app selected
+            return [dom.getTriggerEl(scope, context.get("value")), ...nearestEls]
+          },
+        })
       },
     },
   },
