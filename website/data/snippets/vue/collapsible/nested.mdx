@@ -1,0 +1,38 @@
+```html {32-34}
+<!-- Collapsible.vue -->
+<script setup lang="ts">
+  import * as collapsible from "@zag-js/collapsible"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  defineProps<{ title: string }>()
+
+  const service = useMachine(collapsible.machine, { id: useId() })
+
+  const api = computed(() => collapsible.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <button v-bind="api.getTriggerProps()">
+      {{ title }}
+      <span v-bind="api.getIndicatorProps()">▾</span>
+    </button>
+    <div v-bind="api.getContentProps()"><slot /></div>
+  </div>
+</template>
+
+<!-- ReleaseNotes.vue -->
+<script setup lang="ts">
+  import Collapsible from "./Collapsible.vue"
+</script>
+
+<template>
+  <Collapsible title="Release notes">
+    <p>Version 2.4 adds keyboard shortcuts.</p>
+    <Collapsible title="Breaking changes">
+      <p>The compact density setting replaces the old small size.</p>
+    </Collapsible>
+  </Collapsible>
+</template>
+```

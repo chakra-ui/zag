@@ -43,11 +43,15 @@ Root
 
 Set `defaultOpen` to start open.
 
+<Example id="CollapsibleDefaultOpen">
+
 ```tsx {2}
 const service = useMachine(collapsible.machine, {
   defaultOpen: true,
 })
 ```
+
+</Example>
 
 ### Controlled
 
@@ -64,11 +68,15 @@ caused the change: `trigger-click`, `find-in-page` or `script`.
 
 Set `disabled` to stop the trigger from opening or closing the content.
 
+<Example id="CollapsibleDisabled">
+
 ```tsx {2}
 const service = useMachine(collapsible.machine, {
   disabled: true,
 })
 ```
+
+</Example>
 
 ### Find in page
 
@@ -122,6 +130,8 @@ const service = useMachine(collapsible.machine, {
 
 `onExitComplete` runs once the close animation ends.
 
+<Example id="CollapsibleExitComplete">
+
 ```tsx {2-4}
 const service = useMachine(collapsible.machine, {
   onExitComplete() {
@@ -129,6 +139,19 @@ const service = useMachine(collapsible.machine, {
   },
 })
 ```
+
+</Example>
+
+### Nested
+
+Render one collapsible inside another's content. Each has its own machine, and
+the outer content grows and shrinks with the inner one.
+
+<Example id="CollapsibleNested">
+
+<CodeSnippet id="collapsible/nested.mdx" />
+
+</Example>
 
 ## Styling
 

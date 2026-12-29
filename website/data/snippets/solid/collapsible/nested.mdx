@@ -1,0 +1,32 @@
+```tsx {25-27}
+import * as collapsible from "@zag-js/collapsible"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId, type JSX } from "solid-js"
+
+function Collapsible(props: { title: string; children: JSX.Element }) {
+  const service = useMachine(collapsible.machine, { id: createUniqueId() })
+
+  const api = createMemo(() => collapsible.connect(service, normalizeProps))
+
+  return (
+    <div {...api().getRootProps()}>
+      <button {...api().getTriggerProps()}>
+        {props.title}
+        <span {...api().getIndicatorProps()}>▾</span>
+      </button>
+      <div {...api().getContentProps()}>{props.children}</div>
+    </div>
+  )
+}
+
+function ReleaseNotes() {
+  return (
+    <Collapsible title="Release notes">
+      <p>Version 2.4 adds keyboard shortcuts.</p>
+      <Collapsible title="Breaking changes">
+        <p>The compact density setting replaces the old small size.</p>
+      </Collapsible>
+    </Collapsible>
+  )
+}
+```

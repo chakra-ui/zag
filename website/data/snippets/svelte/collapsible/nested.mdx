@@ -1,0 +1,34 @@
+```svelte {29-31}
+<!-- Collapsible.svelte -->
+<script lang="ts">
+  import * as collapsible from "@zag-js/collapsible"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import type { Snippet } from "svelte"
+
+  let { title, children }: { title: string; children: Snippet } = $props()
+
+  const id = $props.id()
+  const service = useMachine(collapsible.machine, { id })
+  const api = $derived(collapsible.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <button {...api.getTriggerProps()}>
+    {title}
+    <span {...api.getIndicatorProps()}>▾</span>
+  </button>
+  <div {...api.getContentProps()}>{@render children()}</div>
+</div>
+
+<!-- ReleaseNotes.svelte -->
+<script lang="ts">
+  import Collapsible from "./Collapsible.svelte"
+</script>
+
+<Collapsible title="Release notes">
+  <p>Version 2.4 adds keyboard shortcuts.</p>
+  <Collapsible title="Breaking changes">
+    <p>The compact density setting replaces the old small size.</p>
+  </Collapsible>
+</Collapsible>
+```

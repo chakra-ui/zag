@@ -16,12 +16,18 @@ function useCollapsible(props: Partial<collapsible.Props> = {}) {
   return collapsible.connect(service, normalizeProps)
 }
 
-function View(props: { api: collapsible.Api; children?: React.ReactNode }) {
-  const { api } = props
+interface ViewProps {
+  api: collapsible.Api
+  title?: string
+  children?: React.ReactNode
+}
+
+function View(props: ViewProps) {
+  const { api, title = "Release notes" } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <button className={styles.Trigger} {...api.getTriggerProps()}>
-        Release notes
+        {title}
         <span className={styles.Indicator} {...api.getIndicatorProps()}>
           <LuChevronDown />
         </span>
@@ -40,6 +46,11 @@ function View(props: { api: collapsible.Api; children?: React.ReactNode }) {
   )
 }
 
+export function CollapsibleDefaultOpen() {
+  const api = useCollapsible({ defaultOpen: true })
+  return <View api={api} />
+}
+
 export function CollapsibleControlled() {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("—")
@@ -56,6 +67,38 @@ export function CollapsibleControlled() {
       <Button onClick={() => api.setOpen(!open)}>Toggle</Button>
       <Log label="reason" value={reason} />
     </Stack>
+  )
+}
+
+export function CollapsibleDisabled() {
+  const api = useCollapsible({ disabled: true })
+  return <View api={api} />
+}
+
+export function CollapsibleExitComplete() {
+  const [count, setCount] = useState(0)
+  const api = useCollapsible({
+    defaultOpen: true,
+    onExitComplete: () => setCount((prev) => prev + 1),
+  })
+  return (
+    <Stack>
+      <View api={api} />
+      <Log label="onExitComplete calls" value={count} />
+    </Stack>
+  )
+}
+
+export function CollapsibleNested() {
+  const outer = useCollapsible({ defaultOpen: true })
+  const inner = useCollapsible()
+  return (
+    <View api={outer}>
+      <p>Version 2.4 adds keyboard shortcuts for every action.</p>
+      <View api={inner} title="Breaking changes">
+        <p>The compact density setting replaces the old small size.</p>
+      </View>
+    </View>
   )
 }
 
