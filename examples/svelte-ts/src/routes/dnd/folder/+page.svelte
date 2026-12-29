@@ -46,7 +46,7 @@
     dropPlacements: ["before", "after", "on"],
     getValueText: (value) => source.stringify(value) ?? dest.stringify(value) ?? value,
     canDrag: (value) => source.has(value),
-    canDrop: (dragSource, target, placement) => {
+    canDrop: ({ source: dragSource, target, placement }) => {
       if (!source.has(dragSource)) return false
       if (placement === "on") return dest.find(target)?.kind === "folder"
       return dest.has(target)

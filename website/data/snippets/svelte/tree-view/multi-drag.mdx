@@ -6,7 +6,7 @@
     selectedValues: selectedValue,
     getValuePath: (value) =>
       collection.getValuePath(value),
-    canDrop: (source, target, placement) =>
+    canDrop: ({ target, placement }) =>
       placement !== "on" || collection.isBranchNode(collection.findNode(target)),
     onDrop(details) {
       collection = collection.drop(details)

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 import type { DropPlacement } from "../src/dnd.types"
 import {
   getSourceIndex,
-  getTreeDrop,
+  getTreeDrops,
   getTreeGap,
   getTreeSpots,
   getTreeStartSpot,
@@ -31,10 +31,12 @@ function drop({ drag, over, placement, steps = 0, placements = ["before", "after
   const dragValues = new Set(drag)
   const index = rows.findIndex((row) => row.value === over)
   const gap = getTreeGap({ rows, index, placement, dragValues })
-  return gap && getTreeDrop({ rows, gap, sourceIndex: getSourceIndex(rows, dragValues), steps, placements })
+  if (!gap) return null
+  const drops = getTreeDrops({ rows, gap, sourceIndex: getSourceIndex(rows, dragValues), steps })
+  return drops.find((candidate) => placements.includes(candidate.placement)) ?? null
 }
 
-describe("getTreeDrop", () => {
+describe("getTreeDrops", () => {
   test("the bottom of a folder's last row lands after it, in the folder", () => {
     expect(drop({ drag: ["app"], over: "logo", placement: "after" })).toEqual({
       target: "logo",
@@ -109,7 +111,7 @@ describe("getTreeDrop", () => {
   })
 })
 
-describe("getTreeDrop / dropPlacements", () => {
+describe("getTreeDrops / dropPlacements", () => {
   test("lands before the next row when after is left out", () => {
     expect(drop({ drag: ["readme"], over: "app", placement: "after", placements: ["before"] })).toMatchObject({
       target: "index",

@@ -60,6 +60,25 @@ test("arrow keys reach the gap between rows when only before is allowed", async 
   expect(api().dropPlacement).toBe("before")
 })
 
+test("arrow keys reach a gap when canDrop only refuses one side of it", async () => {
+  const canDrop = vi.fn((details: dnd.CanDropDetails) => details.placement === "before")
+  const { api, send } = mountTree({ canDrop }, flatPaths)
+  await send({ type: "KEYBOARD.GRAB", value: "a" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(api().dropTarget).toBe("c")
+  expect(api().dropPlacement).toBe("before")
+})
+
+test("canDrop gets every dragged value", async () => {
+  const canDrop = vi.fn(() => true)
+  const { send } = mountTree({ canDrop, selectedValues: ["a", "b"] }, flatPaths)
+  await send({ type: "KEYBOARD.GRAB", value: "a" })
+
+  await send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+  expect(canDrop).toHaveBeenLastCalledWith({ source: "a", values: ["a", "b"], target: "c", placement: "after" })
+})
+
 test("an arrow key only checks the drops it passes", async () => {
   const canDrop = vi.fn(() => true)
   const { send } = mountTree({ dropPlacements: ["before", "after", "on"], canDrop })

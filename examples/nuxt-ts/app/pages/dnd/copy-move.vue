@@ -39,7 +39,7 @@ const service = useMachine(dnd.machine, {
     return source.value.stringify(value) ?? value
   },
   canDrag: (value) => source.value.has(value),
-  canDrop: (dragSource, target) => source.value.has(dragSource) && (target === COPY || target === MOVE),
+  canDrop: ({ source: dragSource, target }) => source.value.has(dragSource) && (target === COPY || target === MOVE),
   onDrop({ values, target }) {
     const moved = source.value.findMany(values)
     if (!moved.length) return

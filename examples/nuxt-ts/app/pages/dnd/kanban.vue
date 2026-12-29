@@ -143,7 +143,7 @@ const cardService = useMachine(dnd.machine, {
   id: useId(),
   orientation: "vertical",
   getValueText: (value) => valueText.value.get(value) ?? value,
-  canDrop(source, target) {
+  canDrop({ source, target }) {
     return source !== target
   },
   onDrop(details) {

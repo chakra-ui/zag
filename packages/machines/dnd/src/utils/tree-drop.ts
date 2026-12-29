@@ -74,17 +74,16 @@ interface TreeDropOptions {
   sourceIndex: number
   /** How many levels the pointer moved in (positive) or out (negative) */
   steps: number
-  placements: DropPlacement[]
 }
 
-/** Where a drop in the gap lands. `null` when the row is already there */
-export function getTreeDrop(options: TreeDropOptions): TreeDrop | null {
-  const { rows, gap, sourceIndex, steps, placements } = options
+/** The ways to land in the gap, best first. They all end up in the same spot. Empty when the row is already there */
+export function getTreeDrops(options: TreeDropOptions): TreeDrop[] {
+  const { rows, gap, sourceIndex, steps } = options
   const { above, below, minDepth, maxDepth, isBelow } = gap
   const depth = clampDepth(gap.depth + steps, minDepth, maxDepth)
 
   const source = rows[sourceIndex]
-  if (source && rows[sourceIndex - 1] === above && source.path.length === depth) return null
+  if (source && rows[sourceIndex - 1] === above && source.path.length === depth) return []
 
   const indicator: DropIndicatorDetails = above
     ? { value: above.value, placement: "after", depth }
@@ -94,14 +93,11 @@ export function getTreeDrop(options: TreeDropOptions): TreeDrop | null {
   const before: TreeDrop | null =
     below?.path.length === depth ? { target: below.value, placement: "before", indicator } : null
 
-  if (isInside) return before ?? { target: above!.value, placement: "on", indicator }
+  if (isInside) return [before ?? { target: above!.value, placement: "on", indicator }]
 
   const after: TreeDrop = { target: above.path[depth - 1], placement: "after", indicator }
-  if (!before) return after
-
-  // Both land in the same spot, so use the other when `dropPlacements` leaves one out
-  if (isBelow) return placements.includes("before") ? before : after
-  return placements.includes("after") ? after : before
+  if (!before) return [after]
+  return isBelow ? [before, after] : [after, before]
 }
 
 export interface TreeSpot extends CollisionResult {

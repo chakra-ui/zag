@@ -38,7 +38,7 @@ export default function Page() {
     dropPlacements: ["before", "after", "on"],
     getValueText: (value) => (value === ROOT ? "Inbox" : (source.stringify(value) ?? inbox.stringify(value) ?? value)),
     canDrag: (value) => source.has(value),
-    canDrop: (dragSource, target, placement) => {
+    canDrop: ({ source: dragSource, target, placement }) => {
       if (!source.has(dragSource)) return false
       if (target === ROOT) return placement === "on"
       return inbox.has(target) && placement !== "on"

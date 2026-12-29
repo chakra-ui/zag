@@ -89,7 +89,7 @@ const dndService = useMachine(
     getValuePath(value) {
       return collection.value.getValuePath(value)
     },
-    canDrop(_source, target, placement) {
+    canDrop({ target, placement }) {
       const node = collection.value.findNode(target)
       return placement !== "on" || (!!node && collection.value.isBranchNode(node))
     },

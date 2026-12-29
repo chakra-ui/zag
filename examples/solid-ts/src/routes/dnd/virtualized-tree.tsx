@@ -202,7 +202,7 @@ export default function Page() {
     getValuePath(value) {
       return collection().getValuePath(value)
     },
-    canDrop(_source, target, placement) {
+    canDrop({ target, placement }) {
       const node = collection().findNode(target)
       return placement !== "on" || (!!node && collection().isBranchNode(node))
     },

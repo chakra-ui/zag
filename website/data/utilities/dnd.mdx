@@ -75,7 +75,7 @@ Add `"on"` when something should accept a drop on its body:
 ```ts
 useMachine(dnd.machine, {
   dropPlacements: ["before", "after", "on"],
-  canDrop(source, target, placement) {
+  canDrop({ target, placement }) {
     if (placement === "on") return list.find(target)?.kind === "folder"
     return list.has(target)
   },
@@ -151,7 +151,7 @@ drop.
 
 ```ts
 canDrag: (value) => source.has(value),
-canDrop: (source, target, placement) => {
+canDrop: ({ source, target, placement }) => {
   if (target === source) return false
   if (placement === "on") return dest.find(target)?.kind === "folder"
   return dest.has(target)

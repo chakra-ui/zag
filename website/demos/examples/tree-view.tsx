@@ -626,7 +626,7 @@ export function TreeViewDragAndDrop() {
     edgeThreshold: 8,
     getValueText: (value) => collection.stringify(value) ?? value,
     getValuePath: (value) => collection.getValuePath(value),
-    canDrop(_source, target, placement) {
+    canDrop({ target, placement }) {
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
@@ -703,7 +703,7 @@ export function TreeViewMultiDrag() {
     edgeThreshold: 8,
     getValueText: (value) => collection.stringify(value) ?? value,
     getValuePath: (value) => collection.getValuePath(value),
-    canDrop(_source, target, placement) {
+    canDrop({ target, placement }) {
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },

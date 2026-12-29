@@ -145,7 +145,7 @@
     id: `${id}-card`,
     orientation: "vertical",
     getValueText: (value) => valueText.get(value) ?? value,
-    canDrop(source, target) {
+    canDrop({ source, target }) {
       return source !== target
     },
     onDrop(details) {

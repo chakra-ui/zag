@@ -44,7 +44,7 @@ const service = useMachine(dnd.machine, {
   dropPlacements: ["before", "after", "on"],
   getValueText: (value) => source.value.stringify(value) ?? dest.value.stringify(value) ?? value,
   canDrag: (value) => source.value.has(value),
-  canDrop: (dragSource, target, placement) => {
+  canDrop: ({ source: dragSource, target, placement }) => {
     if (!source.value.has(dragSource)) return false
     if (placement === "on") return dest.value.find(target)?.kind === "folder"
     return dest.value.has(target)

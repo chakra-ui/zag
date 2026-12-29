@@ -3,12 +3,12 @@ import type { IntlTranslations, TreeDropContext } from "./dnd.types"
 export const defaultTranslations: IntlTranslations = {
   pickup: (source) =>
     `Picked up ${source}. Press Tab to navigate to a drop target, then press Enter to drop, or press Escape to cancel.`,
-  dragOver: (_source, target, placement, tree) => {
+  dragOver: ({ target, placement, tree }) => {
     if (placement === "on") return `Over ${target}. Press Enter to drop.`
     return `${placement === "before" ? "Before" : "After"} ${target}${describeTree(tree)}. Press Enter to drop.`
   },
   dragOrigin: (source) => `${source} is back where it started.`,
-  drop: (source, target, placement, tree) => {
+  drop: ({ source, target, placement, tree }) => {
     if (placement === "on") return `Dropped ${source} on ${target}.`
     return `Dropped ${source} ${placement} ${target}${describeTree(tree)}.`
   },

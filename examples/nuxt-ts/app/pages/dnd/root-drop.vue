@@ -34,7 +34,7 @@ const service = useMachine(dnd.machine, {
   getValueText: (value) =>
     value === ROOT ? "Inbox" : (source.value.stringify(value) ?? inbox.value.stringify(value) ?? value),
   canDrag: (value) => source.value.has(value),
-  canDrop: (dragSource, target, placement) => {
+  canDrop: ({ source: dragSource, target, placement }) => {
     if (!source.value.has(dragSource)) return false
     if (target === ROOT) return placement === "on"
     return inbox.value.has(target) && placement !== "on"

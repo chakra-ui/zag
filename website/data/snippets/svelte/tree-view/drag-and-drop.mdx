@@ -6,7 +6,7 @@
     getValueText: (value) => collection.stringify(value) ?? value,
     getValuePath: (value) =>
       collection.getValuePath(value),
-    canDrop: (source, target, placement) =>
+    canDrop: ({ target, placement }) =>
       placement !== "on" || collection.isBranchNode(collection.findNode(target)),
     onDragOver({ target, placement }) {
       // Open a closed folder after a short wait

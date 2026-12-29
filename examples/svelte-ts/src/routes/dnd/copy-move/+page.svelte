@@ -42,7 +42,7 @@
       return source.stringify(value) ?? value
     },
     canDrag: (value) => source.has(value),
-    canDrop: (dragSource, target) => source.has(dragSource) && (target === COPY || target === MOVE),
+    canDrop: ({ source: dragSource, target }) => source.has(dragSource) && (target === COPY || target === MOVE),
     onDrop({ values, target }) {
       const moved = source.findMany(values)
       if (moved.length === 0) return

@@ -6,6 +6,7 @@ export { reorder } from "./utils/reorder"
 export * from "./dnd.props"
 export type {
   DndApi as Api,
+  CanDropDetails,
   CollisionOptions,
   CollisionResult,
   CollisionStrategy,
@@ -24,6 +25,7 @@ export type {
   DropIndicatorDetails,
   DropIndicatorProps,
   DropIndicatorState,
+  DropMessageDetails,
   DropPlacement,
   DropTargetProps,
   DropTargetState,

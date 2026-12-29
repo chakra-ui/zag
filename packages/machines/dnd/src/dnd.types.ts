@@ -71,6 +71,14 @@ export interface DropDetails {
   placement: DropPlacement
 }
 
+export interface CanDropDetails {
+  source: string
+  /** The source, or every selected value when it's one of them */
+  values: string[]
+  target: string
+  placement: DropPlacement
+}
+
 export interface DragEndDetails {
   source: string
   values: string[]
@@ -105,20 +113,30 @@ export interface TreeDropContext {
   depth: number
 }
 
+export interface DropMessageDetails {
+  /**
+   * The label of the dragged item
+   */
+  source: string
+  /**
+   * The label of the drop target
+   */
+  target: string
+  placement: DropPlacement
+  /**
+   * Only set when `getValuePath` is
+   */
+  tree?: TreeDropContext | undefined
+}
+
 export interface IntlTranslations {
   pickup: (source: string) => string
-  /**
-   * `tree` is only passed when `getValuePath` is set
-   */
-  dragOver: (source: string, target: string, placement: DropPlacement, tree?: TreeDropContext) => string
+  dragOver: (details: DropMessageDetails) => string
   /**
    * The keyboard moved an item of a tree back to where it was picked up
    */
   dragOrigin: (source: string) => string
-  /**
-   * `tree` is only passed when `getValuePath` is set
-   */
-  drop: (source: string, target: string, placement: DropPlacement, tree?: TreeDropContext) => string
+  drop: (details: DropMessageDetails) => string
   cancel: (source: string) => string
   instructions: string
   /**
@@ -310,7 +328,7 @@ export interface DndProps extends DirectionProperty, CommonProperties {
    * Whether a drop is allowed at the given target and placement.
    * Use this to prevent dropping on self, descendants, etc.
    */
-  canDrop?: ((source: string, target: string, placement: DropPlacement) => boolean) | undefined
+  canDrop?: ((details: CanDropDetails) => boolean) | undefined
   /**
    * Resolve a human-readable label for a value. Used for live region announcements.
    * If not provided, falls back to the element's textContent.
