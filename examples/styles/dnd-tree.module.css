@@ -34,18 +34,18 @@
 .dropIndicator {
   pointer-events: none;
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   height: 2px;
   background: var(--dnd-indicator, #3b82f6);
   opacity: 0;
   z-index: 1;
   transition: opacity 0.1s;
-  left: calc(var(--depth, 0) * 24px);
+  inset-inline-start: calc(var(--depth, 0) * 16px + 8px);
 
   &::before {
     content: "";
     position: absolute;
-    left: -6px;
+    inset-inline-start: -6px;
     top: 50%;
     width: 8px;
     height: 8px;

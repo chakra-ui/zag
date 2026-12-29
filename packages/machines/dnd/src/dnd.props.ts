@@ -15,6 +15,7 @@ export const props = createProps<DndProps>()([
   "getRootNode",
   "id",
   "ids",
+  "indent",
   "isActivationKey",
   "onDragEnd",
   "onDragOver",
@@ -25,6 +26,7 @@ export const props = createProps<DndProps>()([
   "scrollMaxSpeed",
   "selectedValues",
   "stickyDelay",
+  "getValuePath",
   "getValueText",
   "translations",
 ])

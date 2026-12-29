@@ -8,10 +8,11 @@ import { createRect, distance as pointDistance, type Rect } from "@zag-js/utils/
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import type { Point } from "@zag-js/types"
 import * as dom from "./dnd.dom"
-import type { DndSchema, DropPlacement, IntlTranslations } from "./dnd.types"
+import type { DndSchema, DropEntry, DropIndicatorDetails, DropPlacement, IntlTranslations } from "./dnd.types"
 import { createAutoScroll } from "@zag-js/dom-query/scroll"
 import { closestEdge, closestGrid, midpointPlacement } from "./utils/collision"
 import { getMoveTarget } from "./utils/move-target"
+import { getTreeDrop, getTreeGap, getTreeIndicator, isDraggedRow, type TreeRow } from "./utils/tree-drop"
 
 type ActionParams = Params<DndSchema>
 
@@ -94,6 +95,90 @@ function getProjectedRect(rect: Rect, origin: Point | null, point: Point): Rect 
 function clearDropTarget(context: ActionParams["context"]) {
   context.set("dropTarget", null)
   context.set("dropPlacement", null)
+  context.set("dropIndicator", null)
+}
+
+function clearStickyTimer({ refs }: ActionParams) {
+  const stickyTimer = refs.get("stickyTimer")
+  if (!stickyTimer) return
+  clearTimeout(stickyTimer)
+  refs.set("stickyTimer", null)
+}
+
+/** Off every target: keep the current one for a moment */
+function startStickyTimer({ context, prop, refs }: ActionParams) {
+  if (!context.get("dropTarget") || refs.get("stickyTimer")) return
+  const timer = setTimeout(() => {
+    clearDropTarget(context)
+    refs.set("stickyTimer", null)
+  }, prop("stickyDelay"))
+  refs.set("stickyTimer", timer)
+}
+
+function getTreeRows({ prop }: ActionParams, entries: DropEntry[]): TreeRow[] {
+  const getValuePath = prop("getValuePath")!
+  return entries.map(({ value }) => ({ value, path: getValuePath(value) }))
+}
+
+function updateTreeDropTarget(params: ActionParams) {
+  const { context, event, scope, prop, refs } = params
+  const { point } = event
+  const source = context.get("dragSource")!
+  const dragValues = new Set(getDragValues(params))
+  const canDrop = prop("canDrop")
+  const placements = prop("dropPlacements")
+
+  const entries = dom.getVisibleDropEntries(scope)
+  const rows = getTreeRows(params, entries)
+
+  let hit = (prop("collisionStrategy") ?? closestEdge)(point, entries, {
+    edgeThreshold: prop("edgeThreshold"),
+    allowDropOn: placements.includes("on"),
+    orientation: prop("orientation"),
+  })
+  const index = rows.findIndex((row) => row.value === hit?.value)
+  if (!hit || index === -1) {
+    startStickyTimer(params)
+    return
+  }
+  clearStickyTimer(params)
+
+  if (hit.placement === "on") {
+    if (!isDraggedRow(rows[index], dragValues) && canDrop?.(source, hit.value, "on") !== false) {
+      refs.set("gapAnchor", null)
+      context.set("dropTarget", hit.value)
+      context.set("dropPlacement", "on")
+      context.set("dropIndicator", null)
+      return
+    }
+    hit = { value: hit.value, placement: midpointPlacement(point, entries[index].rect, prop("orientation")) }
+  }
+
+  const gap = getTreeGap({ rows, hit, dragValues })
+  if (!gap || !placements.some((placement) => placement !== "on")) {
+    clearDropTarget(context)
+    return
+  }
+
+  const above = gap.above?.value
+  const anchor = refs.get("gapAnchor")
+  const anchorX = anchor && anchor.above === above ? anchor.x : point.x
+
+  const indent = prop("indent") * (prop("dir") === "rtl" ? -1 : 1)
+  const moved = Math.trunc((point.x - anchorX) / indent)
+  const steps = Math.max(gap.minDepth - gap.depth, Math.min(moved, gap.maxDepth - gap.depth))
+  // Past the last level that fits, so moving back takes effect right away
+  refs.set("gapAnchor", { above, x: steps === moved ? anchorX : point.x - steps * indent })
+
+  const drop = getTreeDrop({ rows, gap, dragValues, steps })
+  if (!drop || canDrop?.(source, drop.target, drop.placement) === false) {
+    clearDropTarget(context)
+    return
+  }
+
+  context.set("dropTarget", drop.target)
+  context.set("dropPlacement", drop.placement)
+  context.set("dropIndicator", drop.indicator)
 }
 
 export const machine = createMachine<DndSchema>({
@@ -102,6 +187,7 @@ export const machine = createMachine<DndSchema>({
       orientation: "vertical",
       dropPlacements: ["before", "after"],
       edgeThreshold: 5,
+      indent: 24,
       scrollThreshold: 20,
       scrollMaxSpeed: 6,
       stickyDelay: 150,
@@ -120,12 +206,14 @@ export const machine = createMachine<DndSchema>({
       dragSource: bindable<string | null>(() => ({ defaultValue: null })),
       dropTarget: bindable<string | null>(() => ({ defaultValue: null })),
       dropPlacement: bindable<DropPlacement | null>(() => ({ defaultValue: null })),
+      dropIndicator: bindable<DropIndicatorDetails | null>(() => ({ defaultValue: null })),
       pointerPosition: bindable<Point | null>(() => ({ defaultValue: null })),
     }
   },
 
   refs() {
     return {
+      gapAnchor: null,
       liveRegion: null,
       ariaHideCleanup: null,
       pointerOrigin: null,
@@ -230,16 +318,16 @@ export const machine = createMachine<DndSchema>({
       effects: ["ariaHideOutside"],
       on: {
         "KEYBOARD.TAB_NEXT": {
-          actions: ["cycleNextTarget", "announceDropTarget"],
+          actions: ["cycleNextTarget", "updateDropIndicator", "announceDropTarget"],
         },
         "KEYBOARD.TAB_PREV": {
-          actions: ["cyclePrevTarget", "announceDropTarget"],
+          actions: ["cyclePrevTarget", "updateDropIndicator", "announceDropTarget"],
         },
         "KEYBOARD.ARROW_NEXT": {
-          actions: ["cycleNextPlacement", "announceDropTarget"],
+          actions: ["cycleNextPlacement", "updateDropIndicator", "announceDropTarget"],
         },
         "KEYBOARD.ARROW_PREV": {
-          actions: ["cyclePrevPlacement", "announceDropTarget"],
+          actions: ["cyclePrevPlacement", "updateDropIndicator", "announceDropTarget"],
         },
         "KEYBOARD.GRID_DOWN": {
           actions: ["cycleGridDown", "announceDropTarget"],
@@ -417,9 +505,9 @@ export const machine = createMachine<DndSchema>({
 
       clearDragState({ context, refs }) {
         context.set("dragSource", null)
-        context.set("dropTarget", null)
-        context.set("dropPlacement", null)
+        clearDropTarget(context)
         context.set("pointerPosition", null)
+        refs.set("gapAnchor", null)
         refs.set("pointerOrigin", null)
         refs.set("pointerId", null)
         refs.set("pendingValue", undefined)
@@ -454,7 +542,13 @@ export const machine = createMachine<DndSchema>({
         }
       },
 
-      updateDropTargetFromPointer({ context, event, scope, prop, refs }) {
+      updateDropTargetFromPointer(params) {
+        const { context, event, scope, prop, refs } = params
+        if (prop("getValuePath")) {
+          updateTreeDropTarget(params)
+          return
+        }
+
         const source = context.get("dragSource")!
 
         const allEntries = dom.getDropEntries(scope)
@@ -504,39 +598,34 @@ export const machine = createMachine<DndSchema>({
             hit = { value: hit.value, placement: fallback }
           }
 
-          const stickyTimer = refs.get("stickyTimer")
-          if (stickyTimer) {
-            clearTimeout(stickyTimer)
-            refs.set("stickyTimer", null)
-          }
-
+          clearStickyTimer(params)
           context.set("dropTarget", hit.value)
           context.set("dropPlacement", hit.placement)
         } else {
-          // No collision — start sticky timeout if we had a target
-          const currentTarget = context.get("dropTarget")
-          if (currentTarget && !refs.get("stickyTimer")) {
-            const timer = setTimeout(() => {
-              context.set("dropTarget", null)
-              context.set("dropPlacement", null)
-              refs.set("stickyTimer", null)
-            }, prop("stickyDelay"))
-            refs.set("stickyTimer", timer)
-          }
+          startStickyTimer(params)
         }
       },
 
-      buildDropSequence({ scope, refs, event, prop }) {
+      buildDropSequence(params) {
+        const { scope, refs, event, prop } = params
         const source = event.value as string
         const selectedValues = prop("selectedValues")
         const dragValues = selectedValues?.includes(source) ? new Set(selectedValues) : new Set([source])
         const canDrop = prop("canDrop")
         const els = dom.getDropTargetEls(scope)
+        const staying =
+          prop("getValuePath") &&
+          new Set(
+            getTreeRows(params, dom.getVisibleDropEntries(scope))
+              .filter((row) => !isDraggedRow(row, dragValues))
+              .map((row) => row.value),
+          )
         const values: string[] = []
         for (const el of els) {
           const value = el.dataset.value
           if (!value || el.dataset.disabled) continue
           if (dragValues.has(value)) continue
+          if (staying && !staying.has(value)) continue
           if (canDrop && !isAnyPlacementAllowed(source, value, prop("dropPlacements"), canDrop)) continue
           values.push(value)
         }
@@ -644,6 +733,15 @@ export const machine = createMachine<DndSchema>({
             return
           }
         }
+      },
+
+      updateDropIndicator(params) {
+        const { context, prop, scope } = params
+        const target = context.get("dropTarget")
+        const placement = context.get("dropPlacement")
+        if (!prop("getValuePath") || !target || !placement) return
+        const rows = getTreeRows(params, dom.getVisibleDropEntries(scope))
+        context.set("dropIndicator", getTreeIndicator({ rows, target, placement }))
       },
 
       commitDrop(params) {

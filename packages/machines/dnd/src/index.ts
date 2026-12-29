@@ -21,6 +21,7 @@ export type {
   DraggableState,
   DropDetails,
   DropEntry,
+  DropIndicatorDetails,
   DropIndicatorProps,
   DropIndicatorState,
   DropPlacement,

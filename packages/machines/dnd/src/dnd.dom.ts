@@ -49,6 +49,9 @@ export function getDropEntries(ctx: Scope): DropEntry[] {
   return entries
 }
 
+/** Rows inside a closed folder are rendered but hidden */
+export const getVisibleDropEntries = (ctx: Scope) => getDropEntries(ctx).filter((entry) => entry.rect.height > 0)
+
 /* -----------------------------------------------------------------------------
  * Focus utilities
  * -----------------------------------------------------------------------------*/

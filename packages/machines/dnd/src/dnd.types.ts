@@ -36,6 +36,18 @@ export type CollisionStrategy = (
   options: CollisionOptions,
 ) => CollisionResult | null
 
+export interface DropIndicatorDetails {
+  /**
+   * The value of the row the line is drawn next to
+   */
+  value: string
+  placement: "before" | "after"
+  /**
+   * How deep in the tree the item would land, from 1
+   */
+  depth: number
+}
+
 /* -----------------------------------------------------------------------------
  * Callback details
  * -----------------------------------------------------------------------------*/
@@ -172,6 +184,10 @@ export interface DropIndicatorState {
    * Whether the item would drop at this indicator
    */
   active: boolean
+  /**
+   * How deep in the tree the item would land, from 1. Only set in a tree, while active
+   */
+  depth: number | null
 }
 
 export interface DragPreviewState {
@@ -240,6 +256,16 @@ export interface DndProps extends DirectionProperty, CommonProperties {
    */
   columnCount?: number | undefined
   /**
+   * The values from the top level down to an item, itself included. Set it for a tree, to choose the level of a drop
+   * by dragging sideways. Dropping an item into itself is then refused.
+   */
+  getValuePath?: ((value: string) => string[]) | undefined
+  /**
+   * How far to drag sideways to move a level in or out of a tree, in pixels.
+   * @default 24
+   */
+  indent?: number | undefined
+  /**
    * The values of items currently selected. When the user drags one of the
    * selected items, all selected items are included in the drag operation.
    */
@@ -300,6 +326,7 @@ type PropsWithDefault =
   | "isActivationKey"
   | "dropPlacements"
   | "edgeThreshold"
+  | "indent"
   | "stickyDelay"
   | "dragOverDelay"
   | "scrollThreshold"
@@ -313,10 +340,13 @@ interface Context {
   dragSource: string | null
   dropTarget: string | null
   dropPlacement: DropPlacement | null
+  dropIndicator: DropIndicatorDetails | null
   pointerPosition: Point | null
 }
 
 interface Refs {
+  /** Where the pointer entered the current gap of a tree, to measure sideways movement from */
+  gapAnchor: { above: string | undefined; x: number } | null
   liveRegion: LiveRegion | null
   ariaHideCleanup: VoidFunction | null
   pointerOrigin: Point | null

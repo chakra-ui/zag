@@ -24,6 +24,7 @@ export function connect<T extends PropTypes>(service: DndService, normalize: Nor
   const dragSource = context.get("dragSource")
   const dropTarget = context.get("dropTarget")
   const dropPlacement = context.get("dropPlacement")
+  const dropIndicator = context.get("dropIndicator")
   const pointerPosition = context.get("pointerPosition")
   const dragOffset = refs.get("dragOffset")
   const dragRect = refs.get("dragRect")
@@ -127,7 +128,13 @@ export function connect<T extends PropTypes>(service: DndService, normalize: Nor
   }
 
   function getDropIndicatorState(props: DropIndicatorProps): DropIndicatorState {
-    return { active: dropTarget === props.value && dropPlacement === props.placement }
+    if (!prop("getValuePath")) {
+      return { active: dropTarget === props.value && dropPlacement === props.placement, depth: null }
+    }
+    // In a tree, the line can be next to another row than the target
+    const active =
+      dropTarget != null && dropIndicator?.value === props.value && dropIndicator.placement === props.placement
+    return { active, depth: active ? dropIndicator.depth : null }
   }
 
   function getDragPreviewState(): DragPreviewState {
@@ -276,7 +283,9 @@ export function connect<T extends PropTypes>(service: DndService, normalize: Nor
         "data-value": value,
         "data-placement": placement,
         "data-active": dataAttr(dropIndicatorState.active),
+        "data-depth": dropIndicatorState.depth ?? undefined,
         "aria-hidden": true,
+        style: dropIndicatorState.depth != null ? ({ "--depth": dropIndicatorState.depth } as any) : undefined,
       })
     },
 

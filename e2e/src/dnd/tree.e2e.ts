@@ -157,6 +157,113 @@ test.describe("dnd / tree", () => {
     await tree.seeNodeLevel("tsconfig.json", 2)
   })
 
+  test("dragging left moves the row out of the folder", async () => {
+    await I.pressDragHandle("app.tsx")
+
+    await I.movePointerTo("logo.svg", { placement: "after" })
+    await I.seeDropDepth(2)
+
+    await I.movePointerTo("logo.svg", { placement: "after", offset: { x: -30 } })
+    await I.seeDropDepth(1)
+
+    await I.releasePointer()
+    await tree.seeNodes([
+      "src",
+      "index.ts",
+      "components",
+      "public",
+      "favicon.ico",
+      "logo.svg",
+      "app.tsx",
+      "package.json",
+      "tsconfig.json",
+      "README.md",
+    ])
+    await tree.seeNodeLevel("app.tsx", 1)
+  })
+
+  test("dragging right moves the row into the folder above", async () => {
+    await I.pressDragHandle("README.md")
+
+    await I.movePointerTo("package.json")
+    await I.seeDropDepth(1)
+
+    await I.movePointerTo("package.json", { offset: { x: 30 } })
+    await I.seeDropDepth(2)
+
+    await I.releasePointer()
+    await tree.seeNodeLevel("README.md", 2)
+  })
+
+  test("a folder's last row moves out without moving up or down", async () => {
+    await I.pressDragHandle("logo.svg")
+
+    await I.movePointerTo("logo.svg", { placement: "on" })
+    await I.movePointerTo("logo.svg", { placement: "on", offset: { x: -30 } })
+    await I.seeDropDepth(1)
+
+    await I.releasePointer()
+    await tree.seeNodeLevel("logo.svg", 1)
+  })
+
+  test("dragging back takes effect right away after going past the last level", async () => {
+    await I.pressDragHandle("README.md")
+
+    await I.movePointerTo("package.json")
+    await I.movePointerTo("package.json", { offset: { x: 150 } })
+    await I.seeDropDepth(2)
+
+    await I.movePointerTo("package.json", { offset: { x: 120 } })
+    await I.seeDropDepth(1)
+  })
+
+  test("a file drops at the top level below an open folder at the end", async () => {
+    await I.dragItemTo("public", "README.md", { placement: "after" })
+    await I.pressDragHandle("app.tsx")
+
+    await I.movePointerTo("logo.svg", { placement: "after" })
+    await I.seeDropDepth(2)
+
+    await I.movePointerTo("logo.svg", { placement: "after", offset: { x: -30 } })
+    await I.releasePointer()
+
+    await tree.seeNodes([
+      "src",
+      "index.ts",
+      "components",
+      "package.json",
+      "tsconfig.json",
+      "README.md",
+      "public",
+      "favicon.ico",
+      "logo.svg",
+      "app.tsx",
+    ])
+    await tree.seeNodeLevel("app.tsx", 1)
+  })
+
+  test("releasing a row where it started leaves the tree alone", async () => {
+    await I.pressDragHandle("index.ts")
+
+    await I.movePointerTo("app.tsx", { placement: "after" })
+    await I.releasePointer()
+
+    await I.dontSeeIsDragging()
+    await tree.seeNodeLevel("index.ts", 2)
+  })
+
+  test("[rtl] dragging right moves the row out of the folder", async ({ controls }) => {
+    await controls.select("dir", "rtl")
+    await I.pressDragHandle("app.tsx")
+
+    await I.movePointerTo("logo.svg", { placement: "after" })
+    await I.movePointerTo("logo.svg", { placement: "after", offset: { x: 30 } })
+    await I.seeDropDepth(1)
+
+    await I.releasePointer()
+    await tree.seeNodeLevel("app.tsx", 1)
+  })
+
   test("dropping on a file places the row next to it, not inside", async () => {
     await I.dragItemTo("README.md", "app.tsx", { placement: "on" })
 

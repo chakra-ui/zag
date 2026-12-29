@@ -431,6 +431,10 @@ export const treeviewControls = defineControls({
   typeahead: { type: "boolean", defaultValue: true },
 })
 
+export const treeDndControls = defineControls({
+  dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
+})
+
 export const clipboardControls = defineControls({
   timeout: { type: "number", defaultValue: 3000 },
 })

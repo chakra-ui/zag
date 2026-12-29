@@ -28,6 +28,11 @@
     background: var(--z-bg-muted);
   }
 
+  /* While dragging, only the drop line shows where the row lands */
+  [data-dnd-root][data-dragging] &:hover:not([data-selected]) {
+    background: transparent;
+  }
+
   &[data-selected] {
     background: var(--z-accent-subtle);
   }
@@ -127,6 +132,11 @@
 [data-tree-view-node-group-content] {
   position: relative;
   isolation: isolate;
+
+  /* Keep the drop line above the row after the folder */
+  &:has([data-dnd-drop-indicator][data-active]) {
+    z-index: 1;
+  }
 }
 
 /* Under the parent row's chevron */
