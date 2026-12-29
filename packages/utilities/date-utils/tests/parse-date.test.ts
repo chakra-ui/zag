@@ -1,7 +1,80 @@
 import { describe, expect, test } from "vitest"
-import { parseDateString } from "../src"
+import { ensureValidCharacters, getDateInputSeparators, parseDateString } from "../src"
 
 describe("parse date", () => {
+  test("reads both Swiss Italian date formats", () => {
+    expect(parseDateString("05.03.2024", "it-CH", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("05/03/2024", "it-CH", "UTC")?.toString()).toBe("2024-03-05")
+  })
+
+  test("reads both Telugu date formats", () => {
+    expect(parseDateString("05-03-2024", "te", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("5/3/2024", "te", "UTC")?.toString()).toBe("2024-03-05")
+  })
+
+  test("reads Bulgarian and Macedonian dates with or without the year suffix", () => {
+    expect(parseDateString("05.03.2024 г.", "bg", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("05.03.2024", "bg", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("05.03.2024\u202fг.", "mk", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("05.03.2024", "mk", "UTC")?.toString()).toBe("2024-03-05")
+  })
+
+  test("preserves both formatter separators during input cleanup", () => {
+    const swissItalian = getDateInputSeparators("it-CH", "UTC")
+    const telugu = getDateInputSeparators("te", "UTC")
+
+    expect(ensureValidCharacters("25.12.2023", swissItalian, "it-CH")).toBe("25.12.2023")
+    expect(ensureValidCharacters("25-12-2023", telugu, "te")).toBe("25-12-2023")
+    expect(ensureValidCharacters("25/12/2023", swissItalian, "it-CH")).toBe("25/12/2023")
+    expect(ensureValidCharacters("25/12/2023", telugu, "te")).toBe("25/12/2023")
+  })
+
+  test("preserves the numeric field order when formats use the same separator", () => {
+    const formatter = new Intl.DateTimeFormat("mt", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+    const text = formatter.format(new Date(Date.UTC(2024, 0, 15, 12)))
+
+    expect(parseDateString(text, "mt", "UTC")?.toString()).toBe("2024-01-15")
+  })
+
+  test("rejects malformed numeric dates", () => {
+    expect(parseDateString("05!03!2024", "it-CH", "UTC")).toBeUndefined()
+    expect(parseDateString("25122023", "te", "UTC")).toBeUndefined()
+  })
+
+  test("reads ISO dates and dates with a month name", () => {
+    expect(parseDateString("2024-03-05T12:00:00", "en-US", "UTC")?.toString()).toBe("2024-03-05")
+    expect(parseDateString("5 March 2024", "en-US", "UTC")?.toString()).toBe("2024-03-05")
+  })
+
+  test("preserves the position of missing fields in a partial date", () => {
+    const today = new Date()
+    expect(parseDateString("03//2024", "en-US", "UTC")).toMatchObject({
+      year: 2024,
+      month: 3,
+      day: today.getDate(),
+    })
+    expect(parseDateString("/28/2024", "en-US", "UTC")).toMatchObject({
+      year: 2024,
+      month: today.getMonth() + 1,
+      day: 28,
+    })
+    expect(parseDateString("//", "en-US", "UTC")).toBeUndefined()
+  })
+
+  test("keeps the fallback for shortened ISO dates", () => {
+    expect(parseDateString("2024", "en-US", "UTC")?.toString()).toBe(
+      parseDateString("2024-01-01", "en-US", "UTC")!.toString(),
+    )
+    expect(parseDateString("2024-03", "en-US", "UTC")?.toString()).toBe(
+      parseDateString("2024-03-01", "en-US", "UTC")!.toString(),
+    )
+  })
+
   test("with month", () => {
     const today = new Date()
     const date = parseDateString("03", "en-US", "UTC")

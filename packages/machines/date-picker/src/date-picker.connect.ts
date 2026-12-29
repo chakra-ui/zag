@@ -13,10 +13,10 @@ import {
   constrainValue,
   ensureValidCharacters,
   getDateRangePreset,
+  getDateInputSeparators,
   getDayFormatter,
   getDaysInWeek,
   getDecadeRange,
-  getLocaleSeparator,
   getMonthDays,
   getMonthFormatter,
   getMonthNames,
@@ -97,7 +97,6 @@ export function connect<T extends PropTypes>(
     placement: currentPlacement,
   })
 
-  const separator = getLocaleSeparator(locale)
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
   function getMonthWeeks(from = startValue) {
@@ -927,6 +926,7 @@ export function connect<T extends PropTypes>(
 
     getInputProps(props = {}) {
       const { index = 0, fixOnBlur = true } = props
+      const separator = getDateInputSeparators(locale, timeZone)
 
       return normalize.input({
         ...parts.input.attrs,
