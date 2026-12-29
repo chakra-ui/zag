@@ -75,6 +75,50 @@
     gap: 0.625rem;
     padding-inline-start: 1.5rem;
   }
+
+  .Option {
+    align-items: flex-start;
+
+    & > .Control {
+      margin-top: 0.125rem;
+    }
+  }
+
+  .Text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .Description {
+    font-size: 0.8125rem;
+    color: var(--demo-fg-muted);
+  }
+
+  .Fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .Legend {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--demo-fg);
+  }
+
+  /* Keeps its line while empty, so the error doesn't move the button */
+  .Error {
+    min-height: 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--demo-red-500);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

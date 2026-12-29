@@ -1,0 +1,14 @@
+```tsx {6-7}
+const [checked, setChecked] = useState<checkbox.CheckedState>(false)
+const [submitted, setSubmitted] = useState(false)
+
+const service = useMachine(checkbox.machine, {
+  id: useId(),
+  required: true,
+  invalid: submitted && checked !== true,
+  checked,
+  onCheckedChange(details) {
+    setChecked(details.checked)
+  },
+})
+```

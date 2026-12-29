@@ -1,0 +1,15 @@
+```html {7,10}
+<template>
+  <label v-bind="api.getRootProps()">
+    <div v-bind="api.getControlProps()">
+      <span v-bind="api.getIndicatorProps()">✓</span>
+    </div>
+    <span v-bind="api.getLabelProps()">Email notifications</span>
+    <span id="email-description">Get an email when someone mentions you</span>
+    <input
+      v-bind="api.getHiddenInputProps()"
+      aria-describedby="email-description"
+    />
+  </label>
+</template>
+```

@@ -51,6 +51,17 @@ const service = useMachine(checkbox.machine, {
 })
 ```
 
+### Label and description
+
+The label part names the checkbox. For a description, point the hidden input's
+`aria-describedby` at it.
+
+<Example id="CheckboxDescription">
+
+<CodeSnippet id="checkbox/description.mdx" />
+
+</Example>
+
 ### Indeterminate
 
 Pass `"indeterminate"` to `checked` or `defaultChecked` for a partly checked
@@ -87,24 +98,76 @@ when some are. Pressing it checks or clears them all.
 
 </Example>
 
+### Setting it from code
+
+Call `api.setChecked` or `api.toggleChecked`.
+
+<Example id="CheckboxProgrammatic">
+
+```tsx
+api.setChecked(true)
+api.toggleChecked()
+```
+
+</Example>
+
 ### Disabled and read-only
 
 `disabled` blocks focus, changes and form submission. `readOnly` blocks changes
 but keeps the checkbox focusable and submitted.
 
-```tsx {2}
+<Example id="CheckboxDisabledReadOnly">
+
+```tsx {2-3}
 const service = useMachine(checkbox.machine, {
-  readOnly: true,
+  disabled,
+  readOnly,
 })
 ```
+
+</Example>
 
 ### Forms
 
 Set `name` and render the hidden input. A checked checkbox submits `value`,
-which defaults to `"on"`; an unchecked one submits nothing. Set `form` if the
-form element is elsewhere.
+which defaults to `"on"`; an unchecked one submits nothing. Form reset restores
+`defaultChecked`. Set `form` if the form element is elsewhere.
+
+<Example id="CheckboxForm">
 
 <CodeSnippet id="checkbox/form.mdx" />
+
+</Example>
+
+### Multiple values
+
+Give several checkboxes the same `name` and a different `value`. The form
+submits one entry for each checked one, so read them with `getAll`. Group them
+in a `fieldset` with a `legend`.
+
+<Example id="CheckboxMultiple">
+
+```tsx {2-3}
+const service = useMachine(checkbox.machine, {
+  name: "channel",
+  value: "email",
+})
+
+const channels = new FormData(form).getAll("channel")
+```
+
+</Example>
+
+### Validation
+
+Set `required` so the form won't submit until the checkbox is checked. Set
+`invalid` to show the error state, such as after a failed submit.
+
+<Example id="CheckboxInvalid">
+
+<CodeSnippet id="checkbox/invalid.mdx" />
+
+</Example>
 
 ## Styling
 

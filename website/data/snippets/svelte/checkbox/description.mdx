@@ -1,0 +1,10 @@
+```svelte {6-7}
+<label {...api.getRootProps()}>
+  <div {...api.getControlProps()}>
+    <span {...api.getIndicatorProps()}>✓</span>
+  </div>
+  <span {...api.getLabelProps()}>Email notifications</span>
+  <span id="email-description">Get an email when someone mentions you</span>
+  <input {...api.getHiddenInputProps()} aria-describedby="email-description" />
+</label>
+```

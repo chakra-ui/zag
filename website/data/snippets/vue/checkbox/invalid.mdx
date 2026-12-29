@@ -1,0 +1,20 @@
+```html {10-11}
+<script setup lang="ts">
+  const checked = ref<checkbox.CheckedState>(false)
+  const submitted = ref(false)
+
+  const id = useId()
+  const service = useMachine(
+    checkbox.machine,
+    computed(() => ({
+      id,
+      required: true,
+      invalid: submitted.value && checked.value !== true,
+      checked: checked.value,
+      onCheckedChange(details) {
+        checked.value = details.checked
+      },
+    })),
+  )
+</script>
+```

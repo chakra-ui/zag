@@ -1,0 +1,15 @@
+```tsx {7-8}
+const [checked, setChecked] = createSignal<checkbox.CheckedState>(false)
+const [submitted, setSubmitted] = createSignal(false)
+
+const id = createUniqueId()
+const service = useMachine(checkbox.machine, () => ({
+  id,
+  required: true,
+  invalid: submitted() && checked() !== true,
+  checked: checked(),
+  onCheckedChange(details) {
+    setChecked(details.checked)
+  },
+}))
+```
