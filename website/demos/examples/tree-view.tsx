@@ -631,6 +631,11 @@ export function TreeViewDragAndDrop() {
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
+    onDragOver({ target, placement }) {
+      if (placement === "on") {
+        setExpandedValue((prev) => [...new Set([...prev, target])])
+      }
+    },
     onDrop(details) {
       setCollection(collection.drop(details))
       if (details.placement === "on") {
@@ -703,6 +708,11 @@ export function TreeViewMultiDrag() {
     canDrop(_source, target, placement) {
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
+    },
+    onDragOver({ target, placement }) {
+      if (placement === "on") {
+        setExpandedValue((prev) => [...new Set([...prev, target])])
+      }
     },
     onDrop(details) {
       setCollection(collection.drop(details))

@@ -9,6 +9,12 @@
     canDrop: (source, target, placement) =>
       placement !== "on" ||
       collection.value.isBranchNode(collection.value.findNode(target)),
+    onDragOver({ target, placement }) {
+      // Open a closed folder after a short wait
+      if (placement === "on") {
+        expandedValue.value = [...new Set([...expandedValue.value, target])]
+      }
+    },
     onDrop(details) {
       collection.value = collection.value.drop(details)
       if (details.placement === "on") {

@@ -296,6 +296,8 @@ file of a folder, drag left to move the row out of the folder.
 - **Keyboard:** give each handle `tabIndex={-1}`, so the tree stays one tab
   stop. `Arrow Right` moves focus to a row's handle, and `Enter` picks the row
   up. Then `Up` and `Down` move it, and `Left` and `Right` change its level.
+- **Closed folders:** open them in `onDragOver`. It runs once the pointer has
+  been over a row for `dragOverDelay`, 500ms by default.
 - **Drop line:** indent it with the `--depth` variable that
   `getDropIndicatorProps` sets.
 - **Preview:** give it a small margin, so it doesn't cover the drop line under
