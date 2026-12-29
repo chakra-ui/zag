@@ -90,6 +90,16 @@ export class DndModel extends Model {
     return { x: box.width / 2, y }
   }
 
+  // An item without a handle is dragged from anywhere on it
+  private async grip(label: TextMatch, options: TextMatchOptions) {
+    const handle = this.dragHandle(label, options)
+    const item = this.item(label, options)
+    const isWholeItem = (await this.first(item)) && !(await this.first(handle))
+    const grip = isWholeItem ? item : handle
+    await this.waitFor(grip)
+    return grip
+  }
+
   // Actions
 
   /** Clicks the item, like to select it before a multi-item drag */
@@ -114,17 +124,16 @@ export class DndModel extends Model {
     })
   }
 
-  /** Drags the item by its handle with a pointer and releases it on the drop target */
+  /** Drags the item with a pointer, by its handle if it has one, and releases it on the drop target */
   dragItemTo(label: TextMatch, target: TextMatch, options: DragItemToOptions = {}) {
     const { placement = "before", steps = 5 } = options
     return this.act({
       name: "dragItemTo",
       args: placement === "before" ? [label, target] : [label, target, { placement }],
       run: async () => {
-        const handle = this.dragHandle(label, options)
         const drop = this.dropTarget(target, options)
-        await this.waitFor(handle)
         await this.waitFor(drop)
+        const handle = await this.grip(label, options)
         const [from, to] = await Promise.all([this.driver.box(handle), this.driver.box(drop)])
         if (!from || !to) throw new Error("drag handle or drop target has no box")
         const point = this.dropPoint(to, placement)

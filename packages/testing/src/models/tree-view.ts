@@ -5,6 +5,12 @@ import type { ClickOptions, TextMatch, TextMatchOptions } from "../types"
 const root = partSelector("tree-view", "root")
 const node = partSelector("tree-view", "node")
 
+export interface NodeLevelOptions extends TextMatchOptions {
+  label: TextMatch
+  /** 1 at the top of the tree */
+  level: number
+}
+
 /** Drives a tree view. Nodes, branches and leaves alike, are found by their text: see `TextMatch` */
 export class TreeViewModel extends Model {
   static readonly anchor = root
@@ -148,11 +154,12 @@ export class TreeViewModel extends Model {
     })
   }
 
-  /** How deep the node is: 1 at the top of the tree */
-  seeNodeLevel(label: TextMatch, level: number, options: TextMatchOptions = {}) {
+  /** How deep the node is */
+  seeNodeLevel(options: NodeLevelOptions) {
+    const { label, level } = options
     return this.see({
       name: "seeNodeLevel",
-      args: [label, level],
+      args: [{ label, level }],
       check: async () => {
         const actual = (await this.first(this.node(label, options)))?.attrs["aria-level"]
         return { pass: actual === String(level), actual: `aria-level is ${actual}` }
