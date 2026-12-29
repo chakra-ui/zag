@@ -259,6 +259,7 @@ export const routes: RouteDefinition[] = [
   { path: "/field/basic", component: lazy(() => import("./pages/field/basic")) },
   { path: "/field/controlled", component: lazy(() => import("./pages/field/controlled")) },
   { path: "/field/custom-messages", component: lazy(() => import("./pages/field/custom-messages")) },
+  { path: "/field/helper-text", component: lazy(() => import("./pages/field/helper-text")) },
   { path: "/field/debounced-validation", component: lazy(() => import("./pages/field/debounced-validation")) },
   { path: "/field/form", component: lazy(() => import("./pages/field/form")) },
   { path: "/field/constraints", component: lazy(() => import("./pages/field/constraints")) },

@@ -152,7 +152,7 @@ export interface FieldSchema {
     errors: string[]
     validity: ValiditySnapshot | null
     errorTextIds: string[]
-    hasHelperText: boolean
+    helperTextIds: string[]
     hasLabel: boolean
     fieldsetErrorTextId: string | null
     fieldsetDisabled: boolean
@@ -214,6 +214,14 @@ export interface ItemProps {
    * The id becomes `{id}:item:{item}`. The field tracks the item that matches `target`.
    */
   item?: string | undefined
+}
+
+export interface HelperTextProps {
+  /**
+   * Identifies this helper text when the field has more than one.
+   * The id becomes `{id}:helper-text:{value}`, and `data-value` reflects it.
+   */
+  value?: string | undefined
 }
 
 export interface ErrorTextProps {
@@ -400,7 +408,7 @@ export interface FieldApi<T extends PropTypes = PropTypes> extends FieldContext 
   getInputProps: (props?: ItemProps) => T["input"]
   getTextareaProps: (props?: ItemProps) => T["textarea"]
   getSelectProps: (props?: ItemProps) => T["select"]
-  getHelperTextProps: () => T["element"]
+  getHelperTextProps: (props?: HelperTextProps) => T["element"]
   /**
    * Returns the state of the error text.
    */

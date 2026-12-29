@@ -1,0 +1,13 @@
+```tsx
+<input {...api().getInputProps()} minlength={3} />
+<span {...api().getHelperTextProps()}>Use at least 3 characters</span>
+<span {...api().getHelperTextProps({ value: "privacy" })}>
+  Shown on your profile
+</span>
+<Show when={api().valid}>
+  <span {...api().getHelperTextProps({ value: "success" })}>
+    Username is available
+  </span>
+</Show>
+<span {...api().getErrorTextProps()}>{api().errors[0]}</span>
+```

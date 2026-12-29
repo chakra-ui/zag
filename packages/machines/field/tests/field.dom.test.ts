@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import type { Scope } from "@zag-js/core"
-import { getControlId, getDirectControlId, getItemControlId } from "../src/field.dom"
+import { getControlId, getDirectControlId, getHelperTextId, getItemControlId } from "../src/field.dom"
 
 const scope = { id: "f1" } as Scope
 
@@ -36,5 +36,24 @@ describe("getControlId", () => {
     } as unknown as Scope
     expect(getDirectControlId(custom)).toBe("custom-control")
     expect(getControlId(custom)).toBe("custom-control")
+  })
+})
+
+describe("getHelperTextId", () => {
+  test("defaults to `{id}:helper-text`", () => {
+    expect(getHelperTextId(scope)).toBe("f1:helper-text")
+  })
+
+  test("a value gives the helper text its own id", () => {
+    expect(getHelperTextId(scope, "privacy")).toBe("f1:helper-text:privacy")
+  })
+
+  test("ids.helperText names only the helper text without a value", () => {
+    const custom = {
+      id: "f1",
+      ids: { helperText: "custom-helper" },
+    } as unknown as Scope
+    expect(getHelperTextId(custom)).toBe("custom-helper")
+    expect(getHelperTextId(custom, "privacy")).toBe("f1:helper-text:privacy")
   })
 })

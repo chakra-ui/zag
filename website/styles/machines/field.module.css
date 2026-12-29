@@ -91,6 +91,11 @@
     font-size: 0.75rem;
   }
 
+  .SuccessText {
+    color: var(--demo-accent);
+    font-size: 0.75rem;
+  }
+
   .ErrorText {
     color: var(--demo-fg-error);
     font-size: 0.75rem;

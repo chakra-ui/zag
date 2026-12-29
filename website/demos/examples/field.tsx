@@ -260,6 +260,41 @@ export function FieldErrorMatch() {
   )
 }
 
+export function FieldHelperTexts() {
+  const api = useField({
+    required: true,
+    validationMode: "onChange",
+    validate: ({ value }) =>
+      value === "admin" ? "This username is taken" : null,
+  })
+  return (
+    <Form>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <Label api={api}>Username</Label>
+        <Input api={api} minLength={3} placeholder="admin is taken" />
+        <span className={styles.HelperText} {...api.getHelperTextProps()}>
+          Use at least 3 characters
+        </span>
+        <span
+          className={styles.HelperText}
+          {...api.getHelperTextProps({ value: "privacy" })}
+        >
+          Shown on your profile
+        </span>
+        {api.valid && (
+          <span
+            className={styles.SuccessText}
+            {...api.getHelperTextProps({ value: "success" })}
+          >
+            Username is available
+          </span>
+        )}
+        <ErrorText api={api} />
+      </div>
+    </Form>
+  )
+}
+
 export function FieldIndicators() {
   const api = useField({
     required: true,

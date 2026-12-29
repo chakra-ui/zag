@@ -164,29 +164,30 @@ describe("resolveErrorTextId", () => {
 
 describe("composeDescribedBy", () => {
   test("description first, visible errors in DOM order", () => {
-    expect(composeDescribedBy({ helperTextId: "helper", hasHelperText: true, errorTextIds: ["err-a", "err-b"] })).toBe(
+    expect(composeDescribedBy({ helperTextIds: ["helper"], errorTextIds: ["err-a", "err-b"] })).toBe(
       "helper err-a err-b",
     )
   })
 
+  test("every helper text comes before the errors", () => {
+    expect(composeDescribedBy({ helperTextIds: ["help-a", "help-b"], errorTextIds: ["err"] })).toBe("help-a help-b err")
+  })
+
   test("hidden or unrendered errors are excluded", () => {
-    expect(composeDescribedBy({ helperTextId: "helper", hasHelperText: true, errorTextIds: [] })).toBe("helper")
-    expect(composeDescribedBy({ helperTextId: "helper", hasHelperText: false, errorTextIds: ["err"] })).toBe("err")
-    expect(composeDescribedBy({ helperTextId: "helper", hasHelperText: false, errorTextIds: [] })).toBeUndefined()
+    expect(composeDescribedBy({ helperTextIds: ["helper"], errorTextIds: [] })).toBe("helper")
+    expect(composeDescribedBy({ helperTextIds: [], errorTextIds: ["err"] })).toBe("err")
+    expect(composeDescribedBy({ helperTextIds: [], errorTextIds: [] })).toBeUndefined()
   })
 
   test("the enclosing fieldset's error comes last", () => {
     expect(
       composeDescribedBy({
-        helperTextId: "helper",
-        hasHelperText: true,
+        helperTextIds: ["helper"],
         errorTextIds: ["err"],
         fieldsetErrorTextId: "fieldset-err",
       }),
     ).toBe("helper err fieldset-err")
-    expect(
-      composeDescribedBy({ helperTextId: "helper", hasHelperText: false, errorTextIds: [], fieldsetErrorTextId: null }),
-    ).toBeUndefined()
+    expect(composeDescribedBy({ helperTextIds: [], errorTextIds: [], fieldsetErrorTextId: null })).toBeUndefined()
   })
 })
 

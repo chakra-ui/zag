@@ -1,0 +1,13 @@
+```html
+<template>
+  <input v-bind="api.getInputProps()" minlength="3" />
+  <span v-bind="api.getHelperTextProps()">Use at least 3 characters</span>
+  <span v-bind="api.getHelperTextProps({ value: 'privacy' })">
+    Shown on your profile
+  </span>
+  <span v-if="api.valid" v-bind="api.getHelperTextProps({ value: 'success' })">
+    Username is available
+  </span>
+  <span v-bind="api.getErrorTextProps()">{{ api.errors[0] }}</span>
+</template>
+```

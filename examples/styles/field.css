@@ -51,6 +51,10 @@ div[data-field-control] {
 [data-field-helper-text] {
   font-size: 0.8125rem;
   color: hsl(219, 1%, 42%);
+
+  &[data-value="success"] {
+    color: hsl(142, 71%, 29%);
+  }
 }
 
 [data-field-error-text] {

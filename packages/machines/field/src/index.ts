@@ -7,6 +7,7 @@ export type {
   ElementIds,
   ErrorTextProps,
   ErrorTextState,
+  HelperTextProps,
   FieldMachine as Machine,
   IndicatorProps,
   IndicatorState,

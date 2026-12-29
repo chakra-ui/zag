@@ -360,6 +360,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "schema", title: "Schema Validation" },
       { slug: "custom-control", title: "Custom Control" },
       { slug: "custom-messages", title: "Custom Messages" },
+      { slug: "helper-text", title: "Helper Text" },
       { slug: "select", title: "Select" },
       { slug: "item", title: "Item" },
       { slug: "textarea-autoresize", title: "Textarea Autoresize" },

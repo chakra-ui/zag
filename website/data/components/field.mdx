@@ -178,6 +178,21 @@ Give each error text a `ValidityState` key in `match`.
 
 </Example>
 
+### Several helper texts
+
+Give each extra helper text a `value`. To show a success message, render one
+when `api.valid` is `true`.
+
+<Example id="FieldHelperTexts">
+
+<CodeSnippet id="field/helper-text.mdx" />
+
+</Example>
+
+Screen readers read helper and error texts when the control gets focus. To
+announce a message that appears while the user types, also put it in a live
+region.
+
 ### Indicators
 
 <Example id="FieldIndicators">
@@ -299,6 +314,12 @@ Every part carries the field's state as data attributes, including
 
   &[data-disabled] {
     opacity: 0.5;
+  }
+}
+
+[data-field-helper-text] {
+  &[data-value="success"] {
+    color: #15803d;
   }
 }
 

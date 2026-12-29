@@ -17,16 +17,18 @@ export const getErrorTextId = (ctx: Scope, match?: ValidityMatch | boolean, id?:
   if (typeof match === "string") return `${ctx.id}:error-text:${match}`
   return ctx.ids?.errorText ?? `${ctx.id}:error-text`
 }
-export const getHelperTextId = (ctx: Scope) => ctx.ids?.helperText ?? `${ctx.id}:helper-text`
+export const getHelperTextId = (ctx: Scope, value?: string) =>
+  value ? `${ctx.id}:helper-text:${value}` : (ctx.ids?.helperText ?? `${ctx.id}:helper-text`)
 
 export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
 export const getControlEl = (ctx: Scope, target?: string) => ctx.getById<FieldControlElement>(getControlId(ctx, target))
 
+const getVisibleIds = (els: HTMLElement[]) => els.filter((el) => !el.hidden && el.id).map((el) => el.id)
+
 export const getVisibleErrorTextIds = (ctx: Scope) =>
-  ctx
-    .queryAll<HTMLElement>(ctx.selector(parts.errorText))
-    .filter((el) => !el.hidden && el.id)
-    .map((el) => el.id)
+  getVisibleIds(ctx.queryAll<HTMLElement>(ctx.selector(parts.errorText)))
+export const getVisibleHelperTextIds = (ctx: Scope) =>
+  getVisibleIds(ctx.queryAll<HTMLElement>(ctx.selector(parts.helperText)))
 
 // Fieldset parts carry the fieldset machine id: `data-fieldset-root="<id>"`
 export const getFieldsetEl = (ctx: Scope) => {

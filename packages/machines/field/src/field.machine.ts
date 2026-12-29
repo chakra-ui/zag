@@ -21,7 +21,7 @@ import {
 const partsObserver = /* @__PURE__ */ createSharedMutationObserver({
   childList: true,
   subtree: true,
-  attributeFilter: ["hidden"],
+  attributeFilter: ["hidden", "id"],
 })
 
 const { createMachine } = setup<FieldSchema>()
@@ -58,7 +58,7 @@ export const machine = createMachine({
       errors: bindable<string[]>(() => ({ defaultValue: [] })),
       validity: bindable<ValiditySnapshot | null>(() => ({ defaultValue: null })),
       errorTextIds: bindable<string[]>(() => ({ defaultValue: [] })),
-      hasHelperText: bindable<boolean>(() => ({ defaultValue: false })),
+      helperTextIds: bindable<string[]>(() => ({ defaultValue: [] })),
       hasLabel: bindable<boolean>(() => ({ defaultValue: false })),
       fieldsetErrorTextId: bindable<string | null>(() => ({ defaultValue: null })),
       fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
@@ -241,7 +241,10 @@ export const machine = createMachine({
           if (!isEqual(context.get("errorTextIds"), errorTextIds)) {
             context.set("errorTextIds", errorTextIds)
           }
-          context.set("hasHelperText", !!scope.getById(dom.getHelperTextId(scope)))
+          const helperTextIds = dom.getVisibleHelperTextIds(scope)
+          if (!isEqual(context.get("helperTextIds"), helperTextIds)) {
+            context.set("helperTextIds", helperTextIds)
+          }
           context.set("hasLabel", !!scope.getById(dom.getLabelId(scope)))
         }
         sync()

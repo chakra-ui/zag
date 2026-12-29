@@ -5,7 +5,15 @@ import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { match } from "@zag-js/utils/functions"
 import { parts } from "./field.anatomy"
 import * as dom from "./field.dom"
-import type { ErrorTextProps, FieldApi, FieldSchema, IndicatorProps, ItemProps, RootState } from "./field.types"
+import type {
+  ErrorTextProps,
+  FieldApi,
+  FieldSchema,
+  HelperTextProps,
+  IndicatorProps,
+  ItemProps,
+  RootState,
+} from "./field.types"
 import { composeDescribedBy, isErrorMatch } from "./field.utils"
 
 export function connect<T extends PropTypes>(service: Service<FieldSchema>, normalize: NormalizeProps<T>): FieldApi<T> {
@@ -32,8 +40,7 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
   }
 
   const ariaDescribedby = composeDescribedBy({
-    helperTextId: ids.helperText,
-    hasHelperText: context.get("hasHelperText"),
+    helperTextIds: context.get("helperTextIds"),
     errorTextIds: context.get("errorTextIds"),
     fieldsetErrorTextId: context.get("fieldsetErrorTextId"),
   })
@@ -187,10 +194,11 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
       })
     },
 
-    getHelperTextProps() {
+    getHelperTextProps(props: HelperTextProps = {}) {
       return normalize.element({
         ...parts.helperText.attrs(scope.id),
-        id: ids.helperText,
+        id: dom.getHelperTextId(scope, props.value),
+        "data-value": props.value,
         dir: prop("dir"),
         ...getDataAttrs(getRootState()),
       })
