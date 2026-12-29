@@ -107,11 +107,6 @@
       animation: select-in 140ms ease-out;
     }
 
-    /* the select measures an aligned popup as it opens, so it appears without animating */
-    &.Aligned[data-state="open"] {
-      animation: none;
-    }
-
     &:is(:focus, [data-focus]),
     & [role="listbox"]:focus {
       outline: none;

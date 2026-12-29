@@ -40,6 +40,10 @@ class AlignedSelectModel {
     return this.page.locator(`[data-select-content="${this.scopeId}"]`)
   }
 
+  get list() {
+    return this.page.locator(`[data-select-list="${this.scopeId}"]`)
+  }
+
   get positioner() {
     return this.page.locator(`[data-select-positioner="${this.scopeId}"]`)
   }
@@ -93,6 +97,24 @@ class AlignedSelectModel {
     expect(itemBox).toBeTruthy()
     expect(Math.abs(valueBox!.x - itemBox!.x)).toBeLessThan(2)
     expect(Math.abs(valueBox!.y - itemBox!.y)).toBeLessThan(2)
+  }
+
+  async seeListFits() {
+    const overflow = await this.list.evaluate((el) => el.scrollHeight - el.clientHeight)
+    expect(overflow).toBe(0)
+  }
+
+  async seeListScrolledToEnd() {
+    const { top, max } = await this.list.evaluate((el) => ({
+      top: el.scrollTop,
+      max: el.scrollHeight - el.clientHeight,
+    }))
+    expect(max).toBeGreaterThan(0)
+    expect(Math.abs(max - top)).toBeLessThan(1)
+  }
+
+  async waitForAnimations() {
+    await this.content.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
   }
 
   async seeScrollArrow(placement: "top" | "bottom") {
@@ -168,6 +190,85 @@ test.describe("select / align with trigger", () => {
 
       await I.content.press("Escape")
       await I.dontSeeDropdown()
+    })
+  })
+
+  test.describe("styled content (aligned mode)", () => {
+    let I: AlignedSelectModel
+
+    test.beforeEach(async ({ page }) => {
+      I = new AlignedSelectModel(page, "Middle")
+      await I.goto()
+    })
+
+    test("should not scroll a list that fits when the content has a border", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 1200 })
+      await page.addStyleTag({ content: `[data-select-content] { border: 4px solid; }` })
+
+      await I.clickTrigger()
+      await I.seeAlignedMode()
+      await I.seeListFits()
+      await I.seeSelectedItemAligned()
+    })
+
+    test("should align an item at the end of a long list when the content has a border", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 760 })
+      await page.addStyleTag({ content: `[data-select-content] { border: 4px solid; }` })
+
+      await I.clickTrigger()
+      await I.getItem("Watermelon").click()
+      await I.dontSeeDropdown()
+
+      await I.clickTrigger()
+      await I.seeAlignedMode()
+      await I.seeListScrolledToEnd()
+      await I.seeSelectedItemAligned()
+    })
+
+    test("should align an item at the end of a long list when the content has a margin", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 760 })
+      await page.addStyleTag({ content: `[data-select-content] { margin-block: 9px; }` })
+
+      await I.clickTrigger()
+      await I.getItem("Watermelon").click()
+      await I.dontSeeDropdown()
+
+      await I.clickTrigger()
+      await I.seeAlignedMode()
+      await I.seeListScrolledToEnd()
+      await I.seeSelectedItemAligned()
+    })
+
+    test("should align while the content scales in", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 1200 })
+      await page.addStyleTag({
+        content: `
+          @keyframes scale-in { from { scale: 0.8; } }
+          [data-select-content] { animation: scale-in 200ms linear; }
+        `,
+      })
+
+      await I.clickTrigger()
+      await I.seeAlignedMode()
+      await I.waitForAnimations()
+      await I.seeListFits()
+      await I.seeSelectedItemAligned()
+    })
+
+    test("should align when the popup nearly fills the viewport", async ({ page }) => {
+      // Leaves less than 20px of free space around the popup
+      await page.setViewportSize({ width: 1000, height: 755 })
+      await page.addStyleTag({
+        content: `
+          [data-select-root] { position: relative; top: -24px; }
+          [data-select-content] { border: 4px solid; }
+        `,
+      })
+
+      await I.clickTrigger()
+      await I.seeAlignedMode()
+      await I.seeListFits()
+      await I.seeSelectedItemAligned()
     })
   })
 

@@ -111,22 +111,16 @@ function Item(props: { api: select.Api; item: select.CollectionItem }) {
 
 interface FieldProps extends ControlProps {
   children?: React.ReactNode
-  contentClassName?: string
 }
 
 function Field(props: FieldProps) {
-  const { api, children, contentClassName, ...controlProps } = props
+  const { api, children, ...controlProps } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <Control api={api} {...controlProps} />
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
-          <div
-            className={[styles.Content, contentClassName]
-              .filter(Boolean)
-              .join(" ")}
-            {...api.getContentProps()}
-          >
+          <div className={styles.Content} {...api.getContentProps()}>
             {children ?? (
               <div className={styles.List} {...api.getListProps()}>
                 {api.collection.items.map((item) => (
@@ -907,7 +901,7 @@ export function SelectAlignWithTrigger() {
     alignItemWithTrigger: true,
   })
   return (
-    <Field api={api} label="Font" contentClassName={styles.Aligned}>
+    <Field api={api} label="Font">
       <div
         className={styles.ScrollArrow}
         {...api.getScrollArrowProps({ placement: "top" })}

@@ -605,19 +605,12 @@ The select sizes and places an aligned popup itself, so a few rules apply:
 
 - Let the list scroll inside the content, as in [Popup size](#popup-size). The
   select overrides `max-height` while aligned.
-- Don't animate it open. The select measures the popup as it opens, before
-  `data-align-with-trigger` is set, so turn the animation off with your own
-  class.
 - Position the scroll arrows over the list's edges. They get `data-placement`
   and `data-state="visible"` or `"hidden"`.
 
 The content gets `data-align-with-trigger` while aligned.
 
 ```css
-.aligned-select-content {
-  animation: none;
-}
-
 [data-select-scroll-arrow] {
   position: absolute;
   inset-inline: 0;

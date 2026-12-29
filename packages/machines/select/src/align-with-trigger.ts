@@ -42,6 +42,7 @@ const EMPTY_RESULT: AlignItemWithTriggerReturn = {
 type FallbackReason = "viewport-edge" | "min-height" | "pinch-zoom" | "missing-element"
 
 type ScaledRect = ReturnType<typeof getScaledRect>
+type RectInPositioner = ReturnType<typeof getRectInPositioner>
 
 interface AlignItemWithTriggerOptions {
   triggerEl: HTMLElement | null | undefined
@@ -114,9 +115,19 @@ function getScaledRect(el: HTMLElement, scale: Point) {
   }
 }
 
-/** Top of `el` within the scroller's content, independent of scroll position and transforms on ancestors. */
-function getOffsetInScroller(el: HTMLElement, scroller: HTMLElement, scale: Point) {
-  return getScaledRect(el, scale).top - getScaledRect(scroller, scale).top + scroller.scrollTop
+/** Rect of `el` relative to the positioner, as laid out: an entrance transform on the content has no effect. */
+function getRectInPositioner(el: HTMLElement, contentEl: HTMLElement) {
+  const scale = getScale(contentEl)
+  const rect = getScaledRect(el, scale)
+  const contentRect = getScaledRect(contentEl, scale)
+  const left = contentEl.offsetLeft + rect.left - contentRect.left
+  const top = contentEl.offsetTop + rect.top - contentRect.top
+  return { left, top, right: left + rect.width, height: rect.height }
+}
+
+/** Top of `el` within the scroller's content, independent of scroll position. */
+function getOffsetInScroller(el: HTMLElement, scroller: HTMLElement, contentEl: HTMLElement) {
+  return getRectInPositioner(el, contentEl).top - getRectInPositioner(scroller, contentEl).top + scroller.scrollTop
 }
 
 /* -----------------------------------------------------------------------------
@@ -165,9 +176,11 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
 
   // The scroller may be offset inside the positioner by margin/padding/border
   // on content/list. Vertical scroll math must be relative to scroller.
-  const scrollerRect = scroller === positionerEl ? positionerRect : getScaledRect(scroller, scale)
-  const contentOffsetTop = scrollerRect.top - positionerRect.top
+  const scrollerRect = getRectInPositioner(scroller, contentEl)
+  // Margins (and borders and padding, with `content-box`) come on top of the content's height
+  const contentHeightOffset = Math.max(0, positionerRect.height - parseFloat(getComputedStyle(contentEl).height))
   const scrollHeight = scroller.scrollHeight
+  const naturalHeight = positionerRect.height - scroller.clientHeight + scrollHeight
 
   const marginTop = padding?.top ?? 10
   const marginBottom = padding?.bottom ?? 10
@@ -179,14 +192,14 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   const availableSpaceBeneathTrigger = viewportHeight - triggerRect.bottom + triggerRect.height
 
   let valueRect: ScaledRect | undefined
-  let selectedTextRect: ScaledRect | undefined
+  let selectedTextRect: RectInPositioner | undefined
   // The list may already be scrolled to the selected item, so measure it in content coordinates
   let selectedOffset = 0
 
   if (valueTextEl && selectedItemTextEl && valueTextEl.isConnected && selectedItemTextEl.isConnected) {
     valueRect = getScaledRect(valueTextEl, scale)
-    selectedTextRect = getScaledRect(selectedItemTextEl, scale)
-    selectedOffset = getOffsetInScroller(selectedItemTextEl, scroller, scale)
+    selectedTextRect = getRectInPositioner(selectedItemTextEl, contentEl)
+    selectedOffset = getOffsetInScroller(selectedItemTextEl, scroller, contentEl)
   }
 
   // ---- PHASE 2: compute (pure math, no DOM access) ----
@@ -195,18 +208,15 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   let verticalOffset = 0
 
   if (valueRect && selectedTextRect) {
-    alignedLeft =
-      positionerRect.left +
-      (dir === "rtl" ? valueRect.right - selectedTextRect.right : valueRect.left - selectedTextRect.left)
+    alignedLeft = dir === "rtl" ? valueRect.right - selectedTextRect.right : valueRect.left - selectedTextRect.left
 
     const valueCenterFromTriggerTop = valueRect.top - triggerRect.top + valueRect.height / 2
-    const selectedCenterFromPositionerTop = contentOffsetTop + selectedOffset + selectedTextRect.height / 2
+    const selectedCenterFromPositionerTop = scrollerRect.top + selectedOffset + selectedTextRect.height / 2
     verticalOffset = selectedCenterFromPositionerTop - valueCenterFromTriggerTop
   }
 
   const idealHeight = availableSpaceBeneathTrigger + verticalOffset + marginBottom
   let height = Math.min(viewportHeight, idealHeight)
-  const maxHeight = viewportHeight - marginTop - marginBottom
   const scrollTopTarget = idealHeight - height
   const maxRight = viewportWidth - paddingRight
 
@@ -224,7 +234,7 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   let transformOrigin = "50% 50%"
   if (selectedTextRect) {
     const textCenterY = selectedTextRect.top + selectedTextRect.height / 2
-    const originY = positionerRect.height > 0 ? ((textCenterY - positionerRect.top) / positionerRect.height) * 100 : 50
+    const originY = positionerRect.height > 0 ? (textCenterY / positionerRect.height) * 100 : 50
     transformOrigin = `50% ${clampValue(originY, 0, 100)}%`
   }
 
@@ -240,7 +250,7 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   positionerEl.style.maxHeight = "none"
   positionerEl.style.marginTop = toPx(marginTop)!
   positionerEl.style.marginBottom = toPx(marginBottom)!
-  contentEl.style.height = "100%"
+  contentEl.style.height = `calc(100% - ${toPx(contentHeightOffset)})`
 
   // ---- PHASE 4: read (single forced reflow for post-layout metrics) ----
   // CSS max-height on the content may clamp clientHeight below `height`.
@@ -263,13 +273,9 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   // ---- PHASE 5: final write pass (anchor + scroll) ----
 
   if (isTopPositioned) {
-    const topOffset = Math.max(0, viewportHeight - idealHeight)
-    positionerEl.style.top = positionerRect.height >= maxHeight ? "0px" : toPx(topOffset)!
+    positionerEl.style.top = toPx(Math.max(0, viewportHeight - idealHeight))!
     positionerEl.style.bottom = "auto"
-    // Shrink by contentOffsetTop so the scroller gains extra scroll room,
-    // compensating for the content being offset inside the positioner.
-    const adjustedHeight = Math.max(0, height - contentOffsetTop)
-    positionerEl.style.height = toPx(adjustedHeight)!
+    positionerEl.style.height = toPx(height)!
     // Pin to the end of the *resized* scroller. The original used the positioner height as a
     // stand-in for the scroller's, which is smaller once padding and the overlaid scroll
     // arrows are accounted for, leaving mid-list items short of the trigger.
@@ -280,7 +286,6 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
     // a nine item list can end up a viewport tall with the tail empty. Trim it to what the
     // content needs and raise the bottom edge by the same amount, so the popup shrinks
     // without moving the item that is aligned to the trigger.
-    const naturalHeight = positionerRect.height - scrollerRect.height + scrollHeight
     if (naturalHeight < height) {
       positionerEl.style.bottom = toPx(height - naturalHeight)!
       positionerEl.style.height = toPx(naturalHeight)!
@@ -290,7 +295,7 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
     scroller.scrollTop = scrollTopTarget
     // The aligned width can re-wrap items above the selected one, so scroll by however far it moved
     if (selectedTextRect && selectedItemTextEl?.isConnected) {
-      const drift = getOffsetInScroller(selectedItemTextEl, scroller, scale) - selectedOffset
+      const drift = getOffsetInScroller(selectedItemTextEl, scroller, contentEl) - selectedOffset
       if (Math.abs(drift) >= 1) scroller.scrollTop += drift
     }
   }
