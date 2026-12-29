@@ -99,6 +99,10 @@ always keep one item open.
 
 > If `multiple` is `true`, items are always collapsible.
 
+The open item's trigger isn't marked as disabled. To tell screen readers that it
+can't be closed, set `aria-disabled` on the trigger when
+`api.getItemState({ value }).expanded` is `true`.
+
 <Example id="AccordionKeepOpen">
 
 ```tsx {2}

@@ -6,7 +6,7 @@ let I: AccordionModel
 test.describe("accordion / single", () => {
   test.beforeEach(async ({ page }) => {
     I = new AccordionModel({ page })
-    await I.page.goto("/accordion/basic")
+    await page.goto("/accordion/basic")
   })
 
   test("should have no accessibility violations", async () => {
@@ -15,6 +15,11 @@ test.describe("accordion / single", () => {
 
   test("clicking a trigger opens its content", async () => {
     await I.clickTrigger("Home")
+    await I.seeContent("Home")
+  })
+
+  test("a click opens an item without its trigger having focus", async ({ page }) => {
+    await page.getByRole("button", { name: "Home" }).dispatchEvent("click")
     await I.seeContent("Home")
   })
 

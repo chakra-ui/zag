@@ -61,6 +61,16 @@ export const machine = createMachine<AccordionSchema>({
     "VALUE.SET": {
       actions: ["setValue"],
     },
+    "TRIGGER.CLICK": [
+      {
+        guard: and("isExpanded", "canToggle"),
+        actions: ["collapse"],
+      },
+      {
+        guard: not("isExpanded"),
+        actions: ["expand"],
+      },
+    ],
     "ITEM.MATCH": {
       guard: not("isExpanded"),
       actions: ["expand"],
@@ -78,16 +88,6 @@ export const machine = createMachine<AccordionSchema>({
     },
     focused: {
       on: {
-        "TRIGGER.CLICK": [
-          {
-            guard: and("isExpanded", "canToggle"),
-            actions: ["collapse"],
-          },
-          {
-            guard: not("isExpanded"),
-            actions: ["expand"],
-          },
-        ],
         "TRIGGER.BLUR": {
           target: "idle",
           actions: ["clearFocusedValue"],

@@ -6,7 +6,7 @@ let I: AccordionModel
 test.describe("accordion / find in page", () => {
   test.beforeEach(async ({ page }) => {
     I = new AccordionModel({ page })
-    await I.page.goto("/accordion/find-in-page")
+    await page.goto("/accordion/find-in-page")
   })
 
   test("closed items stay searchable", async () => {
@@ -27,6 +27,15 @@ test.describe("accordion / find in page", () => {
     await I.findInPage("support", "payment")
     await I.seeContent("payment")
     await I.seeContentIsSearchable("support")
+  })
+
+  test("following a link into a closed panel opens its item", async ({ page }) => {
+    await I.seeContentIsSearchable("payment")
+    const contentId = await page.getByRole("button", { name: "payment" }).getAttribute("aria-controls")
+    await page.evaluate((id) => {
+      window.location.hash = id!
+    }, contentId)
+    await I.seeContent("payment")
   })
 
   test("closing a found item makes it searchable again", async () => {
