@@ -39,6 +39,7 @@ export function getWebServer(): WebServer {
 const webServer = getWebServer()
 
 export default defineConfig({
+  globalSetup: "./e2e/_warmup.ts",
   testDir: "./e2e/src",
   outputDir: "./e2e/results",
   testMatch: "*.e2e.ts",
