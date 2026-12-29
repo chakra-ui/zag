@@ -14,6 +14,7 @@ interface Node {
   name: string
   href?: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const collection = tree.collection<Node>({
@@ -58,8 +59,9 @@ const collection = tree.collection<Node>({
           { id: "external/docs", name: "Official Docs", href: "https://zagjs.com" },
         ],
       },
-      { id: "readme.md", name: "README.md", href: "/readme" },
-      { id: "license", name: "LICENSE", href: "/license" },
+      { id: "readme.md", name: "README.md", href: "#readme" },
+      { id: "license", name: "LICENSE", href: "#license" },
+      { id: "changelog", name: "CHANGELOG", href: "#changelog", disabled: true },
     ],
   },
 })
@@ -75,21 +77,16 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
 
   const nodeProps = { indexPath, node }
   const nodeState = api.getNodeState(nodeProps)
+  const Row = node.href ? "a" : "div"
 
   return (
     <div {...api.getNodeGroupProps(nodeProps)}>
-      <div {...api.getNodeProps(nodeProps)}>
+      <Row href={node.href} {...api.getNodeProps(nodeProps)}>
         <div {...api.getNodeCellProps(nodeProps)}>
           {nodeState.isBranch ? <FolderIcon /> : <FileIcon />}
           <span {...api.getNodeTextProps(nodeProps)}>
-            {node.href ? (
-              <a href={node.href}>
-                {node.name}
-                {node.href.startsWith("http") && <ExternalLinkIcon size={12} />}
-              </a>
-            ) : (
-              node.name
-            )}
+            {node.name}
+            {node.href?.startsWith("http") && <ExternalLinkIcon size={12} />}
           </span>
           {nodeState.isBranch && (
             <span {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}>
@@ -97,7 +94,7 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
             </span>
           )}
         </div>
-      </div>
+      </Row>
       {nodeState.isBranch && (
         <div {...api.getNodeGroupContentProps(nodeProps)}>
           <div {...api.getIndentGuideProps(nodeProps)} />

@@ -3,7 +3,7 @@ import { treeviewControls } from "@zag-js/shared"
 import * as tree from "@zag-js/tree-view"
 import { ChevronRightIcon, ExternalLinkIcon, FileIcon, FolderIcon } from "lucide-solid"
 import { Accessor, createMemo, createUniqueId, For, Show } from "solid-js"
-import type { JSX } from "@solidjs/web"
+import { Dynamic, type JSX } from "@solidjs/web"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import { useControls } from "~/hooks/use-controls"
@@ -14,6 +14,7 @@ interface Node {
   name: string
   href?: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const collection = tree.collection<Node>({
@@ -58,8 +59,9 @@ const collection = tree.collection<Node>({
           { id: "external/docs", name: "Official Docs", href: "https://zagjs.com" },
         ],
       },
-      { id: "readme.md", name: "README.md", href: "/readme" },
-      { id: "license", name: "LICENSE", href: "/license" },
+      { id: "readme.md", name: "README.md", href: "#readme" },
+      { id: "license", name: "LICENSE", href: "#license" },
+      { id: "changelog", name: "CHANGELOG", href: "#changelog", disabled: true },
     ],
   },
 })
@@ -77,21 +79,15 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
 
   return (
     <div {...api().getNodeGroupProps(nodeProps)}>
-      <div {...api().getNodeProps(nodeProps)}>
+      <Dynamic component={node.href ? "a" : "div"} href={node.href} {...api().getNodeProps(nodeProps)}>
         <div {...api().getNodeCellProps(nodeProps)}>
           <Show when={nodeState().isBranch} fallback={<FileIcon />}>
             <FolderIcon />
           </Show>
           <span {...api().getNodeTextProps(nodeProps)}>
-            <Show when={node.href} fallback={node.name}>
-              {(href) => (
-                <a href={href()}>
-                  {node.name}
-                  <Show when={href().startsWith("http")}>
-                    <ExternalLinkIcon size={12} />
-                  </Show>
-                </a>
-              )}
+            {node.name}
+            <Show when={node.href?.startsWith("http")}>
+              <ExternalLinkIcon size={12} />
             </Show>
           </span>
           <Show when={nodeState().isBranch}>
@@ -100,7 +96,7 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
             </span>
           </Show>
         </div>
-      </div>
+      </Dynamic>
       <Show when={nodeState().isBranch}>
         <div {...api().getNodeGroupContentProps(nodeProps)}>
           <div {...api().getIndentGuideProps(nodeProps)} />

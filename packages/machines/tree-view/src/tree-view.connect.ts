@@ -347,7 +347,11 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               }
             },
             Enter(event) {
-              if (node.dataset.disabled) return
+              if (node.dataset.disabled) {
+                // Following a link is the browser's default
+                if (isAnchorElement(target)) event.preventDefault()
+                return
+              }
               if (isAnchorElement(target) && isModifierKey(event)) return
 
               send({ type: "NODE.CLICK", id: nodeId, isBranch: isBranchNode, src: "keyboard" })
@@ -460,7 +464,10 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
           send({ type: "NODE.FOCUS", id: nodeState.value })
         },
         onClick(event) {
-          if (nodeState.disabled) return
+          if (nodeState.disabled) {
+            if (isAnchorElement(event.currentTarget)) event.preventDefault()
+            return
+          }
           if (nodeState.loading) return
           if (!isLeftClick(event)) return
           if (isAnchorElement(event.currentTarget) && isModifierKey(event)) return

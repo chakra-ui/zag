@@ -9,6 +9,7 @@ interface Node {
   id: string
   name: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const collection = tree.collection<Node>({
@@ -24,6 +25,14 @@ const collection = tree.collection<Node>({
         children: [
           { id: "node_modules/zag-js", name: "zag-js" },
           { id: "node_modules/pandacss", name: "panda" },
+          {
+            id: "node_modules/@types",
+            name: "@types",
+            children: [
+              { id: "node_modules/@types/react", name: "react" },
+              { id: "node_modules/@types/react-dom", name: "react-dom" },
+            ],
+          },
         ],
       },
       {
@@ -31,11 +40,13 @@ const collection = tree.collection<Node>({
         name: "src",
         children: [
           { id: "src/app.tsx", name: "app.tsx" },
-          { id: "src/index.ts", name: "index.ts" },
+          { id: "src/index.ts", name: "index.ts", disabled: true },
         ],
       },
       { id: "panda.config", name: "panda.config.ts" },
       { id: "package.json", name: "package.json" },
+      { id: "renovate.json", name: "renovate.json" },
+      { id: "readme.md", name: "README.md" },
     ],
   },
 })
@@ -99,6 +110,10 @@ export default function Page() {
     <main class="tree-view">
       <div {...api().getRootProps()}>
         <h3 {...api().getLabelProps()}>My Documents</h3>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button onClick={() => api().collapse()}>Collapse All</button>
+          <button onClick={() => api().expand()}>Expand All</button>
+        </div>
         <div {...api().getTreeProps()}>
           <For keyed={false} each={collection.rootNode.children}>
             {(node, index) => <TreeNode node={node()} indexPath={[index]} api={api} />}

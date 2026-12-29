@@ -24,12 +24,20 @@ const apiResult = {
     { id: "src/app.tsx", name: "app.tsx" },
     { id: "src/index.ts", name: "index.ts" },
   ],
+  private: [{ id: "private/secrets.txt", name: "secrets.txt" }],
 }
+
+// Fails once, then loads
+let privateAttempts = 0
 
 function loadChildren(details: tree.LoadChildrenDetails<Node>): Promise<Node[]> {
   const value = details.valuePath.join("/")
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     setTimeout(() => {
+      if (value === "private" && privateAttempts++ === 0) {
+        reject(new Error("Couldn't load private"))
+        return
+      }
       resolve(apiResult[value as keyof typeof apiResult] ?? [])
     }, 1200)
   })
@@ -44,6 +52,7 @@ const initCollection = tree.collection<Node>({
     children: [
       { id: "node_modules", name: "node_modules", childrenCount: 3 },
       { id: "src", name: "src", childrenCount: 2 },
+      { id: "private", name: "private", childrenCount: 1 },
       { id: "panda.config", name: "panda.config.ts" },
       { id: "package.json", name: "package.json" },
       { id: "renovate.json", name: "renovate.json" },
@@ -53,6 +62,7 @@ const initCollection = tree.collection<Node>({
 })
 
 const collection = shallowRef(initCollection)
+const error = ref("")
 const id = useId()
 
 const service = useMachine(
@@ -63,6 +73,10 @@ const service = useMachine(
     loadChildren,
     onLoadChildrenComplete(details: tree.LoadChildrenCompleteDetails<Node>) {
       collection.value = details.collection
+      error.value = ""
+    },
+    onLoadChildrenError(details: tree.LoadChildrenErrorDetails<Node>) {
+      error.value = details.nodes.map((item) => item.error.message).join(", ")
     },
   })),
 )
@@ -89,6 +103,7 @@ const api = computed(() => tree.connect(service, normalizeProps))
           :api="api"
         />
       </div>
+      <p role="status">{{ error }}</p>
     </div>
   </main>
 </template>

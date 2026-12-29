@@ -688,6 +688,7 @@ export const routes: RouteDefinition[] = [
   { path: "/tree-view/basic", component: lazy(() => import("./pages/tree-view/basic")) },
   { path: "/tree-view/checkbox", component: lazy(() => import("./pages/tree-view/checkbox")) },
   { path: "/tree-view/combobox-filter", component: lazy(() => import("./pages/tree-view/combobox-filter")) },
+  { path: "/tree-view/disabled", component: lazy(() => import("./pages/tree-view/disabled")) },
   { path: "/tree-view/expand-trigger", component: lazy(() => import("./pages/tree-view/expand-trigger")) },
   { path: "/tree-view/filtering", component: lazy(() => import("./pages/tree-view/filtering")) },
   { path: "/tree-view/in-dialog", component: lazy(() => import("./pages/tree-view/in-dialog")) },

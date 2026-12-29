@@ -9,6 +9,7 @@ interface Node {
   name: string
   href?: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const collection = tree.collection<Node>({
@@ -53,8 +54,9 @@ const collection = tree.collection<Node>({
           { id: "external/docs", name: "Official Docs", href: "https://zagjs.com" },
         ],
       },
-      { id: "readme.md", name: "README.md", href: "/readme" },
-      { id: "license", name: "LICENSE", href: "/license" },
+      { id: "readme.md", name: "README.md", href: "#readme" },
+      { id: "license", name: "LICENSE", href: "#license" },
+      { id: "changelog", name: "CHANGELOG", href: "#changelog", disabled: true },
     ],
   },
 })

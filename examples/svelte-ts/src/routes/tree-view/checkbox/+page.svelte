@@ -8,6 +8,7 @@
     id: string
     name: string
     children?: Node[]
+    disabled?: boolean
   }
 
   const initialCollection = tree.collection<Node>({
@@ -38,7 +39,7 @@
           name: "src",
           children: [
             { id: "src/app.tsx", name: "app.tsx" },
-            { id: "src/index.ts", name: "index.ts" },
+            { id: "src/index.ts", name: "index.ts", disabled: true },
           ],
         },
         { id: "panda.config", name: "panda.config.ts" },
@@ -99,6 +100,10 @@
 <main class="tree-view">
   <div {...api.getRootProps()}>
     <h3 {...api.getLabelProps()}>My Documents</h3>
+    <div style="display: flex; gap: 10px">
+      <button onclick={() => api.collapse()}>Collapse All</button>
+      <button onclick={() => api.expand()}>Expand All</button>
+    </div>
     <div {...api.getTreeProps()}>
       {#each api.collection.rootNode.children ?? [] as node, index (node.id)}
         {@render treeNode(node, [index])}

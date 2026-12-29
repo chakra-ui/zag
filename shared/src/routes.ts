@@ -311,6 +311,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "basic", title: "Basic" },
       { slug: "async", title: "Async" },
       { slug: "checkbox", title: "Checkbox" },
+      { slug: "disabled", title: "Disabled" },
       { slug: "rename", title: "Rename" },
       { slug: "filtering", title: "Filtering" },
       { slug: "combobox-filter", title: "Combobox Filter" },

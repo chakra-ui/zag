@@ -15,9 +15,9 @@ import type {
   TreeLoadingStatusMap,
   TreeViewSchema,
 } from "./tree-view.types"
-import { expandBranches } from "./utils/expand-branch"
+import { cancelLoading, expandBranches } from "./utils/expand-branch"
 import { createTreeState } from "./utils/tree-state"
-import { foldHiddenValues, getVisibleValue } from "./utils/visible-selection"
+import { foldHiddenValues, getVisibleValue, getSelectableValues, isSelectable } from "./utils/visible-selection"
 import { createTypeahead, findByText } from "@zag-js/utils/search"
 
 const { and } = createGuards<TreeViewSchema>()
@@ -338,13 +338,16 @@ export const machine = createMachine<TreeViewSchema>({
       collapseBranches(params) {
         const { context, event } = params
         const value = toArray(event.value)
+        cancelLoading(params, value)
         context.set("expandedValue", (prev) => prev.filter((v) => !value.includes(v)))
       },
       setExpanded({ context, event }) {
         if (!isArray(event.value)) return
         context.set("expandedValue", event.value)
       },
-      clearExpanded({ context }) {
+      clearExpanded(params) {
+        const { context, refs } = params
+        cancelLoading(params, Array.from(refs.get("pendingAborts").keys()))
         context.set("expandedValue", [])
       },
       setSelected({ context, event }) {
@@ -405,12 +408,14 @@ export const machine = createMachine<TreeViewSchema>({
         else dom.focusNode(scope, parentValue)
       },
       selectAllNodes({ context, prop }) {
-        context.set("selectedValue", prop("collection").getValues())
+        context.set("selectedValue", getSelectableValues(prop("collection")))
       },
       focusMatchedNode(params) {
         const { context, prop, refs, event, scope, computed } = params
         const collection = prop("collection")
-        const values = computed("visibleNodes").map(({ node }) => collection.getNodeValue(node))
+        const values = computed("visibleNodes")
+          .filter(({ node }) => !collection.getNodeDisabled(node))
+          .map(({ node }) => collection.getNodeValue(node))
         const value = findByText(values, refs.get("typeaheadState").type(event.key), {
           activeIndex: values.indexOf(context.get("focusedValue")!),
           itemToString: (value) => collection.stringifyNode(collection.findNode(value)!) ?? "",
@@ -463,7 +468,11 @@ export const machine = createMachine<TreeViewSchema>({
         }
 
         const between = Array.from(visibleTree.values()).slice(Math.min(anchor, target) + 1, Math.max(anchor, target))
-        context.set("selectedValue", [anchorValue, targetValue, ...between])
+        const values = [anchorValue, targetValue, ...between]
+        context.set(
+          "selectedValue",
+          values.filter((value) => isSelectable(prop("collection"), value)),
+        )
       },
       extendSelectionToNextNode(params) {
         const { context, event, prop, computed } = params
@@ -504,26 +513,26 @@ export const machine = createMachine<TreeViewSchema>({
         context.set("selectedValue", Array.from(values))
       },
       extendSelectionToFirstNode(params) {
-        const { context, computed } = params
+        const { context, computed, prop } = params
         const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
 
         for (const nodeValue of computed("visibleTree").values()) {
-          values.push(nodeValue)
+          if (isSelectable(prop("collection"), nodeValue)) values.push(nodeValue)
           if (nodeValue === currentSelection) break
         }
 
         context.set("selectedValue", values)
       },
       extendSelectionToLastNode(params) {
-        const { context, computed } = params
+        const { context, computed, prop } = params
         const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
         let current = false
 
         for (const nodeValue of computed("visibleTree").values()) {
           if (nodeValue === currentSelection) current = true
-          if (current) values.push(nodeValue)
+          if (current && isSelectable(prop("collection"), nodeValue)) values.push(nodeValue)
         }
 
         context.set("selectedValue", values)

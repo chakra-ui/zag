@@ -10,6 +10,7 @@ interface Node {
   id: string
   name: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const initialCollection = tree.collection<Node>({
@@ -40,7 +41,7 @@ const initialCollection = tree.collection<Node>({
         name: "src",
         children: [
           { id: "src/app.tsx", name: "app.tsx" },
-          { id: "src/index.ts", name: "index.ts" },
+          { id: "src/index.ts", name: "index.ts", disabled: true },
         ],
       },
       { id: "panda.config", name: "panda.config.ts" },
@@ -121,6 +122,10 @@ export default function Page() {
     <main className="tree-view">
       <div {...api.getRootProps()}>
         <h3 {...api.getLabelProps()}>My Documents</h3>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button onClick={() => api.collapse()}>Collapse All</button>
+          <button onClick={() => api.expand()}>Expand All</button>
+        </div>
         <div {...api.getTreeProps()}>
           {api.collection.rootNode.children?.map((node, index) => (
             <TreeNode key={node.id} node={node} indexPath={[index]} api={api} />

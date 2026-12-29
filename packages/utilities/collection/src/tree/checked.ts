@@ -27,7 +27,10 @@ export function getTreeCheckedStates<T = TreeNode>(
   return states
 }
 
-/** A toggle visits only the target subtree. Public checked values contain leaves. */
+/**
+ * A toggle visits only the target subtree. Public checked values contain leaves.
+ * Disabled nodes, and what's inside them, keep their state.
+ */
 export function toggleTreeChecked<T = TreeNode>(
   tree: TreeCollection<T>,
   checkedValue: string[],
@@ -43,6 +46,10 @@ export function toggleTreeChecked<T = TreeNode>(
   }
   const leaves: string[] = []
   for (let child = index + 1; child < data.subtreeEnd[index]; child++) {
+    if (tree.getNodeDisabled(data.nodes[child])) {
+      child = data.subtreeEnd[child] - 1
+      continue
+    }
     if (data.subtreeEnd[child] === child + 1 && tree.getNodeChildrenCount(data.nodes[child]) == null)
       leaves.push(data.values[child])
   }

@@ -7,6 +7,7 @@ interface Node {
   id: string
   name: string
   children?: Node[]
+  disabled?: boolean
 }
 
 const initialCollection = tree.collection<Node>({
@@ -37,7 +38,7 @@ const initialCollection = tree.collection<Node>({
         name: "src",
         children: [
           { id: "src/app.tsx", name: "app.tsx" },
-          { id: "src/index.ts", name: "index.ts" },
+          { id: "src/index.ts", name: "index.ts", disabled: true },
         ],
       },
       { id: "panda.config", name: "panda.config.ts" },
@@ -60,6 +61,10 @@ const api = computed(() => tree.connect(service, normalizeProps))
   <main class="tree-view">
     <div v-bind="api.getRootProps()">
       <h3 v-bind="api.getLabelProps()">My Documents</h3>
+      <div style="display: flex; gap: 10px">
+        <button @click="api.collapse()">Collapse All</button>
+        <button @click="api.expand()">Expand All</button>
+      </div>
       <div v-bind="api.getTreeProps()">
         <TreeViewCheckboxNode
           v-for="(node, index) in api.collection.rootNode.children"

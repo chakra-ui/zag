@@ -3,6 +3,24 @@ import { partition } from "@zag-js/utils/array"
 import { ensure } from "@zag-js/utils/guard"
 import type { ExpandedChangeReason, NodeWithError, TreeViewSchema } from "../tree-view.types"
 
+/** Stop loading `values`, so they don't open once their children arrive */
+export function cancelLoading(params: Params<TreeViewSchema>, values: string[]) {
+  const { context, refs } = params
+  const pendingAborts = refs.get("pendingAborts")
+
+  const loading = values.filter((value) => pendingAborts.has(value))
+  if (loading.length === 0) return
+
+  for (const value of loading) {
+    pendingAborts.get(value)?.abort()
+    pendingAborts.delete(value)
+  }
+
+  context.set("loadingStatus", (prev) =>
+    Object.fromEntries(Object.entries(prev).filter(([value]) => !loading.includes(value))),
+  )
+}
+
 export function expandBranches(params: Params<TreeViewSchema>, values: string[]) {
   const { context, prop, refs, event } = params
 
@@ -82,8 +100,9 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
 
     results.forEach((result, index) => {
       const { id, indexPath, node, valuePath } = nodesToLoad[index]
-      // A newer load of the same node may have replaced this controller
-      if (pendingAborts.get(id) === controllers[index]) pendingAborts.delete(id)
+      // Cancelled, or replaced by a newer load of the same node
+      if (pendingAborts.get(id) !== controllers[index]) return
+      pendingAborts.delete(id)
       if (result.status === "fulfilled") {
         nextLoadingStatus[id] = "loaded"
         loadedValues.push(id)

@@ -17,22 +17,19 @@ const nodeState = computed(() => props.api.getNodeState(nodeProps.value))
 
 <template>
   <div v-bind="api.getNodeGroupProps(nodeProps)">
-    <div v-bind="api.getNodeProps(nodeProps)">
+    <component :is="node.href ? 'a' : 'div'" :href="node.href" v-bind="api.getNodeProps(nodeProps)">
       <div v-bind="api.getNodeCellProps(nodeProps)">
         <FolderIcon v-if="nodeState.isBranch" />
         <FileIcon v-else />
         <span v-bind="api.getNodeTextProps(nodeProps)">
-          <a v-if="node.href" :href="node.href">
-            {{ node.name }}
-            <ExternalLinkIcon v-if="node.href.startsWith('http')" :size="12" />
-          </a>
-          <template v-else>{{ node.name }}</template>
+          {{ node.name }}
+          <ExternalLinkIcon v-if="node.href?.startsWith('http')" :size="12" />
         </span>
         <span v-if="nodeState.isBranch" v-bind="api.getNodeIndicatorProps({ ...nodeProps, type: 'expanded' })">
           <ChevronRightIcon />
         </span>
       </div>
-    </div>
+    </component>
     <div v-if="nodeState.isBranch" v-bind="api.getNodeGroupContentProps(nodeProps)">
       <div v-bind="api.getIndentGuideProps(nodeProps)" />
       <TreeViewLinkNode

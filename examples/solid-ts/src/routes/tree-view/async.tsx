@@ -26,12 +26,20 @@ const apiResult: Record<string, Node[]> = {
     { id: "src/app.tsx", name: "app.tsx" },
     { id: "src/index.ts", name: "index.ts" },
   ],
+  private: [{ id: "private/secrets.txt", name: "secrets.txt" }],
 }
+
+// Fails once, then loads
+let privateAttempts = 0
 
 function loadChildren(details: tree.LoadChildrenDetails<Node>): Promise<Node[]> {
   const value = details.valuePath.join("/")
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     setTimeout(() => {
+      if (value === "private" && privateAttempts++ === 0) {
+        reject(new Error("Couldn't load private"))
+        return
+      }
       resolve(apiResult[value] ?? [])
     }, 1200)
   })
@@ -46,6 +54,7 @@ const initCollection = tree.collection<Node>({
     children: [
       { id: "node_modules", name: "node_modules", childrenCount: 3 },
       { id: "src", name: "src", childrenCount: 2 },
+      { id: "private", name: "private", childrenCount: 1 },
       { id: "panda.config", name: "panda.config.ts" },
       { id: "package.json", name: "package.json" },
       { id: "renovate.json", name: "renovate.json" },
@@ -98,6 +107,7 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
 
 export default function Page() {
   const [collection, setCollection] = createSignal(initCollection)
+  const [error, setError] = createSignal("")
 
   const id = createUniqueId()
   const service = useMachine(tree.machine, () => ({
@@ -106,6 +116,10 @@ export default function Page() {
     loadChildren,
     onLoadChildrenComplete({ collection }) {
       setCollection(collection)
+      setError("")
+    },
+    onLoadChildrenError({ nodes }) {
+      setError(nodes.map((item) => item.error.message).join(", "))
     },
   }))
 
@@ -126,6 +140,7 @@ export default function Page() {
             {(node, index) => <TreeNode node={node()} indexPath={[index]} api={api} />}
           </For>
         </div>
+        <p role="status">{error()}</p>
       </div>
     </main>
   )

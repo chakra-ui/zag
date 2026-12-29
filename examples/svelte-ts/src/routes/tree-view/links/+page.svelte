@@ -13,6 +13,7 @@
     name: string
     href?: string
     children?: Node[]
+    disabled?: boolean
   }
 
   const collection = tree.collection<Node>({
@@ -57,8 +58,9 @@
             { id: "external/docs", name: "Official Docs", href: "https://zagjs.com" },
           ],
         },
-        { id: "readme.md", name: "README.md", href: "/readme" },
-        { id: "license", name: "LICENSE", href: "/license" },
+        { id: "readme.md", name: "README.md", href: "#readme" },
+        { id: "license", name: "LICENSE", href: "#license" },
+        { id: "changelog", name: "CHANGELOG", href: "#changelog", disabled: true },
       ],
     },
   })
@@ -80,7 +82,7 @@
   {@const nodeProps = { indexPath, node }}
   {@const nodeState = api.getNodeState(nodeProps)}
   <div {...api.getNodeGroupProps(nodeProps)}>
-    <div {...api.getNodeProps(nodeProps)}>
+    <svelte:element this={node.href ? "a" : "div"} href={node.href} {...api.getNodeProps(nodeProps)}>
       <div {...api.getNodeCellProps(nodeProps)}>
         {#if nodeState.isBranch}
           <FolderIcon />
@@ -88,15 +90,9 @@
           <FileIcon />
         {/if}
         <span {...api.getNodeTextProps(nodeProps)}>
-          {#if node.href}
-            <a href={node.href}>
-              {node.name}
-              {#if node.href.startsWith("http")}
-                <ExternalLinkIcon size={12} />
-              {/if}
-            </a>
-          {:else}
-            {node.name}
+          {node.name}
+          {#if node.href?.startsWith("http")}
+            <ExternalLinkIcon size={12} />
           {/if}
         </span>
         {#if nodeState.isBranch}
@@ -105,7 +101,7 @@
           </span>
         {/if}
       </div>
-    </div>
+    </svelte:element>
     {#if nodeState.isBranch}
       <div {...api.getNodeGroupContentProps(nodeProps)}>
         <div {...api.getIndentGuideProps(nodeProps)}></div>

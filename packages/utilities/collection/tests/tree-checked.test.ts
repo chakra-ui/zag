@@ -5,6 +5,7 @@ interface Node {
   value: string
   children?: Node[] | undefined
   childrenCount?: number | undefined
+  disabled?: boolean | undefined
 }
 
 const tree = createTreeCollection<Node>({
@@ -79,5 +80,27 @@ describe("tree checked / toggle", () => {
 
   test("a branch without loaded children changes nothing", () => {
     expect(toggleTreeChecked(tree, ["readme"], "lazy")).toEqual(["readme"])
+  })
+
+  test("disabled nodes, and what's inside them, keep their state", () => {
+    const tree = createTreeCollection<Node>({
+      rootNode: {
+        value: "ROOT",
+        children: [
+          {
+            value: "src",
+            children: [
+              { value: "a.ts" },
+              { value: "b.ts", disabled: true },
+              { value: "lib", disabled: true, children: [{ value: "c.ts" }] },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(toggleTreeChecked(tree, [], "src")).toEqual(["a.ts"])
+    expect(toggleTreeChecked(tree, ["a.ts"], "src")).toEqual([])
+    expect(toggleTreeChecked(tree, ["a.ts", "b.ts", "c.ts"], "src")).toEqual(["b.ts", "c.ts"])
   })
 })
