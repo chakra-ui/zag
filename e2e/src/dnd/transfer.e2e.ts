@@ -20,4 +20,17 @@ test.describe("dnd / transfer", () => {
     const broccoliIdx = order.indexOf("Broccoli")
     expect(cherryIdx).toBeGreaterThan(broccoliIdx)
   })
+
+  test("moving from the end of one list to the start of the next drops at the start", async () => {
+    await I.pressDragHandle("Apple")
+
+    await I.movePointerTo("Date", { placement: "after" })
+    await I.seeDropTargetIsOver("Date", "after")
+
+    await I.movePointerTo("Asparagus")
+    await I.seeDropTargetIsOver("Asparagus", "before")
+
+    await I.releasePointer()
+    await I.seeItems(["Banana", "Cherry", "Date", "Apple", "Asparagus", "Broccoli", "Carrot"])
+  })
 })

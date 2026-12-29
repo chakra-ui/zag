@@ -510,28 +510,6 @@ export const machine = createMachine<DndSchema>({
             refs.set("stickyTimer", null)
           }
 
-          // Avoid visual jitter at item boundaries.
-          // "item[N-1]/after" and "item[N]/before" are the same insertion point.
-          // If we're already showing one, don't flip to the other.
-          const prevTarget = context.get("dropTarget")
-          const prevPlacement = context.get("dropPlacement")
-
-          if (
-            prevTarget &&
-            prevPlacement &&
-            hit.value !== prevTarget &&
-            hit.placement !== "on" &&
-            !dragValues.has(hit.value) &&
-            !dragValues.has(prevTarget)
-          ) {
-            const prevIdx = entries.findIndex((e) => e.value === prevTarget)
-            const nextIdx = entries.findIndex((e) => e.value === hit.value)
-            const isAdjacentFlip =
-              (prevPlacement === "after" && hit.placement === "before" && nextIdx === prevIdx + 1) ||
-              (prevPlacement === "before" && hit.placement === "after" && nextIdx === prevIdx - 1)
-            if (isAdjacentFlip) return
-          }
-
           context.set("dropTarget", hit.value)
           context.set("dropPlacement", hit.placement)
         } else {

@@ -121,6 +121,42 @@ test.describe("dnd / tree", () => {
     await tree.seeNodeLevel("README.md", 2)
   })
 
+  test("dragging down out of an open folder drops before the next row", async () => {
+    await I.dragItemTo("app.tsx", "package.json", { placement: "before", steps: 40 })
+
+    await tree.seeNodes([
+      "src",
+      "index.ts",
+      "components",
+      "public",
+      "favicon.ico",
+      "logo.svg",
+      "app.tsx",
+      "package.json",
+      "tsconfig.json",
+      "README.md",
+    ])
+    await tree.seeNodeLevel("app.tsx", 1)
+  })
+
+  test("dragging up into an open folder drops after its last file", async () => {
+    await I.dragItemTo("tsconfig.json", "logo.svg", { placement: "after", steps: 40 })
+
+    await tree.seeNodes([
+      "src",
+      "app.tsx",
+      "index.ts",
+      "components",
+      "public",
+      "favicon.ico",
+      "logo.svg",
+      "tsconfig.json",
+      "package.json",
+      "README.md",
+    ])
+    await tree.seeNodeLevel("tsconfig.json", 2)
+  })
+
   test("dropping on a file places the row next to it, not inside", async () => {
     await I.dragItemTo("README.md", "app.tsx", { placement: "on" })
 
