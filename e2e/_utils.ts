@@ -497,3 +497,11 @@ export async function retry<T>(
 
   throw lastError!
 }
+
+/** Runs every animation frame `ms` late, like a slow device or a throttled iframe. Input still arrives on time. */
+export const delayFrames = (page: Page, ms: number) =>
+  page.evaluate((ms) => {
+    const raf = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) => window.setTimeout(() => raf(callback), ms)
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id)
+  }, ms)

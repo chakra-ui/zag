@@ -50,6 +50,9 @@ See `CLAUDE.md` and `design-notes/commands.md` for the full reference. Summary:
   `AnimationFrame` in `refs` and cancel it in the state's `exit` and the machine's top-level `exit`. Don't guard the
   callback with `state.hasTag(...)`. See "Cancel Deferred Work When the State Exits or the Machine Stops" in
   `design-notes/state-machine-guide.md`.
+- **Assume frames are held**: A frame can run hundreds of milliseconds late while the user keeps typing, focusing and
+  dragging. For every `raf`/`AnimationFrame` you add or change, check that a late run can't undo a newer action, and add
+  a "late frames" e2e test with `delayFrames` from `e2e/_utils.ts`. See `design-notes/deferred-work.md`.
 - **Name model methods from the guide**: Before adding or renaming a method on a `@zag-js/testing` model, read "Naming
   and parameters" in `design-notes/testing.md`. Look for an existing method first, name it verb + part (`clickInput`),
   and keep it to one action.

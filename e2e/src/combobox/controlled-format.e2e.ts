@@ -1,5 +1,6 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
 import { test } from "../../_test"
+import { delayFrames } from "../../_utils"
 
 let I: ComboboxModel
 
@@ -19,6 +20,21 @@ test.describe("combobox / controlled format", () => {
     await I.type("y")
     await I.seeInputValue("1234")
     await ui.seeCaretAt(2)
+  })
+
+  test("late frames: keys typed right after a transformed character keep their place", async ({ page, ui }) => {
+    I = new ComboboxModel({ page, label: "Uppercase" })
+    await I.clickInput()
+    await I.type("abc")
+    await I.seeInputValue("ABC")
+
+    await ui.moveCaretTo(1)
+    await delayFrames(page, 300)
+
+    await I.type("xy")
+
+    await I.seeInputValue("AXYBC")
+    await ui.seeCaretAt(3)
   })
 
   test("filters pasted text and places the caret after it", async ({ page, ui }) => {

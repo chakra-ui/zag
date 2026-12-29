@@ -139,6 +139,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "time-picker", title: "Time Picker" },
       { slug: "form", title: "Form" },
       { slug: "disabled", title: "Disabled and Read-only" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -363,6 +364,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "item", title: "Item" },
       { slug: "textarea-autoresize", title: "Textarea Autoresize" },
       { slug: "react-hook-form", title: "Hook Form" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -436,6 +438,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "disabled-readonly", title: "Disabled & Read-only" },
       { slug: "change-end", title: "Change End" },
       { slug: "open-controlled", title: "Controlled Open" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -460,6 +463,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "mutation", title: "Add and Remove Slides" },
       { slug: "dialog", title: "With Dialog" },
       { slug: "loop", title: "Seamless Loop" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -489,6 +493,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "unavailable", title: "Unavailable" },
       { slug: "range-unavailable", title: "Range Unavailable" },
       { slug: "controlled-range-picker", title: "Controlled Range Picker" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -505,6 +510,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "range", title: "Range" },
       { slug: "custom-calendar", title: "Custom Calendar" },
       { slug: "japanese-calendar", title: "Japanese Calendar" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -532,6 +538,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "grouped", title: "Grouped" },
       { slug: "disabled-item", title: "Disabled Item" },
       { slug: "dependent", title: "Dependent" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -865,6 +872,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "allow-duplicates", title: "Allow Duplicates" },
       { slug: "sentence-builder", title: "Builder" },
       { slug: "sortable", title: "Sortable" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {

@@ -288,6 +288,7 @@ type Refs = {
   /** Segment index to announce (for SEGMENT.INPUT with auto-advance). Set before advance, used after. */
   segmentToAnnounceIndex: number | null
   focusSegmentFrame: AnimationFrame
+  syncFrame: AnimationFrame
 }
 
 export interface DateInputSchema {

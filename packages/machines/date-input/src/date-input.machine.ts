@@ -121,10 +121,11 @@ export const machine = createMachine<DateInputSchema>({
       announcer: null,
       segmentToAnnounceIndex: null,
       focusSegmentFrame: AnimationFrame.create(),
+      syncFrame: AnimationFrame.create(),
     }
   },
 
-  exit: ["cancelFocusActiveSegment"],
+  exit: ["cancelFocusActiveSegment", "cancelSync"],
 
   effects: ["setupLiveRegion", "trackFormControl"],
 
@@ -139,14 +140,7 @@ export const machine = createMachine<DateInputSchema>({
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
-        isEqual(a, b) {
-          if (a?.length !== b?.length) return false
-          const len = Math.max(a.length, b.length)
-          for (let i = 0; i < len; i++) {
-            if (!isDateEqual(a[i], b[i])) return false
-          }
-          return true
-        },
+        isEqual: isValueEqual,
         hash: (v) => v.map((date) => date?.toString() ?? "").join(","),
         onChange(value) {
           const valueAsString = getValueAsString(value, prop)
@@ -295,6 +289,8 @@ export const machine = createMachine<DateInputSchema>({
     },
 
     focused: {
+      // A pending restore must not replace the date being edited
+      entry: ["cancelSync"],
       exit: ["cancelFocusActiveSegment"],
       on: {
         "SEGMENT.FOCUS": [
@@ -431,6 +427,10 @@ export const machine = createMachine<DateInputSchema>({
           return
         }
         refs.get("focusSegmentFrame").request(() => getSegmentEl()?.focus({ preventScroll: true }))
+      },
+
+      cancelSync({ refs }) {
+        refs.get("syncFrame").cancel()
       },
 
       cancelFocusActiveSegment({ refs }) {
@@ -651,7 +651,7 @@ export const machine = createMachine<DateInputSchema>({
       // On blur, if only dayPeriod is unfilled, auto-fill it and commit the value.
       // Also commit any complete display values that were deferred during partial typing.
       confirmPlaceholder(params) {
-        const { context, prop, computed } = params
+        const { action, context, prop, computed, refs } = params
         const allSegments = prop("allSegments")
         const allSegmentTypes = Object.keys(allSegments) as SegmentType[]
         const dateCount = computed("groupCount")
@@ -688,15 +688,25 @@ export const machine = createMachine<DateInputSchema>({
           shouldUpdateValue = true
         }
 
-        if (shouldUpdateValue) {
-          context.set("value", values)
-        }
+        if (!shouldUpdateValue) return
+        context.set("value", values)
+
+        // A controlled value can refuse the date: show the one the owner kept
+        refs.get("syncFrame").request(() => {
+          if (isValueEqual(context.get("value"), values)) return
+          action(["syncDisplayValues"])
+        })
       },
     },
   },
 })
 
 type ActionParams = Params<DateInputSchema>
+
+function isValueEqual(a: DateValue[], b: DateValue[] | undefined) {
+  if (a?.length !== b?.length) return false
+  return a.every((date, index) => isDateEqual(date, b![index]))
+}
 
 function commitValue(params: ActionParams, index: number, displayValue: IncompleteDate) {
   const { context } = params

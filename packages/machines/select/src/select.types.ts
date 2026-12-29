@@ -369,6 +369,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     /** The open-time highlight rule, re-applied as the value or items change until the user takes over */
     initialHighlight: InitialHighlight | null
     triggerFocusFrame: AnimationFrame
+    selectFrame: AnimationFrame
     focusFrame: AnimationFrame
     pressOrigin: { x: number; y: number; time: number } | null
     triggerPointerType: string | null

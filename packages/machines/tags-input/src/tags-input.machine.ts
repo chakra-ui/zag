@@ -2,7 +2,7 @@ import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { AnimationFrame, contains, isFocusOutside } from "@zag-js/dom-query"
-import { isCaretAtStart } from "@zag-js/dom-query/caret"
+import { isCaretAtStart, restoreCursor } from "@zag-js/dom-query/caret"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
@@ -120,7 +120,7 @@ export const machine = createMachine<TagsInputSchema>({
       action(["syncEditedTagInputValue"])
     })
     track([() => context.get("inputValue")], () => {
-      action(["syncInputValue"])
+      action(["syncInputElement"])
     })
     track([() => context.get("highlightedTagId")], () => {
       action(["logHighlightedTag"])
@@ -176,7 +176,7 @@ export const machine = createMachine<TagsInputSchema>({
       {
         // Rejected: keep the text so it can be fixed, minus a typed delimiter; addTag reports why
         guard: and(or(not("isAtMax"), "allowOverflow"), not("isInputValueEmpty")),
-        actions: ["addTag", "syncInputValue"],
+        actions: ["addTag", "syncInputElement"],
       },
     ],
     "INPUT.BLUR": [
@@ -208,7 +208,7 @@ export const machine = createMachine<TagsInputSchema>({
           exit: ["cancelHighlight", "cancelFocusInput"],
           on: {
             "INPUT.CHANGE": {
-              actions: ["setInputValue"],
+              actions: ["setInputValue", "syncInputValue"],
             },
             INTERACT_OUTSIDE: [
               {
@@ -246,10 +246,10 @@ export const machine = createMachine<TagsInputSchema>({
             "INPUT.PASTE": [
               {
                 guard: "addOnPaste",
-                actions: ["setInputValue", "addTagFromPaste"],
+                actions: ["setInputValue", "syncInputValue", "addTagFromPaste"],
               },
               {
-                actions: ["setInputValue"],
+                actions: ["setInputValue", "syncInputValue"],
               },
             ],
           },
@@ -291,7 +291,7 @@ export const machine = createMachine<TagsInputSchema>({
             },
             "INPUT.CHANGE": {
               target: "focused.input",
-              actions: ["setInputValue"],
+              actions: ["setInputValue", "syncInputValue"],
             },
             "INPUT.BACKSPACE": [
               {
@@ -324,11 +324,11 @@ export const machine = createMachine<TagsInputSchema>({
               {
                 guard: "addOnPaste",
                 target: "focused.input",
-                actions: ["setInputValue", "addTagFromPaste"],
+                actions: ["setInputValue", "syncInputValue", "addTagFromPaste"],
               },
               {
                 target: "focused.input",
-                actions: ["setInputValue"],
+                actions: ["setInputValue", "syncInputValue"],
               },
             ],
           },
@@ -658,10 +658,24 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("inputValue", "")
       },
 
-      syncInputValue({ context, scope }) {
+      syncInputElement({ context, scope }) {
         const inputEl = dom.getInputEl(scope)
         if (!inputEl) return
         setElementValue(inputEl, context.get("inputValue"))
+      },
+
+      // A controlled value can refuse the edit: put the input back to what the owner kept
+      syncInputValue({ context, event, scope }) {
+        const inputEl = dom.getInputEl(scope)
+        const caret = inputEl?.selectionStart ?? event.value.length
+        // Not a frame: the owner has answered by now, and the next key must land on the restored text
+        queueMicrotask(() => {
+          const value = context.get("inputValue")
+          if (!inputEl || value === event.value) return
+          if (inputEl.value !== event.value && inputEl.value !== value) return
+          setElementValue(inputEl, value)
+          restoreCursor(inputEl, { value: event.value, start: caret, end: caret })
+        })
       },
 
       syncEditedTagInputValue({ context, event, scope }) {

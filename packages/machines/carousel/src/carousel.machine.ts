@@ -250,6 +250,7 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     dragging: {
+      entry: ["cancelScrollFrame"],
       effects: ["trackDrag"],
       on: {
         "DRAGGING.MOVE": {
@@ -289,6 +290,7 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     userScroll: {
+      entry: ["cancelScrollFrame"],
       effects: ["trackScrollEnd"],
       on: {
         "DRAGGING.START": {
@@ -684,7 +686,7 @@ export const machine = createMachine<CarouselSchema>({
         context.set("page", page)
       },
 
-      setClosestPage({ context, scope, computed, refs }) {
+      setClosestPage({ context, scope, computed, refs, send }) {
         const el = dom.getViewportEl(scope)
         if (!el || !isElementVisible(el)) return
 
@@ -699,6 +701,11 @@ export const machine = createMachine<CarouselSchema>({
 
         refs.set("pageDirection", 0)
         context.set("page", page)
+
+        // A controlled page can refuse the scroll, so go back to the one the owner kept
+        refs.get("scrollFrame").request(() => {
+          if (context.get("page") !== page) send({ type: "PAGE.SCROLL" })
+        })
       },
 
       scrollToPage({ context, event, scope, computed, flush, refs }) {
@@ -828,6 +835,11 @@ export const machine = createMachine<CarouselSchema>({
 
       clearScrollEndTimeout({ refs }) {
         refs.get("scrollEndTimeout").cancel()
+      },
+
+      // The user moved the viewport, so a pending scroll no longer applies
+      cancelScrollFrame({ refs }) {
+        refs.get("scrollFrame").cancel()
       },
 
       cancelFrames({ refs }) {

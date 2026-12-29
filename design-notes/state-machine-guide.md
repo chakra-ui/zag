@@ -526,6 +526,8 @@ actions: {
 - Plain `raf()` is fine for one-off waits that are harmless if they run late (e.g. waiting for content to mount).
 - Long-lived work (listeners, observers) belongs in `effects`, not actions.
 
+Cancelling on exit isn't enough when the frame can run late in the same state. See [Deferred work](./deferred-work.md).
+
 Examples: `menu` (`focusMenuFrame`), `date-input` (`focusSegmentFrame`), `drawer` (`snapBackFrame`), `toast-group`
 (`ignoreMouseTimer`).
 

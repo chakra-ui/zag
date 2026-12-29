@@ -1,5 +1,6 @@
 import { QueryInputModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../_test"
+import { delayFrames } from "../_utils"
 
 const seeSubmitted = (page: Page, value: string) => expect(page.locator("main output")).toHaveText(value)
 
@@ -243,6 +244,15 @@ test.describe("query-input / controlled refused", () => {
     await I.seeInputValue("author")
     await ui.afterNextPaint()
     await ui.seeCaretAt(2)
+  })
+
+  test("late frames: keys typed right after a refused edit are kept", async ({ page }) => {
+    await delayFrames(page, 300)
+
+    await I.clickInput()
+    await I.type("ab1c")
+
+    await I.seeInputValue("abc")
   })
 })
 

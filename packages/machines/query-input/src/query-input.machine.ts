@@ -776,8 +776,9 @@ export const machine = createMachine({
       },
 
       // A controlled value can refuse the edit: put the input back to what the owner kept
-      syncInputValue({ context, refs, scope, event, send }) {
-        refs.get("syncFrame").request(() => {
+      syncInputValue({ context, scope, event, send }) {
+        // Not a frame: the owner has answered by now, and the next key must land on the restored text
+        queueMicrotask(() => {
           const inputEl = dom.getInputEl(scope)
           const value = context.get("value")
           if (!inputEl || value === event.value) return

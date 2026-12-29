@@ -1,5 +1,5 @@
 import { setup, type Params } from "@zag-js/core"
-import { addDomEvent, prefersReducedMotion, raf } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, prefersReducedMotion, raf } from "@zag-js/dom-query"
 import { suppressNextClick, trackDrag } from "@zag-js/dom-query/drag"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -57,6 +57,7 @@ export const machine = createMachine({
       targetRow: null,
       valueReason: undefined,
       typeahead: createTypeahead(),
+      returnFrame: AnimationFrame.create(),
     }
   },
 
@@ -68,6 +69,8 @@ export const machine = createMachine({
   initialState() {
     return "idle"
   },
+
+  exit: ["cancelReturn"],
 
   effects: ["trackScroll", "trackFormControlState", "trackFocusVisible", "trackRenderedElements"],
 
@@ -125,13 +128,14 @@ export const machine = createMachine({
       },
       {
         target: "idle",
-        actions: ["commitCenterItem", "clearTargetRow"],
+        actions: ["commitCenterItem", "clearTargetRow", "returnToValue"],
       },
     ],
   },
 
   states: {
     idle: {
+      exit: ["cancelReturn"],
       on: {
         SCROLL: {
           target: "scrolling",
@@ -161,11 +165,11 @@ export const machine = createMachine({
         "SCROLL.END": {
           guard: "isAtTarget",
           target: "idle",
-          actions: ["clearTargetRow"],
+          actions: ["clearTargetRow", "returnToValue"],
         },
         "SETTLE.REST": {
           target: "idle",
-          actions: ["landOnTarget", "clearTargetRow"],
+          actions: ["landOnTarget", "clearTargetRow", "returnToValue"],
         },
         // The user's own scroll, if any, starts from idle like any other
         "SETTLE.INTERRUPT": {
@@ -400,6 +404,14 @@ export const machine = createMachine({
         if (row === -1) return
 
         scrollToRow(params, row)
+      },
+
+      // A controlled value can refuse the pick, so scroll back to the one the owner kept
+      returnToValue({ action, refs }) {
+        refs.get("returnFrame").request(() => action(["followValue"]))
+      },
+      cancelReturn({ refs }) {
+        refs.get("returnFrame").cancel()
       },
 
       commitCenterItem(params) {

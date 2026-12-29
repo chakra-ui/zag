@@ -7,7 +7,7 @@ import {
   resolveSelectedItems,
   toggleSelectAll,
 } from "@zag-js/collection"
-import { setup, type Params, type TeardownReason, type Transition } from "@zag-js/core"
+import { setup, type Params, type Scope, type TeardownReason, type Transition } from "@zag-js/core"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, clickIfLink, getModifierKeys, isApple, isFocusOutside, nextTick, raf } from "@zag-js/dom-query"
@@ -1102,6 +1102,7 @@ export const machine = createMachine({
             preserve: context.get("inputValue"),
           })
           context.set("inputValue", inputValue)
+          syncRefusedValue(params, nextValue)
         })
       },
       removeChip({ context, prop, refs, event }) {
@@ -1140,10 +1141,13 @@ export const machine = createMachine({
             preserve: context.get("inputValue"),
           })
           context.set("inputValue", inputValue)
+          syncRefusedValue(params, nextValue)
         })
       },
       setInitialFocus({ scope, refs, event }) {
         if (skipsFocus(event)) return
+        // The input is already there, and the next key must reach it
+        if (event.type === "VALUE.CLEAR") return dom.focusInputEl(scope)
         const focusedEl = scope.getActiveElement()
         const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("initialFocusFrame").request(() => {
@@ -1153,18 +1157,14 @@ export const machine = createMachine({
           dom.focusInputEl(scope)
         })
       },
-      setFinalFocus({ scope, refs }) {
+      setFinalFocus({ scope, refs, event }) {
+        if (event.type === "VALUE.CLEAR") return focusInputOrTrigger(scope)
         const focusedEl = scope.getActiveElement()
         const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("finalFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-          const triggerEl = dom.getTriggerEl(scope)
-          if (triggerEl?.dataset.focusable == null) {
-            dom.focusInputEl(scope)
-          } else {
-            dom.focusTriggerEl(scope)
-          }
+          focusInputOrTrigger(scope)
         })
       },
       cancelFinalFocus({ refs }) {
@@ -1194,6 +1194,8 @@ export const machine = createMachine({
 
         if (!inputEl) return
         inputEl.value = context.get("inputValue")
+        // Checked now as well: typing also refreshes the list, which can be the current event by then
+        if (event.type === "INPUT.CHANGE") return
 
         queueMicrotask(() => {
           if (event.current().type === "INPUT.CHANGE") return
@@ -1206,13 +1208,13 @@ export const machine = createMachine({
         context.set("inputValue", event.value)
       },
       reconcileInputValue({ context, scope, refs, event }) {
+        // Newer text wins over a refused value waiting to be restored
+        refs.get("reconcileFrame").cancel()
         if (event.composing) return
-        refs.get("reconcileFrame").request(() => {
+        // Not a frame: the owner has answered by now, and the next key must land on the kept text
+        queueMicrotask(() => {
           const value = context.get("inputValue")
           if (value === event.value) return
-          const inputEl = dom.getInputEl(scope)
-          const caretMoved = inputEl?.value === value && inputEl.selectionStart !== value.length
-          if (caretMoved) return
           dom.syncInputValue(scope, value, event.selection)
         })
       },
@@ -1266,6 +1268,7 @@ export const machine = createMachine({
             preserve: context.get("inputValue"),
           })
           context.set("inputValue", inputValue)
+          syncRefusedValue(params, event.value)
         })
       },
       clearSelectedItems(params) {
@@ -1280,6 +1283,7 @@ export const machine = createMachine({
             preserve: context.get("inputValue"),
           })
           context.set("inputValue", inputValue)
+          syncRefusedValue(params, [])
         })
       },
       scrollToTop({ prop, scope }) {
@@ -1622,4 +1626,23 @@ function scrollListToTop({ prop, scope }: Pick<Params<ComboboxSchema>, "prop" | 
     const listEl = dom.getListEl(scope)
     if (listEl) listEl.scrollTop = 0
   }
+}
+
+function focusInputOrTrigger(scope: Scope) {
+  const triggerEl = dom.getTriggerEl(scope)
+  if (triggerEl?.dataset.focusable == null) {
+    dom.focusInputEl(scope)
+  } else {
+    dom.focusTriggerEl(scope)
+  }
+}
+
+/** A controlled value can refuse the change: put the text back to what the owner kept */
+function syncRefusedValue({ context, prop, refs }: Params<ComboboxSchema>, nextValue: string[]) {
+  if (prop("selectionBehavior") !== "replace") return
+  refs.get("reconcileFrame").request(() => {
+    const value = context.get("value")
+    if (isEqual(value, nextValue)) return
+    context.set("inputValue", prop("collection").stringifyMany(value))
+  })
 }

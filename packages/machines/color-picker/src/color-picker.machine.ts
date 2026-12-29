@@ -1,5 +1,5 @@
 import { isHuePowerless, parseColor, prefixHex, toGamut, withHueOf, type Color } from "@zag-js/utils/color"
-import { createGuards, createMachine, type Params, type Scope, type Transition, type TransitionMap } from "@zag-js/core"
+import { createGuards, createMachine, type Params, type Transition, type TransitionMap } from "@zag-js/core"
 import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, contains, isFocusOutside } from "@zag-js/dom-query"
@@ -34,7 +34,6 @@ import {
   hasHue,
   sharesAreaHue,
   type AreaMemory,
-  type ChannelValueOptions,
 } from "./color-picker.utils"
 
 const { and } = createGuards<ColorPickerSchema>()
@@ -189,10 +188,10 @@ export const machine = createMachine<ColorPickerSchema>({
       actions: ["setValue"],
     },
     "FORMAT.SET": {
-      actions: ["setFormat"],
+      actions: ["setFormat", "syncFormatSelectElement"],
     },
     "CHANNEL_INPUT.CHANGE": {
-      actions: ["setChannelColorFromInput"],
+      actions: ["setChannelColorFromInput", "syncInputElements"],
     },
     "EYEDROPPER.CLICK": {
       actions: ["openEyeDropper"],
@@ -224,7 +223,7 @@ export const machine = createMachine<ColorPickerSchema>({
         },
         "CHANNEL_INPUT.BLUR": {
           target: "idle",
-          actions: ["setChannelColorFromInput"],
+          actions: ["setChannelColorFromInput", "syncInputElements"],
         },
         "TRIGGER.BLUR": {
           target: "idle",
@@ -302,7 +301,7 @@ export const machine = createMachine<ColorPickerSchema>({
               actions: ["stepChannel", "invokeOnChangeEnd"],
             },
             "CHANNEL_INPUT.BLUR": {
-              actions: ["setChannelColorFromInput"],
+              actions: ["setChannelColorFromInput", "syncInputElements"],
             },
             "SWATCH_TRIGGER.CLICK": [
               {
@@ -515,12 +514,18 @@ export const machine = createMachine<ColorPickerSchema>({
         if (draft && contains(dom.getContentEl(scope), draft.el)) refs.set("channelDraft", null)
       },
       syncInputElements({ context, computed, scope, refs }) {
-        syncChannelInputs({
-          refs,
-          scope,
-          value: context.get("value"),
-          areaColor: computed("areaValue"),
-          format: context.get("format"),
+        const channelInputEls = dom.getChannelInputEls(scope)
+        // Read once the owner has answered, since a controlled value can refuse the change
+        refs.get("inputSyncFrame").request(() => {
+          const value = context.get("value")
+          const areaColor = computed("areaValue")
+          const format = context.get("format")
+          const draftChannel = refs.get("channelDraft")?.channel
+          channelInputEls.forEach((inputEl) => {
+            const channel = inputEl.dataset.channel as ExtendedColorChannel | null
+            if (channel === draftChannel) return
+            setElementValue(inputEl, getChannelValue({ value, areaColor, format, channel }))
+          })
         })
       },
       invokeOnChangeEnd({ context, prop, computed, event }) {
@@ -531,7 +536,7 @@ export const machine = createMachine<ColorPickerSchema>({
         })
       },
       setChannelColorFromInput(params) {
-        const { context, computed, event, scope, prop, refs } = params
+        const { context, computed, event, prop } = params
         if (event.type === "CHANNEL_INPUT.BLUR" && !event.edited) return
         const { channel, isTextField, value } = event
         const current = context.get("value")
@@ -555,14 +560,6 @@ export const machine = createMachine<ColorPickerSchema>({
           const edited = Number.isNaN(value) ? color : color.withChannelValue(channel, value)
           nextValue = edited.isEqual(color) ? current : setEditedColor(params, edited)
         }
-
-        syncChannelInputs({
-          refs,
-          scope,
-          value: nextValue,
-          areaColor: getAreaColor(nextValue, format, context.get("areaColor")),
-          format,
-        })
 
         prop("onValueChangeEnd")?.({
           value: nextValue,
@@ -612,7 +609,9 @@ export const machine = createMachine<ColorPickerSchema>({
         })
       },
       syncFormatSelectElement({ context, scope, refs }) {
-        syncFormatSelect(refs.get("formatSyncFrame"), scope, context.get("format"))
+        const selectEl = dom.getFormatSelectEl(scope)
+        if (!selectEl) return
+        refs.get("formatSyncFrame").request(() => setElementValue(selectEl, context.get("format")))
       },
       cancelFrames({ refs }) {
         refs.get("focusFrame").cancel()
@@ -640,30 +639,6 @@ export const machine = createMachine<ColorPickerSchema>({
     },
   },
 })
-
-interface SyncChannelInputsOptions extends Omit<ChannelValueOptions, "channel"> {
-  refs: Params<ColorPickerSchema>["refs"]
-  scope: Scope
-}
-
-function syncChannelInputs(options: SyncChannelInputsOptions) {
-  const { refs, scope, value, areaColor, format } = options
-  const channelInputEls = dom.getChannelInputEls(scope)
-  refs.get("inputSyncFrame").request(() => {
-    const draftChannel = refs.get("channelDraft")?.channel
-    channelInputEls.forEach((inputEl) => {
-      const channel = inputEl.dataset.channel as ExtendedColorChannel | null
-      if (channel === draftChannel) return
-      setElementValue(inputEl, getChannelValue({ value, areaColor, format, channel }))
-    })
-  })
-}
-
-function syncFormatSelect(frame: AnimationFrame, scope: Scope, format: ColorFormat) {
-  const selectEl = dom.getFormatSelectEl(scope)
-  if (!selectEl) return
-  frame.request(() => setElementValue(selectEl, format))
-}
 
 function getOpenChangeReason(event: Params<ColorPickerSchema>["event"]) {
   return event.src as OpenChangeReason | undefined

@@ -186,6 +186,7 @@ export const machine = createMachine<SelectSchema>({
       initialFocusFrame: AnimationFrame.create(),
       initialHighlight: null,
       triggerFocusFrame: AnimationFrame.create(),
+      selectFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
       pressOrigin: null,
       triggerPointerType: null,
@@ -248,7 +249,7 @@ export const machine = createMachine<SelectSchema>({
       actions: ["clearItem"],
     },
     "VALUE.SET": {
-      actions: ["setSelectedItems"],
+      actions: ["setSelectedItems", "restoreSelectElement"],
     },
     "VALUE.CLEAR": {
       actions: ["clearSelectedItems"],
@@ -981,6 +982,7 @@ export const machine = createMachine<SelectSchema>({
         refs.get("initialFocusFrame").cancel()
         refs.get("triggerFocusFrame").cancel()
         refs.get("focusFrame").cancel()
+        refs.get("selectFrame").cancel()
       },
 
       clearInitialHighlight({ refs }) {
@@ -1201,6 +1203,11 @@ export const machine = createMachine<SelectSchema>({
         for (const option of selectEl.options) {
           option.selected = context.get("value").includes(option.value)
         }
+      },
+
+      // A controlled value can refuse a native pick
+      restoreSelectElement({ action, refs }) {
+        refs.get("selectFrame").request(() => action(["syncSelectElement"]))
       },
 
       syncCollection({ context, prop }) {

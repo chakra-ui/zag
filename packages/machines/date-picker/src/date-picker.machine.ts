@@ -1018,7 +1018,8 @@ export const machine = createMachine<DatePickerSchema>({
       clearHoveredDate({ context }) {
         context.set("hoveredValue", null)
       },
-      selectFocusedDate({ context, computed, prop }) {
+      selectFocusedDate(params) {
+        const { context, prop } = params
         const values = Array.from(context.get("value"))
         const activeIndex = context.get("activeIndex")
         const existingValue = values[activeIndex]
@@ -1029,8 +1030,7 @@ export const machine = createMachine<DatePickerSchema>({
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
-        const valueAsString = computed("valueAsString")
-        context.set("inputValue", { index: activeIndex, value: valueAsString[activeIndex] })
+        syncInputText(params, activeIndex)
       },
       focusPreviousDay(params) {
         const { context } = params
@@ -1320,7 +1320,8 @@ export const machine = createMachine<DatePickerSchema>({
         setFocusedValue(params, date)
       },
 
-      selectParsedDate({ context, event, prop }) {
+      selectParsedDate(params) {
+        const { context, event, prop } = params
         if (event.index == null) return
 
         const parse = prop("parse")
@@ -1333,7 +1334,11 @@ export const machine = createMachine<DatePickerSchema>({
           }
         }
 
-        if (!date) return
+        if (!date) {
+          // Emptied, but a controlled value can refuse the clear
+          syncInputText(params, event.index)
+          return
+        }
 
         // constrain date to min/max range
         date = constrainValue(date, prop("min"), prop("max"))
@@ -1348,8 +1353,7 @@ export const machine = createMachine<DatePickerSchema>({
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
-        const valueAsString = getValueAsString(nextValues, prop)
-        context.set("inputValue", { index: event.index, value: valueAsString[event.index] ?? "" })
+        syncInputText(params, event.index)
       },
 
       resetView({ context }) {
@@ -1456,6 +1460,12 @@ function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | 
 
   context.set("startValue", adjustedValue.startDate)
   context.set("focusedValue", adjustedValue.focusedDate)
+}
+
+/** Shows the date the value holds, since a controlled value can refuse the typed one */
+function syncInputText({ context, prop }: Params<DatePickerSchema>, index: number) {
+  const valueAsString = getValueAsString(context.get("value"), prop)
+  context.set("inputValue", { index, value: valueAsString[index] ?? "" })
 }
 
 function setAdjustedValue(ctx: Params<DatePickerSchema>, value: AdjustDateReturn) {
