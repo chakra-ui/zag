@@ -30,9 +30,14 @@ export class SwitchModel extends Model {
 
   // Actions
 
-  /** Toggles: a pointer on the control, or Space on the focused input */
-  click(options: CallOptions = {}) {
-    return this.act({ name: "click", options, run: (interactionType) => this.toggle(interactionType) })
+  /** Toggles: a pointer on the control, or Space on the focused input. Pass `force` to click it while disabled */
+  click(options: ClickOptions = {}) {
+    return this.act({
+      name: "click",
+      args: options.force ? [{ force: true }] : [],
+      options,
+      run: (interactionType) => this.toggle(interactionType, options.force),
+    })
   }
 
   /** Turns the switch on, unless it already is */
@@ -83,7 +88,7 @@ export class SwitchModel extends Model {
     })
   }
 
-  private async toggle(interactionType: InteractionType) {
+  private async toggle(interactionType: InteractionType, force?: boolean) {
     if (interactionType === "keyboard") {
       await this.waitFor(this.input)
       await this.driver.focus(this.input)
@@ -91,7 +96,7 @@ export class SwitchModel extends Model {
       return
     }
     await this.waitFor(this.control)
-    await this.driver.click(this.control, { interactionType })
+    await this.driver.click(this.control, { interactionType, force })
   }
 
   // Grabbers
@@ -164,6 +169,58 @@ export class SwitchModel extends Model {
       check: async () => {
         const [input, control] = await Promise.all([this.first(this.input), this.first(this.control)])
         return { pass: !input?.disabled && control?.attrs["data-disabled"] == null, actual: "switch is disabled" }
+      },
+    })
+  }
+
+  seeIsReadOnly() {
+    return this.see({
+      name: "seeIsReadOnly",
+      check: async () => {
+        const [input, control] = await Promise.all([this.first(this.input), this.first(this.control)])
+        return {
+          pass: input?.attrs["aria-readonly"] === "true" && control?.attrs["data-readonly"] != null,
+          actual: `input has aria-readonly=${input?.attrs["aria-readonly"]}`,
+        }
+      },
+    })
+  }
+
+  dontSeeIsReadOnly() {
+    return this.see({
+      name: "dontSeeIsReadOnly",
+      check: async () => {
+        const [input, control] = await Promise.all([this.first(this.input), this.first(this.control)])
+        return {
+          pass: input?.attrs["aria-readonly"] !== "true" && control?.attrs["data-readonly"] == null,
+          actual: "switch is read-only",
+        }
+      },
+    })
+  }
+
+  seeIsRequired() {
+    return this.see({
+      name: "seeIsRequired",
+      check: async () => {
+        const [input, control] = await Promise.all([this.first(this.input), this.first(this.control)])
+        return {
+          pass: input?.attrs.required != null && control?.attrs["data-required"] != null,
+          actual: "switch is optional",
+        }
+      },
+    })
+  }
+
+  dontSeeIsRequired() {
+    return this.see({
+      name: "dontSeeIsRequired",
+      check: async () => {
+        const [input, control] = await Promise.all([this.first(this.input), this.first(this.control)])
+        return {
+          pass: input?.attrs.required == null && control?.attrs["data-required"] == null,
+          actual: "switch is required",
+        }
       },
     })
   }

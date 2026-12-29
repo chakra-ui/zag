@@ -1,64 +1,100 @@
-import { expect, test, type Page } from "../../_test"
-import { a11y, controls, part, testid } from "../../_utils"
+import { CheckboxModel } from "@zag-js/testing/playwright"
+import { expect, test } from "../../_test"
 
-const root = part("checkbox", "root")
-const label = part("checkbox", "label")
-const control = part("checkbox", "control")
-const input = testid("hidden-input")
+let I: CheckboxModel
 
-const expectToBeChecked = async (page: Page) => {
-  await expect(page.locator(root)).toHaveAttribute("data-state", "checked")
-  await expect(page.locator(label)).toHaveAttribute("data-state", "checked")
-  await expect(page.locator(control)).toHaveAttribute("data-state", "checked")
-}
-
-test.beforeEach(async ({ page }) => {
-  await page.goto("/checkbox/basic")
-})
-
-test("should have no accessibility violation", async ({ page }) => {
-  await a11y(page)
-})
-
-test("should be checked when clicked", async ({ page }) => {
-  await page.click(root)
-  await expectToBeChecked(page)
-})
-
-test("should be focused when page is tabbed", async ({ page }) => {
-  await page.click("main")
-  await page.keyboard.press("Tab")
-  await expect(page.locator(input)).toBeFocused()
-  await expect(page.locator(control)).toHaveAttribute("data-focus", "")
-})
-
-test("should be checked when spacebar is pressed while focused", async ({ page }) => {
-  await page.click("main")
-  await page.keyboard.press("Tab")
-  await page.keyboard.press(" ")
-  await expectToBeChecked(page)
-})
-
-test("should have disabled attributes when disabled", async ({ page }) => {
-  await controls(page).bool("disabled")
-  await expect(page.locator(input)).toBeDisabled()
-})
-
-test("should not be focusable when disabled", async ({ page }) => {
-  await controls(page).bool("disabled")
-  await page.click("main")
-  await page.keyboard.press("Tab")
-  await expect(page.locator(input)).not.toBeFocused()
-})
-
-test("input is not blurred on label click", async ({ page }) => {
-  let blurCount = 0
-  await page.exposeFunction("trackBlur", () => blurCount++)
-  await page.locator(input).evaluate((input) => {
-    input.addEventListener("blur", (window as any).trackBlur)
+test.describe("checkbox / basic", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new CheckboxModel({ page })
+    await page.goto("/checkbox/basic")
   })
-  await page.click(label)
-  await page.click(label)
-  await page.click(label)
-  expect(blurCount).toBe(0)
+
+  test("should have no accessibility violation", async () => {
+    await I.checkAccessibility()
+  })
+
+  test("toggles when clicked", async () => {
+    await I.click()
+    await I.seeIsChecked()
+
+    await I.click()
+    await I.seeIsUnchecked()
+  })
+
+  test("toggles once when its label is clicked", async () => {
+    await I.clickLabel()
+    await I.seeIsChecked()
+
+    await I.clickLabel()
+    await I.seeIsUnchecked()
+  })
+
+  test("shows the indicator only while checked", async () => {
+    await I.dontSeeIndicator()
+
+    await I.click()
+    await I.seeIndicator()
+
+    await I.click()
+    await I.dontSeeIndicator()
+  })
+
+  test("is focused by Tab and toggles with Space", async ({ page }) => {
+    await page.click("main")
+
+    await I.pressKey("Tab")
+    await I.seeIsFocused()
+
+    await I.pressKey("Space")
+    await I.seeIsChecked()
+
+    await I.pressKey("Space")
+    await I.seeIsUnchecked()
+  })
+
+  test("keeps focus on the input when the label is clicked", async ({ page }) => {
+    let blurs = 0
+    await page.exposeFunction("onCheckboxBlur", () => blurs++)
+    await page.getByRole("checkbox", { name: "Accept terms and conditions" }).evaluate((input) => {
+      input.addEventListener("blur", () => (window as any).onCheckboxBlur())
+    })
+
+    await I.clickLabel()
+    await I.clickLabel()
+    await I.clickLabel()
+
+    await I.seeIsFocused()
+    expect(blurs).toBe(0)
+  })
+
+  test("follows changes made through the api", async ({ ui }) => {
+    await ui.clickButton("Check")
+    await I.seeIsChecked()
+
+    await ui.clickButton("Uncheck")
+    await I.seeIsUnchecked()
+  })
+
+  test("goes back to its default on form reset, then toggles again", async () => {
+    await I.click()
+    await I.seeIsChecked()
+
+    await I.resetForm()
+    await I.seeIsUnchecked()
+
+    await I.click()
+    await I.seeIsChecked()
+  })
+
+  test("[disabled] can't be clicked or focused", async ({ page, controls }) => {
+    await controls.bool("disabled", true)
+    await I.seeIsDisabled()
+
+    await I.click({ force: true })
+    await I.seeIsUnchecked()
+
+    await page.click("main")
+    await I.pressKey("Tab")
+    await I.dontSeeIsFocused()
+  })
 })

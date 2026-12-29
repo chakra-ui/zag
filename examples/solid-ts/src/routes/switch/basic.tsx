@@ -23,6 +23,7 @@ export default function Page() {
   return (
     <>
       <main class="switch">
+        <button onClick={() => api().toggleChecked()}>Toggle</button>
         <label {...api().getRootProps()}>
           <input {...api().getHiddenInputProps()} />
           <span {...api().getControlProps()}>

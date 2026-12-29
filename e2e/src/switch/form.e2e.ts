@@ -1,52 +1,47 @@
-import { expect, test } from "../../_test"
+import { SwitchModel } from "@zag-js/testing/playwright"
+import { test } from "../../_test"
 
-test.describe("switch form", () => {
+let I: SwitchModel
+
+test.describe("switch / form", () => {
   test.beforeEach(async ({ page }) => {
+    I = new SwitchModel({ page })
     await page.goto("/switch/form")
   })
 
-  test("the switch is named, required and has a custom value", async ({ page }) => {
-    const input = page.getByRole("switch", { name: "Weekly newsletter" })
-    await expect(input).toHaveAttribute("name", "newsletter")
-    await expect(input).toHaveAttribute("value", "yes")
-    await expect(input).toHaveAttribute("required", "")
+  test("is marked as required", async () => {
+    await I.seeIsRequired()
   })
 
-  test("submitting while on sends newsletter=yes, off sends nothing", async ({ page }) => {
-    const output = page.getByTestId("form-output")
-    await expect(output).toBeHidden()
+  test("sends its value while on, and nothing while off", async ({ ui }) => {
+    await I.click()
+    await ui.clickButton("Subscribe")
+    await ui.see("newsletter=yes")
 
-    await page.getByTestId("switch-newsletter").click()
-    await page.getByRole("button", { name: "Subscribe" }).click()
-    await expect(output).toHaveText("newsletter=yes")
-
-    await page.getByTestId("switch-newsletter").click()
-    await page.getByRole("button", { name: "Subscribe" }).click()
-    await expect(output).toHaveText("(no fields sent)")
+    await I.click()
+    await ui.clickButton("Subscribe")
+    await ui.see("(no fields sent)")
   })
 
-  test("reset turns the switch off and state agrees with the DOM", async ({ page }) => {
-    const input = page.getByRole("switch", { name: "Weekly newsletter" })
-    const output = page.getByTestId("form-output")
+  test("Enter submits the form without toggling", async ({ ui }) => {
+    await I.focus()
 
-    await page.getByTestId("switch-newsletter").click()
-    await expect(input).toBeChecked()
-    await page.getByRole("button", { name: "Subscribe" }).click()
-    await expect(output).toHaveText("newsletter=yes")
+    await I.pressKey("Enter")
+    await ui.see("(no fields sent)")
+    await I.dontSeeIsChecked()
+  })
 
-    await page.getByRole("button", { name: "Reset" }).click()
-    await expect(output).toBeHidden()
-    await expect(input).not.toBeChecked()
-    await expect(page.getByTestId("switch-newsletter")).toHaveAttribute("data-state", "unchecked")
-    await expect(page.locator("[data-switch-control]")).toHaveAttribute("data-state", "unchecked")
+  test("turns off on form reset, then on again", async ({ ui }) => {
+    await I.click()
+    await I.seeIsChecked()
 
-    // the machine state agrees: submitting sends nothing
-    await page.getByRole("button", { name: "Subscribe" }).click()
-    await expect(output).toHaveText("(no fields sent)")
+    await ui.clickButton("Reset")
+    await I.dontSeeIsChecked()
 
-    // and it can be turned on again after a reset
-    await page.getByTestId("switch-newsletter").click()
-    await expect(input).toBeChecked()
-    await expect(page.locator("[data-switch-control]")).toHaveAttribute("data-state", "checked")
+    await ui.clickButton("Subscribe")
+    await ui.see("(no fields sent)")
+
+    await I.click()
+    await I.seeIsChecked()
   })
 })

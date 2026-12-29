@@ -1,38 +1,39 @@
-import { expect, test, type Page } from "../../_test"
+import { CheckboxModel } from "@zag-js/testing/playwright"
+import { expect, test } from "../../_test"
 
-const usage = (page: Page) => page.getByRole("checkbox", { name: /Share usage data/ })
-const all = (page: Page) => page.getByRole("checkbox", { name: /Select all files/ })
-
-const submit = async (page: Page) => {
-  await page.getByRole("button", { name: "Submit" }).click()
-  return page.getByTestId("form-output")
-}
+let usage: CheckboxModel
+let all: CheckboxModel
 
 test.describe("checkbox / controlled-refused", () => {
   test.beforeEach(async ({ page }) => {
+    usage = new CheckboxModel({ page, text: "Share usage data" })
+    all = new CheckboxModel({ page, text: "Select all files" })
     await page.goto("/checkbox/controlled-refused")
   })
 
-  test("a refused uncheck keeps the native input checked and in the form", async ({ page }) => {
-    await page.getByText("Share usage data").click()
-    await expect(usage(page)).toBeChecked()
-    await expect(await submit(page)).toHaveText("usage=on")
+  test("a refused uncheck keeps it checked and in the form", async ({ page, ui }) => {
+    await usage.click()
+    await usage.seeIsChecked()
+
+    await ui.clickButton("Submit")
+    await expect(page.getByText("usage=on", { exact: true })).toBeVisible()
   })
 
-  test("a refused uncheck by Space keeps the native input checked", async ({ page }) => {
-    await usage(page).focus()
-    await page.keyboard.press(" ")
-    await expect(usage(page)).toBeChecked()
-    await page.keyboard.press(" ")
-    await expect(usage(page)).toBeChecked()
+  test("a refused uncheck by Space keeps it checked", async () => {
+    await usage.focus()
+
+    await usage.pressKey("Space")
+    await usage.seeIsChecked()
+
+    await usage.pressKey("Space")
+    await usage.seeIsChecked()
   })
 
-  test("a change answered with indeterminate leaves the native input unchecked and out of the form", async ({
-    page,
-  }) => {
-    await page.getByText("Select all files").click()
-    await expect(all(page)).toHaveJSProperty("indeterminate", true)
-    await expect(all(page)).not.toBeChecked()
-    await expect(await submit(page)).toHaveText("usage=on")
+  test("a change answered with indeterminate stays out of the form", async ({ page, ui }) => {
+    await all.click()
+    await all.seeIsIndeterminate()
+
+    await ui.clickButton("Submit")
+    await expect(page.getByText("usage=on", { exact: true })).toBeVisible()
   })
 })

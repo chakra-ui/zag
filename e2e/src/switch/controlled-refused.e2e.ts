@@ -1,35 +1,39 @@
-import { expect, test, type Page } from "../../_test"
+import { SwitchModel } from "@zag-js/testing/playwright"
+import { test } from "../../_test"
 
-const twoFactor = (page: Page) => page.getByRole("switch", { name: "Two-factor authentication" })
-const beta = (page: Page) => page.getByRole("switch", { name: "Beta features" })
-
-const save = async (page: Page) => {
-  await page.getByRole("button", { name: "Save" }).click()
-  return page.getByTestId("form-output")
-}
+let twoFactor: SwitchModel
+let beta: SwitchModel
 
 test.describe("switch / controlled-refused", () => {
   test.beforeEach(async ({ page }) => {
+    twoFactor = new SwitchModel({ page, text: "Two-factor authentication" })
+    beta = new SwitchModel({ page, text: "Beta features" })
     await page.goto("/switch/controlled-refused")
   })
 
-  test("a refused turn-on keeps the native input off and out of the form", async ({ page }) => {
-    await page.getByText("Beta features", { exact: true }).click()
-    await expect(beta(page)).not.toBeChecked()
-    await expect(await save(page)).toHaveText("(no fields sent)")
+  test("a refused turn-on keeps it off and out of the form", async ({ ui }) => {
+    await beta.click()
+    await beta.dontSeeIsChecked()
+
+    await ui.clickButton("Save")
+    await ui.see("(no fields sent)")
   })
 
-  test("an accepted turn-on, then a refused turn-off, keeps it on", async ({ page }) => {
-    await page.getByText("Two-factor authentication", { exact: true }).click()
-    await expect(twoFactor(page)).toBeChecked()
-    await page.getByText("Two-factor authentication", { exact: true }).click()
-    await expect(twoFactor(page)).toBeChecked()
-    await expect(await save(page)).toHaveText("twoFactor=on")
+  test("an accepted turn-on, then a refused turn-off, keeps it on", async ({ ui }) => {
+    await twoFactor.click()
+    await twoFactor.seeIsChecked()
+
+    await twoFactor.click()
+    await twoFactor.seeIsChecked()
+
+    await ui.clickButton("Save")
+    await ui.see("twoFactor=on")
   })
 
-  test("a refused change by Space keeps the native input off", async ({ page }) => {
-    await beta(page).focus()
-    await page.keyboard.press(" ")
-    await expect(beta(page)).not.toBeChecked()
+  test("a refused change by Space keeps it off", async () => {
+    await beta.focus()
+
+    await beta.pressKey("Space")
+    await beta.dontSeeIsChecked()
   })
 })
