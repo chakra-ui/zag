@@ -277,8 +277,19 @@ export const machine = createMachine({
         ],
         "INPUT.CHANGE": [
           {
-            guard: "autoHighlight",
+            guard: and("autoHighlight", "inlineCompletion"),
             actions: ["clearPreview", "startSuggesting", "setInputValue", "reconcileInputValue", "highlightSuggestion"],
+          },
+          {
+            guard: "autoHighlight",
+            actions: [
+              "clearPreview",
+              "startSuggesting",
+              "setInputValue",
+              "reconcileInputValue",
+              "highlightSuggestion",
+              "scrollToTop",
+            ],
           },
           {
             actions: [
@@ -589,7 +600,9 @@ export const machine = createMachine({
             context.set("preview", null)
             dom.setInputText(scope, value)
           }
-          context.set("highlightedValue", prop("autoHighlight") ? collection.firstValue : null)
+          // With no text, Enter submits the empty field instead of choosing
+          const hasText = !!(context.get("composingText") ?? value)
+          context.set("highlightedValue", prop("autoHighlight") && hasText ? collection.firstValue : null)
         })
       },
       highlightLastItem({ context, prop, refs }) {

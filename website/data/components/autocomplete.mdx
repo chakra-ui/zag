@@ -183,8 +183,9 @@ it. `Escape` restores the typed text.
 ### Auto highlight
 
 Set `autoHighlight` to highlight the first suggestion as the user types, so
-`Enter` chooses it right away. Set `loopFocus` to `false` to stop the arrow keys
-at either end of the list.
+`Enter` chooses it right away. Nothing is highlighted while the text is empty,
+so `Enter` submits the empty field. Set `loopFocus` to `false` to stop the arrow
+keys at either end of the list.
 
 <Example id="AutocompleteAutoHighlight">
 

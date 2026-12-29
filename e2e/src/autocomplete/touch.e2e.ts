@@ -11,27 +11,16 @@ test.describe("autocomplete / touch", () => {
     await page.goto("/autocomplete/basic")
   })
 
-  async function tapToFill(label: string) {
-    await I.clickTrigger({ interactionType: "touch" })
-    await I.seeContent()
-    await I.clickItem(label, { interactionType: "touch" })
-    await I.dontSeeContent()
-  }
-
-  test("tapping the trigger opens the list without focusing the input", async () => {
+  test("tapping through the list never focuses the input", async () => {
     await I.clickTrigger({ interactionType: "touch" })
     await I.seeContent()
     await I.dontSeeInputIsFocused()
-  })
 
-  test("tapping a suggestion closes the list without focusing the input", async () => {
-    await tapToFill("Canada")
+    await I.clickItem("Canada", { interactionType: "touch" })
+    await I.dontSeeContent()
     await I.seeInputValue("Canada")
     await I.dontSeeInputIsFocused()
-  })
 
-  test("tapping the clear trigger clears without focusing the input", async () => {
-    await tapToFill("Canada")
     await I.clickClearTrigger({ interactionType: "touch" })
     await I.seeInputValue("")
     await I.dontSeeInputIsFocused()
@@ -40,6 +29,7 @@ test.describe("autocomplete / touch", () => {
   test("tapping the clear trigger while typing keeps the input focused", async () => {
     await I.focusInput()
     await I.type("ca")
+
     await I.clickClearTrigger({ interactionType: "touch" })
     await I.seeInputValue("")
     await I.seeInputIsFocused()

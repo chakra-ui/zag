@@ -422,7 +422,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           send({ type: "ITEM.POINTER_LEAVE", value: itemValue })
         },
         onClick(event) {
-          if (isContextMenuEvent(event) || itemState.disabled) return
+          if (!interactive || itemState.disabled || isContextMenuEvent(event)) return
           send({
             type: "ITEM.CLICK",
             src: "item-select",
