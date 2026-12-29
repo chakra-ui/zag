@@ -259,6 +259,14 @@ const service = useMachine(menu.machine, {
 })
 ```
 
+By default, a focusable element that isn't a menu item, such as a button in a
+header, gets focus first. Add `data-no-autofocus` to it to focus the menu
+instead.
+
+```html
+<button data-no-autofocus>Edit</button>
+```
+
 ### Real focus
 
 By default, focus stays on the content and `aria-activedescendant` points at the

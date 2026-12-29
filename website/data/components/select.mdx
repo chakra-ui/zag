@@ -394,6 +394,15 @@ matches. It's a live region, so its text is announced.
 For a text field that filters as you type, use a
 [combobox](/components/combobox).
 
+### Focus on open
+
+A button placed before the list gets focus when the select opens. Add
+`data-no-autofocus` to it to focus the list instead.
+
+```html
+<button data-no-autofocus>Clear</button>
+```
+
 ### Dependent selects
 
 When one choice decides the next, like a country and its cities, use a select

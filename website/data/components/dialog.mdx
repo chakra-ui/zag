@@ -101,7 +101,16 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-> To pick the element without a ref, add `data-autofocus` to it.
+To pick the element without a ref, add `data-autofocus` to it. To skip one, such
+as a close button that comes first, add `data-no-autofocus`. If nothing else is
+focusable, the content gets focus.
+
+```html
+<button data-no-autofocus>Close</button>
+```
+
+> When opened by touch, the dialog focuses its content instead, unless you pass
+> `initialFocusEl`.
 
 On close, focus returns to the trigger. Pass `finalFocusEl` to send it
 elsewhere, or `false` to leave it where it is.
