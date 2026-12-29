@@ -286,11 +286,16 @@ test.describe("tabs / animated-panels", () => {
   })
 
   test("should keep the previous panel visible until its exit animation ends", async ({ page, ui }) => {
+    // Held open, so the checks don't race the animation
+    await page.addStyleTag({
+      content: `[data-tabs-content][data-state="closed"] { animation-duration: 60s !important; }`,
+    })
     await I.clickTrigger("Projects")
     await ui.seeDataAttr(panel(page, "Overview"), "state", "closed")
     await I.seeContent("Overview")
     await ui.seeDataAttr(panel(page, "Projects"), "state", "open")
 
+    await panel(page, "Overview").evaluate((el) => el.getAnimations().forEach((animation) => animation.finish()))
     await I.dontSeeContent("Overview")
     await I.seeContent("Projects")
   })

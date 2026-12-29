@@ -41,7 +41,7 @@ export default function Page() {
         </div>
       </main>
 
-      <Toolbar controls={controls} viz>
+      <Toolbar controls={controls}>
         <StateVisualizer state={service} />
       </Toolbar>
     </>
