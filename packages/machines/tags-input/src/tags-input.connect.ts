@@ -230,6 +230,7 @@ export function connect<T extends PropTypes>(
       }
 
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         type: "text",
         hidden: true,
         form: prop("form"),

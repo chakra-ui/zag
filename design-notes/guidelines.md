@@ -14,6 +14,33 @@
 3. **Consistent Naming**: Use camelCase for properties, PascalCase for types
 4. **Small Functions**: Break down complex logic into smaller, testable functions
 
+## Finding Elements
+
+Ids are for ARIA only: `aria-controls`, `aria-labelledby`, `aria-activedescendant`, a label's `for`. Never use one to
+find an element, or compare `el.id` to recognize one. Merging two machines' props onto one element, like a tree row that
+is also a drop target, keeps only the last `id`, and the other machine's lookups then return `null` without an error.
+Part attributes don't clash.
+
+```ts
+// Don't
+export const getItemEl = (ctx: Scope, value: string) => ctx.getById(getItemId(ctx, value))
+
+// Do
+export const getItemEl = (ctx: Scope, value: string) =>
+  ctx.query(`${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(value)}"]`)
+```
+
+1. **One element per part**: `ctx.query(ctx.selector(parts.content))`.
+2. **Many per part**: add the attribute that tells them apart, usually `data-value` or `data-index`. If the part doesn't
+   render one, add it in `connect`.
+3. **Escape values** from users with `escapeSelectorValue`.
+4. **In tests**, give stand-in elements the part attribute (`data-tabs-content="<id>"`), not an `id`.
+
+`getById` is right only when the id itself is the input:
+
+- an id read from an ARIA attribute, or checking that one points at something (`field`'s `hasLabel`)
+- an id the user or another machine passes in (`toc` headings, `menubar`'s root, `field`'s control)
+
 ## Demo and Docs Styling
 
 Applies to `website/styles/machines/*.module.css` and the `css` blocks in docs pages and snippets.

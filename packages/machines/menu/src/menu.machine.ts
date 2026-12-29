@@ -758,15 +758,17 @@ export const machine = createMachine<MenuSchema>({
       // but must toggle closed on click
       isTriggerItem: ({ event, computed }) => !computed("isInMenubar") && dom.isTriggerItem(event.target),
       // whether the trigger item is the active item
-      isTriggerItemHighlighted: ({ event, scope, computed }) => {
-        const target = (event.target ?? scope.getById(computed("highlightedId")!)) as HTMLElement | null
+      isTriggerItemHighlighted: ({ event, scope, context }) => {
+        const target = (event.target ??
+          dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))) as HTMLElement | null
         return !!target?.hasAttribute("data-controls")
       },
       isSubmenu: ({ context }) => context.get("isSubmenu"),
       isAutoHighlightAlways: ({ prop }) => prop("autoHighlight") === "always",
       isPointerRoutingLocked: ({ refs }) => refs.get("pointerRoutingLocked"),
       highlightOnHover: ({ prop }) => !!prop("highlightOnHover"),
-      isHighlightedItemEditable: ({ scope, computed }) => isEditableElement(scope.getById(computed("highlightedId")!)),
+      isHighlightedItemEditable: ({ scope, context }) =>
+        isEditableElement(dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))),
       // guard assertions (for controlled mode)
       isOpenControlled: ({ prop }) => prop("open") !== undefined,
       isArrowLeftEvent: ({ event }) => event.previousEvent?.type === "ARROW_LEFT",
@@ -901,7 +903,7 @@ export const machine = createMachine<MenuSchema>({
           }
         })
       },
-      trackInteractOutside({ refs, scope, prop, context, computed, send, watchEffect }) {
+      trackInteractOutside({ refs, scope, prop, context, send, watchEffect }) {
         const getLayerEl = () => dom.getLayerEl(scope, context.get("triggerValue"))
 
         // Helper to check if target is within any context trigger
@@ -930,16 +932,14 @@ export const machine = createMachine<MenuSchema>({
               // the opener decides the owner layer, so a context menu opened outside an open menu isn't closed with it
               getOpeningElement: () => {
                 const triggerValue = context.get("triggerValue")
-                return (
-                  dom.getActiveTriggerEl(scope, triggerValue) ??
-                  scope.getById(dom.getContextTriggerId(scope, triggerValue ?? undefined))
-                )
+                return dom.getActiveTriggerEl(scope, triggerValue) ?? dom.getActiveContextTriggerEl(scope, triggerValue)
               },
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
               getFocusFallbackEls: () => {
-                const highlightedId = computed("highlightedId")
-                const itemEl = prop("virtualFocus") || !highlightedId ? null : scope.getById(highlightedId)
+                const itemEl = prop("virtualFocus")
+                  ? null
+                  : dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))
                 return [dom.getInputEl(scope), itemEl]
               },
               // a submenu is the topmost layer, so Back steps out one level at a time
@@ -993,7 +993,7 @@ export const machine = createMachine<MenuSchema>({
           }
         })
       },
-      scrollToHighlightedItem({ scope, computed, prop, context }) {
+      scrollToHighlightedItem({ scope, prop, context }) {
         const exec = () => {
           // don't scroll into view if we're using the pointer (or null when focus-trap autofocuses)
           const modality = getInteractionModality()
@@ -1010,7 +1010,7 @@ export const machine = createMachine<MenuSchema>({
             return
           }
 
-          const itemEl = scope.getById(computed("highlightedId")!)
+          const itemEl = dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))
           const listEl = dom.getListEl(scope, dom.getContentEl(scope, context.get("triggerValue")))
           scrollToNearest(itemEl, { rootEl: listEl })
         }
@@ -1068,7 +1068,7 @@ export const machine = createMachine<MenuSchema>({
       },
       // the pressed trigger, read from the event: a controlled triggerValue may not have updated yet
       setLongPress({ scope, refs, event }) {
-        const target = scope.getById(dom.getContextTriggerId(scope, event.value))
+        const target = dom.getActiveContextTriggerEl(scope, event.value)
         refs.set("longPress", { pointerId: event.pointerId, target })
       },
       setReturnFocusEl({ scope, refs }) {
@@ -1119,8 +1119,8 @@ export const machine = createMachine<MenuSchema>({
           onCheckedChange?.(!checked)
         }
       },
-      clickHighlightedItem({ scope, computed, prop, context, event, send }) {
-        const itemEl = scope.getById(computed("highlightedId")!)
+      clickHighlightedItem({ scope, prop, context, event, send }) {
+        const itemEl = dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))
         if (!itemEl || itemEl.dataset.disabled) return
         const highlightedValue = context.get("highlightedValue")
 
@@ -1366,7 +1366,7 @@ export const machine = createMachine<MenuSchema>({
         if (context.get("highlightedValue") === event.value) return
         context.set("highlightedValue", event.value)
       },
-      focusHighlightedItem({ context, prop, scope, refs, computed }) {
+      focusHighlightedItem({ context, prop, scope, refs }) {
         if (prop("virtualFocus")) return
         // The filter input owns focus
         if (dom.getInputEl(scope)) return
@@ -1376,13 +1376,13 @@ export const machine = createMachine<MenuSchema>({
         // An open submenu holds its own focus
         if (!contains(contentEl, activeEl) || dom.isTargetWithinMenuTree(activeEl, refs.get("children"))) return
 
-        const id = computed("highlightedId")
-        if (id == null) {
+        if (context.get("highlightedValue") == null) {
           focusWithoutScroll(contentEl)
           return
         }
 
-        const itemEl = scope.getById(id)
+        const getItemEl = () => dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))
+        const itemEl = getItemEl()
         if (itemEl) {
           focusWithoutScroll(itemEl)
           return
@@ -1390,7 +1390,7 @@ export const machine = createMachine<MenuSchema>({
 
         // Virtualized item not mounted yet
         refs.get("focusItemFrame").request(() => {
-          focusWithoutScroll(scope.getById(id) ?? contentEl)
+          focusWithoutScroll(getItemEl() ?? contentEl)
         })
       },
       cancelFocusItem({ refs }) {
@@ -1557,8 +1557,8 @@ export const machine = createMachine<MenuSchema>({
       closeRootMenu({ refs, event }) {
         closeRootMenu({ parent: refs.get("parent"), src: "item-select", pointer: event.pointer })
       },
-      openSubmenu({ refs, scope, computed, event }) {
-        const item = scope.getById(computed("highlightedId")!)
+      openSubmenu({ refs, scope, context, event }) {
+        const item = dom.getItemEl(scope, context.get("highlightedValue"), context.get("triggerValue"))
         const id = item?.getAttribute(parts.triggerItem.attr)
         const children = refs.get("children")
         const child = id ? children[id] : null
@@ -1567,8 +1567,7 @@ export const machine = createMachine<MenuSchema>({
       focusParentMenu({ refs, scope }) {
         const parent = refs.get("parent")
         // Focus the trigger item now so the next key isn't lost
-        if (parent && !parent.prop("virtualFocus"))
-          scope.getById(dom.getTriggerId(scope))?.focus({ preventScroll: true })
+        if (parent && !parent.prop("virtualFocus")) dom.getTriggerItemEl(scope)?.focus({ preventScroll: true })
         parent?.send({ type: "FOCUS_MENU" })
       },
       setLastHighlightedItem({ context, event }) {

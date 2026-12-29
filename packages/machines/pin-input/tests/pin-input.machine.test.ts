@@ -59,7 +59,7 @@ describe("@zag-js/pin-input", () => {
   test("a form reset reports form-reset", async () => {
     const form = document.createElement("form")
     const hiddenInput = document.createElement("input")
-    hiddenInput.id = "pin:hidden"
+    hiddenInput.setAttribute("data-pin-input-hidden-input", "pin")
     form.append(hiddenInput)
     document.body.append(form)
 

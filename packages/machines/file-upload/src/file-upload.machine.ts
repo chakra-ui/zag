@@ -10,6 +10,7 @@ import {
   getFileKey,
 } from "@zag-js/utils/file"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
+import { parts } from "./file-upload.anatomy"
 import * as dom from "./file-upload.dom"
 import type { FileRejection, FileUploadSchema, TransformState } from "./file-upload.types"
 import {
@@ -193,7 +194,7 @@ export const machine = createMachine<FileUploadSchema>({
 
         const getInputEl = (event: Event) => {
           const target = getEventTarget<HTMLInputElement>(event)
-          return target?.id === dom.getHiddenInputId(scope) ? target : null
+          return target?.matches(scope.selector(parts.hiddenInput)) ? target : null
         }
 
         // The browser fires these before the files are checked; the machine fires its own afterwards

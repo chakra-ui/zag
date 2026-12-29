@@ -26,19 +26,19 @@ export const getEntryEl = (ctx: Scope) => {
 }
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
 export const getItemEl = (ctx: Scope, value: string) => getElements(ctx).find((el) => el.dataset.value === value)
-export const getNextEl = (ctx: Scope, id: string, loopFocus: boolean) => {
+export const getNextEl = (ctx: Scope, value: string, loopFocus: boolean) => {
   const els = getElements(ctx)
   return next(
     els,
-    els.findIndex((el) => el.id === id),
+    els.findIndex((el) => el.dataset.value === value),
     { loop: loopFocus },
   )
 }
-export const getPrevEl = (ctx: Scope, id: string, loopFocus: boolean) => {
+export const getPrevEl = (ctx: Scope, value: string, loopFocus: boolean) => {
   const els = getElements(ctx)
   return prev(
     els,
-    els.findIndex((el) => el.id === id),
+    els.findIndex((el) => el.dataset.value === value),
     { loop: loopFocus },
   )
 }

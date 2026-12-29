@@ -171,6 +171,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
       return normalize.element({
         ...parts.segmentGroup.attrs(scope.id),
         id: dom.getSegmentGroupId(scope, index),
+        "data-index": index,
         dir: prop("dir"),
         role: "group",
         "aria-labelledby": prop("field")?.labelId ?? dom.getLabelId(scope, index),
@@ -381,6 +382,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         ...parts.hiddenInput.attrs(scope.id),
         type: "text",
         id: dom.getHiddenInputId(scope, index),
+        "data-index": index,
         name: inputName,
         form: prop("form"),
         required: prop("required"),

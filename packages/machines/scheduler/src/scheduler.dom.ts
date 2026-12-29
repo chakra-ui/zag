@@ -1,6 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { getNearestTrack } from "@zag-js/utils/range"
 import { escapeSelectorValue } from "@zag-js/dom-query"
+import { parts } from "./scheduler.anatomy"
 
 /* ID generators ---------------------------------------------------------------- */
 
@@ -17,9 +18,10 @@ export const getDayCellId = (ctx: Scope, key: string) => ctx.ids?.dayCell?.(key)
 
 /* Element getters -------------------------------------------------------------- */
 
-export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
-export const getGridEl = (ctx: Scope) => ctx.getById(getGridId(ctx))
-export const getEventEl = (ctx: Scope, eventId: string) => ctx.getById(getEventId(ctx, eventId))
+export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
+export const getGridEl = (ctx: Scope) => ctx.query(ctx.selector(parts.grid))
+export const getEventEl = (ctx: Scope, eventId: string) =>
+  ctx.query(`${ctx.selector(parts.event)}[data-event-id="${escapeSelectorValue(eventId)}"]`)
 
 export const getFocusedDayCellTriggerEl = (ctx: Scope) => {
   const base = `[data-scheduler-day-cell-trigger="${escapeSelectorValue(ctx.id)}"][data-focus]`

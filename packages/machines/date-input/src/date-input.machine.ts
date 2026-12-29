@@ -589,7 +589,7 @@ export const machine = createMachine<DateInputSchema>({
       syncHiddenInputs({ scope, computed }) {
         const valueAsString = computed("valueAsString")
         for (let index = 0; index < computed("groupCount"); index++) {
-          const inputEl = scope.getById<HTMLInputElement>(dom.getHiddenInputId(scope, index))
+          const inputEl = dom.getHiddenInputEl(scope, index)
           dispatchInputValueEvent(inputEl, { value: valueAsString[index] ?? "" })
         }
       },

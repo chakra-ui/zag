@@ -17,7 +17,7 @@ function setup(props: Partial<FileUploadProps> = {}) {
 function renderHiddenInput() {
   const input = document.createElement("input")
   input.type = "file"
-  input.id = "upload:input"
+  input.setAttribute("data-file-upload-hidden-input", "upload")
   document.body.append(input)
   return input
 }

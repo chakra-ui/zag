@@ -181,8 +181,7 @@ export const machine = createMachine<ToggleGroupSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
-          const id = dom.getItemId(scope, focusedValue)
-          dom.focusItem(scope, dom.getNextEl(scope, id, prop("loopFocus")))
+          dom.focusItem(scope, dom.getNextEl(scope, focusedValue, prop("loopFocus")))
         })
       },
       focusPrevToggle({ context, scope, prop, refs }) {
@@ -193,8 +192,7 @@ export const machine = createMachine<ToggleGroupSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
-          const id = dom.getItemId(scope, focusedValue)
-          dom.focusItem(scope, dom.getPrevEl(scope, id, prop("loopFocus")))
+          dom.focusItem(scope, dom.getPrevEl(scope, focusedValue, prop("loopFocus")))
         })
       },
       focusEntryToggle({ scope, refs }) {

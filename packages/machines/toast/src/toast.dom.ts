@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { AnimationFrame, queryAll } from "@zag-js/dom-query"
+import { AnimationFrame, queryAll, escapeSelectorValue } from "@zag-js/dom-query"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import type { Placement } from "./toast.types"
 import { parts } from "./toast.anatomy"
@@ -18,10 +18,13 @@ export const getTitleId = (ctx: Scope) => `${ctx.id}:title`
 export const getDescriptionId = (ctx: Scope) => `${ctx.id}:description`
 
 // Element lookups — use querySelector with merged data attributes
-export const getRegionEl = (ctx: Scope, placement: Placement) => ctx.getById(getRegionId(ctx, placement))
+export const getRegionEl = (ctx: Scope, placement: Placement) =>
+  ctx.query(`${ctx.selector(parts.group)}[data-placement="${placement}"]`)
 export const getToastEls = (ctx: Scope, placement: Placement) =>
   queryAll(getRegionEl(ctx, placement), `[${parts.root.attr}]`)
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
+/** A toast's root, from its group's scope */
+export const getToastEl = (ctx: Scope, id: string) => ctx.query(`[${parts.root.attr}="${escapeSelectorValue(id)}"]`)
 export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))
 export const getTitleEl = (ctx: Scope) => ctx.query(ctx.selector(parts.title))
 export const getDescriptionEl = (ctx: Scope) => ctx.query(ctx.selector(parts.description))

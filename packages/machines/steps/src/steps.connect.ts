@@ -213,7 +213,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
             event.preventDefault()
             const target = reachable[next]
             if (!target) return
-            scope.getById(dom.getTriggerId(scope, target.value))?.focus()
+            dom.getTriggerEl(scope, target.value)?.focus()
           }
 
           const keyMap: EventKeyMap = {

@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { isHTMLElement, queryAll } from "@zag-js/dom-query"
+import { isHTMLElement, queryAll, escapeSelectorValue } from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./drawer.anatomy"
 
@@ -17,7 +17,7 @@ export const getTriggerEls = (ctx: Scope): HTMLElement[] => ctx.queryAll<HTMLEle
 
 export const getActiveTriggerEl = (ctx: Scope, value: string | null): HTMLElement | null => {
   if (value == null) return getTriggerEl(ctx) ?? getTriggerEls(ctx)[0]
-  return ctx.getById(getTriggerId(ctx, value))
+  return ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`)
 }
 
 interface ReturnFocusOptions {
@@ -48,7 +48,6 @@ export const getTitleEl = (ctx: Scope) => ctx.query(ctx.selector(parts.title))
 export const getDescriptionEl = (ctx: Scope) => ctx.query(ctx.selector(parts.description))
 export const getTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.trigger))
 export const getBackdropEl = (ctx: Scope) => ctx.query(ctx.selector(parts.backdrop))
-export const getHeaderEl = (ctx: Scope) => ctx.getById(getHeaderId(ctx))
 export const getGrabberEl = (ctx: Scope) => ctx.query(ctx.selector(parts.grabber))
 export const getGrabberIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.grabberIndicator))
 export const getCloseTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.closeTrigger))

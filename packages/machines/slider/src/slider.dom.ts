@@ -24,7 +24,7 @@ export const getDisabledThumbIndices = (ctx: Scope) => {
   return indices
 }
 export const getHiddenInputEl = (ctx: Scope, index: number) =>
-  ctx.getById<HTMLInputElement>(getHiddenInputId(ctx, index))
+  ctx.query<HTMLInputElement>(`${ctx.selector(parts.hiddenInput)}[data-index="${index}"]`)
 export const getControlEl = (ctx: Scope) => ctx.query(ctx.selector(parts.control))
 
 export const getPointValue = (params: Params<SliderSchema>, point: Point) => {

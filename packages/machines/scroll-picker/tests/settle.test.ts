@@ -53,7 +53,7 @@ function setup(layout: LayoutOptions = {}) {
     },
     render() {
       const viewport = document.createElement("div")
-      viewport.id = "picker:viewport"
+      viewport.setAttribute("data-scroll-picker-viewport", "picker")
       layOut(viewport, layout)
       return { root: viewport, viewport }
     },

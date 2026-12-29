@@ -123,8 +123,8 @@ export function connect<T extends PropTypes>(
           if (!rovingFocus) return
 
           const loopFocus = prop("loopFocus")
-          const hasNext = () => dom.getNextEl(scope, itemState.id, loopFocus)?.id !== itemState.id
-          const hasPrev = () => dom.getPrevEl(scope, itemState.id, loopFocus)?.id !== itemState.id
+          const hasNext = () => dom.getNextEl(scope, props.value, loopFocus)?.dataset.value !== props.value
+          const hasPrev = () => dom.getPrevEl(scope, props.value, loopFocus)?.dataset.value !== props.value
 
           let handled = false
 

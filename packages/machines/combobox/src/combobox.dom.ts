@@ -27,7 +27,9 @@ export const getChipGroupEl = (ctx: Scope) => ctx.query(ctx.selector(parts.chipG
 export const getChipEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.chip))
 export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+/** The one input for the whole value. Inputs rendered per value are `type="hidden"` */
+export const getHiddenInputEl = (ctx: Scope) =>
+  ctx.query<HTMLInputElement>(`${ctx.selector(parts.hiddenInput)}:not([type="hidden"])`)
 export const getInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.input))
 export const getPositionerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.positioner))
 export const getControlEl = (ctx: Scope) => ctx.query(ctx.selector(parts.control))
@@ -69,6 +71,8 @@ export const syncInputValue = (ctx: Scope, value: string, typed?: InputSelection
 export const setHiddenInputValue = (ctx: Scope, value: string) => {
   dispatchInputValueEvent(getHiddenInputEl(ctx), { value })
 }
+export const getChipEl = (ctx: Scope, value: string) =>
+  ctx.query(`${ctx.selector(parts.chip)}[data-value="${escapeSelectorValue(value)}"]`)
 export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))
 
 export const warnOnMissingHiddenInputs = (ctx: Scope, name: string | undefined, value: string[], multiple: boolean) => {

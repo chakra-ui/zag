@@ -693,7 +693,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           event.stopPropagation()
 
           const hasValue = event.currentTarget.value !== ""
-          const highlightedEl = highlightedId ? scope.getById(highlightedId) : null
+          const highlightedEl = dom.getItemEl(scope, highlightedValue, triggerValue)
           const opensSubmenu = !!highlightedEl?.hasAttribute("aria-haspopup")
           const modified = event.shiftKey || event.ctrlKey || event.altKey || event.metaKey
 

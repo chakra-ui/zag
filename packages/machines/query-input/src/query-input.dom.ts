@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
 import { parts } from "./query-input.anatomy"
+import { escapeSelectorValue } from "@zag-js/dom-query"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `query-input:${ctx.id}`
 export const getLabelId = (ctx: Scope) => ctx.ids?.label ?? `query-input:${ctx.id}:label`
@@ -25,5 +26,5 @@ export const getPositionerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.posi
 export const getClearTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.clearTrigger))
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null
-  return ctx.getById(getItemId(ctx, value))
+  return ctx.query(`${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(value)}"]`)
 }

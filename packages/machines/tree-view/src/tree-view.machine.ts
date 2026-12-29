@@ -676,7 +676,7 @@ function scrollToNode(params: Params<TreeViewSchema>, value: string): boolean {
     index,
     node,
     indexPath,
-    getElement: () => scope.getById(dom.getNodeId(scope, value)),
+    getElement: () => dom.getNodeEl(scope, value),
   })
   return true
 }

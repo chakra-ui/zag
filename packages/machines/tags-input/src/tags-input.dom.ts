@@ -34,7 +34,9 @@ export const getItemEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.item))
 export const getTagInputEl = (ctx: Scope, opt: ItemProps) => ctx.getById<HTMLInputElement>(getItemInputId(ctx, opt))
 export const getRootEl = (ctx: Scope) => ctx.query<HTMLDivElement>(ctx.selector(parts.root))
 export const getInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.input))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+/** The one input for the whole value. Inputs rendered per value are `type="hidden"` */
+export const getHiddenInputEl = (ctx: Scope) =>
+  ctx.query<HTMLInputElement>(`${ctx.selector(parts.hiddenInput)}:not([type="hidden"])`)
 export const getTagElements = (ctx: Scope) => {
   const tags = ctx.queryAll(`${ctx.selector(parts.itemPreview)}:not([data-disabled])`)
   // The preview hides itself while its tag is edited, so ask the tag

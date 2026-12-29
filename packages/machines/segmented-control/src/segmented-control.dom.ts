@@ -13,7 +13,7 @@ export const getIndicatorId = (ctx: Scope) => ctx.ids?.indicator ?? `${ctx.id}:i
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 
 export const getItemEls = (ctx: Scope) => ctx.queryAll<HTMLButtonElement>(ctx.selector(parts.item))
 export const getEnabledItemEls = (ctx: Scope) =>

@@ -86,18 +86,19 @@ Contains DOM queries and element getters.
 ```typescript
 import type { Scope } from "@zag-js/core"
 import { queryAll } from "@zag-js/dom-query"
+import { parts } from "./drawer.anatomy"
 
-// ID Generators
+// ID Generators: for ARIA attributes only
 export const getContentId = (ctx: Scope) => ctx.ids?.content ?? `drawer:${ctx.id}:content`
 
 export const getTitleId = (ctx: Scope) => ctx.ids?.title ?? `drawer:${ctx.id}:title`
 
 export const getTriggerId = (ctx: Scope) => ctx.ids?.trigger ?? `drawer:${ctx.id}:trigger`
 
-// Element Getters
-export const getContentEl = (ctx: Scope) => ctx.getById(getContentId(ctx))
+// Element Getters: by part attribute, never by id
+export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))
 
-export const getTriggerEl = (ctx: Scope) => ctx.getById(getTriggerId(ctx))
+export const getTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.trigger))
 
 // Specialized Queries
 export const getScrollEls = (scope: Scope) => {

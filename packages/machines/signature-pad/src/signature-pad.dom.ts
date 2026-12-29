@@ -12,7 +12,7 @@ export const getHiddenInputId = (ctx: Scope) => ctx.ids?.hiddenInput ?? `${ctx.i
 // Element lookups — use querySelector with merged data attributes
 export const getControlEl = (ctx: Scope) => ctx.query(ctx.selector(parts.control))
 export const getSegmentEl = (ctx: Scope) => ctx.query<SVGSVGElement>(ctx.selector(parts.segment))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query(ctx.selector(parts.hiddenInput))
 
 export const getDataUrl = (ctx: Scope, options: DataUrlOptions): Promise<string> => {
   return svgToDataUrl(getSegmentEl(ctx), options)

@@ -15,7 +15,7 @@ export const getInputEls = (ctx: Scope) => {
 }
 export const getInputElAtIndex = (ctx: Scope, index: number) => getInputEls(ctx)[index]
 export const getFirstInputEl = (ctx: Scope) => getInputEls(ctx)[0]
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 
 export const setInputValue = (inputEl: HTMLInputElement, value: string) => {
   inputEl.value = value

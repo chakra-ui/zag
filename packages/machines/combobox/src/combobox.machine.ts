@@ -1122,7 +1122,7 @@ export const machine = createMachine({
         refs.get("chipFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-          const chipEl = event.focusValue != null ? scope.getById(dom.getChipId(scope, event.focusValue)) : null
+          const chipEl = event.focusValue != null ? dom.getChipEl(scope, event.focusValue) : null
           ;(chipEl ?? dom.getInputEl(scope))?.focus({ preventScroll: true })
         })
       },

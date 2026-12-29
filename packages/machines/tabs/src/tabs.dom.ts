@@ -13,7 +13,8 @@ export const getIndicatorId = (ctx: Scope) => ctx.ids?.indicator ?? `${ctx.id}:i
 
 // Element lookups — use querySelector with merged data attributes
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
-export const getContentEl = (ctx: Scope, value: string) => ctx.getById(getContentId(ctx, value))
+export const getContentEl = (ctx: Scope, value: string) =>
+  ctx.query(`${ctx.selector(parts.content)}[data-value="${escapeSelectorValue(value)}"]`)
 export const getTriggerEl = (ctx: Scope, value: string | null) =>
   value != null ? ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`) : null
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
@@ -30,19 +31,17 @@ export const getLastTriggerEl = (ctx: Scope) => {
 }
 export const getNextTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) => {
   const els = getElements(ctx)
-  const id = getTriggerId(ctx, opts.value)
   return next(
     els,
-    els.findIndex((el) => el.id === id),
+    els.findIndex((el) => el.dataset.value === opts.value),
     { loop: opts.loopFocus },
   )
 }
 export const getPrevTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) => {
   const els = getElements(ctx)
-  const id = getTriggerId(ctx, opts.value)
   return prev(
     els,
-    els.findIndex((el) => el.id === id),
+    els.findIndex((el) => el.dataset.value === opts.value),
     { loop: opts.loopFocus },
   )
 }

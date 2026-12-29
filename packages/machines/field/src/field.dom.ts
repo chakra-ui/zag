@@ -20,7 +20,7 @@ export const getErrorTextId = (ctx: Scope, match?: ValidityMatch | boolean, id?:
 export const getHelperTextId = (ctx: Scope, value?: string) =>
   value ? `${ctx.id}:helper-text:${value}` : (ctx.ids?.helperText ?? `${ctx.id}:helper-text`)
 
-export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
+export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getControlEl = (ctx: Scope, target?: string) => ctx.getById<FieldControlElement>(getControlId(ctx, target))
 
 const getVisibleIds = (els: HTMLElement[]) => els.filter((el) => !el.hidden && el.id).map((el) => el.id)

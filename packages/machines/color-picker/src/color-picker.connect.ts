@@ -546,8 +546,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (!interactive) return
           event.preventDefault()
-          const thumbId = dom.getChannelSliderThumbId(scope, channel)
-          scope.getById(thumbId)?.focus({ preventScroll: true })
+          dom.getChannelSliderThumbEl(scope, channel)?.focus({ preventScroll: true })
         },
         style: {
           userSelect: "none",

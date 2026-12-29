@@ -22,7 +22,7 @@ export const getIncrementTriggerEl = (ctx: Scope) => ctx.query<HTMLButtonElement
 export const getDecrementTriggerEl = (ctx: Scope) => ctx.query<HTMLButtonElement>(ctx.selector(parts.decrementTrigger))
 export const getScrubberEl = (ctx: Scope) => ctx.query(ctx.selector(parts.scrubber))
 export const getScrubberCursorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.scrubberCursor))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 
 export const dispatchHiddenInputValue = (ctx: Scope, value: string) => {
   const inputEl = getHiddenInputEl(ctx)

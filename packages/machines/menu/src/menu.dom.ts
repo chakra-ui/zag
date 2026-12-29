@@ -77,6 +77,13 @@ export const getContextTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.
 
 export const getTriggerEls = (ctx: Scope): HTMLElement[] => ctx.queryAll<HTMLElement>(ctx.selector(parts.trigger))
 
+/** The context trigger for `value`, or the one rendered without a value */
+export const getActiveContextTriggerEl = (ctx: Scope, value: string | null | undefined): HTMLElement | null => {
+  const selector = ctx.selector(parts.contextTrigger)
+  if (value == null) return ctx.query(`${selector}:not([data-value])`)
+  return ctx.query(`${selector}[data-value="${escapeSelectorValue(value)}"]`)
+}
+
 export const getContextTriggerEls = (ctx: Scope): HTMLElement[] =>
   ctx.queryAll<HTMLElement>(ctx.selector(parts.contextTrigger))
 
@@ -165,7 +172,7 @@ export function isFocusHeldBySubmenuOf(target: EventTarget | null, children: Rec
   if (!isHTMLElement(target)) return false
   for (const id in children) {
     const child = children[id]
-    if (target.id !== getTriggerId(child.scope)) continue
+    if (!target.matches(child.scope.selector(parts.triggerItem))) continue
     if (!child.state.hasTag("open")) return false
     return isTargetWithinMenuTree(child.scope.getActiveElement(), { [id]: child })
   }

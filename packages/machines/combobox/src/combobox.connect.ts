@@ -92,7 +92,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
 
   // Focus a chip by value, or the input when there's none
   function focusChip(value: string | null | undefined) {
-    const el = value != null ? scope.getById(dom.getChipId(scope, value)) : dom.getInputEl(scope)
+    const el = value != null ? dom.getChipEl(scope, value) : dom.getInputEl(scope)
     el?.focus({ preventScroll: true })
   }
 
@@ -334,6 +334,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       }
 
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         type: "text",
         name: prop("multiple") ? undefined : prop("name"),
         form: prop("form"),

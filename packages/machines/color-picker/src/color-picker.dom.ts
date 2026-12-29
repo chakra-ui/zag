@@ -32,7 +32,7 @@ export const getChannelInputEl = (ctx: Scope, channel: string): HTMLInputElement
   ]
 }
 export const getFormatSelectEl = (ctx: Scope) => ctx.query<HTMLSelectElement>(ctx.selector(parts.formatSelect))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 export const getAreaEl = (ctx: Scope) => ctx.query(ctx.selector(parts.area))
 export const getAreaValueFromPoint = (ctx: Scope, point: Point, dir?: Direction) => {
   const areaEl = getAreaEl(ctx)

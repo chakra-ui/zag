@@ -9,8 +9,8 @@ export const getHiddenInputId = (ctx: Scope) => ctx.ids?.hiddenInput ?? `${ctx.i
 
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getLabelEl = (ctx: Scope) => ctx.query(ctx.selector(parts.label))
-export const getViewportEl = (ctx: Scope) => ctx.getById<HTMLElement>(getViewportId(ctx))
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getViewportEl = (ctx: Scope) => ctx.query<HTMLElement>(ctx.selector(parts.viewport))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 
 export const dispatchChangeEvent = (ctx: Scope, value: string | null) => {
   const inputEl = getHiddenInputEl(ctx)

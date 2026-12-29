@@ -280,6 +280,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         disabled: thumbState.disabled,
         defaultValue: thumbState.value,
         id: dom.getHiddenInputId(scope, index),
+        "data-index": index,
       })
     },
 

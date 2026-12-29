@@ -193,7 +193,7 @@ export const groupMachine = createMachine({
           for (const level of ["assertive", "polite"] as const) {
             const texts: string[] = []
             pending[level].forEach((toast, id) => {
-              const text = getAnnouncement(toast, scope.getById(id))
+              const text = getAnnouncement(toast, dom.getToastEl(scope, id))
               if (!text || announced.get(id) === text) return
               announced.set(id, text)
               texts.push(text)

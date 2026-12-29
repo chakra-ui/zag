@@ -18,7 +18,7 @@ export const getItemEl = (ctx: Scope, value: number) => {
   return query(getControlEl(ctx), selector)
 }
 
-export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
+export const getHiddenInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.hiddenInput))
 
 export const dispatchChangeEvent = (ctx: Scope, value: number) => {
   const inputEl = getHiddenInputEl(ctx)

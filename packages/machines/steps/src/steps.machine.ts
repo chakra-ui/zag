@@ -225,7 +225,7 @@ function navigate(params: StepsParams, result: NavResult | null) {
     .map((item) => item.value)
   prop("onComplete")?.({ completedValues })
   // Next is now disabled, so focus would otherwise drop to the body
-  refs.get("focusFrame").request(() => scope.getById(dom.getContentId(scope, COMPLETE))?.focus())
+  refs.get("focusFrame").request(() => dom.getCompletedContentEl(scope)?.focus())
 }
 
 function emitBlocked(params: StepsParams, result: Extract<NavResult, { ok: false }>) {

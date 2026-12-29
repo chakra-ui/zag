@@ -599,6 +599,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
       return normalize.input({
         ...parts.nodeRenameInput.attrs(scope.id),
         id: dom.getRenameInputId(scope, nodeState.value),
+        "data-value": nodeState.value,
         type: "text",
         "aria-label": translations.renameInputLabel,
         hidden: !nodeState.renaming,
