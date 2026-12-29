@@ -121,6 +121,20 @@ button. The change reports `reason: "script"`.
 api.setValue(0)
 ```
 
+The angle snaps to `step` and wraps around a full turn, so
+`api.setValue(api.value + 90)` always rotates by a quarter.
+
+### Value text for screen readers
+
+Screen readers read the angle in degrees, like `45°`. Pass `getAriaValueText`
+when another wording says more, like a compass direction.
+
+```tsx {2}
+const service = useMachine(angleSlider.machine, {
+  getAriaValueText: ({ value }) => `${value}°, ${directionName(value)}`,
+})
+```
+
 ### Read-only state
 
 Set `readOnly` to block changes while keeping the thumb focusable.

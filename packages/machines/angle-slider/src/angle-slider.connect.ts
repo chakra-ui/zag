@@ -168,6 +168,7 @@ export function connect<T extends PropTypes>(
         "aria-valuemax": getLastAngle(prop("step")),
         "aria-valuemin": 0,
         "aria-valuenow": value,
+        "aria-valuetext": prop("getAriaValueText")?.({ value }) ?? `${value}°`,
         tabIndex: rootState.readOnly || interactive ? 0 : undefined,
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),

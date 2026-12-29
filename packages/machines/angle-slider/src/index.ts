@@ -13,4 +13,5 @@ export type {
   RootState,
   ValueChangeDetails,
   ValueChangeReason,
+  ValueTextDetails,
 } from "./angle-slider.types"

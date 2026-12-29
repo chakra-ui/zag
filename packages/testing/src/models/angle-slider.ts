@@ -218,6 +218,18 @@ export class AngleSliderModel extends Model {
     })
   }
 
+  /** What screen readers read as the value: `aria-valuetext` on the thumb */
+  seeThumbValueText(text: string) {
+    return this.see({
+      name: "seeThumbValueText",
+      args: [text],
+      check: async () => {
+        const actual = (await this.first(this.thumb))?.attrs["aria-valuetext"]
+        return { pass: actual === text, actual: `thumb value text is ${JSON.stringify(actual ?? null)}` }
+      },
+    })
+  }
+
   /** The lowest and highest angle the thumb can take, from `aria-valuemin` and `aria-valuemax` */
   seeThumbRange(options: ThumbRangeOptions) {
     const { min, max } = options

@@ -27,6 +27,13 @@ test.describe("angle-slider / basic", () => {
     await I.seeIsInvalid()
   })
 
+  test("the thumb reads its value in degrees", async () => {
+    await I.seeThumbValueText("0°")
+
+    await I.clickControl({ degrees: 90 })
+    await I.seeThumbValueText("90°")
+  })
+
   test("clicking the label focuses the thumb", async () => {
     await I.clickLabel()
     await I.seeThumbIsFocused()

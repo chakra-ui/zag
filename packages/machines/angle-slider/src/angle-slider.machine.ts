@@ -5,14 +5,16 @@ import { createMachine } from "@zag-js/core"
 import { getLastAngle, moveAngle, snapAngleToStep } from "@zag-js/utils/geometry"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderSchema, ValueChangeReason } from "./angle-slider.types"
-import { clampAngle, getAngle, MIN_VALUE } from "./angle-slider.utils"
+import { getAngle } from "./angle-slider.utils"
 
 export const machine = createMachine<AngleSliderSchema>({
   props({ props }) {
+    const step = props.step ?? 1
     return {
-      step: 1,
-      defaultValue: 0,
       ...props,
+      step,
+      defaultValue: snapAngleToStep(props.defaultValue ?? 0, step),
+      value: props.value != null ? snapAngleToStep(props.value, step) : undefined,
       disabled: props.disabled || props.field?.disabled,
       invalid: props.invalid || props.field?.invalid,
       readOnly: props.readOnly || props.field?.readOnly,
@@ -161,13 +163,13 @@ export const machine = createMachine<AngleSliderSchema>({
         context.set("value", snapAngleToStep(deg, prop("step")))
       },
       setValueToMin({ context }) {
-        context.set("value", MIN_VALUE)
+        context.set("value", 0)
       },
       setValueToMax({ context, prop }) {
         context.set("value", getLastAngle(prop("step")))
       },
-      setValue({ context, event }) {
-        context.set("value", clampAngle(event.value))
+      setValue({ context, event, prop }) {
+        context.set("value", snapAngleToStep(event.value, prop("step")))
       },
       decrementValue({ context, event, prop }) {
         context.set("value", moveAngle({ value: context.get("value"), delta: -event.step, step: prop("step") }))

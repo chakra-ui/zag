@@ -22,6 +22,14 @@ test.describe("angle-slider / larger step", () => {
     await I.seeValue(45)
   })
 
+  test("[getAriaValueText] the thumb reads the compass direction", async () => {
+    await I.seeThumbValueText("0°, North")
+
+    await I.focusThumb()
+    await I.pressKey("ArrowRight")
+    await I.seeThumbValueText("45°, North-east")
+  })
+
   test("End goes to the last step, which is the thumb's maximum", async () => {
     await I.seeThumbRange({ min: 0, max: 315 })
 

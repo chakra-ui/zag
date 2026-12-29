@@ -21,6 +21,10 @@ export interface ValueChangeDetails {
   reason?: ValueChangeReason | undefined
 }
 
+export interface ValueTextDetails {
+  value: number
+}
+
 /* -----------------------------------------------------------------------------
  * Machine context
  * -----------------------------------------------------------------------------*/
@@ -63,6 +67,11 @@ export interface AngleSliderProps extends DirectionProperty, CommonProperties, F
    * The callback function for when the value changes ends.
    */
   onValueChangeEnd?: ((details: ValueChangeDetails) => void) | undefined
+  /**
+   * Function that returns a human readable value for the thumb, e.g. "45°, North-east".
+   * Defaults to the angle in degrees, like "45°".
+   */
+  getAriaValueText?: ((details: ValueTextDetails) => string) | undefined
   /**
    * Whether the slider is disabled.
    */

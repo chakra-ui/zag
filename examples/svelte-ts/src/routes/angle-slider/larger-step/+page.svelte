@@ -6,9 +6,14 @@
   const STEP = 45
   const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315]
   const DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+  const DIRECTION_NAMES = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"]
 
   const id = $props.id()
-  const service = useMachine(angleSlider.machine, { id, step: STEP })
+  const service = useMachine(angleSlider.machine, {
+    id,
+    step: STEP,
+    getAriaValueText: ({ value }) => `${value}°, ${DIRECTION_NAMES[value / STEP]}`,
+  })
   const api = $derived(angleSlider.connect(service, normalizeProps))
 </script>
 
