@@ -510,6 +510,22 @@ describe("list collection", () => {
     expect(search("avocado")).toBe("apple")
   })
 
+  test("search / matches dotted i and accented labels", () => {
+    const list = new ListCollection({ items: ["Ankara", "Isparta", "İstanbul", "İzmir", "Évora"] })
+
+    expect(typeahead(list, "izm").at(-1)).toBe("İzmir")
+    expect(typeahead(list, "ist").at(-1)).toBe("İstanbul")
+    expect(typeahead(list, "ev").at(-1)).toBe("Évora")
+    expect(typeahead(list, "ÉV").at(-1)).toBe("Évora")
+  })
+
+  test("search / matches decomposed accents in labels and queries", () => {
+    const list = new ListCollection({ items: ["E\u0301vora", "Évry"] })
+
+    expect(typeahead(list, "evr")).toEqual(["E\u0301vora", "E\u0301vora", "Évry"])
+    expect(typeahead(list, "E\u0301vr")).toEqual(["E\u0301vora", "E\u0301vora", "E\u0301vora", "Évry"])
+  })
+
   test("search / a longer query stays on the item it already matches", () => {
     const list = new ListCollection({ items: ["Cambodia", "Cameroon", "Canada", "Chad"] })
 

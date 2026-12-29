@@ -345,6 +345,7 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   private getByText = (text: string, current: string | null): T | undefined => {
     const currentIndex = current != null ? this.indexOf(current) : -1
     const isSingleKey = text.length === 1
+    const query = text.normalize("NFC")
     const items = this.getOrderedItems()
 
     // A single key moves past the current item, a longer query starts at it so it can stay there
@@ -355,7 +356,7 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
       const item = items[(startIndex + i) % items.length]
       if (isSingleKey && this.getItemValue(item) === current) continue
       if (this.getItemDisabled(item)) continue
-      if (match(this.stringifyItem(item), text)) return item
+      if (match(this.stringifyItem(item), query)) return item
     }
     return undefined
   }
@@ -592,8 +593,13 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   }
 }
 
+let collator: Intl.Collator | undefined
+
 const match = (label: string | null, query: string) => {
-  return !!label?.toLowerCase().startsWith(query.toLowerCase())
+  if (label == null) return false
+  // Use the same case- and accent-insensitive comparison as Menu typeahead.
+  collator ??= new Intl.Collator(undefined, { usage: "search", sensitivity: "base" })
+  return collator.compare(label.normalize("NFC").slice(0, query.length), query) === 0
 }
 
 export function isListCollection(v: unknown): v is ListCollection<any> {
