@@ -84,7 +84,7 @@ export function connect<T extends PropTypes>(service: ClipboardService, normaliz
           event.currentTarget.select()
         },
         onCopy() {
-          send({ type: "INPUT.COPY" })
+          send({ type: "INPUT.COPY", value: context.get("value") })
         },
       })
     },

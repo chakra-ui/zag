@@ -29,9 +29,16 @@ export const machine = createMachine<ClipboardSchema>({
     }
   },
 
-  watch({ track, context, action }) {
+  refs() {
+    return {
+      copiedValue: null,
+    }
+  },
+
+  watch({ track, context, action, send }) {
     track([() => context.get("value")], () => {
       action(["syncInputElement"])
+      send({ type: "VALUE.CHANGE" })
     })
   },
 
@@ -46,12 +53,12 @@ export const machine = createMachine<ClipboardSchema>({
     "COPY.SUCCESS": {
       target: "copied",
       reenter: true,
-      actions: ["invokeOnCopy"],
+      actions: ["setCopiedValue", "invokeOnCopy"],
     },
     "INPUT.COPY": {
       target: "copied",
       reenter: true,
-      actions: ["invokeOnCopy"],
+      actions: ["setCopiedValue", "invokeOnCopy"],
     },
     "COPY.ERROR": {
       target: "idle",
@@ -68,11 +75,20 @@ export const machine = createMachine<ClipboardSchema>({
           target: "idle",
           actions: ["invokeOnCopyEnd"],
         },
+        // The value on screen is no longer the one that was copied
+        "VALUE.CHANGE": {
+          guard: "isCopiedValueStale",
+          target: "idle",
+          actions: ["invokeOnCopyEnd"],
+        },
       },
     },
   },
 
   implementations: {
+    guards: {
+      isCopiedValueStale: ({ context, refs }) => refs.get("copiedValue") !== context.get("value"),
+    },
     effects: {
       waitForTimeout({ prop, send }) {
         const timeout = Timeout.create()
@@ -85,10 +101,14 @@ export const machine = createMachine<ClipboardSchema>({
         context.set("value", event.value)
       },
       copyToClipboard({ context, scope, send }) {
-        dom.writeToClipboard(scope, context.get("value")).then(
-          () => send({ type: "COPY.SUCCESS" }),
+        const value = context.get("value")
+        dom.writeToClipboard(scope, value).then(
+          () => send({ type: "COPY.SUCCESS", value }),
           (error) => send({ type: "COPY.ERROR", error }),
         )
+      },
+      setCopiedValue({ refs, event }) {
+        refs.set("copiedValue", event.value)
       },
       invokeOnCopy({ prop }) {
         prop("onStatusChange")?.({ copied: true })

@@ -74,9 +74,20 @@ export interface ClipboardSchema {
   context: {
     value: string
   }
+  refs: {
+    /** The value last copied, to tell when the current one is newer */
+    copiedValue: string | null
+  }
   effect: "waitForTimeout"
-  action: "setValue" | "copyToClipboard" | "invokeOnCopy" | "invokeOnCopyEnd" | "invokeOnCopyError" | "syncInputElement"
-  guard: never
+  action:
+    | "setCopiedValue"
+    | "setValue"
+    | "copyToClipboard"
+    | "invokeOnCopy"
+    | "invokeOnCopyEnd"
+    | "invokeOnCopyError"
+    | "syncInputElement"
+  guard: "isCopiedValueStale"
 }
 
 export type ClipboardService = Service<ClipboardSchema>
