@@ -80,6 +80,7 @@ export const routes: RouteDefinition[] = [
   { path: "/color-picker/oklab", component: lazy(() => import("./pages/color-picker/oklab")) },
   { path: "/color-picker/oklch", component: lazy(() => import("./pages/color-picker/oklch")) },
   { path: "/color-picker/rtl", component: lazy(() => import("./pages/color-picker/rtl")) },
+  { path: "/color-picker/vertical", component: lazy(() => import("./pages/color-picker/vertical")) },
   { path: "/color-picker/swatches", component: lazy(() => import("./pages/color-picker/swatches")) },
   { path: "/color-picker/swatch-only", component: lazy(() => import("./pages/color-picker/swatch-only")) },
   {

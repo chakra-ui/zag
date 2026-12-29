@@ -430,6 +430,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "oklch", title: "OKLCH + gamut overlay" },
       { slug: "oklab", title: "OKLab + gamut overlay" },
       { slug: "channel-sliders", title: "Hue & Alpha Sliders" },
+      { slug: "vertical", title: "Vertical Sliders" },
       { slug: "swatches", title: "Swatches" },
       { slug: "swatch-only", title: "Swatch Only" },
       { slug: "swatches-with-trigger", title: "Swatches + Custom" },

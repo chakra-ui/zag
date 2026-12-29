@@ -11,7 +11,7 @@ function seeSwatchColor(page: Page, color: string) {
   )
 }
 
-test.describe("color-picker / hue and alpha sliders", () => {
+test.describe("color-picker / channel sliders", () => {
   test.beforeEach(async ({ page }) => {
     I = new ColorPickerModel({ page })
     await page.goto("/color-picker/channel-sliders")
@@ -84,16 +84,29 @@ test.describe("color-picker / hue and alpha sliders", () => {
     await I.seeChannelSliderValueText("hue", "0°")
     await I.seeChannelSliderValueText("alpha", "80%")
   })
-})
-
-test.describe("color-picker / channel slider focus ring", () => {
-  test.beforeEach(async ({ page }) => {
-    I = new ColorPickerModel({ page })
-    await page.goto("/color-picker/channel-sliders")
-  })
 
   test("clicking the track focuses the thumb without a focus ring", async () => {
     await I.clickChannelSliderTrack({ channel: "hue", at: 0.7 })
     await I.dontSeeChannelSliderThumbFocusRing("hue")
+  })
+
+  test("dragging past the ends stops at them", async () => {
+    await I.pressChannelSliderAt({ channel: "alpha", at: 0.5 })
+    await I.moveChannelSliderPointerTo({ channel: "alpha", at: -0.3 })
+    await I.seeChannelSliderValueText("alpha", "0%")
+
+    await I.moveChannelSliderPointerTo({ channel: "alpha", at: 1.3 })
+    await I.releasePointer()
+    await I.seeChannelSliderValueText("alpha", "100%")
+  })
+
+  test("Shift and page keys move the alpha further", async () => {
+    await I.focusChannelSliderThumb("alpha")
+
+    await I.pressKey("Shift+ArrowLeft")
+    await I.seeChannelSliderValueText("alpha", "70%")
+
+    await I.pressKey("PageDown")
+    await I.seeChannelSliderValueText("alpha", "60%")
   })
 })

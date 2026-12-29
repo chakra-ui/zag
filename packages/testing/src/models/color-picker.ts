@@ -34,8 +34,13 @@ const byChannel = (part: string, channel: string) => `${partSelector("color-pick
 
 export interface ChannelSliderPointOptions {
   channel: ColorChannel
-  /** A fraction of the track's width, from its start */
+  /** A fraction of the track, from its left, or from its bottom when vertical */
   at: number
+}
+
+export interface AreaThumbAtOptions extends Point {
+  /** How far off it can be. @default 0.02 */
+  within?: number | undefined
 }
 
 export interface ChannelSliderThumbAtOptions extends ChannelSliderPointOptions {
@@ -57,6 +62,18 @@ export class ColorPickerModel extends Model {
 
   get control() {
     return this.find({ from: this.rootPart, name: "control", css: partSelector("color-picker", "control") })
+  }
+
+  get label() {
+    return this.find({ from: this.rootPart, name: "label", css: partSelector("color-picker", "label") })
+  }
+
+  get formatTrigger() {
+    return this.find({
+      from: this.rootPart,
+      name: "formatTrigger",
+      css: partSelector("color-picker", "format-trigger"),
+    })
   }
 
   get trigger() {
@@ -170,6 +187,23 @@ export class ColorPickerModel extends Model {
     return options.index ? [{ index: options.index }] : []
   }
 
+  /** Where a fraction of the track is, in px from its top-left */
+  private async trackPoint({ channel, at }: ChannelSliderPointOptions): Promise<Point> {
+    const target = this.channelSliderTrack(channel)
+    await this.waitFor(target)
+    const [track, box] = await Promise.all([this.first(target), this.driver.box(target)])
+    if (!box) throw new Error(`channelSliderTrack(${channel}) has no box`)
+    if (track?.attrs["data-orientation"] === "vertical") return { x: box.width / 2, y: box.height * (1 - at) }
+    return { x: box.width * at, y: box.height / 2 }
+  }
+
+  private async areaPoint({ x, y }: Point): Promise<Point> {
+    await this.waitFor(this.area)
+    const box = await this.driver.box(this.area)
+    if (!box) throw new Error("area has no box")
+    return { x: box.width * x, y: box.height * y }
+  }
+
   private async thumbAttr(channel: ColorChannel, name: string) {
     return (await this.first(this.channelSliderThumb(channel)))?.attrs[name]
   }
@@ -182,6 +216,91 @@ export class ColorPickerModel extends Model {
       options,
       run: (interactionType) =>
         this.press({ target: this.trigger, interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: (interactionType) => this.press({ target: this.label, interactionType }),
+    })
+  }
+
+  /** Switches to the next color format */
+  clickFormatTrigger() {
+    return this.act({
+      name: "clickFormatTrigger",
+      run: (interactionType) => this.press({ target: this.formatTrigger, interactionType }),
+    })
+  }
+
+  clickEyeDropperTrigger() {
+    return this.act({
+      name: "clickEyeDropperTrigger",
+      run: (interactionType) => this.press({ target: this.eyeDropperTrigger, interactionType }),
+    })
+  }
+
+  /** Clicks the area at `x` and `y`, fractions of its size from its top-left */
+  clickArea(point: Point) {
+    return this.act({
+      name: "clickArea",
+      args: [point],
+      run: async (interactionType) => {
+        const position = await this.areaPoint(point)
+        await this.driver.click(this.area, { interactionType, position })
+      },
+    })
+  }
+
+  /**
+   * Presses the area at `x` and `y`, fractions of its size from its top-left, and leaves the pointer down, until
+   * `releasePointer`
+   */
+  pressAreaAt(point: Point) {
+    return this.act({
+      name: "pressAreaAt",
+      args: [point],
+      run: async () => {
+        await this.driver.movePointerTo(this.area, { position: await this.areaPoint(point) })
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer, pressed or not, over the area. Below 0 or above 1 is past its edges */
+  moveAreaPointerTo(point: Point) {
+    return this.act({
+      name: "moveAreaPointerTo",
+      args: [point],
+      run: async () => {
+        await this.driver.movePointerTo(this.area, { position: await this.areaPoint(point) })
+      },
+    })
+  }
+
+  /** Presses the track at a fraction of it and leaves the pointer down, until `releasePointer` */
+  pressChannelSliderAt(options: ChannelSliderPointOptions) {
+    return this.act({
+      name: "pressChannelSliderAt",
+      args: [options],
+      run: async () => {
+        const position = await this.trackPoint(options)
+        await this.driver.movePointerTo(this.channelSliderTrack(options.channel), { position })
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer, pressed or not, along the track. Below 0 or above 1 is past its ends */
+  moveChannelSliderPointerTo(options: ChannelSliderPointOptions) {
+    return this.act({
+      name: "moveChannelSliderPointerTo",
+      args: [options],
+      run: async () => {
+        const position = await this.trackPoint(options)
+        await this.driver.movePointerTo(this.channelSliderTrack(options.channel), { position })
+      },
     })
   }
 
@@ -266,38 +385,35 @@ export class ColorPickerModel extends Model {
     })
   }
 
-  /** Clicks the track `at` a fraction of its width, from its start */
+  /** Clicks the track `at` a fraction of it */
   clickChannelSliderTrack(options: ChannelSliderPointOptions) {
-    const { channel, at } = options
     return this.act({
       name: "clickChannelSliderTrack",
       args: [options],
       run: async (interactionType) => {
-        const target = this.channelSliderTrack(channel)
-        await this.waitFor(target)
-        const box = await this.driver.box(target)
-        if (!box) throw new Error(`channelSliderTrack(${channel}) has no box`)
-        await this.driver.click(target, { interactionType, position: { x: box.width * at, y: box.height / 2 } })
+        const position = await this.trackPoint(options)
+        await this.driver.click(this.channelSliderTrack(options.channel), { interactionType, position })
       },
     })
   }
 
-  /** Drags the slider thumb to `at` a fraction of the track's width */
+  /** Drags the slider thumb to `at` a fraction of the track */
   dragChannelSliderThumb(options: ChannelSliderPointOptions) {
-    const { channel, at } = options
+    const { channel } = options
     return this.act({
       name: "dragChannelSliderThumb",
       args: [options],
       run: async () => {
         const target = this.channelSliderThumb(channel)
         await this.waitFor(target)
-        const [thumb, track] = await Promise.all([
+        const [thumb, track, point] = await Promise.all([
           this.driver.box(target),
           this.driver.box(this.channelSliderTrack(channel)),
+          this.trackPoint(options),
         ])
         if (!thumb || !track) throw new Error(`channelSlider(${channel}) has no box`)
         const from = { x: thumb.width / 2, y: thumb.height / 2 }
-        const to = { x: track.x + track.width * at - thumb.x, y: track.y + track.height / 2 - thumb.y }
+        const to = { x: track.x + point.x - thumb.x, y: track.y + point.y - thumb.y }
         await this.driver.drag(target, { from, to, steps: 10 })
       },
     })
@@ -309,13 +425,17 @@ export class ColorPickerModel extends Model {
     return this.driver.box(this.area)
   }
 
-  /** Where the slider thumb's center sits, as a fraction of the track's width */
+  /** Where the slider thumb's center sits, as a fraction of the track from its left, or from its bottom when vertical */
   async grabChannelSliderThumbPosition(channel: ColorChannel) {
-    const [thumb, track] = await Promise.all([
+    const [thumb, track, el] = await Promise.all([
       this.driver.box(this.channelSliderThumb(channel)),
       this.driver.box(this.channelSliderTrack(channel)),
+      this.first(this.channelSliderTrack(channel)),
     ])
     if (!thumb || !track) return null
+    if (el?.attrs["data-orientation"] === "vertical") {
+      return 1 - (thumb.y + thumb.height / 2 - track.y) / track.height
+    }
     return (thumb.x + thumb.width / 2 - track.x) / track.width
   }
 
@@ -356,6 +476,33 @@ export class ColorPickerModel extends Model {
     })
   }
 
+  /** The area thumb's center sits at `x` and `y`, fractions of the area from its top-left */
+  seeAreaThumbAt(options: AreaThumbAtOptions) {
+    const { x, y, within = 0.02 } = options
+    return this.see({
+      name: "seeAreaThumbAt",
+      args: [options],
+      check: async () => {
+        const [thumb, area] = await Promise.all([this.driver.box(this.areaThumb), this.driver.box(this.area)])
+        if (!thumb || !area) return { pass: false, actual: "area has no box" }
+        const actualX = (thumb.x + thumb.width / 2 - area.x) / area.width
+        const actualY = (thumb.y + thumb.height / 2 - area.y) / area.height
+        const pass = Math.abs(actualX - x) <= within && Math.abs(actualY - y) <= within
+        return { pass, actual: `area thumb is at ${actualX.toFixed(3)}, ${actualY.toFixed(3)}` }
+      },
+    })
+  }
+
+  seeAreaThumbIsInvalid() {
+    return this.see({
+      name: "seeAreaThumbIsInvalid",
+      check: async () => ({
+        pass: (await this.first(this.areaThumb))?.attrs["aria-invalid"] === "true",
+        actual: "area thumb is valid",
+      }),
+    })
+  }
+
   seeAreaThumbIsDisabled() {
     return this.see({
       name: "seeAreaThumbIsDisabled",
@@ -374,6 +521,28 @@ export class ColorPickerModel extends Model {
         const actual = (await this.first(this.areaThumb))?.attrs["aria-valuetext"]
         return { pass: actual === text, actual: `aria-valuetext is ${JSON.stringify(actual)}` }
       },
+    })
+  }
+
+  seeChannelInputIsFocused(channel: ColorChannel, options: ChannelInputOptions = {}) {
+    return this.see({
+      name: "seeChannelInputIsFocused",
+      args: [channel, ...this.withinArgs(options)],
+      check: async () => ({
+        pass: !!(await this.first(this.channelInput(channel, options)))?.focused,
+        actual: `${channel} input is not focused`,
+      }),
+    })
+  }
+
+  seeChannelSliderThumbIsInvalid(channel: ColorChannel) {
+    return this.see({
+      name: "seeChannelSliderThumbIsInvalid",
+      args: [channel],
+      check: async () => ({
+        pass: (await this.thumbAttr(channel, "aria-invalid")) === "true",
+        actual: `${channel} thumb is valid`,
+      }),
     })
   }
 
