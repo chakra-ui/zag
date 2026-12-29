@@ -9,6 +9,7 @@ import type {
   DispatchPointerOptions,
   DragOntoOptions,
   DragOptions,
+  FlickOptions,
   Driver,
   ElementSnapshot,
   InteractionType,
@@ -69,6 +70,9 @@ function expectTimeout() {
     return PLAYWRIGHT_EXPECT_TIMEOUT
   }
 }
+
+/** Time between a flick's moves, in ms */
+const FLICK_MOVE_DURATION = 16
 
 /** Drives a page through Playwright with real input */
 export class PlaywrightDriver implements Driver {
@@ -179,6 +183,25 @@ export class PlaywrightDriver implements Driver {
     if (release) await mouse.up()
   }
 
+  // Sets the time of each event: `page.mouse` can't, and on a busy page its delays read as resting before release
+  async flick(target: Target, { from, to }: FlickOptions) {
+    const box = await this.box(target)
+    if (!box) throw new Error(`${target.name} has no box`)
+    const cdp = await this.cdpSession()
+    const button = "left"
+    const start = { x: box.x + from.x, y: box.y + from.y }
+    const middle = { x: box.x + (from.x + to.x) / 2, y: box.y + (from.y + to.y) / 2 }
+    const end = { x: box.x + to.x, y: box.y + to.y }
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...start })
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...start, button, buttons: 1, clickCount: 1 })
+
+    const timestamp = Date.now() / 1000
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...middle, button, buttons: 1, timestamp })
+    const next = { ...end, button, timestamp: timestamp + FLICK_MOVE_DURATION / 1000 } as const
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...next, buttons: 1 })
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...next, clickCount: 1 })
+  }
+
   async dragOnto(target: Target, destination: Target, { steps = 1, release = true }: DragOntoOptions = {}) {
     const box = await this.box(target)
     if (!box) throw new Error(`${target.name} has no box`)
@@ -253,7 +276,7 @@ export class PlaywrightDriver implements Driver {
     await page.keyboard.press("ControlOrMeta+v")
   }
 
-  // Playwright has no IME input, so this goes through Chromium's protocol
+  // Input that Playwright doesn't have goes through Chromium's protocol
   private cdpSession() {
     this.cdp ??= this.page().then((page) => page.context().newCDPSession(page))
     return this.cdp

@@ -7,8 +7,8 @@ const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
 let I: CarouselModel
 
 test.describe("carousel / reduced motion", () => {
-  test("the page changes without scrolling through", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" })
+  test("the page changes without scrolling through", async ({ page, ui }) => {
+    await ui.reduceMotion()
     I = new CarouselModel({ page })
     await page.goto("/carousel/basic")
     await I.seeItemIsInView(0)
@@ -18,6 +18,7 @@ test.describe("carousel / reduced motion", () => {
       Object.assign(window, { positions })
       el.addEventListener("scroll", () => positions.push(el.scrollLeft))
     })
+
     await I.clickNextTrigger()
     await I.seeItemIsInView(2)
     expect(await page.evaluate(() => (window as unknown as { positions: number[] }).positions.length)).toBe(1)

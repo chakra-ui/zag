@@ -1,10 +1,5 @@
 import { CarouselModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
-import { part } from "../../_utils"
-
-const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
-
-const item = (page: Page, index: number) => page.locator(`${part("carousel", "item")}[data-index="${index}"]`)
+import { test } from "../../_test"
 
 let I: CarouselModel
 
@@ -13,6 +8,7 @@ test.describe("carousel / resize", () => {
     await page.setViewportSize({ width: 1200, height: 800 })
     I = new CarouselModel({ page })
     await page.goto("/carousel/basic")
+
     await I.clickNextTrigger()
     await I.waitForScrollSettle()
 
@@ -30,13 +26,12 @@ test.describe("carousel / resize", () => {
     await I.seeItemIsInView(0)
 
     await I.clickNextTrigger()
-    await expect.poll(() => viewport(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    await I.dontSeeScrollPosition({ left: 0, top: 0 })
+
     await page.setViewportSize({ width: 700, height: 800 })
     await I.waitForScrollSettle()
 
     await I.seeIndicatorIsCurrent(1)
-    const viewportBox = await viewport(page).boundingBox()
-    const itemBox = await item(page, 2).boundingBox()
-    expect(itemBox!.x).toBeCloseTo(viewportBox!.x, 0)
+    await I.seeItemIsAtStart(2)
   })
 })

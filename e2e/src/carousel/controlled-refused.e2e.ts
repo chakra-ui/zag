@@ -1,8 +1,6 @@
 import { CarouselModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
-import { delayFrames, part } from "../../_utils"
-
-const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
+import { test } from "../../_test"
+import { delayFrames } from "../../_utils"
 
 let I: CarouselModel
 
@@ -12,32 +10,31 @@ test.describe("carousel / controlled refused", () => {
     await page.goto("/carousel/controlled-refused")
   })
 
-  test("a refused scroll goes back to the kept page", async ({ page }) => {
+  test("a refused scroll goes back to the kept page", async () => {
     await I.clickNextTrigger()
     await I.seeItemIsInView(1)
     await I.waitForScrollSettle()
+    const kept = await I.grabScrollPosition()
 
-    const kept = await viewport(page).evaluate((el) => el.scrollLeft)
     await I.dragViewport({ x: -400, y: 0 })
-
     await I.seeIndicatorIsCurrent(1)
-    await expect.poll(() => viewport(page).evaluate((el) => el.scrollLeft)).toBe(kept)
+    await I.seeScrollPosition(kept)
   })
 
-  test("late frames: a new drag isn't scrolled away", async ({ page }) => {
+  test("late frames: a new drag isn't scrolled away", async ({ page, ui }) => {
     await delayFrames(page, 600)
 
-    await viewport(page).hover()
-    await page.mouse.wheel(2000, 0)
-    await page.waitForTimeout(500)
+    await I.wheelViewport({ deltaX: 2000 })
+    await I.waitForScrollSettle()
+    const scrolled = await I.grabScrollPosition()
 
-    const scrolled = await viewport(page).evaluate((el) => el.scrollLeft)
-    await page.mouse.down()
-    await page.waitForTimeout(900)
-    expect(await viewport(page).evaluate((el) => el.scrollLeft)).toBe(scrolled)
+    await I.pressViewport()
+    // Past the late frame that would scroll back
+    await ui.wait(900)
+    await I.seeScrollPosition(scrolled)
 
-    await page.mouse.up()
-    await expect.poll(() => viewport(page).evaluate((el) => el.scrollLeft)).toBe(0)
+    await I.releasePointer()
+    await I.seeScrollPosition({ left: 0, top: 0 })
   })
 
   test("an accepted scroll stays on its page", async () => {

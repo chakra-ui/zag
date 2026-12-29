@@ -8,6 +8,7 @@ import type {
   DispatchPointerOptions,
   DragOntoOptions,
   DragOptions,
+  FlickOptions,
   Driver,
   InputAdapter,
   InteractionType,
@@ -164,6 +165,10 @@ export class DomDriver implements Driver {
 
   async drag(target: Target, options: DragOptions) {
     this.held = await input.drag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
+  }
+
+  async flick(target: Target, options: FlickOptions) {
+    await this.drag(target, { ...options, steps: 2 })
   }
 
   async dragOnto(target: Target, destination: Target, options: DragOntoOptions = {}) {

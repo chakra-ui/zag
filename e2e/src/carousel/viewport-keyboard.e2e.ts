@@ -1,8 +1,6 @@
 import { CarouselModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
-import { part } from "../../_utils"
-
-const item = (page: Page, index: number) => page.locator(`${part("carousel", "item")}[data-index="${index}"]`)
+import { expect, test } from "../../_test"
+import { addField } from "./_utils"
 
 let I: CarouselModel
 
@@ -14,21 +12,39 @@ test.describe("carousel / viewport keyboard", () => {
 
   test("arrow keys, Home and End change the page", async () => {
     await I.focusViewport()
+
     await I.pressKey("ArrowRight")
     await I.seeIndicatorIsCurrent(1)
+
     await I.pressKey("ArrowLeft")
     await I.seeIndicatorIsCurrent(0)
+
     await I.pressKey("End")
     await I.seeIndicatorIsCurrent(2)
+
     await I.pressKey("Home")
     await I.seeIndicatorIsCurrent(0)
   })
 
+  test("arrow keys pressed quickly each move a page", async () => {
+    await I.focusViewport()
+
+    await I.pressKey("ArrowRight")
+    await I.pressKey("ArrowRight")
+    await I.waitForScrollSettle()
+
+    await I.seeIndicatorIsCurrent(2)
+    await I.seeItemIsAtStart(4)
+  })
+
   test("arrow keys follow the reading direction in rtl", async ({ controls }) => {
     await controls.select("dir", "rtl")
+
     await I.focusViewport()
+
     await I.pressKey("ArrowLeft")
     await I.seeIndicatorIsCurrent(1)
+
     await I.pressKey("ArrowRight")
     await I.seeIndicatorIsCurrent(0)
   })
@@ -36,9 +52,12 @@ test.describe("carousel / viewport keyboard", () => {
   test("arrow keys keep their direction in a vertical rtl carousel", async ({ controls }) => {
     await controls.select("orientation", "vertical")
     await controls.select("dir", "rtl")
+
     await I.focusViewport()
+
     await I.pressKey("ArrowRight")
     await I.seeIndicatorIsCurrent(1)
+
     await I.pressKey("ArrowLeft")
     await I.seeIndicatorIsCurrent(0)
   })
@@ -47,12 +66,7 @@ test.describe("carousel / viewport keyboard", () => {
     await I.clickNextTrigger()
     await I.seeIndicatorIsCurrent(1)
 
-    await item(page, 2).evaluate((el) => {
-      const input = document.createElement("input")
-      input.setAttribute("aria-label", "Note")
-      el.append(input)
-    })
-    const input = page.getByRole("textbox", { name: "Note" })
+    const input = await addField({ page, index: 2 })
     await input.fill("hello")
 
     await I.pressKey("Home")

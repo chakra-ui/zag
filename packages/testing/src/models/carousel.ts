@@ -9,12 +9,21 @@ const indicator = partSelector("carousel", "indicator")
 export interface DragViewportOptions {
   /** Pointer moves between press and release. @default 10 */
   steps?: number | undefined
-  /** Lift the pointer at the end. Turn off to check the drag mid-gesture, then call `releasePointer`. @default true */
-  release?: boolean | undefined
+}
+
+/** Scroll offsets, in px. `left` is negative when scrolled in right-to-left */
+export interface ScrollPosition {
+  left: number
+  top: number
 }
 
 /** How long the slides must hold still to count as settled, in ms */
 const SCROLL_SETTLE_DURATION = 150
+
+/** How long the pointer rests before release, in ms, so the drag places the slides instead of flicking them */
+const DRAG_REST_DURATION = 100
+
+const DRAG_STEPS = 10
 
 /** Drives a carousel. Items and indicators are found by their index, from 0 */
 export class CarouselModel extends Model {
@@ -63,6 +72,16 @@ export class CarouselModel extends Model {
       name: "autoplayTrigger",
       css: partSelector("carousel", "autoplay-trigger"),
     })
+  }
+
+  /** Where `pressViewport` and `movePointerBy` left the pointer, from the viewport's top-left corner */
+  private pointer: Point | undefined
+
+  private async viewportCenter(): Promise<Point> {
+    await this.waitFor(this.viewport)
+    const box = await this.driver.box(this.viewport)
+    if (!box) throw new Error("viewport has no box")
+    return { x: box.width / 2, y: box.height / 2 }
   }
 
   protected parts() {
@@ -189,22 +208,62 @@ export class CarouselModel extends Model {
     })
   }
 
-  /** Drags the viewport from its center by `offset` px and releases */
+  /** Drags the viewport from its center by `offset` px, rests, then releases. See `flickViewport` for a fast release */
   dragViewport(offset: Point, options: DragViewportOptions = {}) {
     return this.act({
       name: "dragViewport",
-      args: options.release === false ? [offset, { release: false }] : [offset],
+      args: [offset],
       run: async () => {
-        await this.waitFor(this.viewport)
-        const box = await this.driver.box(this.viewport)
-        if (!box) throw new Error("viewport has no box")
-        const from = { x: box.width / 2, y: box.height / 2 }
+        const from = await this.viewportCenter()
         await this.driver.drag(this.viewport, {
           from,
           to: { x: from.x + offset.x, y: from.y + offset.y },
-          steps: options.steps ?? 10,
-          release: options.release,
+          steps: options.steps ?? DRAG_STEPS,
+          release: false,
         })
+        await this.driver.wait(DRAG_REST_DURATION)
+        await this.driver.releasePointer()
+      },
+    })
+  }
+
+  /** Drags the viewport from its center by `offset` px and releases while still moving. In Playwright, Chromium only */
+  flickViewport(offset: Point) {
+    return this.act({
+      name: "flickViewport",
+      args: [offset],
+      run: async () => {
+        const from = await this.viewportCenter()
+        await this.driver.flick(this.viewport, { from, to: { x: from.x + offset.x, y: from.y + offset.y } })
+      },
+    })
+  }
+
+  /** Presses the viewport's center and leaves the pointer down, until `releasePointer` */
+  pressViewport() {
+    return this.act({
+      name: "pressViewport",
+      run: async () => {
+        this.pointer = await this.viewportCenter()
+        await this.driver.movePointerTo(this.viewport, { position: this.pointer })
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer by `offset` px from where `pressViewport` or the last move left it */
+  movePointerBy(offset: Point) {
+    return this.act({
+      name: "movePointerBy",
+      args: [offset],
+      run: async () => {
+        const from = this.pointer
+        if (!from) throw new Error("press the viewport with `pressViewport` before moving the pointer")
+        for (let step = 1; step <= DRAG_STEPS; step++) {
+          const progress = step / DRAG_STEPS
+          this.pointer = { x: from.x + offset.x * progress, y: from.y + offset.y * progress }
+          await this.driver.movePointerTo(this.viewport, { position: this.pointer })
+        }
       },
     })
   }
@@ -243,7 +302,27 @@ export class CarouselModel extends Model {
     return (await this.first(this.autoplayTrigger))?.attrs["data-pressed"] != null
   }
 
+  async grabScrollPosition(): Promise<ScrollPosition> {
+    const { scroll } = await this.waitFor(this.viewport)
+    return { left: scroll.left, top: scroll.top }
+  }
+
   // Assertions
+
+  /** The viewport is scrolled to this position, to the nearest px */
+  seeScrollPosition(position: ScrollPosition) {
+    return this.see({
+      name: "seeScrollPosition",
+      args: [position],
+      check: async () => {
+        const { left, top } = await this.grabScrollPosition()
+        return {
+          pass: Math.abs(left - position.left) < 1 && Math.abs(top - position.top) < 1,
+          actual: `scroll position is ${JSON.stringify({ left, top })}`,
+        }
+      },
+    })
+  }
 
   seeNumberOfItems(count: number) {
     return this.see({
@@ -278,6 +357,39 @@ export class CarouselModel extends Model {
       check: async () => {
         const el = await this.first(this.item(index))
         return { pass: !!el && el.attrs["data-inview"] == null, actual: el ? "item is in view" : "item not found" }
+      },
+    })
+  }
+
+  /** The viewport is scrolled away from this position, by 1px or more */
+  dontSeeScrollPosition(position: ScrollPosition) {
+    return this.see({
+      name: "dontSeeScrollPosition",
+      args: [position],
+      check: async () => {
+        const { left, top } = await this.grabScrollPosition()
+        return {
+          pass: Math.abs(left - position.left) >= 1 || Math.abs(top - position.top) >= 1,
+          actual: `scroll position is ${JSON.stringify({ left, top })}`,
+        }
+      },
+    })
+  }
+
+  /** The item lines up with the viewport's start edge: the left, the right in right-to-left, or the top when vertical */
+  seeItemIsAtStart(index: number) {
+    return this.see({
+      name: "seeItemIsAtStart",
+      args: [index],
+      check: async () => {
+        const { attrs } = await this.waitFor(this.viewport)
+        const [viewport, box] = await Promise.all([this.driver.box(this.viewport), this.driver.box(this.item(index))])
+        if (!viewport || !box) return { pass: false, actual: "item not found" }
+
+        let distance = box.x - viewport.x
+        if (attrs["dir"] === "rtl") distance = viewport.x + viewport.width - (box.x + box.width)
+        if (attrs["data-orientation"] === "vertical") distance = box.y - viewport.y
+        return { pass: Math.abs(distance) < 1, actual: `item is ${distance}px from the start` }
       },
     })
   }
@@ -362,6 +474,48 @@ export class CarouselModel extends Model {
         pass: !!(await this.first(this.nextTrigger))?.focused,
         actual: "next trigger is not focused",
       }),
+    })
+  }
+
+  /** Tab reaches the viewport itself */
+  seeViewportIsTabStop() {
+    return this.see({
+      name: "seeViewportIsTabStop",
+      check: async () => ({
+        pass: (await this.first(this.viewport))?.attrs["tabindex"] === "0",
+        actual: "viewport is not a tab stop",
+      }),
+    })
+  }
+
+  dontSeeViewportIsTabStop() {
+    return this.see({
+      name: "dontSeeViewportIsTabStop",
+      check: async () => {
+        const el = await this.first(this.viewport)
+        return { pass: !!el && el.attrs["tabindex"] !== "0", actual: "viewport is a tab stop" }
+      },
+    })
+  }
+
+  /** Screen readers announce the slides as they change */
+  seeSlidesAreAnnounced() {
+    return this.see({
+      name: "seeSlidesAreAnnounced",
+      check: async () => {
+        const live = (await this.first(this.viewport))?.attrs["aria-live"]
+        return { pass: live === "polite", actual: `aria-live is ${live}` }
+      },
+    })
+  }
+
+  dontSeeSlidesAreAnnounced() {
+    return this.see({
+      name: "dontSeeSlidesAreAnnounced",
+      check: async () => {
+        const live = (await this.first(this.viewport))?.attrs["aria-live"]
+        return { pass: live === "off", actual: `aria-live is ${live}` }
+      },
     })
   }
 

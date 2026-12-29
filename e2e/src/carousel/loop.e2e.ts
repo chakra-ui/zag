@@ -102,6 +102,12 @@ test.describe("carousel / loop", () => {
     await I.seeItemIsInView(4)
   })
 
+  test("wheeling back past the first page moves to the last page", async () => {
+    await I.wheelViewport({ deltaX: -300 })
+    await I.seeIndicatorIsCurrent(2)
+    await I.seeItemIsInView(4)
+  })
+
   test("an indicator moves straight to its page", async ({ page }) => {
     await I.clickIndicator(2)
     await I.waitForScrollSettle()

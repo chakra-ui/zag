@@ -49,6 +49,7 @@ export const routes: RouteDefinition[] = [
   { path: "/carousel/loop", component: lazy(() => import("./pages/carousel/loop")) },
   { path: "/carousel/mutation", component: lazy(() => import("./pages/carousel/mutation")) },
   { path: "/carousel/thumbnail", component: lazy(() => import("./pages/carousel/thumbnail")) },
+  { path: "/carousel/controlled", component: lazy(() => import("./pages/carousel/controlled")) },
   { path: "/carousel/controlled-refused", component: lazy(() => import("./pages/carousel/controlled-refused")) },
   { path: "/checkbox/basic", component: lazy(() => import("./pages/checkbox/basic")) },
   { path: "/checkbox/controlled", component: lazy(() => import("./pages/checkbox/controlled")) },

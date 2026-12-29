@@ -464,6 +464,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "mutation", title: "Add and Remove Slides" },
       { slug: "dialog", title: "With Dialog" },
       { slug: "loop", title: "Seamless Loop" },
+      { slug: "controlled", title: "Controlled" },
       { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },

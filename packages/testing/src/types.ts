@@ -128,6 +128,13 @@ export interface DragOptions {
   release?: boolean | undefined
 }
 
+export interface FlickOptions {
+  /** Where to press, in px from the element's top-left corner */
+  from: Point
+  /** Where to release, in px from the element's top-left corner when the flick starts */
+  to: Point
+}
+
 export interface DragOntoOptions {
   /** Pointer moves between press and release. @default 1 */
   steps?: number | undefined
@@ -239,6 +246,8 @@ export interface Driver {
   box(target: Target): Promise<Box | null>
   /** Presses a pointer on the target, moves it and releases it */
   drag(target: Target, options: DragOptions): Promise<void>
+  /** Presses a pointer on the target, moves it and releases it while it's still moving fast. In Playwright, Chromium only */
+  flick(target: Target, options: FlickOptions): Promise<void>
   /**
    * Presses a pointer on the target's center, moves onto `destination`'s center and releases there. `destination` is
    * found once the pointer is down, so pressing may render it, like an item in a popup the press opens

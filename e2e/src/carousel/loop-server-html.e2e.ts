@@ -9,6 +9,7 @@ baseTest.describe("carousel / loop / server html", () => {
 
   baseTest("starts on the first slides, with copies added only once mounted", async ({ page }) => {
     await page.goto("/carousel/loop")
+
     await expect(page.locator(`${part("carousel", "item")}[data-clone]`)).toHaveCount(0)
     await expect(page.locator(`${part("carousel", "item")}[data-index="0"]`)).toBeInViewport({ ratio: 0.9 })
   })
