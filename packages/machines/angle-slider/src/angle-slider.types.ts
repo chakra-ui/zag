@@ -12,8 +12,9 @@ import type { AnimationFrame } from "@zag-js/dom-query"
  * - `drag`: the thumb was dragged
  * - `keyboard`: an arrow, Page Up/Down, Home or End key was pressed
  * - `script`: `setValue` was called
+ * - `form-reset`: the parent form was reset
  */
-export type ValueChangeReason = "track-click" | "drag" | "keyboard" | "script"
+export type ValueChangeReason = "track-click" | "drag" | "keyboard" | "script" | "form-reset"
 
 export interface ValueChangeDetails {
   value: number
@@ -105,11 +106,14 @@ export interface AngleSliderSchema {
   props: AngleSliderProps
   defaultPropKey: PropsWithDefault
   computed: {
+    /** Disabled by the prop or by a disabled fieldset around the slider */
+    disabled: boolean
     interactive: boolean
     valueAsDegree: string
   }
   context: {
     value: number
+    fieldsetDisabled: boolean
   }
   refs: {
     thumbDragOffset: number | null

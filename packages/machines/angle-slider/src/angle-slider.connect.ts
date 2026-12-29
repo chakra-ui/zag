@@ -19,7 +19,7 @@ export function connect<T extends PropTypes>(
   const dir = prop("dir")
   const displayAngle = getDisplayAngle(value, dir)
 
-  const disabled = !!prop("disabled")
+  const disabled = computed("disabled")
   const invalid = !!prop("invalid")
   const readOnly = !!prop("readOnly")
   const interactive = computed("interactive")

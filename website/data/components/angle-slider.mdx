@@ -93,7 +93,7 @@ going back past `0` lands on the last step below 360.
 
 `onValueChange` fires while the value changes, and `onValueChangeEnd` fires once
 the drag or key press ends. `details.reason` says what changed it:
-`track-click`, `drag`, `keyboard` or `script`.
+`track-click`, `drag`, `keyboard`, `script` or `form-reset`.
 
 <Example id="AngleSliderValueChange">
 
@@ -167,8 +167,9 @@ const service = useMachine(angleSlider.machine, {
 ### Usage within forms
 
 Set `name` and render the hidden input from `api.getHiddenInputProps()` to
-submit the value with a form. When `disabled` is set, the input is disabled and
-left out of the submission.
+submit the value with a form. Resetting the form restores `defaultValue`. When
+`disabled` is set, or the slider is inside a disabled `fieldset`, the input is
+disabled and left out of the submission.
 
 ```tsx {2}
 const service = useMachine(angleSlider.machine, {

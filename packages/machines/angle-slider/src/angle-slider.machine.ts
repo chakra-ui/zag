@@ -1,5 +1,5 @@
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
-import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine, type Params } from "@zag-js/core"
 import { getLastAngle, moveAngle, snapAngleToStep } from "@zag-js/utils/geometry"
@@ -31,6 +31,9 @@ export const machine = createMachine<AngleSliderSchema>({
           prop("onValueChange")?.({ value, valueAsDegree: `${value}deg`, reason })
         },
       })),
+      fieldsetDisabled: bindable(() => ({
+        defaultValue: false,
+      })),
     }
   },
 
@@ -44,19 +47,28 @@ export const machine = createMachine<AngleSliderSchema>({
   },
 
   computed: {
-    interactive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
+    disabled: ({ context, prop }) => !!prop("disabled") || context.get("fieldsetDisabled"),
+    interactive: ({ computed, prop }) => !(computed("disabled") || prop("readOnly")),
     valueAsDegree: ({ context }) => `${context.get("value")}deg`,
   },
 
-  watch({ track, context, action }) {
+  watch({ track, context, computed, action, send }) {
     track([() => context.get("value")], () => {
       action(["syncInputElement"])
+    })
+
+    track([() => computed("disabled")], () => {
+      if (computed("disabled")) {
+        send({ type: "DRAG.CANCEL" })
+      }
     })
   },
 
   initialState() {
     return "idle"
   },
+
+  effects: ["trackFormControlState"],
 
   exit: ["cancelFocusFrame"],
 
@@ -114,12 +126,27 @@ export const machine = createMachine<AngleSliderSchema>({
         "DOC.POINTER_MOVE": {
           actions: ["setDragReason", "setPointerValue"],
         },
+        "DRAG.CANCEL": {
+          target: "focused",
+          actions: ["clearThumbDragOffset", "clearPointerReason"],
+        },
       },
     },
   },
 
   implementations: {
     effects: {
+      trackFormControlState({ context, scope, send }) {
+        return trackFormControl(dom.getRootEl(scope), {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            send({ type: "VALUE.SET", value: context.initial("value"), src: "form-reset" })
+          },
+        })
+      },
+
       trackDrag({ scope, send, event, refs }) {
         return trackDrag(scope.getDoc(), {
           startPoint: event.point,
