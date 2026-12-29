@@ -1,0 +1,200 @@
+import { TreeViewModel } from "@zag-js/testing/playwright"
+import { expect, test, type Page } from "../../_test"
+
+// Scoped to `main`: the examples sidebar is itself a tree view
+const treeView = (page: Page) => new TreeViewModel({ locator: page.locator("main") })
+
+/** The selected nodes are exactly these, including any hidden inside a collapsed branch */
+const seeSelectedNodes = (labels: string[]) => expect.poll(() => I.grabSelectedNodes()).toEqual(labels)
+
+/** Selects `app.tsx`, then collapses `src` around it, which leaves focus on `src` */
+async function hideSelectedNode() {
+  await I.clickNode("src")
+  await I.clickNode("app.tsx")
+  await I.pressKey("ArrowLeft", 2)
+  await I.dontSeeNodeIsExpanded("src")
+  await I.seeNodeIsFocused("src")
+}
+
+let I: TreeViewModel
+
+test.describe("tree view / multiple selection", () => {
+  test.beforeEach(async ({ page, controls }) => {
+    I = treeView(page)
+    await page.goto("/tree-view/basic")
+    await controls.select("selectionMode", "multiple")
+  })
+
+  test("Ctrl + Click should toggle selection", async () => {
+    await I.clickNode("panda.config.ts", { modifiers: ["Meta"] })
+    await I.clickNode("package.json", { modifiers: ["Meta"] })
+    await I.clickNode("src", { modifiers: ["Meta"] })
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("src")
+  })
+
+  test("Click should replace the selection", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.clickNode("package.json", { modifiers: ["ControlOrMeta"] })
+
+    await I.clickNode("README.md")
+    await I.seeNodeIsSelected("README.md")
+    await I.dontSeeNodeIsSelected("panda.config.ts")
+    await I.dontSeeNodeIsSelected("package.json")
+  })
+
+  test("Space should toggle the focused node", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.focusNode("package.json")
+    await I.pressKey(" ")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+
+    await I.pressKey(" ")
+    await I.dontSeeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Enter should replace the selection", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.focusNode("package.json")
+    await I.pressKey("Enter")
+    await I.seeNodeIsSelected("package.json")
+    await I.dontSeeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Ctrl + A should select all visible nodes", async () => {
+    await I.focusNode("node_modules")
+    await I.pressKey("ControlOrMeta+a")
+    await I.seeNodeIsSelected("node_modules")
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("renovate.json")
+    await I.seeNodeIsSelected("README.md")
+
+    await I.clickNode("src")
+    await I.pressKey("ControlOrMeta+a")
+    await I.seeNodeIsSelected("node_modules")
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("renovate.json")
+    await I.seeNodeIsSelected("README.md")
+    await I.seeNodeIsSelected("app.tsx")
+    await I.seeNodeIsSelected("index.ts")
+  })
+
+  test("Shift + Click should extend selection from anchor node to clicked node", async () => {
+    await I.clickNode("src")
+    await I.clickNode("package.json", { modifiers: ["Shift"] })
+
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("app.tsx")
+    await I.seeNodeIsSelected("index.ts")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+  })
+
+  test("Shift + Click should extend selection without anchor node", async () => {
+    await I.clickNode("panda.config.ts", { modifiers: ["Shift"] })
+    await I.seeNodeIsSelected("node_modules")
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Shift + Click on the anchor should select only that node", async () => {
+    await I.clickNode("package.json")
+    await I.clickNode("package.json", { modifiers: ["Shift"] })
+    await seeSelectedNodes(["package.json"])
+  })
+
+  test("Shift + Click with a hidden anchor should start at its visible parent", async () => {
+    await hideSelectedNode()
+    await I.clickNode("package.json", { modifiers: ["Shift"] })
+    await seeSelectedNodes(["src", "panda.config.ts", "package.json"])
+  })
+
+  test("Shift + Home should stop at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+Home")
+    await I.seeNodeIsFocused("node_modules")
+    await seeSelectedNodes(["node_modules", "src"])
+  })
+
+  test("Shift + End should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+End")
+    await I.seeNodeIsFocused("README.md")
+    await seeSelectedNodes(["src", "panda.config.ts", "package.json", "renovate.json", "README.md"])
+  })
+
+  test("Shift + Arrow Down should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+ArrowDown")
+    await I.seeNodeIsFocused("panda.config.ts")
+    await seeSelectedNodes(["src", "panda.config.ts"])
+  })
+
+  test("Shift + Arrow Up should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeNodeIsFocused("node_modules")
+    await seeSelectedNodes(["node_modules", "src"])
+  })
+
+  test("Shift + Arrow Up onto a collapsed branch should replace the node selected inside it", async () => {
+    await hideSelectedNode()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeNodeIsFocused("src")
+    await seeSelectedNodes(["src"])
+  })
+
+  test("Shift + Arrow Down should extend selection down", async () => {
+    await I.focusNode("node_modules")
+    await I.pressKey("Shift+ArrowDown", 2)
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Shift + Arrow Up should extend selection up", async () => {
+    await I.focusNode("README.md")
+    await I.pressKey("Shift+ArrowUp", 2)
+    await I.seeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("renovate.json")
+  })
+
+  test("Shift + Arrow Up + Arrow Down should modify", async () => {
+    await I.focusNode("node_modules")
+
+    await I.pressKey("Shift+ArrowDown", 3)
+    await I.seeNodeIsSelected("src")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+
+    await I.pressKey("Shift+ArrowUp", 2)
+    await I.seeNodeIsSelected("src")
+  })
+
+  test("Shift + Arrow Up + Arrow Down should modify and preserve anchor", async () => {
+    await I.clickNode("panda.config.ts")
+
+    await I.pressKey("Shift+ArrowDown", 2)
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("renovate.json")
+
+    await I.pressKey("Shift+ArrowUp", 3)
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("src")
+  })
+
+  test("Asterisk key should select expand siblings", async () => {
+    await I.focusNode("panda.config.ts")
+    await I.pressKey("*")
+    await I.seeNodeIsExpanded("node_modules")
+    await I.seeNodeIsExpanded("src")
+  })
+})

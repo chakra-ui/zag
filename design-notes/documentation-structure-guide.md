@@ -629,7 +629,7 @@ In `{component}.connect.ts`:
 
 ### 7. Add Tests
 
-Create E2E tests in `e2e/src/{component}.e2e.ts` (or `e2e/src/{component}/{case}.e2e.ts` when it has several)
+Create E2E tests in `e2e/src/{component}/basic.e2e.ts`, and `e2e/src/{component}/{case}.e2e.ts` for each narrower group
 
 ### 8. Create Examples
 

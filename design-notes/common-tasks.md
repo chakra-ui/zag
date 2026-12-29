@@ -5,7 +5,8 @@
 1. Copy a small machine package, like `packages/machines/toggle`, and rename it
 2. Implement the state machine in `{component}.machine.ts`
 3. Add framework connections in `{component}.connect.ts`
-4. Create E2E tests in `e2e/src/{component}.e2e.ts` (or `e2e/src/{component}/{case}.e2e.ts` when it has several)
+4. Create E2E tests in `e2e/src/{component}/basic.e2e.ts`, and `e2e/src/{component}/{case}.e2e.ts` for each narrower
+   group
 5. Update documentation and examples
 6. Run `pnpm sync-pkgs` to update dependencies
 

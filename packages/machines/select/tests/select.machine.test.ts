@@ -5,7 +5,7 @@ import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test, vi } from "vitest"
 import { collection, connect, machine, type Props } from "../src"
 
-// Pure machine tests: events in, state and callbacks out. No DOM; DOM behavior is covered in e2e/select.e2e.ts
+// Pure machine tests: events in, state and callbacks out. No DOM; DOM behavior is covered in e2e/src/select
 
 const countries = collection({
   items: [

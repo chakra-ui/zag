@@ -26,13 +26,16 @@ e2e/
 ├── _utils.ts                    # Shared utilities
 ├── models/                      # Models for non-machine utilities only
 ├── src/
-│   ├── accordion.e2e.ts         # A component with one spec
-│   ├── dialog/                  # A component with several specs
-│   │   ├── basic.e2e.ts
-│   │   └── non-modal.e2e.ts
+│   ├── dialog/                  # Every component has a folder
+│   │   ├── basic.e2e.ts         # General tests, or everything when there's one spec
+│   │   ├── non-modal.e2e.ts     # One file per `describe`
+│   │   └── _utils.ts            # Longer helpers that several of these specs share
 │   └── ...
 └── fixtures/                    # Files used by tests
 ```
+
+Give each `describe` its own file, named after what it covers: `slider / vertical` is in `slider/vertical.e2e.ts`. Don't
+nest a `describe` inside another. Tests that belong to no narrower group go in `basic.e2e.ts`.
 
 ## Basic Test File Pattern
 
