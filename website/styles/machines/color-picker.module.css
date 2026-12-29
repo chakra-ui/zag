@@ -242,6 +242,34 @@
     height: 0.625rem;
     border-radius: 9999px;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+
+    &[data-orientation="vertical"] {
+      width: 0.625rem;
+      height: 10rem;
+    }
+  }
+
+  .VerticalSliderField {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--demo-fg-muted);
+  }
+
+  .Pair {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .VerticalSliders {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding-block: 0.4375rem;
   }
 
   .EyeDropperTrigger {

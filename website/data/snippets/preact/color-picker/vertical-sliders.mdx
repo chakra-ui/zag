@@ -1,0 +1,10 @@
+```tsx {1}
+const slider = { channel: "hue", orientation: "vertical" } as const
+
+return (
+  <div {...api.getChannelSliderProps(slider)}>
+    <div {...api.getChannelSliderTrackProps(slider)} />
+    <div {...api.getChannelSliderThumbProps(slider)} />
+  </div>
+)
+```

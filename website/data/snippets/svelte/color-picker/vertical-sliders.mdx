@@ -1,0 +1,10 @@
+```svelte {2}
+<script lang="ts">
+  const slider = { channel: "hue", orientation: "vertical" } as const
+</script>
+
+<div {...api.getChannelSliderProps(slider)}>
+  <div {...api.getChannelSliderTrackProps(slider)}></div>
+  <div {...api.getChannelSliderThumbProps(slider)}></div>
+</div>
+```

@@ -1,0 +1,12 @@
+```html {2}
+<script setup lang="ts">
+  const slider = { channel: "hue", orientation: "vertical" } as const
+</script>
+
+<template>
+  <div v-bind="api.getChannelSliderProps(slider)">
+    <div v-bind="api.getChannelSliderTrackProps(slider)" />
+    <div v-bind="api.getChannelSliderThumbProps(slider)" />
+  </div>
+</template>
+```

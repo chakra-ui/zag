@@ -143,7 +143,16 @@ colors. Add a label and the value with `getChannelSliderLabelProps` and
 
 </Example>
 
-Pass `orientation: "vertical"` to the slider parts for a vertical slider.
+### Vertical sliders
+
+Pass `orientation: "vertical"` to the slider parts. The bottom is the lowest
+value. See [styling](#vertical-tracks) for the track's size.
+
+<Example id="ColorPickerVerticalSliders">
+
+<CodeSnippet id="color-picker/vertical-sliders.mdx" />
+
+</Example>
 
 ### Area channels
 
@@ -248,11 +257,15 @@ const service = useMachine(colorPicker.machine, {
 `disabled` blocks focus, changes and form submission. `readOnly` blocks changes
 but keeps the picker focusable and submitted.
 
+<Example id="ColorPickerDisabled">
+
 ```tsx {2}
 const service = useMachine(colorPicker.machine, {
   readOnly: true,
 })
 ```
+
+</Example>
 
 ### Positioning
 
@@ -286,7 +299,11 @@ const service = useMachine(colorPicker.machine, {
 Set `name` and render the hidden input, which submits the value in the current
 format. `required` and `invalid` add matching data attributes.
 
+<Example id="ColorPickerForm">
+
 <CodeSnippet id="color-picker/form.mdx" />
+
+</Example>
 
 ### Translations
 
@@ -358,7 +375,7 @@ Both thumbs set `--color` to the color they show, for a ring in that color:
 }
 ```
 
-### Vertical sliders
+### Vertical tracks
 
 A slider with `orientation: "vertical"` gets `data-orientation="vertical"`. Give
 its track a width and height:

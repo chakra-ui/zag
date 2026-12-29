@@ -200,6 +200,7 @@ function Slider(props: {
   api: colorPicker.Api
   channel: colorPicker.ColorChannel
   format?: colorPicker.ColorFormat
+  orientation?: "horizontal" | "vertical"
 }) {
   const { api, ...channelProps } = props
   return (
@@ -491,5 +492,71 @@ export function ColorPickerChannelSliders() {
         ))}
       </div>
     </div>
+  )
+}
+
+export function ColorPickerVerticalSliders() {
+  const api = useColorPicker({ inline: true, format: "hsla" })
+  return (
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          Accent color
+        </label>
+        <div className={styles.Content} {...api.getContentProps()} data-inline>
+          <div className={styles.VerticalSliders}>
+            {channelsByFormat.hsla.map((channel) => (
+              <div key={channel} className={styles.VerticalSliderField}>
+                <Slider api={api} channel={channel} orientation="vertical" />
+                <span {...api.getChannelSliderLabelProps({ channel })}>
+                  {channelLabels[channel]}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Log label="value" value={api.valueAsString} />
+    </Stack>
+  )
+}
+
+export function ColorPickerDisabled() {
+  const disabled = useColorPicker({ disabled: true })
+  const readOnly = useColorPicker({ readOnly: true })
+  return (
+    <div className={styles.Pair}>
+      <Stack align="center">
+        <Picker api={disabled} />
+        <Log label="disabled" value="true" />
+      </Stack>
+      <Stack align="center">
+        <Picker api={readOnly} />
+        <Log label="readOnly" value="true" />
+      </Stack>
+    </div>
+  )
+}
+
+export function ColorPickerForm() {
+  const [submitted, setSubmitted] = useState("—")
+  const api = useColorPicker({ name: "accent" })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        setSubmitted(String(new FormData(event.currentTarget).get("accent")))
+      }}
+      onReset={() => setSubmitted("—")}
+    >
+      <Stack align="center">
+        <Picker api={api} />
+        <Row>
+          <Button type="submit">Submit</Button>
+          <Button type="reset">Reset</Button>
+        </Row>
+        <Log label="accent" value={submitted} />
+      </Stack>
+    </form>
   )
 }
