@@ -1,7 +1,7 @@
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
-import { createMachine } from "@zag-js/core"
+import { createMachine, type Params } from "@zag-js/core"
 import { getLastAngle, moveAngle, snapAngleToStep } from "@zag-js/utils/geometry"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderSchema, ValueChangeReason } from "./angle-slider.types"
@@ -38,6 +38,7 @@ export const machine = createMachine<AngleSliderSchema>({
     return {
       thumbDragOffset: null,
       pointerReason: undefined,
+      nextValue: null,
       focusFrame: AnimationFrame.create(),
     }
   },
@@ -137,13 +138,11 @@ export const machine = createMachine<AngleSliderSchema>({
       syncInputElement({ scope, context }) {
         dispatchInputValueEvent(dom.getHiddenInputEl(scope), { value: context.get("value") })
       },
-      invokeOnChangeEnd({ context, prop, computed, event }) {
+      invokeOnChangeEnd({ context, prop, refs, event }) {
         const reason = event.src as ValueChangeReason | undefined
-        prop("onValueChangeEnd")?.({
-          value: context.get("value"),
-          valueAsDegree: computed("valueAsDegree"),
-          reason,
-        })
+        const value = refs.get("nextValue") ?? context.get("value")
+        refs.set("nextValue", null)
+        prop("onValueChangeEnd")?.({ value, valueAsDegree: `${value}deg`, reason })
       },
       setPointerReason({ refs, event }) {
         refs.set("pointerReason", event.src as ValueChangeReason)
@@ -160,22 +159,25 @@ export const machine = createMachine<AngleSliderSchema>({
         if (!controlEl) return
         const angularOffset = refs.get("thumbDragOffset") ?? 0
         const deg = getAngle(controlEl, event.point, prop("dir")) - angularOffset
-        context.set("value", snapAngleToStep(deg, prop("step")))
+        requestValue({ context, refs }, snapAngleToStep(deg, prop("step")))
       },
-      setValueToMin({ context }) {
-        context.set("value", 0)
+      setValueToMin({ context, refs }) {
+        requestValue({ context, refs }, 0)
       },
-      setValueToMax({ context, prop }) {
-        context.set("value", getLastAngle(prop("step")))
+      setValueToMax({ context, prop, refs }) {
+        requestValue({ context, refs }, getLastAngle(prop("step")))
       },
-      setValue({ context, event, prop }) {
+      setValue({ context, event, prop, refs }) {
+        refs.set("nextValue", null)
         context.set("value", snapAngleToStep(event.value, prop("step")))
       },
-      decrementValue({ context, event, prop }) {
-        context.set("value", moveAngle({ value: context.get("value"), delta: -event.step, step: prop("step") }))
+      decrementValue({ context, event, prop, refs }) {
+        const value = moveAngle({ value: context.get("value"), delta: -event.step, step: prop("step") })
+        requestValue({ context, refs }, value)
       },
-      incrementValue({ context, event, prop }) {
-        context.set("value", moveAngle({ value: context.get("value"), delta: event.step, step: prop("step") }))
+      incrementValue({ context, event, prop, refs }) {
+        const value = moveAngle({ value: context.get("value"), delta: event.step, step: prop("step") })
+        requestValue({ context, refs }, value)
       },
       focusThumb({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -199,3 +201,9 @@ export const machine = createMachine<AngleSliderSchema>({
     },
   },
 })
+
+/** Sets the value and remembers it for `onValueChangeEnd` */
+function requestValue({ context, refs }: Pick<Params<AngleSliderSchema>, "context" | "refs">, value: number) {
+  refs.set("nextValue", value)
+  context.set("value", value)
+}

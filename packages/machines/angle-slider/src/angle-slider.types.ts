@@ -115,6 +115,8 @@ export interface AngleSliderSchema {
     thumbDragOffset: number | null
     /** How the current pointer interaction changed the value, for `onValueChangeEnd` */
     pointerReason: ValueChangeReason | undefined
+    /** The last value asked for, since a controlled `value` only updates after a render */
+    nextValue: number | null
     focusFrame: AnimationFrame
   }
   action: string
