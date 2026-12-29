@@ -234,6 +234,13 @@ export class PlaywrightDriver implements Driver {
     else await (await this.page()).keyboard.type(text)
   }
 
+  async paste(text: string) {
+    const page = await this.page()
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.evaluate((value) => navigator.clipboard.writeText(value), text)
+    await page.keyboard.press("ControlOrMeta+v")
+  }
+
   // Playwright has no IME input, so this goes through Chromium's protocol
   private cdpSession() {
     this.cdp ??= this.page().then((page) => page.context().newCDPSession(page))

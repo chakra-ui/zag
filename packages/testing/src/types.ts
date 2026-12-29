@@ -213,6 +213,8 @@ export interface Driver {
   /** Presses a key on the target, or on the focused element */
   press(key: string, target?: Target): Promise<void>
   type(text: string, target?: Target): Promise<void>
+  /** Pastes text into the focused element */
+  paste(text: string): Promise<void>
   /** Replaces the pending IME text in the focused field, starting a composition when there is none */
   setComposition(text: string): Promise<void>
   /** Ends the composition with this text */

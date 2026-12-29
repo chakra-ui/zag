@@ -147,9 +147,9 @@ export class SegmentedControlModel extends Model {
   }
 
   /** The item is the group's tab stop: `tabindex="0"` */
-  seeItemIsTabStop(label: TextMatch, options: TextMatchOptions = {}) {
+  seeItemIsTabbable(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
-      name: "seeItemIsTabStop",
+      name: "seeItemIsTabbable",
       args: [label],
       check: async () => {
         const el = await this.first(this.item(label, options))

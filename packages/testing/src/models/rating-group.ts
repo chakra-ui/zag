@@ -239,9 +239,9 @@ export class RatingGroupModel extends Model {
   }
 
   /** The item is the tab stop (`tabindex="0"`) */
-  seeItemIsFocusable(value: number) {
+  seeItemIsTabbable(value: number) {
     return this.see({
-      name: "seeItemIsFocusable",
+      name: "seeItemIsTabbable",
       args: [value],
       check: async () => {
         const tabindex = (await this.first(this.item(value)))?.attrs.tabindex
@@ -251,9 +251,9 @@ export class RatingGroupModel extends Model {
   }
 
   /** The item has no `tabindex`, so it can't take focus */
-  dontSeeItemIsFocusable(value: number) {
+  dontSeeItemIsTabbable(value: number) {
     return this.see({
-      name: "dontSeeItemIsFocusable",
+      name: "dontSeeItemIsTabbable",
       args: [value],
       check: async () => {
         const el = await this.first(this.item(value))

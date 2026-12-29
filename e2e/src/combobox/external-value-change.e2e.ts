@@ -11,7 +11,7 @@ test.describe("combobox / external value change", () => {
 
   test("should keep item selection in sync", async ({ ui }) => {
     await I.clickInput()
-    await I.typeInInput("vu")
+    await I.type("vu")
     await I.seeContent()
 
     await I.pressKey("Escape")

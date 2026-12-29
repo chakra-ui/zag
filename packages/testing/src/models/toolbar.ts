@@ -138,9 +138,9 @@ export class ToolbarModel extends Model {
   }
 
   /** The item is the toolbar's only tab stop (`tabindex="0"`) */
-  seeItemIsTabStop(label: TextMatch, options: TextMatchOptions = {}) {
+  seeItemIsTabbable(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
-      name: "seeItemIsTabStop",
+      name: "seeItemIsTabbable",
       args: [label],
       check: async () => {
         const stops = await this.driver.snapshot(this.tabStops)
@@ -150,9 +150,9 @@ export class ToolbarModel extends Model {
     })
   }
 
-  dontSeeItemIsTabStop(label: TextMatch, options: TextMatchOptions = {}) {
+  dontSeeItemIsTabbable(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
-      name: "dontSeeItemIsTabStop",
+      name: "dontSeeItemIsTabbable",
       args: [label],
       check: async () => {
         const stops = await this.driver.snapshot(this.tabStops)

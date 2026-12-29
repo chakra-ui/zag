@@ -250,9 +250,9 @@ export class SchedulerModel extends Model {
     })
   }
 
-  clickMoreEvents(date: string, options: ClickOptions = {}) {
+  clickMoreEventsTrigger(date: string, options: ClickOptions = {}) {
     return this.act({
-      name: "clickMoreEvents",
+      name: "clickMoreEventsTrigger",
       args: [date],
       options,
       run: (interactionType) =>
@@ -502,9 +502,9 @@ export class SchedulerModel extends Model {
   }
 
   /** The event renders this many times, once per day it crosses */
-  seeEventCount(id: string, count: number) {
+  seeNumberOfEvents(id: string, count: number) {
     return this.see({
-      name: "seeEventCount",
+      name: "seeNumberOfEvents",
       args: [id, count],
       check: async () => {
         const actual = (await this.driver.snapshot(this.event(id))).length
@@ -514,9 +514,9 @@ export class SchedulerModel extends Model {
   }
 
   /** The recurring series renders this many instances */
-  seeSeriesCount(seriesId: string, count: number) {
+  seeNumberOfSeriesEvents(seriesId: string, count: number) {
     return this.see({
-      name: "seeSeriesCount",
+      name: "seeNumberOfSeriesEvents",
       args: [seriesId, count],
       check: async () => {
         const actual = (await this.driver.snapshot(this.seriesEvents(seriesId))).length

@@ -10,7 +10,8 @@ test.describe("combobox / creatable", () => {
   })
 
   test("offers to create an item that doesn't exist", async () => {
-    await I.typeInInput("Perf")
+    await I.focusInput()
+    await I.type("Perf")
     await I.seeItems(['Create "Perf"'])
 
     await I.clickItem('Create "Perf"')
@@ -23,12 +24,14 @@ test.describe("combobox / creatable", () => {
   })
 
   test("doesn't offer to create an item that exists", async () => {
-    await I.typeInInput("bug")
+    await I.focusInput()
+    await I.type("bug")
     await I.seeItems(["Bug"])
   })
 
   test("offers to create alongside partial matches", async () => {
-    await I.typeInInput("Do")
+    await I.focusInput()
+    await I.type("Do")
     await I.seeItems(["Documentation", 'Create "Do"'])
   })
 })

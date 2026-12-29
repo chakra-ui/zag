@@ -16,20 +16,13 @@ async function editTag(value: string) {
   await I.seeInputIsFocused()
 }
 
-async function paste(page: Page, value: string) {
-  await I.focusInput()
-  await page.evaluate((value) => navigator.clipboard.writeText(value), value)
-  await I.pressKey("ControlOrMeta+V")
-}
-
 const label = (page: Page) => page.locator("[data-tags-input-label]")
 const input = (page: Page) => page.locator("[data-tags-input-input]")
 
 let I: TagsInputModel
 
 test.describe("tags-input", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test.beforeEach(async ({ page }) => {
     I = new TagsInputModel({ page })
     await page.goto("/tags-input/basic")
   })
@@ -199,8 +192,9 @@ test.describe("tags-input", () => {
     await I.dontSeeHighlightedItem()
   })
 
-  test("[addOnPaste: false] pasting should work every time", async ({ page }) => {
-    await paste(page, "Svelte")
+  test("[addOnPaste: false] pasting should work every time", async () => {
+    await I.focusInput()
+    await I.paste("Svelte")
     await I.seeInputValue("Svelte")
 
     await I.pressKey("Enter")
@@ -208,15 +202,17 @@ test.describe("tags-input", () => {
 
     await I.pressKey("Backspace", 2)
 
-    await paste(page, "Svelte")
+    await I.focusInput()
+    await I.paste("Svelte")
     await I.seeInputValue("Svelte")
 
     await I.pressKey("Enter")
     await I.seeItem("Svelte")
   })
 
-  test("[addOnPaste: false] pasting + enter should work", async ({ page }) => {
-    await paste(page, "Svelte")
+  test("[addOnPaste: false] pasting + enter should work", async () => {
+    await I.focusInput()
+    await I.paste("Svelte")
     await I.pressKey("Enter")
     await I.seeItem("Svelte")
   })
@@ -238,35 +234,38 @@ test.describe("tags-input", () => {
     await I.seeNumberOfItems(3, { value: "React" })
   })
 
-  test("[addOnPaste: true] pasting should add tags", async ({ page, controls }) => {
+  test("[addOnPaste: true] pasting should add tags", async ({ controls }) => {
     await controls.bool("addOnPaste", true)
 
-    await paste(page, "Github, Jenkins")
+    await I.focusInput()
+    await I.paste("Github, Jenkins")
     await I.seeItem("Github")
     await I.seeItem("Jenkins")
   })
 
-  test("[addOnPaste: true] pasting skips empty segments and duplicates", async ({ page, controls }) => {
+  test("[addOnPaste: true] pasting skips empty segments and duplicates", async ({ controls }) => {
     await controls.bool("addOnPaste", true)
 
-    await paste(page, "Svelte,, ,Vue,")
+    await I.focusInput()
+    await I.paste("Svelte,, ,Vue,")
     await I.seeItem("Svelte")
     await I.seeNumberOfItems(1, { value: "Vue" })
     await I.seeNumberOfItems(3)
     await I.seeInputValue("")
   })
 
-  test("[addOnPaste: true] pasting stops at max", async ({ page, controls }) => {
+  test("[addOnPaste: true] pasting stops at max", async ({ controls }) => {
     await controls.bool("addOnPaste", true)
 
     // max is 6 and two tags exist
-    await paste(page, "Svelte,Solid,Angular,Ember,Lit")
+    await I.focusInput()
+    await I.paste("Svelte,Solid,Angular,Ember,Lit")
     await I.seeItem("Ember")
     await I.dontSeeItem("Lit")
     await I.seeNumberOfItems(6)
   })
 
-  test("[addOnPaste: true] when input is empty, should work", async ({ page, controls }) => {
+  test("[addOnPaste: true] when input is empty, should work", async ({ controls }) => {
     await controls.bool("addOnPaste", true)
 
     // clear input
@@ -274,22 +273,25 @@ test.describe("tags-input", () => {
     await I.pressKey("Backspace", 2)
 
     // paste
-    await paste(page, "Github")
+    await I.focusInput()
+    await I.paste("Github")
     await I.seeItem("Github")
   })
 
-  test("[allowDuplicates: false][addOnPaste: true] paste should dedupe values", async ({ page, controls }) => {
+  test("[allowDuplicates: false][addOnPaste: true] paste should dedupe values", async ({ controls }) => {
     await controls.bool("addOnPaste", true)
 
-    await paste(page, "React, React")
+    await I.focusInput()
+    await I.paste("React, React")
     await I.seeNumberOfItems(1, { value: "React" })
   })
 
-  test("[allowDuplicates: true][addOnPaste: true] paste should keep duplicates", async ({ page, controls }) => {
+  test("[allowDuplicates: true][addOnPaste: true] paste should keep duplicates", async ({ controls }) => {
     await controls.bool("allowDuplicates", true)
     await controls.bool("addOnPaste", true)
 
-    await paste(page, "React, React")
+    await I.focusInput()
+    await I.paste("React, React")
     await I.seeNumberOfItems(3, { value: "React" })
   })
 
@@ -330,8 +332,7 @@ test.describe("tags-input", () => {
 })
 
 test.describe("tags-input / editable", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test.beforeEach(async ({ page }) => {
     I = new TagsInputModel({ page })
     await page.goto("/tags-input/editable")
   })
@@ -480,21 +481,22 @@ test.describe("tags-input / editable [highlight frame]", () => {
 })
 
 test.describe("tags-input / validate", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test.beforeEach(async ({ page }) => {
     I = new TagsInputModel({ page })
     await page.goto("/tags-input/validate")
   })
 
-  test("pasting validates each tag", async ({ page, ui }) => {
-    await paste(page, "svelte,React,solid")
+  test("pasting validates each tag", async ({ ui }) => {
+    await I.focusInput()
+    await I.paste("svelte,React,solid")
     await I.seeItems(["react", "vue", "svelte", "solid"])
     await I.seeInputValue("")
     await ui.see("Invalid: React")
   })
 
-  test("pasting only invalid tags keeps the text", async ({ page, ui }) => {
-    await paste(page, "React,Vue")
+  test("pasting only invalid tags keeps the text", async ({ ui }) => {
+    await I.focusInput()
+    await I.paste("React,Vue")
     await I.seeItems(["react", "vue"])
     await I.seeInputValue("React,Vue")
     await ui.see("Invalid: React, Vue")

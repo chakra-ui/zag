@@ -1,5 +1,5 @@
 import { Model, partSelector } from "../model"
-import type { Point } from "../types"
+import type { Point, WheelOptions } from "../types"
 
 const root = partSelector("scroll-area", "root")
 
@@ -71,14 +71,14 @@ export class ScrollAreaModel extends Model {
     })
   }
 
-  /** Turns the mouse wheel over the viewport, by `deltaY` px down */
-  wheelViewport(deltaY: number) {
+  /** Turns the mouse wheel over the viewport's center */
+  wheelViewport(options: WheelOptions) {
     return this.act({
       name: "wheelViewport",
-      args: [deltaY],
+      args: [options],
       run: async () => {
         await this.waitFor(this.viewport)
-        await this.driver.wheel(this.viewport, { deltaY })
+        await this.driver.wheel(this.viewport, options)
       },
     })
   }

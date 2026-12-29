@@ -4,11 +4,6 @@ import { expect, test, type Page } from "../../_test"
 const clearButton = (page: Page) => page.getByRole("button", { name: "Clear" })
 const slot = (page: Page, index: number) => page.locator(`[data-pin-input-input][data-index="${index}"]`)
 
-async function paste(page: Page, value: string) {
-  await page.evaluate((v) => navigator.clipboard.writeText(v), value)
-  await page.keyboard.press("ControlOrMeta+v")
-}
-
 /** Clicks a button without moving focus to it */
 const clickKeepingFocus = (page: Page, name: string) =>
   page.getByRole("button", { name }).evaluate((el) => (el as HTMLElement).click())
@@ -125,20 +120,18 @@ test.describe("pin input", () => {
     await I.seeValue(["", "", ""])
   })
 
-  test("on paste: should autofill all fields", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("on paste: should autofill all fields", async () => {
     await I.focusInput(0)
-    await paste(page, "123")
+    await I.paste("123")
 
     await I.seeValue(["1", "2", "3"])
     await I.seeInputIsFocused(2)
   })
 
-  test("on paste: should autofill when focused field is not empty", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("on paste: should autofill when focused field is not empty", async () => {
     await I.fillInput(0, "1")
     await I.focusInput(0)
-    await paste(page, "123")
+    await I.paste("123")
 
     await I.seeValue(["1", "2", "3"])
     await I.seeInputIsFocused(2)
@@ -362,10 +355,9 @@ test.describe("pin input", () => {
 
   // --- Paste max length ---
 
-  test("on paste: should truncate to available slots", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("on paste: should truncate to available slots", async () => {
     await I.focusInput(0)
-    await paste(page, "12345")
+    await I.paste("12345")
 
     await I.seeValue(["1", "2", "3"])
   })
@@ -406,11 +398,10 @@ test.describe("pin input", () => {
 
   // --- Paste mid-sequence ---
 
-  test("on paste: mid-sequence should preserve left values", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("on paste: mid-sequence should preserve left values", async () => {
     await I.fillInput(0, "1")
     await I.seeInputIsFocused(1)
-    await paste(page, "89")
+    await I.paste("89")
 
     await I.seeValue(["1", "8", "9"])
   })
@@ -586,10 +577,9 @@ test.describe("pin input / transform paste", () => {
     await ui.seeInConsole("test")
   })
 
-  test("sanitize value: should strip dashes before filling", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("sanitize value: should strip dashes before filling", async () => {
     await I.focusInput(0)
-    await paste(page, "1-2-3")
+    await I.paste("1-2-3")
 
     await I.seeValue(["1", "2", "3"])
   })
@@ -602,19 +592,17 @@ test.describe("pin input / transform paste", () => {
     await I.seeValue(["A", "B", ""])
   })
 
-  test("normalize value: pasted letters are uppercased", async ({ page, controls, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("normalize value: pasted letters are uppercased", async ({ controls }) => {
     await controls.select("validationType", "alphanumeric")
     await I.focusInput(0)
-    await paste(page, "ab1")
+    await I.paste("ab1")
 
     await I.seeValue(["A", "B", "1"])
   })
 
-  test("pasting characters that don't match the type reports them", async ({ page, ui, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("pasting characters that don't match the type reports them", async ({ ui }) => {
     await I.focusInput(0)
-    await paste(page, "1-2")
+    await I.paste("1-2")
 
     await I.seeValue(["1", "2", ""])
     await ui.seeInConsole("invalid: 1-2 via paste")
@@ -636,23 +624,21 @@ test.describe("pin input / transform paste", () => {
     await expect(page.getByTestId("required-field")).toBeFocused()
   })
 
-  test("pasting a new code over a complete one submits again", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("pasting a new code over a complete one submits again", async ({ page }) => {
     await trackFormEvents(page)
     await I.focusInput(0)
-    await paste(page, "123")
+    await I.paste("123")
     await seeFormEvents(page, { submits: 1, invalid: false })
 
     await I.clickInput(0)
-    await paste(page, "456")
+    await I.paste("456")
     await I.seeValue(["4", "5", "6"])
     await seeFormEvents(page, { submits: 2, invalid: false })
   })
 })
 
 test.describe("pin input [paste focus]", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test.beforeEach(async ({ page }) => {
     I = new PinInputModel({ page })
     await page.clock.install()
     await page.goto("/pin-input/basic")
@@ -662,7 +648,7 @@ test.describe("pin input [paste focus]", () => {
 
   test("should keep focus outside when leaving right after paste", async ({ page }) => {
     await I.focusInput(0)
-    await paste(page, "123")
+    await I.paste("123")
     await page.keyboard.press("Shift+Tab")
     await I.dontSeeInputIsFocused(0)
 
@@ -674,32 +660,31 @@ test.describe("pin input [paste focus]", () => {
 })
 
 test.describe("pin input / paste", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test.beforeEach(async ({ page }) => {
     I = new PinInputModel({ page })
     await page.goto("/pin-input/basic")
   })
 
-  test("pasting a code with spaces fills the digits", async ({ page }) => {
+  test("pasting a code with spaces fills the digits", async () => {
     await I.focusInput(0)
-    await paste(page, "1 2 3")
+    await I.paste("1 2 3")
 
     await I.seeValue(["1", "2", "3"])
   })
 
-  test("pasting a code with a dash drops the dash", async ({ page }) => {
+  test("pasting a code with a dash drops the dash", async () => {
     await I.focusInput(0)
-    await paste(page, "1-2")
+    await I.paste("1-2")
 
     await I.seeValue(["1", "2", ""])
     await I.seeInputIsFocused(2)
   })
 
-  test("pasting into a filled slot keeps the characters after it", async ({ page }) => {
+  test("pasting into a filled slot keeps the characters after it", async () => {
     await I.focusInput(0)
     await I.type("123")
     await I.clickInput(0)
-    await paste(page, "9")
+    await I.paste("9")
 
     await I.seeValue(["9", "2", "3"])
     await I.seeInputIsFocused(1)
@@ -712,8 +697,7 @@ test.describe("pin input / read-only", () => {
     await page.goto("/pin-input/basic")
   })
 
-  test("backspace, delete and paste don't change the value", async ({ page, controls, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("backspace, delete and paste don't change the value", async ({ controls }) => {
     await I.focusInput(0)
     await I.type("123")
     await controls.bool("readOnly", true)
@@ -722,7 +706,7 @@ test.describe("pin input / read-only", () => {
     await I.pressKey("Backspace")
     await I.clickInput(0)
     await I.pressKey("Delete")
-    await paste(page, "999")
+    await I.paste("999")
 
     await I.seeValue(["1", "2", "3"])
   })

@@ -30,7 +30,8 @@ test.describe("combobox / grouped", () => {
 
   test("arrow keys skip a disabled item", async () => {
     // "c" shows Avocado, Broccoli, Carrot, the disabled Celery, then Apricot and Cherry
-    await I.typeInInput("c")
+    await I.focusInput()
+    await I.type("c")
     await I.seeItemIsHighlighted("Avocado")
     await I.pressKey("ArrowDown", 2)
     await I.seeItemIsHighlighted("Carrot")
@@ -56,7 +57,8 @@ test.describe("combobox / grouped", () => {
   test("should navigate filtered items in grouped order", async () => {
     // "o" matches Avocado, Apricot, Broccoli, Carrot in source order.
     // Groups follow first appearance, so Vegetable comes first
-    await I.typeInInput("o")
+    await I.focusInput()
+    await I.type("o")
     await I.seeItemIsHighlighted("Avocado")
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Broccoli")

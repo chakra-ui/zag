@@ -16,7 +16,8 @@ test.describe("combobox / chips", () => {
   test("should render a chip per selected item", async () => {
     await I.seeChips(["United States", "Canada"])
 
-    await I.typeInInput("nig")
+    await I.focusInput()
+    await I.type("nig")
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
 
@@ -44,7 +45,8 @@ test.describe("combobox / chips", () => {
   })
 
   test("ArrowLeft should move the caret before moving into the chips", async ({ ui }) => {
-    await I.typeInInput("ca")
+    await I.focusInput()
+    await I.type("ca")
 
     await I.pressKey("ArrowLeft")
     await I.seeInputIsFocused()
@@ -111,7 +113,8 @@ test.describe("combobox / chips", () => {
   })
 
   test("Backspace in an input with text should edit the text", async () => {
-    await I.typeInInput("ca")
+    await I.focusInput()
+    await I.type("ca")
     await I.pressKey("Backspace")
 
     await I.seeInputValue("c")

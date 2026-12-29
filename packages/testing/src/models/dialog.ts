@@ -108,9 +108,9 @@ export class DialogModel extends Model {
     })
   }
 
-  seeCloseIsFocused() {
+  seeCloseTriggerIsFocused() {
     return this.see({
-      name: "seeCloseIsFocused",
+      name: "seeCloseTriggerIsFocused",
       check: async () => {
         const el = await this.first(this.closeTrigger)
         return { pass: !!el?.focused, actual: el ? "close trigger is not focused" : "close trigger is not rendered" }

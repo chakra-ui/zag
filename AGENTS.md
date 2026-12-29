@@ -50,6 +50,9 @@ See `CLAUDE.md` and `design-notes/commands.md` for the full reference. Summary:
   `AnimationFrame` in `refs` and cancel it in the state's `exit` and the machine's top-level `exit`. Don't guard the
   callback with `state.hasTag(...)`. See "Cancel Deferred Work When the State Exits or the Machine Stops" in
   `design-notes/state-machine-guide.md`.
+- **Name model methods from the guide**: Before adding or renaming a method on a `@zag-js/testing` model, read "Naming
+  and parameters" in `design-notes/testing.md`. Look for an existing method first, name it verb + part (`clickInput`),
+  and keep it to one action.
 - **Regenerate the machine logic JSON**: The docs draw each component's state diagram from
   `website/public/machines/<machine>.json`, generated from the real machine config. After you add, rename or change any
   state, transition, event, guard or initial state in `packages/machines/*`, run `pnpm machine-logic` from `website/`

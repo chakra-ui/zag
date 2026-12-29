@@ -19,12 +19,12 @@ test.describe("dialog", () => {
 
   test("should focus on close button when dialog is open", async () => {
     await parentDialog.clickTrigger()
-    await parentDialog.seeCloseIsFocused()
+    await parentDialog.seeCloseTriggerIsFocused()
   })
 
   test("should close modal on escape", async () => {
     await parentDialog.clickTrigger()
-    await parentDialog.seeCloseIsFocused()
+    await parentDialog.seeCloseTriggerIsFocused()
     await parentDialog.pressKey("Escape")
 
     await parentDialog.dontSeeContent()
@@ -35,7 +35,7 @@ test.describe("dialog", () => {
     await parentDialog.clickTrigger()
     await childDialog.clickTrigger({ delay: 17 })
 
-    await childDialog.seeCloseIsFocused()
+    await childDialog.seeCloseTriggerIsFocused()
   })
 
   test("[nested] should close parent modal from child", async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe("dialog / focus recovery", () => {
 
   test("removing the focused element keeps focus in the dialog", async ({ page }) => {
     await parentDialog.clickTrigger()
-    await parentDialog.seeCloseIsFocused()
+    await parentDialog.seeCloseTriggerIsFocused()
     await dropFocusedElement(page, "remove")
     await parentDialog.seeContent()
     await parentDialog.seeFocusInside()
@@ -114,7 +114,7 @@ test.describe("dialog / focus recovery", () => {
 
   test("hiding the focused element keeps focus in the dialog", async ({ page }) => {
     await parentDialog.clickTrigger()
-    await parentDialog.seeCloseIsFocused()
+    await parentDialog.seeCloseTriggerIsFocused()
     await dropFocusedElement(page, "hide")
     await parentDialog.seeContent()
     await parentDialog.seeFocusInside()

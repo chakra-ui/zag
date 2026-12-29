@@ -31,14 +31,14 @@ test.describe("scheduler / recurring", () => {
   })
 
   test("every instance of a series carries a distinct id", async () => {
-    await I.seeSeriesCount("daily", 4)
+    await I.seeNumberOfSeriesEvents("daily", 4)
     const ids = await I.grabSeriesIds("daily")
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.every((id) => /^daily:\d+$/.test(id))).toBe(true)
   })
 
   test("[pointer] navigating forward re-expands the series", async () => {
-    await I.seeSeriesCount("daily", 4)
+    await I.seeNumberOfSeriesEvents("daily", 4)
     const before = await I.grabSeriesDates("daily")
     await I.clickNextTrigger()
     await expect.poll(() => I.grabSeriesDates("daily")).not.toEqual(before)

@@ -23,27 +23,27 @@ test.describe("scroll-picker / keyboard", () => {
     await I.focusViewport()
     await I.pressKey("ArrowDown")
     await I.seeValueText("Solid")
-    await I.seeItemCentered("Solid")
+    await I.seeItemIsCentered("Solid")
 
     await I.pressKey("ArrowDown")
     await I.seeValueText("Preact")
-    await I.seeItemCentered("Preact")
+    await I.seeItemIsCentered("Preact")
   })
 
   test("Page Down moves a page of enabled items", async ({ page }) => {
     await I.focusViewport()
     await I.pressKey("PageDown")
     await I.seeValueText("Lit")
-    await I.seeItemCentered("Lit")
+    await I.seeItemIsCentered("Lit")
     await expect(changeLog(page)).toHaveText("lit (keyboard)")
   })
 })
 
 test.describe("scroll-picker / scroll", () => {
   test("a wheel selects the item it stops on", async ({ page }) => {
-    await I.wheel(36)
+    await I.wheelViewport({ deltaY: 36 })
     await I.seeValueText("Solid")
-    await I.seeItemCentered("Solid")
+    await I.seeItemIsCentered("Solid")
     await expect(changeLog(page)).toHaveText("solid (scroll)")
   })
 })
@@ -53,11 +53,11 @@ test.describe("scroll-picker / flick", () => {
     await I.flick(22)
     // The drag's last scroll can end after the release; this is that late end
     await page.locator(part("scroll-picker", "viewport")).first().dispatchEvent("scrollend")
-    await I.seeAtRest()
+    await I.seeIsAtRest()
 
     const value = await I.grabValueText()
     await expect(changeLog(page)).toHaveText(`${value!.toLowerCase()} (drag)`)
-    await I.seeItemCentered(value!)
+    await I.seeItemIsCentered(value!)
   })
 })
 

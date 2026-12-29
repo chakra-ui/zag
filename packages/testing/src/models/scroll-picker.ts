@@ -1,6 +1,6 @@
 import { Model, partSelector } from "../model"
 import { formatTextMatch } from "../text"
-import type { TextMatch, TextMatchOptions } from "../types"
+import type { TextMatch, TextMatchOptions, WheelOptions } from "../types"
 
 const root = partSelector("scroll-picker", "root")
 const item = partSelector("scroll-picker", "item")
@@ -86,13 +86,13 @@ export class ScrollPickerModel extends Model {
   }
 
   /** A mouse wheel over the viewport. Positive goes down the list */
-  wheel(deltaY: number) {
+  wheelViewport(options: WheelOptions) {
     return this.act({
-      name: "wheel",
-      args: [deltaY],
+      name: "wheelViewport",
+      args: [options],
       run: async () => {
         await this.waitFor(this.viewport)
-        await this.driver.wheel(this.viewport, { deltaY })
+        await this.driver.wheel(this.viewport, options)
       },
     })
   }
@@ -118,9 +118,9 @@ export class ScrollPickerModel extends Model {
   }
 
   /** Nothing is scrolling, dragging or gliding to a value */
-  seeAtRest() {
+  seeIsAtRest() {
     return this.see({
-      name: "seeAtRest",
+      name: "seeIsAtRest",
       check: async () => {
         const el = await this.first(this.rootPart)
         return { pass: el?.attrs["data-scrolling"] == null, actual: "picker is still scrolling" }
@@ -129,9 +129,9 @@ export class ScrollPickerModel extends Model {
   }
 
   /** The item rests at the middle of the viewport, within a pixel */
-  seeItemCentered(label: TextMatch) {
+  seeItemIsCentered(label: TextMatch) {
     return this.see({
-      name: "seeItemCentered",
+      name: "seeItemIsCentered",
       args: [label],
       check: async () => {
         const [viewport, target] = await Promise.all([

@@ -45,7 +45,7 @@ test("should move focus and the value with the arrow keys", async ({ page }) => 
   await clickMain(page)
   await I.pressKey("Tab")
   await I.seeItemIsFocused("Grapes")
-  await I.seeItemIsTabStop("Grapes")
+  await I.seeItemIsTabbable("Grapes")
 })
 
 test("should skip an item the page hides with the arrow keys", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { PinInputModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
 
 test.describe("pin-input invite-code", () => {
@@ -16,11 +17,10 @@ test.describe("pin-input invite-code", () => {
     await expect(page.getByTestId("form-output")).toHaveText("invite=ABC123")
   })
 
-  test("pasting a code fills every box", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    await page.evaluate(() => navigator.clipboard.writeText("x7k-9p2"))
+  test("pasting a code fills every box", async ({ page }) => {
+    const I = new PinInputModel({ page })
     await page.getByRole("textbox", { name: "Character 1 of 6" }).click()
-    await page.keyboard.press("ControlOrMeta+v")
+    await I.paste("x7k-9p2")
     await expect(page.getByTestId("form-output")).toHaveText("invite=X7K9P2")
   })
 

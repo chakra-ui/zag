@@ -63,16 +63,17 @@ test.describe("combobox", () => {
     await scrollListToBottom(page)
     await seeListIsScrolled(page)
 
-    await I.typeInInput("a")
+    await I.focusInput()
+    await I.type("a")
     await seeListScrollTop(page, 0)
   })
 
   test("[keyboard] should open combobox menu when typing", async () => {
     await I.focusInput()
-    await I.typeInInput("c")
+    await I.type("c")
     await I.seeContent()
     await I.seeInputIsFocused()
-    await I.typeInInput("an")
+    await I.type("an")
     await I.seeItemIsHighlighted("Canada")
     await I.seeInputIsFocused()
 
@@ -178,7 +179,8 @@ test.describe("combobox", () => {
   test("[keyboard / closed] on home and end, caret moves to start and end", async ({ controls, ui }) => {
     await controls.bool("allowCustomValue")
     await I.clickTrigger()
-    await I.typeInInput("an")
+    await I.focusInput()
+    await I.type("an")
     await I.seeInputValue("an")
     await I.pressKey("Escape")
 
@@ -190,7 +192,8 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard / arrowdown / loop]", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
 
     await I.pressKey("ArrowDown", 4)
     await I.seeItemIsHighlighted("Malta")
@@ -202,7 +205,8 @@ test.describe("combobox", () => {
   test("[keyboard / arrowdown / no-loop]", async ({ controls }) => {
     await controls.bool("loopFocus", false)
 
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("ArrowDown", 4)
     await I.seeItemIsHighlighted("Malta")
 
@@ -211,14 +215,16 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard / arrowup / loop]", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("ArrowUp")
     await I.seeItemIsHighlighted("Malta")
   })
 
   test("[keyboard / arrowup / no-loop]", async ({ controls }) => {
     await controls.bool("loopFocus", false)
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("ArrowUp")
     await I.seeItemIsHighlighted("Malawi")
   })
@@ -254,20 +260,23 @@ test.describe("combobox", () => {
 
   test("[selection=clear] should clear input value", async ({ controls }) => {
     await controls.select("selectionBehavior", "clear")
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("")
   })
 
   test("[selection=replace] should show the chosen label", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
   })
 
   test("[selection=preserve] should keep the typed text after choosing", async ({ controls }) => {
     await controls.select("selectionBehavior", "preserve")
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("mal")
 
@@ -281,7 +290,8 @@ test.describe("combobox", () => {
   test("[selection=preserve][multiple] should keep the text to choose several matches", async ({ controls }) => {
     await controls.bool("multiple")
     await controls.select("selectionBehavior", "preserve")
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
@@ -294,7 +304,8 @@ test.describe("combobox", () => {
   test("[selection=clear][multiple] should clear the text after each choice", async ({ controls }) => {
     await controls.bool("multiple")
     await controls.select("selectionBehavior", "clear")
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("")
   })
@@ -310,14 +321,15 @@ test.describe("combobox", () => {
     await controls.bool("readOnly")
     await I.seeInputIsReadOnly()
     await I.focusInput()
-    await I.typeInInput("mal")
+    await I.type("mal")
     await I.seeInputValue("")
     await I.pressKey("ArrowDown")
     await I.dontSeeContent()
   })
 
   test("[keyboard] emptying the text clears the value", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await seeOnValueChangeItems(page, "Malawi")
 
@@ -327,7 +339,8 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard] Escape brings back the value emptying the text cleared", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
@@ -342,13 +355,15 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard] Escape brings back the value after emptying and typing again", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
     await I.pressKey("ControlOrMeta+A")
     await I.pressKey("Backspace")
-    await I.typeInInput("zam")
+    await I.focusInput()
+    await I.type("zam")
     await I.seeItemIsHighlighted("Zambia")
 
     await I.pressKey("Escape")
@@ -357,12 +372,14 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard] Escape restores the chosen label over typed text in one press", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
     await I.pressKey("ControlOrMeta+A")
-    await I.typeInInput("zzz")
+    await I.focusInput()
+    await I.type("zzz")
     await I.seeContent()
 
     await I.pressKey("Escape")
@@ -371,7 +388,8 @@ test.describe("combobox", () => {
   })
 
   test("[pointer] clicking outside after emptying the text keeps it empty", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
@@ -386,7 +404,8 @@ test.describe("combobox", () => {
 
   test("[keyboard] Tab closes the list without choosing", async ({ controls }) => {
     await controls.bool("autoHighlight", false)
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Malawi")
 
@@ -396,7 +415,8 @@ test.describe("combobox", () => {
   })
 
   test("[keyboard] Tab leaves in one press when the list scrolls, keeping emptied text empty", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
@@ -412,12 +432,14 @@ test.describe("combobox", () => {
   })
 
   test("[pointer] clicking outside reverts unmatched text", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
     await I.pressKey("ControlOrMeta+A")
-    await I.typeInInput("zzz")
+    await I.focusInput()
+    await I.type("zzz")
     await I.seeContent()
     await closeByClickingOutside()
     await I.seeInputValue("Malawi")
@@ -437,7 +459,8 @@ test.describe("combobox", () => {
   })
 
   test("reopening after a choice shows every item with the choice highlighted", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
@@ -447,7 +470,8 @@ test.describe("combobox", () => {
   })
 
   test("[a11y] aria-activedescendant follows the highlight after filtering", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.seeItemIsHighlighted("Malawi")
     await I.seeHighlightedItemIsActiveDescendant()
 
@@ -484,18 +508,21 @@ test.describe("combobox", () => {
 
   test("[no value] enter behavior for custom values", async ({ controls }) => {
     await controls.bool("autoHighlight", false)
-    await I.typeInInput("foo")
+    await I.focusInput()
+    await I.type("foo")
     await I.pressKey("Enter")
     await I.seeInputValue("")
   })
 
   test("[value] enter reverts the value", async ({ controls }) => {
     await controls.bool("autoHighlight", false)
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.clickItem("Malawi")
 
     await I.pressKey("ControlOrMeta+A")
-    await I.typeInInput("foo")
+    await I.focusInput()
+    await I.type("foo")
     await I.pressKey("Enter")
 
     await I.seeInputValue("Malawi")
@@ -642,7 +669,7 @@ test.describe("combobox / modal", () => {
 
     await I.clickInput()
     await I.seeContent()
-    await I.typeInInput("mal")
+    await I.type("mal")
     await I.seeItem("Malawi")
     await I.seeInputIsFocused()
   })
@@ -660,7 +687,8 @@ test.describe("combobox / modal", () => {
   test("modal: the clear trigger stays usable", async ({ controls }) => {
     await controls.bool("modal", true)
 
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("Enter")
     await I.seeInputValue("Malawi")
 
@@ -719,7 +747,7 @@ test.describe("combobox / touch", () => {
 
   test("tapping the clear trigger while typing keeps the input focused", async () => {
     await I.clickInput({ interactionType: "touch" })
-    await I.typeInInput("Zam")
+    await I.type("Zam")
     await I.clickItem("Zambia", { interactionType: "touch" })
     await I.seeInputIsFocused()
     await I.clickClearTrigger({ interactionType: "touch" })

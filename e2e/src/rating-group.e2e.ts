@@ -103,8 +103,8 @@ test.describe("rating / properties", () => {
 
   test("should take every item out of the tab order when disabled", async ({ controls }) => {
     await controls.bool("disabled")
-    await I.dontSeeItemIsFocusable(1)
-    await I.dontSeeItemIsFocusable(3)
+    await I.dontSeeItemIsTabbable(1)
+    await I.dontSeeItemIsTabbable(3)
   })
 
   test("should round the value when half items are turned off", async ({ controls }) => {
@@ -186,7 +186,7 @@ test.describe("rating / keyboard", () => {
 
     // blur and verify first item is still focusable
     await I.pressKey("Tab")
-    await I.seeItemIsFocusable(1)
+    await I.seeItemIsTabbable(1)
   })
 
   test("should not mark any item as checked when value is 0", async () => {

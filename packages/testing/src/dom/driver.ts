@@ -226,6 +226,11 @@ export class DomDriver implements Driver {
     }
   }
 
+  // Input adapters can't paste given text, so this always uses built-in events
+  async paste(text: string) {
+    input.paste(this.doc, text)
+  }
+
   // Input adapters can't compose, so these always use built-in events
   async setComposition(text: string) {
     input.setComposition(this.doc, text)

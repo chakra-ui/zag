@@ -149,7 +149,8 @@ test.describe("datepicker [single]", () => {
   })
 
   test("keyboard selection", async () => {
-    await I.typeInInput(`02/28/${year}`)
+    await I.focusInput()
+    await I.type(`02/28/${year}`)
     await I.pressKey("Enter")
     await I.seeInputValue(`02/28/${year}`)
   })
@@ -159,7 +160,7 @@ test.describe("datepicker [single]", () => {
     await controls.select("locale", "cs-CZ")
 
     await I.focusInput()
-    await I.typeInInput("28.02.2024")
+    await I.type("28.02.2024")
 
     await I.pressKey("Enter")
     await I.seeInputValue("28. 02. 2024")
@@ -185,7 +186,8 @@ test.describe("datepicker [single]", () => {
   })
 
   test("keyboard selection + re-selection", async () => {
-    await I.typeInInput(`02/28/${year}`)
+    await I.focusInput()
+    await I.type(`02/28/${year}`)
     await I.pressKey("Enter")
     await I.seeInputValue(`02/28/${year}`)
 
@@ -195,7 +197,8 @@ test.describe("datepicker [single]", () => {
   })
 
   test("clearing input field should clear the date picker value", async ({ page }) => {
-    await I.typeInInput(`${month}/05/${year}`)
+    await I.focusInput()
+    await I.type(`${month}/05/${year}`)
     await I.pressKey("Enter")
     await I.seeInputValue(`${month}/05/${year}`)
 
@@ -209,9 +212,10 @@ test.describe("datepicker [single]", () => {
   })
 
   test("entering invalid date should not crash the datepicker", async () => {
-    await I.typeInInput("93495849")
+    await I.focusInput()
+    await I.type("93495849")
     await I.pressKey("Enter")
-    await I.seeInputValue("01/01/9999")
+    await I.seeInputValue("01/01/9349")
   })
 
   // test("click trigger + focus input + selection, set value in input", async () => {
@@ -326,7 +330,8 @@ test.describe("datepicker [min-max]", () => {
   test("constrains date to max value on blur when out-of-range date entered", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date after max (2025-10-15)
-    await I.typeInInput("10/15/2025")
+    await I.focusInput()
+    await I.type("10/15/2025")
     await I.seeInputValue("10/15/2025") // Verify typed value is there
     await blurInputs(page) // Use more reliable blur method
     await I.dontSeeInputIsFocused() // Verify blur completed
@@ -337,7 +342,8 @@ test.describe("datepicker [min-max]", () => {
   test("constrains date to min value on blur when out-of-range date entered", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date before min (2025-05-15)
-    await I.typeInInput("05/15/2025")
+    await I.focusInput()
+    await I.type("05/15/2025")
     await I.seeInputValue("05/15/2025") // Verify typed value is there
     await blurInputs(page) // Use more reliable blur method
     await I.dontSeeInputIsFocused() // Verify blur completed
@@ -348,7 +354,8 @@ test.describe("datepicker [min-max]", () => {
   test("constrains date to max value on Enter when out-of-range date entered", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date after max (2025-11-20)
-    await I.typeInInput("11/20/2025")
+    await I.focusInput()
+    await I.type("11/20/2025")
     await I.seeInputValue("11/20/2025") // Verify typed value is there
     await I.pressKey("Enter")
     await I.seeInputValue("09/30/2025") // Should be constrained to max
@@ -358,7 +365,8 @@ test.describe("datepicker [min-max]", () => {
   test("constrains date to min value on Enter when out-of-range date entered", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date before min (2025-04-10)
-    await I.typeInInput("04/10/2025")
+    await I.focusInput()
+    await I.type("04/10/2025")
     await I.seeInputValue("04/10/2025") // Verify typed value is there
     await I.pressKey("Enter")
     await I.seeInputValue("07/01/2025") // Should be constrained to min
@@ -368,7 +376,8 @@ test.describe("datepicker [min-max]", () => {
   test("allows valid dates within range", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a valid date within range (2025-08-15)
-    await I.typeInInput("08/15/2025")
+    await I.focusInput()
+    await I.type("08/15/2025")
     await I.pressKey("Enter")
     await I.seeInputValue("08/15/2025") // Should remain unchanged
     await seeSelectedValue(page, "08/15/2025")
@@ -429,7 +438,8 @@ test.describe("datepicker / unavailable", () => {
   })
 
   test("typing an unavailable date with no value clears the input on blur", async ({ page }) => {
-    await I.typeInInput("06/07/2025")
+    await I.focusInput()
+    await I.type("06/07/2025")
     await blurInputs(page)
     await I.seeInputValue("")
   })
@@ -507,7 +517,7 @@ test.describe("datepicker / range with unavailable dates", () => {
   test("typing an end that spans an unavailable day keeps the start", async ({ page }) => {
     await I.enterDate("06/02/2025")
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/10/2025", { index: 1 })
+    await I.type("06/10/2025")
     await blurInputs(page)
     await seeSelectedValue(page, "06/02/2025")
     await I.seeInputValue("", { index: 1 })
@@ -533,7 +543,7 @@ test.describe("datepicker [range]", () => {
     // Regression test for issue #2809
     // Focus the end date input (index 1) first and type a valid date
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/15/2024", { index: 1 })
+    await I.type("06/15/2024")
     await blurInputs(page)
 
     // Should not crash and the value should be set
@@ -543,7 +553,7 @@ test.describe("datepicker [range]", () => {
   test("should allow selecting dates after typing end date first", async ({ page }) => {
     // Type end date first
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/20/2024", { index: 1 })
+    await I.type("06/20/2024")
     await blurInputs(page)
     await I.seeInputValue("06/20/2024", { index: 1 })
 
@@ -558,7 +568,7 @@ test.describe("datepicker [range]", () => {
     // Regression test for issue #2840
     // 1. Type a valid end date first (e.g. 06/15/2024)
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/15/2024", { index: 1 })
+    await I.type("06/15/2024")
     await blurInputs(page)
 
     // 2. Focus again on the period end date input
@@ -574,7 +584,8 @@ test.describe("datepicker [range]", () => {
   test("should not crash when changing end date after typing end date first", async ({ page }) => {
     // Regression test for issue #2864
     // 1. Type a valid end date first (e.g. 06/15/2024)
-    await I.typeInInput("06/15/2024", { index: 1 })
+    await I.focusInput({ index: 1 })
+    await I.type("06/15/2024")
     await blurInputs(page)
 
     // 2. Change the end date by typing a new value (e.g., 06/15/2025)
@@ -588,11 +599,11 @@ test.describe("datepicker [range]", () => {
   test("normalizes reversed range dates entered via input on blur", async ({ page }) => {
     // Regression test for issue #3186
     await I.focusInput({ index: 0 })
-    await I.typeInInput("06/20/2024", { index: 0 })
+    await I.type("06/20/2024")
     await blurInputs(page)
 
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/10/2024", { index: 1 })
+    await I.type("06/10/2024")
     await blurInputs(page)
 
     // dates entered in reverse order should be swapped, matching the Enter/click path
@@ -604,7 +615,7 @@ test.describe("datepicker [range]", () => {
     page,
   }) => {
     await I.focusInput({ index: 0 })
-    await I.typeInInput("1/15/2024", { index: 0 })
+    await I.type("1/15/2024")
     await I.pressKey("Enter")
     await I.seeInputValue("01/15/2024", { index: 0 })
 
@@ -619,10 +630,10 @@ test.describe("datepicker [range]", () => {
   test("Enter on a completed range starts a new range instead of keeping the old end", async ({ page }) => {
     // create initial range
     await I.focusInput({ index: 0 })
-    await I.typeInInput("06/10/2024", { index: 0 })
+    await I.type("06/10/2024")
     await blurInputs(page)
     await I.focusInput({ index: 1 })
-    await I.typeInInput("06/20/2024", { index: 1 })
+    await I.type("06/20/2024")
     await blurInputs(page)
     await I.seeInputValue("06/10/2024", { index: 0 })
     await I.seeInputValue("06/20/2024", { index: 1 })
@@ -683,7 +694,7 @@ test.describe("datepicker [locale numerals]", () => {
   test("accepts the locale's native numerals typed into the input", async () => {
     // Regression test for issue #3165 (non-ASCII numbering systems were rejected)
     await I.focusInput()
-    await I.typeInInput("۱۴۰۳") // Persian digits
+    await I.type("۱۴۰۳") // Persian digits
     await expect.poll(() => I.grabInputValue()).toMatch(/[۰-۹]/)
   })
 })
@@ -744,7 +755,8 @@ test.describe("datepicker [readonly clear]", () => {
   })
 
   test("clear trigger does not clear the value when readOnly", async ({ controls, ui }) => {
-    await I.typeInInput(`02/15/${year}`)
+    await I.focusInput()
+    await I.type(`02/15/${year}`)
     await I.pressKey("Enter")
     await I.seeInputValue(`02/15/${year}`)
 

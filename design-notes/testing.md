@@ -161,8 +161,8 @@ mostly did:
 | Grabbers   | `grab*`, return plain data right away                                                       | `grabValue()`, `grabHighlightedItem()`, `grabIsOpen()`, `grabIsChecked()`    |
 | Assertions | `see*` with a `dontSee*` counterpart; retry until `timeout`                                 | `seeContent()` / `dontSeeContent()`, `seeIsChecked()` / `dontSeeIsChecked()` |
 
-- Every model has `pressKey(key, times?)`, `type(text)`, `setComposition(text)`, `commitComposition(text)` and
-  `clickOutside()` from the base class
+- Every model has `pressKey(key, times?)`, `type(text)`, `paste(text)`, `setComposition(text)`,
+  `commitComposition(text)` and `clickOutside()` from the base class
 - `click*` names a pointer action on a part. `selectOption`, `check` and `uncheck` name the outcome and take whichever
   input path `interactionType` says; `check` and `uncheck` only act when the state differs, like Codecept's
   `checkOption`
@@ -172,6 +172,20 @@ Prefer assertions over grab-then-`expect`: a grab reads once, so it is flaky whi
 
 #### Naming and parameters
 
+Before you add a method:
+
+1. **Look for one that already does it.** Parts often take an argument: `fillChannelInput("hex", value)` covers the hex
+   input, so a spec needs no locator for it.
+2. **Name it verb + part**, where the part is what the verb acts on: `clickInput`, `focusInput`, `fillInput`. Read it
+   aloud after `I`: no prepositions, and no word twice.
+3. **Take the verb from the table below.** If it has none, use the one Testing Library's user-event or Playwright uses
+   (`type`, `paste`, `hover`), not a new one.
+4. **One action per method.** Focusing and typing are two steps, so a test says both: `I.focusInput()`, then
+   `I.type(text)` or `I.paste(text)`. No `typeInInput`, no `focusAndPaste`. The exception is a method named for its
+   outcome, not its steps: `selectOption(label)`, `addItem(value)`, `enterDate(value)`.
+5. **Put it on the base `Model` if it acts on whatever has focus** (`pressKey`, `type`, `paste`), and on the component's
+   model if it finds a part. A step several specs repeat belongs in a model, not in a helper in each spec.
+
 CodeceptJS's helper vocabulary, applied to one component's parts instead of page locators:
 
 | CodeceptJS                                                  | Model method                                                                      |
@@ -179,10 +193,11 @@ CodeceptJS's helper vocabulary, applied to one component's parts instead of page
 | `click(locator)`, `doubleClick`, `rightClick`, `forceClick` | `click<Part>(label?)`, `doubleClick<Part>`, `rightClick<Part>`, `{ force: true }` |
 | `moveCursorTo(locator)`                                     | `hover<Part>(label?)`                                                             |
 | `focus(locator)`, `blur(locator)`                           | `focus<Part>()`, `blur<Part>()`                                                   |
-| `fillField(field, value)`, `appendField`, `clearField`      | `fill<Field>(value)` (clears first), `type(text)` (appends), `clear<Field>()`     |
+| `fillField(field, value)`, `appendField`, `clearField`      | `fill<Field>(value)` (replaces), `type(text)` (at the caret), `clear<Field>()`    |
 | `selectOption(select, option)`                              | `selectOption(label)`, any list: select, combobox, menu, listbox                  |
 | `checkOption`, `uncheckOption`                              | `check(label?)`, `uncheck(label?)`: only act when the state differs               |
 | `pressKey(key)`, `pressKeyDown`, `pressKeyUp`, `type(text)` | `pressKey(key, times?)`, `type(text)` on the base class                           |
+| No helper; user-event has `paste(text)`                     | `paste(text)` on the base class: pastes into the focused element                  |
 | `dragAndDrop(from, to)`, `dragSlider(locator, offset)`      | `drag<Part>To(target)`, `drag<Part>({ x, y })`                                    |
 | `attachFile(locator, path)`                                 | `attachFile(path)` on models with a file input                                    |
 | `grabTextFrom`, `grabValueFrom`, `grabAttributeFrom`        | `grab<Thing>()`: `grabValue()`, `grabValueText()`, `grabIsOpen()`                 |

@@ -579,6 +579,30 @@ describe("driver / modifiers and unhover", () => {
     expect(field.value).toBe("ab")
   })
 
+  test("paste replaces the selection", async () => {
+    const field = render(`<input value="abcd" />`) as HTMLInputElement
+    const events: string[] = []
+    field.addEventListener("paste", (event) => events.push(`paste ${event.clipboardData?.getData("text")}`))
+    field.addEventListener("input", (event) => events.push((event as InputEvent).inputType))
+    field.focus()
+    field.setSelectionRange(1, 3)
+
+    await new DomDriver(field).paste("XY")
+
+    expect(field.value).toBe("aXYd")
+    expect(events).toEqual(["paste XY", "insertFromPaste"])
+  })
+
+  test("a prevented paste inserts nothing", async () => {
+    const field = render(`<input value="ab" />`) as HTMLInputElement
+    field.addEventListener("paste", (event) => event.preventDefault())
+    field.focus()
+
+    await new DomDriver(field).paste("XY")
+
+    expect(field.value).toBe("ab")
+  })
+
   test("a composition replaces its pending text until it's committed", async () => {
     const field = render(`<input value="x" />`) as HTMLInputElement
     const events: string[] = []

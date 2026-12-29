@@ -37,7 +37,7 @@ test.describe("combobox / form", () => {
     await controls.bool("autoHighlight", false)
 
     await I.focusInput()
-    await I.typeInInput("z")
+    await I.type("z")
     await I.seeContent()
     await I.dontSeeHighlightedItem()
 
@@ -49,7 +49,7 @@ test.describe("combobox / form", () => {
     await controls.bool("autoHighlight", true)
 
     await I.focusInput()
-    await I.typeInInput("z")
+    await I.type("z")
     await I.seeItemIsHighlighted("Zambia")
 
     await I.pressKey("Enter")
@@ -65,7 +65,7 @@ test.describe("combobox / form", () => {
     await controls.bool("allowCustomValue", true)
 
     await I.focusInput()
-    await I.typeInInput("z")
+    await I.type("z")
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Zambia")
 
@@ -79,7 +79,7 @@ test.describe("combobox / form", () => {
     await controls.bool("allowCustomValue", true)
 
     await I.focusInput()
-    await I.typeInInput("my custom country")
+    await I.type("my custom country")
     await I.dontSeeHighlightedItem()
 
     await I.pressKey("Enter")

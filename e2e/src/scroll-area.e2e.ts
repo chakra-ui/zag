@@ -142,7 +142,7 @@ test.describe("content that grows", () => {
 
   test("should mark scrolling when the user scrolls", async ({ ui }) => {
     await ui.clickButton("Add rows")
-    await I.wheelViewport(100)
+    await I.wheelViewport({ deltaY: 100 })
     await I.seeIsScrolling()
   })
 
@@ -162,13 +162,13 @@ test.describe("scrolling state", () => {
   })
 
   test("should only mark the axis being scrolled", async () => {
-    await I.wheelViewport(100)
+    await I.wheelViewport({ deltaY: 100 })
     await I.seeIsScrolling()
     await I.dontSeeIsScrolling({ orientation: "horizontal" })
   })
 
   test("should clear the scrolling mark once scrolling stops", async () => {
-    await I.wheelViewport(100)
+    await I.wheelViewport({ deltaY: 100 })
     await I.seeIsScrolling()
     await I.dontSeeIsScrolling()
   })

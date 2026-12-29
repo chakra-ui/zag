@@ -181,22 +181,29 @@ export class PasswordInputModel extends Model {
     })
   }
 
-  /** The visibility trigger exposes its state as a toggle button */
-  seeVisibilityTriggerPressed(pressed: boolean) {
+  /** The visibility trigger is a toggle button that is on: the password shows */
+  seeVisibilityTriggerIsPressed() {
     return this.see({
-      name: "seeVisibilityTriggerPressed",
-      args: [pressed],
-      check: async () => {
-        const el = await this.first(this.visibilityTrigger)
-        const ariaPressed = el?.attrs["aria-pressed"]
-        const ariaExpanded = el?.attrs["aria-expanded"]
-        return {
-          pass: el?.role === "button" && ariaPressed === String(pressed) && ariaExpanded == null,
-          actual: el
-            ? `role=${el.role}, aria-pressed=${ariaPressed}, aria-expanded=${ariaExpanded}`
-            : "trigger is not rendered",
-        }
-      },
+      name: "seeVisibilityTriggerIsPressed",
+      check: () => this.checkVisibilityTriggerPressed("true"),
     })
+  }
+
+  /** The visibility trigger is a toggle button that is off: the password is masked */
+  dontSeeVisibilityTriggerIsPressed() {
+    return this.see({
+      name: "dontSeeVisibilityTriggerIsPressed",
+      check: () => this.checkVisibilityTriggerPressed("false"),
+    })
+  }
+
+  private async checkVisibilityTriggerPressed(value: "true" | "false") {
+    const el = await this.first(this.visibilityTrigger)
+    if (!el) return { pass: false, actual: "trigger is not rendered" }
+    const { "aria-pressed": pressed, "aria-expanded": expanded } = el.attrs
+    return {
+      pass: el.role === "button" && pressed === value && expanded == null,
+      actual: `role=${el.role}, aria-pressed=${pressed}, aria-expanded=${expanded}`,
+    }
   }
 }

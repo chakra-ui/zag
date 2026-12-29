@@ -91,18 +91,6 @@ export class NumberInputModel extends Model {
     })
   }
 
-  /** Types into the text field one key at a time, at the caret */
-  typeInInput(text: string) {
-    return this.act({
-      name: "typeInInput",
-      args: [text],
-      run: async () => {
-        await this.waitFor(this.input)
-        await this.driver.type(text, this.input)
-      },
-    })
-  }
-
   focusInput() {
     return this.act({
       name: "focusInput",

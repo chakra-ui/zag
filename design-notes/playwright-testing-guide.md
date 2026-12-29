@@ -137,12 +137,8 @@ export class DrawerModel extends Model {
 
 ### Model Method Naming Conventions
 
-Use descriptive, action-oriented names:
-
-- **Actions**: `clickTrigger()`, `dragGrabber()`, `typeInInput()`
-- **Assertions**: `seeContent()`, `dontSeeBackdrop()`, `seeContentIsFocused()`
-- **Getters**: `getContentSize()`, `getActiveIndex()`
-- **Checks**: `checkAccessibility()`, `isScrollableAtTop()`
+Actions are verb + part (`clickTrigger()`), reads are `grab*` (`grabValue()`), and assertions are `see*` / `dontSee*`
+(`seeContent()`). Follow [Naming and parameters](./testing.md#naming-and-parameters) before adding or renaming a method.
 
 ## Utility Functions
 

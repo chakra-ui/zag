@@ -12,6 +12,7 @@ For detailed information on specific topics, see:
 - `@design-notes/state-machine-guide.md` - State machine patterns and implementation
 - `@design-notes/framework-integration-guide.md` - Framework adapter development
 - `@design-notes/playwright-testing-guide.md` - E2E testing with Playwright
+- `@design-notes/testing.md` - `@zag-js/testing` models, drivers and how to name model methods
 - `@design-notes/documentation-structure-guide.md` - Documentation standards
 - `@design-notes/changelog-guide.md` - Changelog and changeset writing
 - `@design-notes/popup-ownership.md` - Dismissable layers and proposed popup ownership

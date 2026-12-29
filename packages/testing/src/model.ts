@@ -193,6 +193,11 @@ export abstract class Model {
     return this.act({ name: "type", args: [text], run: () => this.driver.type(text) })
   }
 
+  /** Pastes text into the focused element. In Playwright, goes through the real clipboard, and Chromium only */
+  paste(text: string) {
+    return this.act({ name: "paste", args: [text], run: () => this.driver.paste(text) })
+  }
+
   /**
    * Replaces the pending text of an input method (IME) in the focused field, like `か` before it's confirmed. The first
    * call starts the composition. In Playwright, Chromium only

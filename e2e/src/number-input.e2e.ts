@@ -296,7 +296,8 @@ test.describe("number input", () => {
   test("alt+arrowup: should scale smallStep with a custom step", async ({ controls }) => {
     await controls.num("step", "0.1")
 
-    await I.typeInInput("0.10")
+    await I.focusInput()
+    await I.type("0.10")
     await I.pressKey("Alt+ArrowUp")
     await I.seeInputValue("0.11")
 
@@ -436,7 +437,7 @@ test.describe("number input", () => {
     await I.focusInput()
     await ui.moveCaretTo(4)
 
-    await I.typeInInput("5")
+    await I.type("5")
     await I.seeInputValue("$5555.00")
     await ui.seeCaretAt(5)
 
@@ -446,20 +447,20 @@ test.describe("number input", () => {
 
   test("should not allow non-numeric characters", async () => {
     await I.focusInput()
-    await I.typeInInput("abc")
+    await I.type("abc")
     await I.seeInputValue("")
 
-    await I.typeInInput("123xyz")
+    await I.type("123xyz")
     await I.seeInputValue("123")
   })
 
   test("should allow numeric characters", async ({ page, controls }) => {
     await allowNegatives(page, controls)
     await I.focusInput()
-    await I.typeInInput("123")
+    await I.type("123")
     await I.seeInputValue("123")
 
-    await I.typeInInput(".45")
+    await I.type(".45")
     await I.seeInputValue("123.45")
 
     // Clear and test negative numbers
@@ -469,11 +470,11 @@ test.describe("number input", () => {
 
   test("should prevent multiple decimal separators", async () => {
     await I.focusInput()
-    await I.typeInInput("1.23")
+    await I.type("1.23")
     await I.seeInputValue("1.23")
 
     // Try to add another decimal point
-    await I.typeInInput(".45")
+    await I.type(".45")
     await I.seeInputValue("1.2345")
 
     // Clear and test starting with decimal
@@ -481,7 +482,7 @@ test.describe("number input", () => {
     await I.seeInputValue(".5")
 
     // Try to add another decimal
-    await I.typeInInput(".25")
+    await I.type(".25")
     await I.seeInputValue(".525")
   })
 
@@ -489,7 +490,7 @@ test.describe("number input", () => {
     await I.focusInput()
 
     // Test typing leading zeros
-    await I.typeInInput("007")
+    await I.type("007")
     await I.seeInputValue("007")
 
     // Test what happens on blur (should normalize)
@@ -528,28 +529,28 @@ test.describe("number input", () => {
     await I.seeInputValue("")
 
     // Type a new number
-    await I.typeInInput("456")
+    await I.type("456")
     await I.seeInputValue("456")
 
     // Clear again and type decimal number
     await I.fillInput("")
     await I.seeInputValue("")
 
-    await I.typeInInput("7.89")
+    await I.type("7.89")
     await I.seeInputValue("7.89")
 
     // Clear and type negative number
     await I.fillInput("")
     await I.seeInputValue("")
 
-    await I.typeInInput("-10.5")
+    await I.type("-10.5")
     await I.seeInputValue("-10.5")
 
     // Clear and type number starting with decimal
     await I.fillInput("")
     await I.seeInputValue("")
 
-    await I.typeInInput(".25")
+    await I.type(".25")
     await I.seeInputValue(".25")
   })
 
@@ -558,27 +559,27 @@ test.describe("number input", () => {
     await I.focusInput()
 
     // Test double negative signs
-    await I.typeInInput("--5")
+    await I.type("--5")
     await I.seeInputValue("-5")
 
     // Clear and test new sequence
     await selectInputText(page)
-    await I.typeInInput("1a2b3")
+    await I.type("1a2b3")
     await I.seeInputValue("123")
 
     // Clear and test decimal with invalid chars
     await selectInputText(page)
-    await I.typeInInput("1.5x")
+    await I.type("1.5x")
     await I.seeInputValue("1.5")
 
     // Clear and test trailing negative
     await selectInputText(page)
-    await I.typeInInput("123-")
+    await I.type("123-")
     await I.seeInputValue("123")
 
     // Clear and test decimal with trailing invalid
     await selectInputText(page)
-    await I.typeInInput("5.-")
+    await I.type("5.-")
     await I.seeInputValue("5.")
   })
 
@@ -587,37 +588,42 @@ test.describe("number input", () => {
     await I.focusInput()
 
     // Negative zero is just zero
-    await I.typeInInput("-0")
+    await I.type("-0")
     await I.clickOutside()
     await I.seeInputValue("0")
 
     // Test positive zero (plus sign typically not allowed in number inputs)
     await selectInputText(page)
-    await I.typeInInput("+0")
+    await I.focusInput()
+    await I.type("+0")
     await I.clickOutside()
     await I.seeInputValue("0")
 
     // Test decimal zero - should normalize trailing decimal
     await selectInputText(page)
-    await I.typeInInput("0.0")
+    await I.focusInput()
+    await I.type("0.0")
     await I.clickOutside()
     await I.seeInputValue("0")
 
     // Test leading decimal zero
     await selectInputText(page)
-    await I.typeInInput(".0")
+    await I.focusInput()
+    await I.type(".0")
     await I.clickOutside()
     await I.seeInputValue("0")
 
     // Test multiple trailing zeros
     await selectInputText(page)
-    await I.typeInInput("0.00")
+    await I.focusInput()
+    await I.type("0.00")
     await I.clickOutside()
     await I.seeInputValue("0")
 
     // Test negative decimal zero
     await selectInputText(page)
-    await I.typeInInput("-0.0")
+    await I.focusInput()
+    await I.type("-0.0")
     await I.clickOutside()
     await I.seeInputValue("0")
   })
@@ -628,12 +634,13 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type initial value
-      await I.typeInInput("123.45")
+      await I.focusInput()
+      await I.type("123.45")
       await I.seeInputValue("123.45")
 
       // Select all and replace
       await selectInputText(page)
-      await I.typeInInput("999")
+      await I.type("999")
       await I.seeInputValue("999")
     })
 
@@ -643,12 +650,13 @@ test.describe("number input", () => {
 
       // Start with empty input, select all (which is nothing), then type
       await selectInputText(page)
-      await I.typeInInput("50.25")
+      await I.focusInput()
+      await I.type("50.25")
       await I.seeInputValue("50.25")
 
       // Select all again and replace with different number
       await selectInputText(page)
-      await I.typeInInput("123.45")
+      await I.type("123.45")
       await I.seeInputValue("123.45")
     })
 
@@ -657,13 +665,15 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type initial value
-      await I.typeInInput("100.25")
+      await I.focusInput()
+      await I.type("100.25")
       await I.seeInputValue("100.25")
 
       // Select partial text and replace
       await ui.selectPartialText("100")
       await ui.seeSelectedText("100")
-      await I.typeInInput("200")
+      await I.focusInput()
+      await I.type("200")
       await I.seeInputValue("200.25")
     })
 
@@ -672,13 +682,15 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type initial value
-      await I.typeInInput("123.45")
+      await I.focusInput()
+      await I.type("123.45")
       await I.seeInputValue("123.45")
 
       // Select partial text and replace with mixed valid/invalid chars
       await ui.selectPartialText("123")
       await ui.seeSelectedText("123")
-      await I.typeInInput("abc456def")
+      await I.focusInput()
+      await I.type("abc456def")
       await I.seeInputValue("456.45")
     })
 
@@ -687,13 +699,15 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type initial value
-      await I.typeInInput("100.25")
+      await I.focusInput()
+      await I.type("100.25")
       await I.seeInputValue("100.25")
 
       // Select decimal portion and replace
       await ui.selectPartialText("25")
       await ui.seeSelectedText("25")
-      await I.typeInInput("75")
+      await I.focusInput()
+      await I.type("75")
       await I.seeInputValue("100.75")
     })
   })
@@ -704,7 +718,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type number with decimal
-      await I.typeInInput("123.45")
+      await I.focusInput()
+      await I.type("123.45")
       await I.seeInputValue("123.45")
 
       // Move cursor to decimal point and delete it
@@ -719,7 +734,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type negative number
-      await I.typeInInput("-123.45")
+      await I.focusInput()
+      await I.type("-123.45")
       await I.seeInputValue("-123.45")
 
       // Move cursor to beginning and delete negative sign
@@ -733,7 +749,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type number with decimal
-      await I.typeInInput("123.45")
+      await I.focusInput()
+      await I.type("123.45")
       await I.seeInputValue("123.45")
 
       // Move cursor after decimal point and backspace
@@ -748,7 +765,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type negative number
-      await I.typeInInput("-123")
+      await I.focusInput()
+      await I.type("-123")
       await I.seeInputValue("-123")
 
       // Move cursor after negative sign and backspace
@@ -762,7 +780,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type number with decimal
-      await I.typeInInput("123.45")
+      await I.focusInput()
+      await I.type("123.45")
       await I.seeInputValue("123.45")
 
       // Delete digit before decimal point
@@ -781,7 +800,8 @@ test.describe("number input", () => {
       await controls.num("max", "1000")
 
       // Type number with leading zeros
-      await I.typeInInput("007")
+      await I.focusInput()
+      await I.type("007")
       await I.seeInputValue("007")
 
       // Backspace from end
@@ -1063,7 +1083,7 @@ test.describe("number input", () => {
       await I.fillInput("1.")
       await I.seeInputValue("1.")
       await I.seeFormValue("1")
-      await I.typeInInput("50")
+      await I.type("50")
       await I.seeInputValue("1.50")
       await I.seeFormValue("1.5")
       await I.blurInput()
@@ -1325,9 +1345,9 @@ test.describe("number input coverage", () => {
   test.describe("keyboard", () => {
     test("should leave other keys to the input", async () => {
       await I.focusInput()
-      await I.typeInInput("123")
+      await I.type("123")
       await I.pressKey("ArrowLeft")
-      await I.typeInInput("4")
+      await I.type("4")
       await I.seeInputValue("1243")
     })
 
@@ -1485,7 +1505,7 @@ test.describe("number input coverage", () => {
     test("should not accept a decimal point when no fraction digits are allowed", async ({ controls }) => {
       await controls.num("formatOptions.maximumFractionDigits", "0")
       await I.focusInput()
-      await I.typeInInput("4.6")
+      await I.type("4.6")
       await I.seeInputValue("46")
     })
   })

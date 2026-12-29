@@ -113,18 +113,6 @@ export class ComboboxModel extends Model {
     })
   }
 
-  /** Types into the input one key at a time, at the caret */
-  typeInInput(text: string) {
-    return this.act({
-      name: "typeInInput",
-      args: [text],
-      run: async () => {
-        await this.waitFor(this.input)
-        await this.driver.type(text, this.input)
-      },
-    })
-  }
-
   /** Replaces the input's text with one input event */
   fillInput(value: string) {
     return this.act({

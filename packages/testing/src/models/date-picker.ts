@@ -146,18 +146,6 @@ export class DatePickerModel extends Model {
     })
   }
 
-  /** Types into the input one key at a time, at the caret */
-  typeInInput(text: string, options: InputOptions = {}) {
-    return this.act({
-      name: "typeInInput",
-      args: [text, ...indexArgs(options)],
-      run: async () => {
-        await this.waitFor(this.input(options))
-        await this.driver.type(text, this.input(options))
-      },
-    })
-  }
-
   /** Replaces the input's text with one input event */
   fillInput(value: string, options: InputOptions = {}) {
     return this.act({

@@ -197,11 +197,11 @@ test.describe("toolbar", () => {
     await I.focusRoot()
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Align right")
-    await I.seeItemIsTabStop("Align right")
+    await I.seeItemIsTabbable("Align right")
 
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Cut")
-    await I.seeItemIsTabStop("Cut")
+    await I.seeItemIsTabbable("Cut")
   })
 
   test("[toggle-group] clicking a toggle presses it and makes it the tab stop", async ({ page }) => {
@@ -209,7 +209,7 @@ test.describe("toolbar", () => {
     await page.getByRole("button", { name: "Align right" }).click()
 
     await expect(page.getByRole("button", { name: "Align right" })).toHaveAttribute("aria-pressed", "true")
-    await I.seeItemIsTabStop("Align right")
+    await I.seeItemIsTabbable("Align right")
     await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
   })
 
@@ -271,12 +271,12 @@ test.describe("toolbar", () => {
     await page.goto("/toolbar/with-segmented-control")
     await I.focusRoot()
     await I.focusItem("Board")
-    await I.seeItemIsTabStop("Board")
+    await I.seeItemIsTabbable("Board")
     await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
 
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Calendar")
-    await I.seeItemIsTabStop("Calendar")
+    await I.seeItemIsTabbable("Calendar")
     await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
   })
 

@@ -10,7 +10,8 @@ test.describe("combobox / multiple", () => {
   })
 
   test("should toggle the same item", async ({ page }) => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.seeContent()
 
     await I.pressKey("ArrowDown")
@@ -24,7 +25,8 @@ test.describe("combobox / multiple", () => {
   })
 
   test("deselecting with Enter keeps the highlight, and ArrowDown continues from it", async () => {
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
     await I.seeItemIsChecked("Malawi")
@@ -40,7 +42,8 @@ test.describe("combobox / multiple", () => {
   test("[removeSelected=true] should not toggle the same item", async ({ page, controls }) => {
     await controls.bool("removeSelected", true)
 
-    await I.typeInInput("mal")
+    await I.focusInput()
+    await I.type("mal")
     await I.seeContent()
 
     await I.pressKey("ArrowDown")

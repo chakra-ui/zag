@@ -39,7 +39,7 @@ test.describe("combobox / async", () => {
 
     await page.goto("/combobox/async")
     await I.clickInput()
-    await I.typeInInput("lan")
+    await I.type("lan")
     await I.seeContent()
 
     await I.seeItem("Lando Calrissian")
@@ -52,7 +52,7 @@ test.describe("combobox / async", () => {
 
     await page.goto("/combobox/async")
     await I.clickInput()
-    await I.typeInInput("luk")
+    await I.type("luk")
     await I.seeContent()
     await I.clickItem("Luke Skywalker")
 
@@ -65,11 +65,11 @@ test.describe("combobox / async", () => {
 
     await page.goto("/combobox/async")
     await I.clickInput()
-    await I.typeInInput("lan")
+    await I.type("lan")
     await I.seeItem("Lando Calrissian")
     await expect(ui.liveRegion()).toHaveText("1 result")
 
-    await I.typeInInput("zzz")
+    await I.type("zzz")
     await expect(ui.liveRegion()).toHaveText("No results")
   })
 
@@ -85,7 +85,8 @@ test.describe("combobox / async", () => {
     await I.seeContent()
     await I.dontSeeListIsBusy()
 
-    await I.typeInInput("zzz")
+    await I.focusInput()
+    await I.type("zzz")
     await I.seeListIsBusy()
     await expect(ui.liveRegion()).toHaveText("Loading results")
     // still loading well past the settle delay: no premature "No results"

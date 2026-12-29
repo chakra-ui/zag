@@ -363,16 +363,22 @@ function beforeInput(el: HTMLInputElement | HTMLTextAreaElement, data: string, i
   return el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, data, inputType }))
 }
 
-function insertText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
-  if (!beforeInput(el, text, "insertText")) return
+interface InsertOptions {
+  text: string
+  /** The field's value with the text in it */
+  next: string
+  inputType: string
+}
+
+function insertText(el: HTMLInputElement | HTMLTextAreaElement, { text, next, inputType }: InsertOptions) {
+  if (!beforeInput(el, text, inputType)) return
   const proto = Object.getPrototypeOf(el)
   const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
-  const next = el.value + text
   if (setter) setter.call(el, next)
   else el.value = next
   const view = win(el)
   const InputEvent = (view as any).InputEvent ?? view.Event
-  el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text, inputType: "insertText" }))
+  el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text, inputType }))
 }
 
 function isRadio(el: Element): el is HTMLInputElement {
@@ -422,7 +428,7 @@ export function press(combo: string, { doc, target }: KeyInit) {
   // While composing, keys belong to the input method
   if (down && !compositions.has(el)) {
     if (key.length === 1 && !shortcut && keyEvent(el, "keypress", key, modifiers) && isTextInput(el)) {
-      insertText(el, key)
+      insertText(el, { text: key, next: el.value + key, inputType: "insertText" })
     }
     if (key === "Enter" && (el.tagName === "BUTTON" || el.tagName === "A")) (el as HTMLElement).click()
     if (key === "Tab") moveFocus(doc, modifiers.includes("Shift"))
@@ -468,6 +474,19 @@ export function commitComposition(doc: Document, text: string) {
   const el = getComposingField(doc)
   compositions.delete(el)
   composition(el, "compositionend", text)
+}
+
+/** Fires `paste` on the focused element, then inserts the text unless a handler prevented it */
+export function paste(doc: Document, text: string) {
+  const el = activeElement(doc) ?? doc.body
+  const event = new (win(el).Event)("paste", { bubbles: true, cancelable: true, composed: true })
+  const getData = (type: string) => (/^text(\/plain)?$/.test(type) ? text : "")
+  Object.defineProperty(event, "clipboardData", { value: { getData, types: ["text/plain"], files: [], items: [] } })
+  if (!el.dispatchEvent(event) || !isTextInput(el)) return
+  // Some types, like `email`, have no selection
+  const start = el.selectionStart ?? el.value.length
+  const end = el.selectionEnd ?? el.value.length
+  insertText(el, { text, next: el.value.slice(0, start) + text + el.value.slice(end), inputType: "insertFromPaste" })
 }
 
 export function fill(el: Element, value: string) {
