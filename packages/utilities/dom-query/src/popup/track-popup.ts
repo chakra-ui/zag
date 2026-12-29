@@ -237,10 +237,11 @@ export function trackPopup(
 
     scheduleReturnFocus(doc, targets, () => {
       if (isFocusOutside(getFocusedEl(), [contentEl])) return true
-      const focusVisible = getInteractionModality() === "keyboard"
+      const modality = getInteractionModality()
+      const focusOptions = { preventScroll: true, ...(modality && { focusVisible: modality === "keyboard" }) }
       for (const el of targets) {
         if (!el?.isConnected || contains(contentEl, el)) continue
-        returnFocusTo(el, { preventScroll: true, focusVisible } as FocusOptions)
+        returnFocusTo(el, focusOptions)
         if (getFocusedEl() === el) return true
       }
       return false

@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { isDismissedFromInside, trackPersistentLayer } from "../src/dismissable"
+import { setInteractionModality } from "../src/focus-visible"
 import { trackPopup, type TrackPopupOptions } from "../src/popup"
 
 let trigger: HTMLButtonElement
@@ -568,4 +569,29 @@ test("dismissable false still closes with its parent", async () => {
   await settle()
   expect(onChildDismiss).toHaveBeenCalledWith(expect.objectContaining({ reason: "parent-close" }))
   stopChild("exit")
+})
+
+test("leaves the focus ring to the browser when nothing tracks the modality", () => {
+  const focus = vi.spyOn(trigger, "focus")
+  const stop = track()
+  flushFrames()
+  stop("exit")
+  flushFrames()
+
+  expect(document.activeElement).toBe(trigger)
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
+})
+
+test.each([
+  ["keyboard", true],
+  ["pointer", false],
+] as const)("returns focus after a %s close with focusVisible %s", (modality, focusVisible) => {
+  setInteractionModality(modality)
+  const focus = vi.spyOn(trigger, "focus")
+  const stop = track()
+  flushFrames()
+  stop("exit")
+  flushFrames()
+
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible })
 })
