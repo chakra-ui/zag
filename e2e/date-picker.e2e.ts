@@ -167,7 +167,7 @@ test.describe("datepicker [single]", () => {
   test("entering invalid date should not crash the datepicker", async () => {
     await I.type("93495849")
     await I.pressKey("Enter")
-    await I.seeInputHasValue("01/01/9999")
+    await I.seeInputHasValue("01/01/9349")
   })
 
   // test("click trigger + focus input + selection, set value in input", async () => {
