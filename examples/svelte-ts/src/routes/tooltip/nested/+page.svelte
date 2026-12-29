@@ -2,6 +2,7 @@
   import Portal from "#lib/components/portal.svelte"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as tooltip from "@zag-js/tooltip"
+  import type { HTMLAttributes } from "svelte/elements"
   import "@styles/tooltip.css"
 
   const rowId = $props.id()
@@ -19,7 +20,7 @@
       aria-label="Report.pdf"
       tabindex="0"
       style="width: 320px; padding: 12px; display: flex; justify-content: space-between"
-      {...row.getTriggerProps()}
+      {...row.getTriggerProps() as HTMLAttributes<HTMLDivElement>}
     >
       Report.pdf
       <button {...download.getTriggerProps()}>Download</button>

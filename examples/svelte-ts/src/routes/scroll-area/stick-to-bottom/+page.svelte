@@ -1,6 +1,6 @@
 <script lang="ts">
   import Toolbar from "#lib/components/toolbar.svelte"
-  import { useStickToBottom } from "#lib/use-stick-to-bottom.svelte"
+  import { useStickToBottom } from "#lib/use-stick-to-bottom.svelte.ts"
   import * as scrollArea from "@zag-js/scroll-area"
   import { createChatMessage as createMessage } from "@zag-js/shared"
   import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
@@ -61,9 +61,7 @@
 </main>
 
 <Toolbar>
-  <pre>{JSON.stringify(
-      { following: sticky.following, atBottom: sticky.atBottom, unseen: sticky.unseen },
-      null,
-      2,
-    )}</pre>
+  <pre>{
+    JSON.stringify({ following: sticky.following, atBottom: sticky.atBottom, unseen: sticky.unseen }, null, 2)
+  }</pre>
 </Toolbar>

@@ -66,7 +66,7 @@ export function getSuggestions(ctx: GrammarContext, query: ReadQuery, caret: num
   if (completion.type === "operator") return getOperatorSuggestions(filter)
   if (completion.type !== "value") return []
 
-  return getValueSuggestions(query, completion, filter, findPartAt(ctx, query, caret))
+  return getValueSuggestions(completion, filter, findPartAt(ctx, query, caret))
 }
 
 function getKeySuggestions(ctx: GrammarContext, query: ReadQuery, completion: Completion): Suggestion[] {
@@ -120,12 +120,7 @@ function getOperatorSuggestions(filter: ResolvedFilter): Suggestion[] {
   }))
 }
 
-function getValueSuggestions(
-  query: ReadQuery,
-  completion: Completion,
-  filter: ResolvedFilter,
-  part: FilterWord | null,
-): Suggestion[] {
+function getValueSuggestions(completion: Completion, filter: ResolvedFilter, part: FilterWord | null): Suggestion[] {
   const typed = completion.query.toLowerCase()
   const values = filter.type === "boolean" && filter.options.length === 0 ? booleanOptions : filter.options
 
@@ -136,7 +131,7 @@ function getValueSuggestions(
   // Nothing typed yet: offer the comparisons next to the listed values
   const leading = !operator && !inList && !part?.value ? getOperatorSuggestions(filter) : []
 
-  const picked = getPickedValues(query, completion, filter, part)
+  const picked = getPickedValues(completion, filter, part)
   const index = values === booleanOptions ? booleanIndex : getValueIndex(filter)
   const suggestions: Suggestion[] = []
 
@@ -160,7 +155,7 @@ function getValueSuggestions(
 }
 
 /** The values already in a list, other than the item being edited: they drop out of suggestions */
-function getPickedValues(query: ReadQuery, completion: Completion, filter: ResolvedFilter, part: FilterWord | null) {
+function getPickedValues(completion: Completion, filter: ResolvedFilter, part: FilterWord | null) {
   const picked = new Set<string>()
   if (!filter.multiple || !part) return picked
 
