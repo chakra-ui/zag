@@ -1,6 +1,6 @@
 import { Model, partSelector } from "../model"
 import { formatTextMatch } from "../text"
-import type { ClickOptions, TextMatch, TextMatchOptions } from "../types"
+import type { ClickOptions, Point, TextMatch, TextMatchOptions } from "../types"
 
 const root = partSelector("dnd", "root")
 const draggable = partSelector("dnd", "draggable")
@@ -14,6 +14,11 @@ export type DropPlacement = "before" | "after" | "on"
 export interface DropPointOptions extends TextMatchOptions {
   /** Which edge of the drop target to point at, or `on` for its middle. @default "before" */
   placement?: DropPlacement | undefined
+}
+
+export interface MovePointerOptions extends DropPointOptions {
+  /** Px away from that point, like sideways to change the level in a tree */
+  offset?: Partial<Point> | undefined
 }
 
 export interface DragItemToOptions extends DropPointOptions {
@@ -147,17 +152,19 @@ export class DndModel extends Model {
   }
 
   /** Moves the pointer straight to the drop target, without crossing what's between */
-  movePointerTo(target: TextMatch, options: DropPointOptions = {}) {
-    const { placement = "before" } = options
+  movePointerTo(target: TextMatch, options: MovePointerOptions = {}) {
+    const { placement = "before", offset } = options
     return this.act({
       name: "movePointerTo",
-      args: placement === "before" ? [target] : [target, { placement }],
+      args: placement === "before" && !offset ? [target] : [target, { placement, ...(offset && { offset }) }],
       run: async () => {
         const drop = this.dropTarget(target, options)
         await this.waitFor(drop)
         const box = await this.driver.box(drop)
         if (!box) throw new Error("drop target has no box")
-        await this.driver.movePointerTo(drop, { position: this.dropPoint(box, placement) })
+        const point = this.dropPoint(box, placement)
+        const position = { x: point.x + (offset?.x ?? 0), y: point.y + (offset?.y ?? 0) }
+        await this.driver.movePointerTo(drop, { position })
       },
     })
   }
@@ -267,6 +274,19 @@ export class DndModel extends Model {
           pass: actual?.label === label && actual.placement === placement,
           actual: `active drop indicator is ${JSON.stringify(actual)}`,
         }
+      },
+    })
+  }
+
+  /** The active drop indicator is at this depth of the tree, from 1 */
+  seeDropDepth(depth: number) {
+    return this.see({
+      name: "seeDropDepth",
+      args: [depth],
+      check: async () => {
+        const indicators = await this.driver.snapshot(this.dropIndicators)
+        const actual = indicators.find((el) => el.attrs["data-active"] != null)?.attrs["data-depth"]
+        return { pass: actual === String(depth), actual: actual ? `depth is ${actual}` : "no drop indicator is active" }
       },
     })
   }
