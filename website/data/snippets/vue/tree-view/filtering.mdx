@@ -1,0 +1,43 @@
+```html
+<script setup>
+  import { createFilter } from "@zag-js/utils/search"
+
+  const { contains } = createFilter({ sensitivity: "base" })
+
+  const collection = shallowRef(initialCollection)
+  const expandedValue = ref([])
+
+  const service = useMachine(
+    tree.machine,
+    computed(() => ({
+      id,
+      collection: collection.value,
+      expandedValue: expandedValue.value,
+      onExpandedChange(details) {
+        expandedValue.value = details.expandedValue
+      },
+    })),
+  )
+
+  function filter(query) {
+    if (!query) {
+      collection.value = initialCollection
+      expandedValue.value = []
+      return
+    }
+    const matches = initialCollection.filter((node) =>
+      contains(node.name, query),
+    )
+    collection.value = matches
+    expandedValue.value = matches.getBranchValues()
+  }
+</script>
+
+<template>
+  <input
+    type="search"
+    aria-label="Filter files"
+    @input="filter($event.currentTarget.value)"
+  />
+</template>
+```

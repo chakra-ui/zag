@@ -1,0 +1,24 @@
+```svelte {5,10,18}
+<script>
+  const dndService = useMachine(dnd.machine, () => ({
+    id: `${id}-dnd`,
+    dropPlacements: ["on"],
+    selectedValues: selectedValue,
+    canDrop(source, target) {
+      const to = collection.getIndexPath(target)
+      if (!collection.isBranchNode(collection.at(to))) return false
+      // No folder being dragged can go inside itself
+      const values = selectedValue.includes(source) ? selectedValue : [source]
+      return values.every(
+        (value) => !collection.contains(collection.getIndexPath(value), to),
+      )
+    },
+    onDrop({ values, target }) {
+      const to = collection.getIndexPath(target)
+      const paths = values.map((value) => collection.getIndexPath(value))
+      collection = collection.move(paths, [...to, 0])
+      expandedValue = [...new Set([...expandedValue, target])]
+    },
+  }))
+</script>
+```

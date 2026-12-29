@@ -1,0 +1,77 @@
+```html
+<script setup>
+  const dndService = useMachine(dnd.machine, {
+    id: useId(),
+    dropPlacements: ["before", "after", "on"],
+    getValueText: (value) => collection.value.stringify(value) ?? value,
+    canDrop(source, target, placement) {
+      const from = collection.value.getIndexPath(source)
+      const to = collection.value.getIndexPath(target)
+      // A folder can't go inside itself
+      if (collection.value.contains(from, to)) return false
+      // Files in a closed folder are hidden
+      const parents = collection.value.getParentNodes(target)
+      if (!parents.every((node) => expandedValue.value.includes(node.id)))
+        return false
+      return (
+        placement !== "on" ||
+        collection.value.isBranchNode(collection.value.at(to))
+      )
+    },
+    onDrop({ source, target, placement }) {
+      const from = collection.value.getIndexPath(source)
+      const to = collection.value.getIndexPath(target)
+      // Right below an open folder is the start of its files
+      if (
+        placement === "on" ||
+        (placement === "after" && expandedValue.value.includes(target))
+      ) {
+        collection.value = collection.value.move([from], [...to, 0])
+        expandedValue.value = [...new Set([...expandedValue.value, target])]
+        return
+      }
+      const index = to.at(-1) + (placement === "after" ? 1 : 0)
+      collection.value = collection.value.move(
+        [from],
+        [...to.slice(0, -1), index],
+      )
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => api.value.focus(source))
+    },
+  })
+  const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
+</script>
+
+<template>
+  <!-- In each row -->
+  <div
+    v-bind="
+      mergeProps(
+        api.getNodeProps(nodeProps),
+        dndApi.getDropTargetProps({ value: node.id }),
+      )
+    "
+  >
+    <div
+      v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'before' })"
+    />
+    <span v-bind="api.getNodeTextProps(nodeProps)">{{ node.name }}</span>
+    <div v-bind="api.getNodeCellProps(nodeProps)">
+      <span
+        v-bind="dndApi.getDragHandleProps({ value: node.id })"
+        role="button"
+        :aria-label="`Move ${node.name}`"
+        :tabindex="-1"
+        @click.stop
+      >
+        <GripIcon />
+      </span>
+    </div>
+    <div
+      v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'after' })"
+    />
+  </div>
+</template>
+```

@@ -1,0 +1,22 @@
+```tsx {4,9,17}
+const dndService = useMachine(dnd.machine, {
+  id: useId(),
+  dropPlacements: ["on"],
+  selectedValues: selectedValue,
+  canDrop(source, target) {
+    const to = collection.getIndexPath(target)
+    if (!collection.isBranchNode(collection.at(to))) return false
+    // No folder being dragged can go inside itself
+    const values = selectedValue.includes(source) ? selectedValue : [source]
+    return values.every(
+      (value) => !collection.contains(collection.getIndexPath(value), to),
+    )
+  },
+  onDrop({ values, target }) {
+    const to = collection.getIndexPath(target)
+    const paths = values.map((value) => collection.getIndexPath(value))
+    setCollection(collection.move(paths, [...to, 0]))
+    setExpandedValue((prev) => [...new Set([...prev, target])])
+  },
+})
+```

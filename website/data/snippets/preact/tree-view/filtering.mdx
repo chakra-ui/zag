@@ -1,0 +1,34 @@
+```tsx
+import { createFilter } from "@zag-js/utils/search"
+
+const { contains } = createFilter({ sensitivity: "base" })
+
+const [collection, setCollection] = useState(initialCollection)
+const [expandedValue, setExpandedValue] = useState([])
+
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  expandedValue,
+  onExpandedChange: (details) => setExpandedValue(details.expandedValue),
+})
+
+function filter(query) {
+  if (!query) {
+    setCollection(initialCollection)
+    setExpandedValue([])
+    return
+  }
+  const matches = initialCollection.filter((node) => contains(node.name, query))
+  setCollection(matches)
+  setExpandedValue(matches.getBranchValues())
+}
+
+return (
+  <input
+    type="search"
+    aria-label="Filter files"
+    onInput={(event) => filter(event.currentTarget.value)}
+  />
+)
+```

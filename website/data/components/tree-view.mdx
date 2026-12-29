@@ -131,7 +131,7 @@ shortcuts.
 
 Pass `defaultCheckedValue` or `checkedValue` to show a checkbox on each node.
 Checking a branch checks every file inside it, and a branch with only some files
-checked becomes indeterminate.
+checked becomes indeterminate. Disabled nodes keep their state.
 
 <Example id="TreeViewChecked">
 
@@ -147,7 +147,11 @@ the checked state of branches too.
 Render a node as an `a` element to navigate on click or `Enter`. Modifier clicks
 open the link in a new tab as usual.
 
+<Example id="TreeViewLinks">
+
 <CodeSnippet id="tree-view/links.mdx" />
+
+</Example>
 
 ### Controlled expanded
 
@@ -223,6 +227,17 @@ code.
 
 <CodeSnippet id="tree-view/programmatic.mdx" />
 
+### Filtering
+
+Call `collection.filter` to keep the nodes that match, along with the folders
+they're in. Expand `getBranchValues()` of the result so every match shows.
+
+<Example id="TreeViewFilter">
+
+<CodeSnippet id="tree-view/filtering.mdx" />
+
+</Example>
+
 ### Renaming
 
 Pass `canRename` and update your collection in `onRenameComplete`. Users press
@@ -262,6 +277,38 @@ into the cells, and `Arrow Left` or `Esc` moves it back to the row.
 Give the buttons `tabIndex={-1}` so the tree stays a single tab stop, and stop
 the click from reaching the row.
 
+### Drag and drop
+
+Combine the tree with [Drag and Drop](/utilities/dnd) to move files between
+folders. Return `false` from `canDrop` to reject a move, and update your
+collection in `onDrop`.
+
+<Example id="TreeViewDragAndDrop">
+
+<CodeSnippet id="tree-view/drag-and-drop.mdx" />
+
+</Example>
+
+- **Root:** wrap the tree in an element with `dndApi.getRootProps()`.
+- **Keyboard:** give each handle `tabIndex={-1}`, so the tree stays one tab
+  stop. `Arrow Right` moves focus to a row's handle, and `Enter` picks the row
+  up.
+- **Empty folders:** pass `nodeToChildrenCount: (node) => node.children?.length`
+  to `tree.collection`. Without it, a folder turns into a file when its last
+  file moves out.
+
+### Dragging several nodes
+
+Turn on multiple selection and pass the selection to `selectedValues`. Dragging
+a selected row then moves every selected row, and `onDrop` gets them in
+`values`.
+
+<Example id="TreeViewMultiDrag">
+
+<CodeSnippet id="tree-view/multi-drag.mdx" />
+
+</Example>
+
 ### Lazy loading
 
 To load a folder's children when it opens, pass `loadChildren` and give each
@@ -283,7 +330,11 @@ For large trees, render only the visible rows from `api.getVisibleNodes()` with
 the [virtualizer](/utilities/virtualizer), and pass `scrollToIndexFn` so
 keyboard navigation scrolls rows that aren't mounted into view.
 
+<Example id="TreeViewVirtualized">
+
 <CodeSnippet id="tree-view/virtualization.mdx" />
+
+</Example>
 
 ### Right-to-left
 

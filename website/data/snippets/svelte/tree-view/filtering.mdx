@@ -1,0 +1,38 @@
+```svelte
+<script>
+  import { createFilter } from "@zag-js/utils/search"
+
+  const { contains } = createFilter({ sensitivity: "base" })
+
+  let collection = $state.raw(initialCollection)
+  let expandedValue = $state([])
+
+  const service = useMachine(tree.machine, () => ({
+    id,
+    collection,
+    expandedValue,
+    onExpandedChange(details) {
+      expandedValue = details.expandedValue
+    },
+  }))
+
+  function filter(query) {
+    if (!query) {
+      collection = initialCollection
+      expandedValue = []
+      return
+    }
+    const matches = initialCollection.filter((node) =>
+      contains(node.name, query),
+    )
+    collection = matches
+    expandedValue = matches.getBranchValues()
+  }
+</script>
+
+<input
+  type="search"
+  aria-label="Filter files"
+  oninput={(event) => filter(event.currentTarget.value)}
+/>
+```

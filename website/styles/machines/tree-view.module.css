@@ -30,6 +30,47 @@
     }
   }
 
+  .VirtualTree {
+    height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .Filter {
+    display: grid;
+    gap: 0.5rem;
+    width: 19rem;
+    max-width: 100%;
+
+    /* Fixed height, so the demo doesn't jump as rows come and go */
+    & .Tree {
+      height: 14rem;
+      overflow-y: auto;
+    }
+  }
+
+  .FilterInput {
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Empty {
+    min-height: 1.25rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--demo-fg-subtle);
+  }
+
   .Node {
     cursor: default;
     position: relative;
@@ -70,6 +111,64 @@
 
     &[data-loading] {
       cursor: progress;
+    }
+
+    &[data-dragging] {
+      color: var(--demo-fg-subtle);
+    }
+
+    &[data-drop-placement="on"] {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  .DragHandle {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 4px;
+    color: var(--demo-fg-subtle);
+    cursor: grab;
+
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    &:hover {
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  /* On the line between two rows, indented to the level the row lands on */
+  .DropIndicator {
+    position: absolute;
+    inset-inline: calc((var(--depth) - 1) * var(--indent) + var(--row-padding))
+      0;
+    z-index: 1;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--demo-accent);
+    opacity: 0;
+    pointer-events: none;
+
+    &[data-placement="before"] {
+      top: -1px;
+    }
+
+    &[data-placement="after"] {
+      bottom: -1px;
+    }
+
+    &[data-active] {
+      opacity: 1;
     }
   }
 

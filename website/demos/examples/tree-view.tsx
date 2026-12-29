@@ -1,6 +1,20 @@
-import { normalizeProps, useMachine } from "@zag-js/react"
+import * as dnd from "@zag-js/dnd"
+import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+  type PropTypes,
+} from "@zag-js/react"
 import * as tree from "@zag-js/tree-view"
-import { useId, useState } from "react"
+import { createFilter } from "@zag-js/utils/search"
+import { ListVirtualizer } from "@zag-js/virtualizer"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import type { IconType } from "react-icons"
 import {
   LuCheck,
@@ -12,6 +26,7 @@ import {
   LuFileText,
   LuFolder,
   LuFolderOpen,
+  LuGripVertical,
   LuLoaderCircle,
   LuMinus,
   LuPencil,
@@ -20,9 +35,16 @@ import {
 import styles from "../../styles/machines/tree-view.module.css"
 import { Button, Controls, Log, Logs, Stack, show } from "./shared"
 
-/** Spaced, so long lists of paths wrap */
-const list = (value: string[] | undefined) =>
-  value?.length ? value.join(", ") : show(null)
+function ListLog(props: { label: string; value: string[] | undefined }) {
+  const { label, value } = props
+  return (
+    <Log
+      truncate
+      label={value?.length ? `${label} (${value.length})` : label}
+      value={value?.length ? value.join(", ") : show(null)}
+    />
+  )
+}
 
 /* -----------------------------------------------------------------------------
  * Shared parts
@@ -34,12 +56,15 @@ export interface FileNode {
   children?: FileNode[]
   childrenCount?: number
   disabled?: boolean
+  href?: string
 }
 
 const createCollection = (children: FileNode[]) =>
   tree.collection<FileNode>({
     nodeToValue: (node) => node.id,
     nodeToString: (node) => node.name,
+    // An emptied folder is still a folder
+    nodeToChildrenCount: (node) => node.childrenCount ?? node.children?.length,
     rootNode: { id: "ROOT", name: "", children },
   })
 
@@ -108,11 +133,15 @@ interface NodeViewProps {
   /** Toggle branches from the chevron only */
   expandTrigger?: boolean
   checkbox?: boolean
+  /** Drag rows by a handle */
+  dndApi?: dnd.Api
   actions?: (node: FileNode, indexPath: number[]) => React.ReactNode
 }
 
-export function NodeView(props: NodeViewProps) {
-  const { api, node, indexPath, expandTrigger, checkbox, actions } = props
+/** One row, without its children */
+function NodeRow(props: NodeViewProps) {
+  const { api, node, indexPath, expandTrigger, checkbox, dndApi, actions } =
+    props
   const nodeProps = { node, indexPath }
   const nodeState = api.getNodeState(nodeProps)
 
@@ -134,8 +163,27 @@ export function NodeView(props: NodeViewProps) {
     </span>
   )
 
-  const row = (
-    <div className={styles.Node} {...api.getNodeProps(nodeProps)}>
+  const Row = node.href ? "a" : "div"
+
+  return (
+    <Row
+      href={node.href}
+      className={styles.Node}
+      {...mergeProps(
+        api.getNodeProps(nodeProps),
+        dndApi?.getDropTargetProps({ value: node.id }),
+      )}
+      data-dragging={dndApi?.dragValues.includes(node.id) ? "" : undefined}
+    >
+      {dndApi && (
+        <div
+          className={styles.DropIndicator}
+          {...dndApi.getDropIndicatorProps({
+            value: node.id,
+            placement: "before",
+          })}
+        />
+      )}
       {chevron}
       {checkbox && (
         <span
@@ -171,14 +219,47 @@ export function NodeView(props: NodeViewProps) {
           {actions(node, indexPath)}
         </div>
       )}
-    </div>
+      {dndApi && (
+        <div {...api.getNodeCellProps(nodeProps)}>
+          <span
+            className={styles.DragHandle}
+            {...dndApi.getDragHandleProps({ value: node.id })}
+            role="button"
+            aria-label={`Move ${node.name}`}
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <LuGripVertical />
+          </span>
+        </div>
+      )}
+      {dndApi && (
+        <div
+          className={styles.DropIndicator}
+          {...dndApi.getDropIndicatorProps({
+            value: node.id,
+            placement: "after",
+          })}
+          style={
+            {
+              "--depth": nodeState.depth + (nodeState.expanded ? 1 : 0),
+            } as React.CSSProperties
+          }
+        />
+      )}
+    </Row>
   )
+}
 
-  if (!nodeState.isBranch) return row
+export function NodeView(props: NodeViewProps) {
+  const { api, node, indexPath } = props
+  const nodeProps = { node, indexPath }
+
+  if (!api.getNodeState(nodeProps).isBranch) return <NodeRow {...props} />
 
   return (
     <div {...api.getNodeGroupProps(nodeProps)}>
-      {row}
+      <NodeRow {...props} />
       <div
         className={styles.NodeGroupContent}
         {...api.getNodeGroupContentProps(nodeProps)}
@@ -249,7 +330,7 @@ export function TreeViewControlled() {
   return (
     <Stack>
       <FileTree api={api} />
-      <Log label="expandedValue" value={list(expandedValue)} />
+      <ListLog label="expandedValue" value={expandedValue} />
       <Controls>
         <Button onClick={() => setExpandedValue(["src", "src/components"])}>
           Show components
@@ -267,7 +348,7 @@ export function TreeViewExpandedChange() {
     <Stack>
       <FileTree api={api} />
       <Logs>
-        <Log label="expandedValue" value={list(details?.expandedValue)} />
+        <ListLog label="expandedValue" value={details?.expandedValue} />
         <Log label="reason" value={show(details?.reason)} />
       </Logs>
     </Stack>
@@ -284,7 +365,7 @@ export function TreeViewSelectionChange() {
     <Stack>
       <FileTree api={api} />
       <Logs>
-        <Log label="selectedValue" value={list(details?.selectedValue)} />
+        <ListLog label="selectedValue" value={details?.selectedValue} />
         <Log label="reason" value={show(details?.reason)} />
       </Logs>
     </Stack>
@@ -314,7 +395,7 @@ export function TreeViewMultiple() {
   return (
     <Stack>
       <FileTree api={api} />
-      <Log label="selectedValue" value={list(value)} />
+      <ListLog label="selectedValue" value={value} />
     </Stack>
   )
 }
@@ -328,7 +409,7 @@ export function TreeViewNoExpandOnClick() {
   return (
     <Stack>
       <FileTree api={api} expandTrigger />
-      <Log label="selectedValue" value={list(value)} />
+      <ListLog label="selectedValue" value={value} />
     </Stack>
   )
 }
@@ -360,7 +441,7 @@ export function TreeViewChecked() {
     <Stack>
       <FileTree api={api} checkbox />
       <Logs>
-        <Log label="checkedValue" value={list(details?.checkedValue)} />
+        <ListLog label="checkedValue" value={details?.checkedValue} />
         <Log label="reason" value={show(details?.reason)} />
       </Logs>
     </Stack>
@@ -515,7 +596,317 @@ export function TreeViewRowActions() {
           </>
         )}
       />
-      <Log label="deleted" value={list(deleted)} />
+      <ListLog label="deleted" value={deleted} />
+    </Stack>
+  )
+}
+
+export function TreeViewDragAndDrop() {
+  const [collection, setCollection] = useState(projectCollection)
+  const [expandedValue, setExpandedValue] = useState(["src"])
+  const [drop, setDrop] = useState<dnd.DropDetails>()
+
+  const api = useTreeView({
+    collection,
+    expandedValue,
+    onExpandedChange: (details) => setExpandedValue(details.expandedValue),
+  })
+
+  const service = useMachine(dnd.machine, {
+    id: useId(),
+    dropPlacements: ["before", "after", "on"],
+    getValueText: (value) => collection.stringify(value) ?? value,
+    canDrop(source, target, placement) {
+      const from = collection.getIndexPath(source)
+      const to = collection.getIndexPath(target)
+      // A folder can't go inside itself
+      if (!from || !to || collection.contains(from, to)) return false
+
+      // Files in a closed folder are hidden
+      const parents = collection.getParentNodes(target)
+      if (!parents.every((node) => expandedValue.includes(node.id)))
+        return false
+
+      const node = collection.at(to)
+      return placement !== "on" || (!!node && collection.isBranchNode(node))
+    },
+    onDrop(details) {
+      const { source, target, placement } = details
+      const from = collection.getIndexPath(source)
+      const to = collection.getIndexPath(target)
+      if (!from || !to) return
+
+      // Right below an open folder is the start of its files
+      const isInside =
+        placement === "on" ||
+        (placement === "after" && expandedValue.includes(target))
+
+      if (isInside) {
+        setCollection(collection.move([from], [...to, 0]))
+        setExpandedValue((prev) => [...new Set([...prev, target])])
+      } else {
+        const index = to[to.length - 1] + (placement === "after" ? 1 : 0)
+        setCollection(collection.move([from], [...to.slice(0, -1), index]))
+      }
+      setDrop(details)
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => api.focus(source))
+    },
+  })
+  const dndApi = dnd.connect(service, normalizeProps)
+
+  return (
+    <Stack>
+      <div {...dndApi.getRootProps()}>
+        <FileTree api={api} dndApi={dndApi} />
+      </div>
+      <Log
+        truncate
+        label="onDrop"
+        value={
+          drop ? `${drop.source} ${drop.placement} ${drop.target}` : show(null)
+        }
+      />
+      <Controls>
+        <Button
+          disabled={!drop}
+          onClick={() => {
+            setCollection(projectCollection)
+            setExpandedValue(["src"])
+            setDrop(undefined)
+          }}
+        >
+          Reset
+        </Button>
+      </Controls>
+    </Stack>
+  )
+}
+
+export function TreeViewMultiDrag() {
+  const [collection, setCollection] = useState(projectCollection)
+  const [expandedValue, setExpandedValue] = useState(["src", "public"])
+  const [selectedValue, setSelectedValue] = useState([
+    "src/app.tsx",
+    "src/index.css",
+  ])
+  const [moved, setMoved] = useState<string[]>()
+
+  const api = useTreeView({
+    collection,
+    expandedValue,
+    onExpandedChange: (details) => setExpandedValue(details.expandedValue),
+    selectionMode: "multiple",
+    selectedValue,
+    onSelectionChange: (details) => setSelectedValue(details.selectedValue),
+  })
+
+  const getPaths = (values: string[]) =>
+    values.flatMap((value) => {
+      const indexPath = collection.getIndexPath(value)
+      return indexPath ? [indexPath] : []
+    })
+
+  const service = useMachine(dnd.machine, {
+    id: useId(),
+    dropPlacements: ["on"],
+    selectedValues: selectedValue,
+    getValueText: (value) => collection.stringify(value) ?? value,
+    canDrop(source, target) {
+      const to = collection.getIndexPath(target)
+      const node = to && collection.at(to)
+      if (!node || !collection.isBranchNode(node)) return false
+
+      // No folder being dragged can go inside itself
+      const values = selectedValue.includes(source) ? selectedValue : [source]
+      return getPaths(values).every((path) => !collection.contains(path, to))
+    },
+    onDrop({ values, target }) {
+      const to = collection.getIndexPath(target)
+      if (!to) return
+      setCollection(collection.move(getPaths(values), [...to, 0]))
+      setExpandedValue((prev) => [...new Set([...prev, target])])
+      setMoved(values)
+    },
+    onDragEnd({ source }) {
+      // Once the rows have moved
+      requestAnimationFrame(() => api.focus(source))
+    },
+  })
+  const dndApi = dnd.connect(service, normalizeProps)
+
+  return (
+    <Stack>
+      <div {...dndApi.getRootProps()}>
+        <FileTree api={api} dndApi={dndApi} />
+      </div>
+      <ListLog label="onDrop values" value={moved} />
+    </Stack>
+  )
+}
+
+const { contains } = createFilter({ sensitivity: "base" })
+
+export function TreeViewFilter() {
+  const [query, setQuery] = useState("")
+  const [collection, setCollection] = useState(projectCollection)
+  const [expandedValue, setExpandedValue] = useState<string[]>([])
+
+  const api = useTreeView({
+    collection,
+    expandedValue,
+    onExpandedChange: (details) => setExpandedValue(details.expandedValue),
+  })
+
+  function filter(value: string) {
+    setQuery(value)
+
+    if (!value) {
+      setCollection(projectCollection)
+      setExpandedValue([])
+      return
+    }
+
+    const matches = projectCollection.filter((node) =>
+      contains(node.name, value),
+    )
+    setCollection(matches)
+    setExpandedValue(matches.getBranchValues())
+  }
+
+  const isEmpty = !collection.rootNode.children?.length
+
+  return (
+    <Stack>
+      <div className={styles.Filter}>
+        <input
+          type="search"
+          className={styles.FilterInput}
+          aria-label="Filter files"
+          placeholder="Filter files"
+          value={query}
+          onChange={(event) => filter(event.currentTarget.value)}
+        />
+        <FileTree api={api} />
+        <p className={styles.Empty} role="status">
+          {isEmpty ? "No files match" : null}
+        </p>
+      </div>
+    </Stack>
+  )
+}
+
+const pageCollection = createCollection([
+  {
+    id: "usage",
+    name: "Usage",
+    children: [
+      { id: "links", name: "Links", href: "#links" },
+      { id: "filtering", name: "Filtering", href: "#filtering" },
+      { id: "renaming", name: "Renaming", href: "#renaming" },
+    ],
+  },
+  { id: "styling", name: "Styling", href: "#styling" },
+  { id: "api-reference", name: "API Reference", href: "#api-reference" },
+  { id: "accessibility", name: "Accessibility", href: "#accessibility" },
+])
+
+export function TreeViewLinks() {
+  const api = useTreeView({
+    collection: pageCollection,
+    defaultExpandedValue: ["usage"],
+  })
+  return <FileTree api={api} label="On this page" />
+}
+
+const largeCollection = createCollection(
+  Array.from({ length: 200 }, (_, folder) => ({
+    id: `folder-${folder + 1}`,
+    name: `folder-${folder + 1}`,
+    children: Array.from({ length: 50 }, (_, file) => ({
+      id: `folder-${folder + 1}/file-${file + 1}.ts`,
+      name: `file-${file + 1}.ts`,
+    })),
+  })),
+)
+
+function useListVirtualizer(count: number) {
+  const id = useId()
+  const [virtualizer] = useState(
+    () =>
+      new ListVirtualizer<PropTypes>({
+        id,
+        normalizeProps,
+        count,
+        itemSize: 30,
+        overscan: 6,
+        observeScrollElementSize: true,
+        // Rows carry their own tree semantics
+        aria: false,
+      }),
+  )
+  useSyncExternalStore(
+    virtualizer.subscribe,
+    virtualizer.getSnapshot,
+    virtualizer.getSnapshot,
+  )
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      if (element) virtualizer.init(element)
+    },
+    [virtualizer],
+  )
+  useEffect(() => virtualizer.updateOptions({ count }), [virtualizer, count])
+  useEffect(() => () => virtualizer.destroy(), [virtualizer])
+  return { virtualizer, ref }
+}
+
+export function TreeViewVirtualized() {
+  const api = useTreeView({
+    collection: largeCollection,
+    defaultExpandedValue: ["folder-1"],
+    scrollToIndexFn(details) {
+      virtualizer.scrollToIndex(details.index, { align: "auto" })
+    },
+  })
+
+  const visibleNodes = api.getVisibleNodes()
+  const { virtualizer, ref } = useListVirtualizer(visibleNodes.length)
+
+  return (
+    <Stack>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <h3 className={styles.Label} {...api.getLabelProps()}>
+          Files
+        </h3>
+        <div
+          ref={ref}
+          className={`${styles.Tree} ${styles.VirtualTree}`}
+          {...mergeProps(virtualizer.getRootProps(), api.getTreeProps())}
+        >
+          <div {...virtualizer.getContentProps()}>
+            {virtualizer.getVirtualItems().map((virtualItem) => {
+              const nodeProps = visibleNodes[virtualItem.index]
+              if (!nodeProps) return null
+              return (
+                <div
+                  key={nodeProps.node.id}
+                  {...virtualizer.getItemProps(virtualItem)}
+                >
+                  <NodeRow api={api} {...nodeProps} />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+      <Log label="rows" value={visibleNodes.length.toLocaleString("en-US")} />
+      <Controls>
+        <Button onClick={() => api.expand()}>Expand all</Button>
+        <Button onClick={() => api.collapse()}>Collapse all</Button>
+      </Controls>
     </Stack>
   )
 }
@@ -533,4 +924,9 @@ export const treeViewExamples = {
   TreeViewBeforeRename,
   TreeViewLazy,
   TreeViewRowActions,
+  TreeViewDragAndDrop,
+  TreeViewMultiDrag,
+  TreeViewFilter,
+  TreeViewLinks,
+  TreeViewVirtualized,
 }

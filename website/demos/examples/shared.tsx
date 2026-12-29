@@ -1,9 +1,17 @@
 import styles from "./shared.module.css"
 
 /** Prints the latest payload of a callback under a demo */
-export function Log(props: { label: string; value: React.ReactNode }) {
+export function Log(props: {
+  label: string
+  value: React.ReactNode
+  /** Keeps a long value on one line, so it can't resize the demo */
+  truncate?: boolean
+}) {
   return (
-    <output className={styles.Log}>
+    <output
+      className={styles.Log}
+      data-truncate={props.truncate ? "" : undefined}
+    >
       {props.label} <strong>{props.value}</strong>
     </output>
   )
