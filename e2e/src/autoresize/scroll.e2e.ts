@@ -1,9 +1,12 @@
 import { AutoresizeModel } from "../../models/autoresize.model"
 import { expect, test, type Page } from "../../_test"
+import { seeTextFits } from "./_utils"
 
 const goto = (page: Page, url: string) => page.goto(url, { waitUntil: "networkidle" })
 
 const scrollArea = (page: Page) => page.getByRole("region", { name: "Scroll area" })
+
+const notesField = (page: Page) => page.getByRole("textbox", { name: "Notes" })
 
 const scrollToBottom = (page: Page) =>
   scrollArea(page).evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }))
@@ -51,6 +54,7 @@ test.describe("autoresize / scroll", () => {
 
   test("shrinks back to its empty height", async () => {
     const emptyHeight = await message.grabHeight()
+
     await message.focusTextarea()
     await message.type("one\ntwo\nthree")
     await message.seeIsTallerThan({ px: emptyHeight })
@@ -63,6 +67,7 @@ test.describe("autoresize / scroll", () => {
 
   test("shrinks back when the form resets", async ({ ui }) => {
     const emptyHeight = await message.grabHeight()
+
     await message.focusTextarea()
     await message.type("one\ntwo\nthree")
     await message.seeIsTallerThan({ px: emptyHeight })
@@ -77,5 +82,30 @@ test.describe("autoresize / scroll", () => {
 
     await notes.seeHeight({ px: 150 })
     await seeScrollsInside(page, "Notes")
+  })
+
+  test("typing in the middle of overflowing text keeps its place", async ({ page, ui }) => {
+    await notes.focusTextarea()
+    await notes.paste("1\n2\n3\n4\n5\n6\n7\n8\n9\n10")
+    await notes.seeHeight({ px: 150 })
+
+    // The caret is on the fifth line, in view at this scroll position
+    await ui.moveCaretTo(8)
+    await notesField(page).evaluate((el) => el.scrollTo({ top: 60, behavior: "instant" }))
+
+    await notes.type("x")
+    await notes.seeValue("1\n2\n3\n4\nx5\n6\n7\n8\n9\n10")
+    await expect(notesField(page)).toHaveJSProperty("scrollTop", 60)
+  })
+
+  test("hides its scrollbar again once the text fits", async ({ page }) => {
+    await notes.focusTextarea()
+    await notes.paste("1\n2\n3\n4\n5\n6\n7\n8\n9\n10")
+    await notes.seeHeight({ px: 150 })
+
+    await notes.pressKey("ControlOrMeta+a")
+    await notes.type("a")
+    await seeTextFits(notesField(page))
+    await expect(notesField(page)).toHaveCSS("overflow-y", "hidden")
   })
 })

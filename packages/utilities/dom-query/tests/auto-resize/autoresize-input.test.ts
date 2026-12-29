@@ -52,3 +52,64 @@ test("a frame pending at cleanup doesn't touch the input", () => {
 
   expect(input.style.width).toBe("")
 })
+
+const ghostText = () => document.querySelector(GHOST)!.textContent
+
+test("measures the default value again after a form reset", () => {
+  vi.useFakeTimers()
+  document.body.innerHTML = `<form><input value="Roadmap" /></form>`
+  const input = document.querySelector("input")!
+  const cleanup = autoResizeInput(input)!
+
+  input.value = "A longer name"
+  input.dispatchEvent(new Event("input"))
+  vi.runAllTimers()
+  expect(ghostText()).toBe("A longer name")
+
+  input.form!.reset()
+  vi.runAllTimers()
+  expect(ghostText()).toBe("Roadmap")
+  cleanup()
+})
+
+test("measures again when web fonts finish loading", () => {
+  vi.useFakeTimers()
+  const fonts = new EventTarget()
+  Object.defineProperty(document, "fonts", { configurable: true, value: fonts })
+  const input = document.createElement("input")
+  document.body.append(input)
+  const cleanup = autoResizeInput(input)!
+  vi.runAllTimers()
+
+  input.style.width = ""
+  fonts.dispatchEvent(new Event("loadingdone"))
+  vi.runAllTimers()
+  expect(input.style.width).not.toBe("")
+
+  cleanup()
+  Reflect.deleteProperty(document, "fonts")
+})
+
+test("never copies a password into the page", () => {
+  vi.useFakeTimers()
+  const input = document.createElement("input")
+  input.type = "password"
+  input.value = "secret"
+  document.body.append(input)
+
+  const cleanup = autoResizeInput(input)!
+  vi.runAllTimers()
+  expect(ghostText()).toBe("••••••")
+  cleanup()
+})
+
+test("cleanup removes the value wrapper", () => {
+  const input = document.createElement("input")
+  document.body.append(input)
+
+  const cleanup = autoResizeInput(input)!
+  expect(Object.getOwnPropertyDescriptor(input, "value")).toBeDefined()
+
+  cleanup()
+  expect(Object.getOwnPropertyDescriptor(input, "value")).toBeUndefined()
+})

@@ -3,6 +3,7 @@ import { addDomEvent, addGlobalEvent } from "../event"
 import { getDocument, getNodeName, getParentNode, getWindow, isHTMLElement } from "../node"
 import { createSharedMutationObserver, resizeObserverContentBox } from "../observe"
 import { AnimationFrame } from "../raf"
+import { observeValue } from "./observe-value"
 
 const attributeObserver = /* @__PURE__ */ createSharedMutationObserver({ attributeFilter: ["rows", "placeholder"] })
 
@@ -44,28 +45,6 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
     })
   }
 
-  // Prefer the framework's own value tracker when present.
-  const ownDescriptor = Object.getOwnPropertyDescriptor(el, "value")
-  const descriptor = ownDescriptor?.set
-    ? ownDescriptor
-    : Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")
-
-  function set(this: HTMLTextAreaElement, newValue: string) {
-    descriptor!.set!.call(this, newValue)
-    resize()
-  }
-
-  if (descriptor?.set) {
-    Object.defineProperty(el, "value", { ...descriptor, set })
-  }
-
-  const restoreValue = () => {
-    // leave it if something redefined `value` after us
-    if (Object.getOwnPropertyDescriptor(el, "value")?.set !== set) return
-    if (ownDescriptor) Object.defineProperty(el, "value", ownDescriptor)
-    else delete (el as { value?: string }).value
-  }
-
   // Height changes come from `resize` itself, so only a new width needs a re-measure
   let lastWidth: number | undefined
   const onResize = (entry: ResizeObserverEntry) => {
@@ -76,6 +55,7 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
   }
 
   const cleanups = [
+    observeValue(el, resize),
     addDomEvent(el, "input", resize),
     addDomEvent(el.form, "reset", resize),
     doc.fonts ? addGlobalEvent(doc.fonts, "loadingdone", resize) : undefined,
@@ -85,7 +65,6 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
 
   return () => {
     frame.cancel()
-    restoreValue()
     cleanups.forEach((fn) => fn?.())
   }
 }

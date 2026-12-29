@@ -1,5 +1,6 @@
 import { TagsInputModel } from "@zag-js/testing/playwright"
 import { test } from "../../_test"
+import { seeTextFits } from "../autoresize/_utils"
 
 /** Adds a tag through the input, which then clears and keeps focus */
 async function addTag(value: string) {
@@ -62,6 +63,24 @@ test.describe("tags-input / editable", () => {
 
     await I.seeItem("Jenkins")
     await I.dontSeeItemInput("Jenkins")
+  })
+
+  test("the edited tag's input fits its text", async ({ page }) => {
+    const itemInput = page.locator("[data-tags-input-item-input]:focus")
+
+    await I.doubleClickItem("Vue")
+    await I.seeItemInputIsFocused("Vue")
+    await seeTextFits(itemInput)
+
+    await I.type("A much longer tag name")
+    await seeTextFits(itemInput)
+
+    await I.pressKey("Escape")
+    await I.seeItem("Vue")
+
+    await I.doubleClickItem("Vue")
+    await I.seeItemInputIsFocused("Vue")
+    await seeTextFits(itemInput)
   })
 
   test("[allowDuplicates: false] editing should not create duplicates", async () => {

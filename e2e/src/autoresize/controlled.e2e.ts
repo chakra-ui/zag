@@ -66,4 +66,15 @@ test.describe("autoresize / controlled", () => {
     await I.seeValue("a")
     await seeStateValue(page, "a")
   })
+
+  test("shrinks back when the state is cleared", async ({ ui }) => {
+    const emptyHeight = await I.grabHeight()
+
+    await I.focusTextarea()
+    await I.type("one\ntwo\nthree\nfour")
+    await I.seeIsTallerThan({ px: emptyHeight })
+
+    await ui.clickButton("Clear the field")
+    await I.seeHeight({ px: emptyHeight })
+  })
 })
