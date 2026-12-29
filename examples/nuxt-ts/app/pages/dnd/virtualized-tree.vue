@@ -101,6 +101,9 @@ const dndService = useMachine(dnd.machine, {
     const node = collection.value.findNode(target)
     return placement !== "on" || (!!node && collection.value.isBranchNode(node))
   },
+  onDragOver({ target, placement }) {
+    if (placement === "on") expanded.value = [...new Set([...expanded.value, target])]
+  },
   onDrop(details) {
     collection.value = collection.value.drop(details)
     if (details.placement === "on") expanded.value = [...new Set([...expanded.value, details.target])]

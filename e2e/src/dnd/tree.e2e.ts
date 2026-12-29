@@ -219,6 +219,30 @@ test.describe("dnd / tree", () => {
     await I.dontSeeDragPreview()
   })
 
+  test("holding a row over a closed folder opens it", async ({ ui }) => {
+    await ui.pauseClock()
+    await I.pressDragHandle("package.json")
+    await I.movePointerTo("components", { placement: "on" })
+    await ui.advanceTime(300)
+    await tree.dontSeeNodeIsExpanded("components")
+
+    // A hand is never perfectly still
+    await I.movePointerTo("components", { placement: "on", offset: { x: 1 } })
+    await ui.advanceTime(300)
+    await tree.seeNodeIsExpanded("components")
+  })
+
+  test("dragging across a closed folder doesn't open it", async ({ ui }) => {
+    await ui.pauseClock()
+    await I.pressDragHandle("package.json")
+    await I.movePointerTo("components", { placement: "on" })
+    await ui.advanceTime(300)
+
+    await I.movePointerTo("index.ts")
+    await ui.advanceTime(1000)
+    await tree.dontSeeNodeIsExpanded("components")
+  })
+
   test("dropping on a closed folder opens it with the row inside", async () => {
     await I.dragItemTo("README.md", "components", { placement: "on" })
 

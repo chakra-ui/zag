@@ -196,6 +196,9 @@ export default function Page() {
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
+    onDragOver({ target, placement }) {
+      if (placement === "on") setExpanded((prev) => [...new Set([...prev, target])])
+    },
     onDrop(details) {
       setCollection(collection.drop(details))
       if (details.placement === "on") setExpanded((prev) => [...new Set([...prev, details.target])])

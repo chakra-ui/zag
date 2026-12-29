@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { AnimationFrame } from "@zag-js/dom-query"
+import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Point, Rect } from "@zag-js/utils/geometry"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
@@ -321,7 +321,8 @@ export interface DndProps extends DirectionProperty, CommonProperties {
    */
   onDragStart?: ((details: DragStartDetails) => void) | undefined
   /**
-   * Called when the drag moves over a new target.
+   * Called when a pointer drag stays over a new target for `dragOverDelay`.
+   * Use it to open a closed folder.
    */
   onDragOver?: ((details: DragOverDetails) => void) | undefined
   /**
@@ -376,10 +377,11 @@ interface Refs {
   ariaHideCleanup: VoidFunction | null
   pointerOrigin: Point | null
   pointerId: number | null
-  announceTimer: ReturnType<typeof setTimeout> | null
-  stickyTimer: ReturnType<typeof setTimeout> | null
-  dragOverTimer: ReturnType<typeof setTimeout> | null
-  activationTimer: ReturnType<typeof setTimeout> | null
+  announceTimer: Timeout
+  stickyTimer: Timeout
+  dragOverTimer: Timeout
+  /** The target `dragOverTimer` was started for */
+  dragOverTarget: CollisionResult | null
   pendingValue: string | undefined
   dragOffset: Point | null
   dragRect: Rect | null

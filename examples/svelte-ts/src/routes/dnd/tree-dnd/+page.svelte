@@ -92,6 +92,9 @@
       const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
+    onDragOver({ target, placement }) {
+      if (placement === "on") expandedValue = [...new Set([...expandedValue, target])]
+    },
     onDrop(details) {
       collection = collection.drop(details)
       if (details.placement === "on") expandedValue = [...new Set([...expandedValue, details.target])]

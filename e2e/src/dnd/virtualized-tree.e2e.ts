@@ -20,6 +20,17 @@ test.describe("dnd / virtualized tree", () => {
     await tree.seeNodeLevel({ label: "file-1-3.tsx", level: 2 })
   })
 
+  test("holding a row over a closed folder opens it", async ({ ui }) => {
+    await I.pressDragHandle("file-1-3.tsx")
+    await I.movePointerTo("file-1-5.tsx")
+    await I.seeIsDragging()
+
+    await ui.pauseClock()
+    await I.movePointerTo("archive", { placement: "on" })
+    await ui.advanceTime(600)
+    await tree.seeNodeIsExpanded("archive")
+  })
+
   test("arrow left moves a folder's last row out", async () => {
     await tree.focusNode("file-1-18.tsx")
     await I.pressKey("Enter")
