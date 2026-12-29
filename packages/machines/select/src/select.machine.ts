@@ -201,7 +201,7 @@ export const machine = createMachine<SelectSchema>({
     },
     isTypingAhead: ({ refs }) => refs.get("typeahead").typing(),
     isDisabled: ({ prop, context }) => !!prop("disabled") || !!context.get("fieldsetDisabled"),
-    isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
+    isInteractive: ({ prop, computed }) => !(computed("isDisabled") || prop("readOnly")),
     selectedItems: ({ context, prop }) =>
       resolveSelectedItems({
         values: context.get("value"),
