@@ -54,14 +54,33 @@ export const sidebarSettings = css({
   ms: "auto",
 })
 
+export const searchField = css({ position: "relative" })
+
 export const search = css({
-  h: "9",
-  px: "3",
+  w: "full",
+  h: "8",
+  ps: "3",
+  pe: "8",
   rounded: "control",
   bg: "ink/5",
   fontSize: "13.5px",
   color: "ink",
   _placeholder: { color: "ink.muted" },
+  _focusVisible: focusRing,
+  // the browser's own clear icon, replaced by `searchClear`
+  "&::-webkit-search-cancel-button": { display: "none" },
+})
+
+export const searchClear = css({
+  position: "absolute",
+  insetEnd: "1",
+  top: "1",
+  display: "grid",
+  placeItems: "center",
+  boxSize: "6",
+  rounded: "control",
+  color: "ink.muted",
+  _hover: { color: "ink", bg: "ink/5" },
   _focusVisible: focusRing,
 })
 

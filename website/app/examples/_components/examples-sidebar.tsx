@@ -6,7 +6,7 @@ import { navControl } from "components/nav/control"
 import { ThemeToggle } from "components/theme-toggle"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LuBookOpen } from "react-icons/lu"
+import { LuBookOpen, LuX } from "react-icons/lu"
 import * as scrollArea from "@zag-js/scroll-area"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useEffect, useRef, useState } from "react"
@@ -25,6 +25,7 @@ export function ExamplesSidebar(props: ExamplesSidebarProps) {
   const visible = props.groups.filter((group) =>
     group.title.toLowerCase().includes(search),
   )
+  const searchRef = useRef<HTMLInputElement>(null)
   const navRef = useRef<HTMLElement>(null)
   const scrollService = useMachine(scrollArea.machine, {
     id: "examples-sidebar",
@@ -48,14 +49,30 @@ export function ExamplesSidebar(props: ExamplesSidebarProps) {
           <ThemeToggle className={navControl} />
         </div>
       </div>
-      <input
-        type="search"
-        className={styles.search}
-        placeholder="Filter components"
-        aria-label="Filter components"
-        value={query}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-      />
+      <div className={styles.searchField}>
+        <input
+          ref={searchRef}
+          type="search"
+          className={styles.search}
+          placeholder="Filter components"
+          aria-label="Filter components"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            className={styles.searchClear}
+            aria-label="Clear filter"
+            onClick={() => {
+              setQuery("")
+              searchRef.current?.focus()
+            }}
+          >
+            <LuX aria-hidden />
+          </button>
+        )}
+      </div>
       <div className={styles.navScroll} {...scroll.getRootProps()}>
         <div className={styles.navViewport} {...scroll.getViewportProps()}>
           <nav
