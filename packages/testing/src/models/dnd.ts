@@ -152,8 +152,7 @@ export class DndModel extends Model {
       name: "pressDragHandle",
       args: [label],
       run: async () => {
-        const handle = this.dragHandle(label, options)
-        await this.waitFor(handle)
+        const handle = await this.grip(label, options)
         await this.driver.movePointerTo(handle)
         await this.driver.pressPointer()
       },

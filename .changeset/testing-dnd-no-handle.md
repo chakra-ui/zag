@@ -2,4 +2,4 @@
 "@zag-js/testing": patch
 ---
 
-- Fix `dragItemTo` for items without a drag handle.
+- Fix `dragItemTo` and `pressDragHandle` for items without a drag handle.
