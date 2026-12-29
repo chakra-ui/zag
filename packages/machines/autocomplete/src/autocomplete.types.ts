@@ -317,6 +317,7 @@ export interface AutocompleteSchema<T extends CollectionItem = CollectionItem> {
     initialFocusFrame: AnimationFrame
     finalFocusFrame: AnimationFrame
     reconcileFrame: AnimationFrame
+    resetFrame: AnimationFrame
   }
   computed: {
     isInteractive: boolean

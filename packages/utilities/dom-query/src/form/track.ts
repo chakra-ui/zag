@@ -6,7 +6,7 @@ function isFormElement(el: HTMLElement): el is HTMLElementWithValue {
   return el.matches("textarea, input, select, button")
 }
 
-function trackFormReset(el: HTMLElement | null | undefined, callback: VoidFunction) {
+export function trackFormReset(el: HTMLElement | null | undefined, callback: VoidFunction) {
   if (!el) return
   const form = isFormElement(el) ? el.form : el.closest("form")
   if (!form) return

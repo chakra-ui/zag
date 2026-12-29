@@ -10,6 +10,7 @@ import {
   type ModifierKeys,
 } from "@zag-js/dom-query"
 import { isTypingAtEnd } from "@zag-js/dom-query/caret"
+import { trackFormReset } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
@@ -108,10 +109,13 @@ export const machine = createMachine({
       initialFocusFrame: AnimationFrame.create(),
       finalFocusFrame: AnimationFrame.create(),
       reconcileFrame: AnimationFrame.create(),
+      resetFrame: AnimationFrame.create(),
     }
   },
 
   exit: ["cancelFrames"],
+
+  effects: ["trackFormReset"],
 
   context({ prop, bindable, getEvent, getRefs }) {
     return {
@@ -173,6 +177,7 @@ export const machine = createMachine({
 
   on: {
     "VALUE.SET": { actions: ["setValue"] },
+    "VALUE.RESET": { actions: ["clearPreview", "resetValue", "syncInputAfterReset"] },
     "ITEM.SELECT": { actions: ["selectItem"] },
     "HIGHLIGHTED_VALUE.SET": { actions: ["stopSuggesting", "setHighlightedValue"] },
     "POSITIONING.SET": { actions: ["reposition"] },
@@ -356,6 +361,10 @@ export const machine = createMachine({
     },
 
     effects: {
+      trackFormReset({ scope, send }) {
+        return trackFormReset(dom.getInputEl(scope), () => send({ type: "VALUE.RESET" }))
+      },
+
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
@@ -467,6 +476,14 @@ export const machine = createMachine({
       },
       setValue({ context, event }) {
         context.set("value", event.value)
+      },
+      resetValue({ context }) {
+        context.set("composingText", null)
+        context.set("value", context.initial("value"))
+      },
+      // The browser resets the input after the event, to whatever its `value` attribute holds by then
+      syncInputAfterReset({ context, refs, scope }) {
+        refs.get("resetFrame").request(() => dom.setInputText(scope, context.get("value")))
       },
       clearValue({ context }) {
         context.set("value", "")
@@ -659,6 +676,7 @@ export const machine = createMachine({
         refs.get("initialFocusFrame").cancel()
         refs.get("finalFocusFrame").cancel()
         refs.get("reconcileFrame").cancel()
+        refs.get("resetFrame").cancel()
       },
       invokeOnOpen({ prop, event }) {
         prop("onOpenChange")?.({ open: true, reason: getOpenChangeReason(event) })
