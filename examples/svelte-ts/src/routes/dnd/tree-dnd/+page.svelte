@@ -1,7 +1,9 @@
 <script lang="ts">
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
+  import { useControls } from "#lib/use-controls.svelte.ts"
   import * as dnd from "@zag-js/dnd"
+  import { treeDndControls } from "@zag-js/shared"
   import * as tree from "@zag-js/tree-view"
   import styles from "@styles/dnd-tree.module.css"
   import { ChevronRightIcon, FileIcon, FolderIcon, GripVerticalIcon } from "lucide-svelte"
@@ -58,12 +60,15 @@
     })
   }
 
+  const controls = useControls(treeDndControls)
+
   const id = $props.id()
   let collection = $state(createCollection(initialData))
   let expandedValue = $state<string[]>(["src", "public"])
 
   const treeService = useMachine(tree.machine, (): tree.Props => ({
     id,
+    dir: controls.context.dir,
     collection,
     expandedValue,
     onExpandedChange(details) {
@@ -74,29 +79,22 @@
 
   const dndService = useMachine(dnd.machine, (): dnd.Props => ({
     id: `${id}-dnd`,
+    dir: controls.context.dir,
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     getValueText(value) {
       return collection.stringify(value) ?? value
     },
-    canDrop(source, target, placement) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      // A folder can't go inside itself
-      if (!sourcePath || !targetPath || collection.contains(sourcePath, targetPath)) return false
-
-      // Files in a closed folder are hidden
-      const parents = collection.getParentNodes(target)
-      if (!parents.every((node) => expandedValue.includes(node.id))) return false
-
-      const node = collection.at(targetPath)
+    getValuePath(value) {
+      return collection.getValuePath(collection.getIndexPath(value))
+    },
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
-    onDrop({ values, target, placement }) {
-      // Right below an open folder is the start of its files
-      const isInside = placement === "on" || (placement === "after" && expandedValue.includes(target))
-
-      collection = collection.drop({ values, target, placement: isInside ? "on" : placement })
-      if (isInside) expandedValue = [...new Set([...expandedValue, target])]
+    onDrop(details) {
+      collection = collection.drop(details)
+      if (details.placement === "on") expandedValue = [...new Set([...expandedValue, details.target])]
     },
     onDragEnd({ source }) {
       // Once the row has moved
@@ -118,7 +116,6 @@
       <div
         {...dndApi.getDropIndicatorProps({ value: node.id, placement: "before" })}
         class={styles.dropIndicator}
-        style:--depth={nodeState.depth}
       ></div>
 
       <div {...treeApi.getNodeCellProps(nodeProps)} class={styles.cell}>
@@ -145,11 +142,7 @@
         <span {...treeApi.getNodeTextProps(nodeProps)}>{node.name}</span>
       </div>
 
-      <div
-        {...dndApi.getDropIndicatorProps({ value: node.id, placement: "after" })}
-        class={styles.dropIndicator}
-        style:--depth={nodeState.depth + (nodeState.expanded ? 1 : 0)}
-      ></div>
+      <div {...dndApi.getDropIndicatorProps({ value: node.id, placement: "after" })} class={styles.dropIndicator}></div>
     </div>
 
     {#if nodeState.isBranch}
@@ -172,10 +165,15 @@
           {@render treeNode(node, [index])}
         {/each}
       </div>
+      {#if dndApi.getDragPreviewState().visible}
+        <div {...dndApi.getDragPreviewProps()} class={styles.dragPreview}>
+          {collection.stringify(dndApi.dragSource!)}
+        </div>
+      {/if}
     </div>
   </div>
 </main>
 
-<Toolbar>
+<Toolbar {controls}>
   <StateVisualizer state={dndService} />
 </Toolbar>

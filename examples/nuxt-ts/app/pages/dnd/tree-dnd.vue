@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import * as dnd from "@zag-js/dnd"
+import { treeDndControls } from "@zag-js/shared"
 import * as tree from "@zag-js/tree-view"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import styles from "@styles/dnd-tree.module.css"
@@ -55,6 +56,7 @@ function createCollection(rootNode: Node) {
   })
 }
 
+const controls = useControls(treeDndControls)
 const collection = shallowRef(createCollection(initialData))
 const expandedValue = ref<string[]>(["src", "public"])
 
@@ -63,6 +65,7 @@ const treeService = useMachine(
   tree.machine,
   computed<tree.Props>(() => ({
     id: treeId,
+    dir: controls.context.value.dir,
     collection: collection.value,
     expandedValue: expandedValue.value,
     onExpandedChange(details) {
@@ -72,37 +75,34 @@ const treeService = useMachine(
 )
 const treeApi = computed(() => tree.connect(treeService, normalizeProps))
 
-const dndService = useMachine(dnd.machine, {
-  id: useId(),
-  dropPlacements: ["before", "after", "on"],
-  getValueText(value) {
-    return collection.value.stringify(value) ?? value
-  },
-  canDrop(source, target, placement) {
-    const sourcePath = collection.value.getIndexPath(source)
-    const targetPath = collection.value.getIndexPath(target)
-    // A folder can't go inside itself
-    if (!sourcePath || !targetPath || collection.value.contains(sourcePath, targetPath)) return false
-
-    // Files in a closed folder are hidden
-    const parents = collection.value.getParentNodes(target)
-    if (!parents.every((node) => expandedValue.value.includes(node.id))) return false
-
-    const node = collection.value.at(targetPath)
-    return placement !== "on" || (!!node && collection.value.isBranchNode(node))
-  },
-  onDrop({ values, target, placement }) {
-    // Right below an open folder is the start of its files
-    const isInside = placement === "on" || (placement === "after" && expandedValue.value.includes(target))
-
-    collection.value = collection.value.drop({ values, target, placement: isInside ? "on" : placement })
-    if (isInside) expandedValue.value = [...new Set([...expandedValue.value, target])]
-  },
-  onDragEnd({ source }) {
-    // Once the row has moved
-    requestAnimationFrame(() => treeApi.value.focus(source))
-  },
-})
+const dndId = useId()
+const dndService = useMachine(
+  dnd.machine,
+  computed<dnd.Props>(() => ({
+    id: dndId,
+    dir: controls.context.value.dir,
+    dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
+    getValueText(value) {
+      return collection.value.stringify(value) ?? value
+    },
+    getValuePath(value) {
+      return collection.value.getValuePath(collection.value.getIndexPath(value))
+    },
+    canDrop(_source, target, placement) {
+      const node = collection.value.findNode(target)
+      return placement !== "on" || (!!node && collection.value.isBranchNode(node))
+    },
+    onDrop(details) {
+      collection.value = collection.value.drop(details)
+      if (details.placement === "on") expandedValue.value = [...new Set([...expandedValue.value, details.target])]
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => treeApi.value.focus(source))
+    },
+  })),
+)
 const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
 </script>
 
@@ -121,11 +121,21 @@ const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
             :dnd-api="dndApi"
           />
         </div>
+        <div
+          v-if="dndApi.getDragPreviewState().visible"
+          v-bind="dndApi.getDragPreviewProps()"
+          :class="styles.dragPreview"
+        >
+          {{ collection.stringify(dndApi.dragSource!) }}
+        </div>
       </div>
     </div>
   </main>
 
   <Toolbar>
     <StateVisualizer :state="dndService" />
+    <template #controls>
+      <Controls :control="controls" />
+    </template>
   </Toolbar>
 </template>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { getTreeDrop, getTreeGap, getTreeIndicator, type TreeRow } from "../src/utils/tree-drop"
+import { getTreeDrop, getTreeGap, getTreeSpots, getTreeStartSpot, type TreeRow } from "../src/utils/tree-drop"
 
 // src (app, index), public (logo), readme
 const rows: TreeRow[] = [
@@ -99,24 +99,35 @@ describe("getTreeDrop", () => {
   })
 })
 
-describe("getTreeIndicator", () => {
-  test("after an open folder is below its last row", () => {
-    expect(getTreeIndicator({ rows, target: "src", placement: "after" })).toEqual({
-      value: "index",
-      placement: "after",
-      depth: 1,
+describe("getTreeSpots", () => {
+  test("lists every gap, and the closed folders that take a drop", () => {
+    const spots = getTreeSpots({
+      rows: [...rows, { value: "empty", path: ["empty"] }],
+      dragValues: new Set(["app"]),
+      canDropOn: (value) => ["src", "public", "empty"].includes(value),
     })
+
+    expect(spots.map((spot) => `${spot.placement} ${spot.value}`)).toEqual([
+      "before src",
+      "after src",
+      "after index",
+      "after public",
+      "after logo",
+      "after readme",
+      "on empty",
+      "after empty",
+    ])
+  })
+})
+
+describe("getTreeStartSpot", () => {
+  test("is the gap below the row above", () => {
+    const start = getTreeStartSpot({ rows, dragValues: new Set(["public"]), source: "public" })
+    expect(start).toEqual({ value: "index", placement: "after" })
   })
 
-  test("before a row is below the row above it", () => {
-    expect(getTreeIndicator({ rows, target: "public", placement: "before" })).toEqual({
-      value: "index",
-      placement: "after",
-      depth: 1,
-    })
-  })
-
-  test("on a row draws no line", () => {
-    expect(getTreeIndicator({ rows, target: "public", placement: "on" })).toBeNull()
+  test("is above the first row that stays when there's no row above", () => {
+    const start = getTreeStartSpot({ rows, dragValues: new Set(["src"]), source: "src" })
+    expect(start).toEqual({ value: "public", placement: "before" })
   })
 })

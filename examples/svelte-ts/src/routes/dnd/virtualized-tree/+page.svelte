@@ -52,6 +52,8 @@
       rootNode,
       nodeToValue: (node) => node.id,
       nodeToString: (node) => node.name,
+      // An emptied folder is still a folder
+      nodeToChildrenCount: (node) => node.children?.length,
     })
   }
 
@@ -88,43 +90,27 @@
     id: dndId,
     orientation: "vertical",
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     activationConstraint: { distance: 6 },
     scrollThreshold: 36,
     scrollMaxSpeed: 12,
     getValueText(value) {
       return collection.stringify(value) ?? value
     },
-    canDrop(source, target, placement) {
-      if (source === target && placement === "on") return false
-      const targetNode = collection.findNode(target)
-      if (placement === "on" && (!targetNode || !collection.isBranchNode(targetNode))) return false
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (sourcePath && targetPath) {
-        return !collection.contains(sourcePath, targetPath)
-      }
-      return true
+    getValuePath(value) {
+      return collection.getValuePath(collection.getIndexPath(value))
     },
-    onDrop({ source, target, placement }) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (!sourcePath || !targetPath) return
-
-      let toPath: number[]
-      switch (placement) {
-        case "before":
-          toPath = targetPath
-          break
-        case "after":
-          toPath = [...targetPath.slice(0, -1), targetPath[targetPath.length - 1] + 1]
-          break
-        case "on":
-          toPath = [...targetPath, 0]
-          expanded = [...new Set([...expanded, target])]
-          break
-      }
-
-      collection = collection.move([sourcePath], toPath)
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
+      return placement !== "on" || (!!node && collection.isBranchNode(node))
+    },
+    onDrop(details) {
+      collection = collection.drop(details)
+      if (details.placement === "on") expanded = [...new Set([...expanded, details.target])]
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => api.focus(source))
     },
   })
 
@@ -195,11 +181,7 @@
   {@const value = nodeState.value}
   <div {...itemProps}>
     <div class={styles.row}>
-      <div
-        {...dndApi.getDropIndicatorProps({ value, placement: "before" })}
-        class={styles.dropIndicator}
-        style:--depth={nodeState.depth}
-      ></div>
+      <div {...dndApi.getDropIndicatorProps({ value, placement: "before" })} class={styles.dropIndicator}></div>
 
       <div
         {...mergeProps(
@@ -228,17 +210,13 @@
         </div>
       </div>
 
-      <div
-        {...dndApi.getDropIndicatorProps({ value, placement: "after" })}
-        class={styles.dropIndicator}
-        style:--depth={nodeState.depth}
-      ></div>
+      <div {...dndApi.getDropIndicatorProps({ value, placement: "after" })} class={styles.dropIndicator}></div>
     </div>
   </div>
 {/snippet}
 
 <main>
-  <div {...dndApi.getRootProps()} class={styles.root}>
+  <div {...mergeProps(api.getRootProps(), dndApi.getRootProps())} class={styles.root}>
     <div class={styles.header}>
       <div>
         <h2 {...api.getLabelProps()}>Virtualized Tree</h2>
@@ -255,15 +233,17 @@
 
     <div {@attach vz.init} {...vz.virtualizer.getRootProps()} class={styles.viewport}>
       <div {...mergeProps(vz.virtualizer.getContentProps(), api.getTreeProps())} class={styles.sizer}>
-        {#each vz.virtualizer.getVirtualItems() as virtualItem (visibleNodes[virtualItem.index]?.node.id ?? virtualItem.index)}
+        {#each
+          vz.virtualizer.getVirtualItems() as virtualItem (visibleNodes[virtualItem.index]?.node.id ??
+          virtualItem.index)
+        }
           {@const item = visibleNodes[virtualItem.index]}
           {#if item}
-            {@const isDropTarget = dndApi.dropTarget === item.node.id}
             {@render treeNode(
               item.node,
               item.indexPath,
               mergeProps(vz.virtualizer.getItemProps(virtualItem), {
-                style: { zIndex: isDropTarget ? 2 : undefined, overflow: "visible" },
+                style: { overflow: "visible" },
               }),
             )}
           {/if}
@@ -276,7 +256,7 @@
       <button type="button" onclick={() => api.collapse()}>Collapse all</button>
     </div>
 
-    {#if dndApi.isDragging && draggedNode}
+    {#if dndApi.getDragPreviewState().visible && draggedNode}
       <!-- the `translate` property composes with the preview's own transform -->
       <div
         {...dragPreviewProps}

@@ -94,10 +94,31 @@ export interface MoveDetails {
  * Translations
  * -----------------------------------------------------------------------------*/
 
+export interface TreeDropContext {
+  /**
+   * The label of the item it would land in. `null` at the top level
+   */
+  parent: string | null
+  /**
+   * How deep in the tree it would land, from 1
+   */
+  depth: number
+}
+
 export interface IntlTranslations {
   pickup: (source: string) => string
-  dragOver: (source: string, target: string, placement: DropPlacement) => string
-  drop: (source: string, target: string, placement: DropPlacement) => string
+  /**
+   * `tree` is only passed when `getValuePath` is set
+   */
+  dragOver: (source: string, target: string, placement: DropPlacement, tree?: TreeDropContext) => string
+  /**
+   * The keyboard moved an item of a tree back to where it was picked up
+   */
+  dragOrigin: (source: string) => string
+  /**
+   * `tree` is only passed when `getValuePath` is set
+   */
+  drop: (source: string, target: string, placement: DropPlacement, tree?: TreeDropContext) => string
   cancel: (source: string) => string
   instructions: string
   /**
@@ -347,6 +368,10 @@ interface Context {
 interface Refs {
   /** Where the pointer entered the current gap of a tree, to measure sideways movement from */
   gapAnchor: { above: string | undefined; x: number } | null
+  /** Where the keyboard is in a tree */
+  treeSpot: CollisionResult | null
+  /** The depth the keyboard aims for, kept while it moves past gaps where it doesn't fit */
+  treeDepth: number
   liveRegion: LiveRegion | null
   ariaHideCleanup: VoidFunction | null
   pointerOrigin: Point | null

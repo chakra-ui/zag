@@ -79,6 +79,11 @@
   position: relative;
   min-width: 0;
   padding-inline: 8px;
+
+  /* Rows are positioned, so the next one would cover half of the line */
+  & > :has(.dropIndicator[data-active]) {
+    z-index: 2;
+  }
 }
 
 .row {
@@ -165,8 +170,7 @@
 .dropIndicator {
   pointer-events: none;
   position: absolute;
-  left: calc(var(--depth, 0) * var(--tree-indent));
-  right: 0;
+  inset-inline: calc(var(--depth, 0) * var(--tree-indent)) 0;
   height: 2px;
   background: var(--tree-accent);
   opacity: 0;
@@ -175,7 +179,7 @@
   &::before {
     content: "";
     position: absolute;
-    left: -6px;
+    inset-inline-start: -6px;
     top: 50%;
     width: 8px;
     height: 8px;

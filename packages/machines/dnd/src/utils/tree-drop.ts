@@ -39,16 +39,16 @@ export function getTreeGap(options: TreeGapOptions): TreeGap | null {
   if (index === -1) return null
 
   const row = rows[index]
-  const isStaying = (item: TreeRow) => !isDraggedRow(item, dragValues)
-  const isDragged = !isStaying(row)
+  const isDragged = isDraggedRow(row, dragValues)
   const isBelow = !isDragged && hit.placement === "before"
 
-  const above = !isDragged && !isBelow ? row : rows.slice(0, index).findLast(isStaying)
-  const below = isBelow ? row : rows.slice(index + 1).find(isStaying)
+  const aboveIndex = !isDragged && !isBelow ? index : findStayingRow(rows, dragValues, index - 1, -1)
+  const above = rows[aboveIndex]
+  const below = isBelow ? row : rows[findStayingRow(rows, dragValues, index + 1, 1)]
   if (!above && !below) return null
 
-  const next = above && rows[rows.indexOf(above) + 1]
-  const isOpen = !!next && next.path.length > above.path.length
+  const next = rows[aboveIndex + 1]
+  const isOpen = above && next && next.path.length > above.path.length
 
   const minDepth = below?.path.length ?? 1
   const maxDepth = above ? above.path.length + (isOpen ? 1 : 0) : 1
@@ -92,24 +92,44 @@ export function getTreeDrop(options: TreeDropOptions): TreeDrop | null {
   return { target: above.path[depth - 1], placement: "after", indicator }
 }
 
-interface TreeIndicatorOptions {
+interface TreeSpotsOptions {
   rows: TreeRow[]
-  target: string
-  placement: DropPlacement
+  dragValues: Set<string>
+  canDropOn: (value: string) => boolean
 }
 
-/** Where the line is drawn for a target: "after" an open folder is below its last visible row */
-export function getTreeIndicator(options: TreeIndicatorOptions): DropIndicatorDetails | null {
-  const { rows, target, placement } = options
-  const index = rows.findIndex((row) => row.value === target)
-  if (index === -1 || placement === "on") return null
+/** Every spot the keyboard steps through, top to bottom: the gaps, and the closed folders that take a drop */
+export function getTreeSpots(options: TreeSpotsOptions): CollisionResult[] {
+  const { rows, dragValues, canDropOn } = options
+  const spots: CollisionResult[] = []
 
-  const depth = rows[index].path.length
-  if (placement === "before") {
-    const above = rows[index - 1]
-    return above ? { value: above.value, placement: "after", depth } : { value: target, placement, depth }
+  rows.forEach((row, index) => {
+    if (isDraggedRow(row, dragValues)) return
+    if (spots.length === 0) spots.push({ value: row.value, placement: "before" })
+    // The gap below an open folder is already inside it
+    const isOpen = rows[index + 1]?.path.length > row.path.length
+    if (!isOpen && canDropOn(row.value)) spots.push({ value: row.value, placement: "on" })
+    spots.push({ value: row.value, placement: "after" })
+  })
+
+  return spots
+}
+
+/** The gap the dragged row is in when it's picked up */
+export function getTreeStartSpot(
+  options: Omit<TreeSpotsOptions, "canDropOn"> & { source: string },
+): CollisionResult | null {
+  const { rows, dragValues, source } = options
+  const index = rows.findIndex((row) => row.value === source)
+  const above = rows[findStayingRow(rows, dragValues, index - 1, -1)]
+  if (above) return { value: above.value, placement: "after" }
+  const first = rows[findStayingRow(rows, dragValues, 0, 1)]
+  return first ? { value: first.value, placement: "before" } : null
+}
+
+function findStayingRow(rows: TreeRow[], dragValues: Set<string>, start: number, step: -1 | 1): number {
+  for (let index = start; index >= 0 && index < rows.length; index += step) {
+    if (!isDraggedRow(rows[index], dragValues)) return index
   }
-
-  const last = rows.findLast((row) => row.path.includes(target))!
-  return { value: last.value, placement, depth }
+  return -1
 }

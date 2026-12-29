@@ -183,6 +183,11 @@ export default function Page() {
                 <TreeNode key={node.id} node={node} indexPath={[index]} treeApi={treeApi} dndApi={dndApi} />
               ))}
             </div>
+            {dndApi.getDragPreviewState().visible && (
+              <div {...dndApi.getDragPreviewProps()} className={styles.dragPreview}>
+                {collection.stringify(dndApi.dragSource!)}
+              </div>
+            )}
           </div>
         </div>
       </main>

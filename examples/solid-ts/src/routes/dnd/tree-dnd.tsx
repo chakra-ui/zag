@@ -1,11 +1,13 @@
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
 import * as tree from "@zag-js/tree-view"
 import * as dnd from "@zag-js/dnd"
+import { treeDndControls } from "@zag-js/shared"
 import { ChevronRightIcon, FileIcon, FolderIcon, GripVertical } from "lucide-solid"
 import { Accessor, createMemo, createSignal, createUniqueId, For, Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
+import { useControls } from "~/hooks/use-controls"
 import styles from "@styles/dnd-tree.module.css"
 import "@styles/tree-view.css"
 
@@ -81,7 +83,6 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         <div
           {...dndApi().getDropIndicatorProps({ value: props.node.id, placement: "before" })}
           class={styles.dropIndicator}
-          style={{ "--depth": nodeState().depth }}
         />
 
         <div {...treeApi().getNodeCellProps(nodeProps())} class={styles.cell}>
@@ -109,7 +110,6 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         <div
           {...dndApi().getDropIndicatorProps({ value: props.node.id, placement: "after" })}
           class={styles.dropIndicator}
-          style={{ "--depth": nodeState().depth + (nodeState().expanded ? 1 : 0) }}
         />
       </div>
 
@@ -128,12 +128,14 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
 }
 
 export default function Page() {
+  const controls = useControls(treeDndControls)
   const [collection, setCollection] = createSignal(createCollection(initialData))
   const [expandedValue, setExpandedValue] = createSignal<string[]>(["src", "public"])
 
   const treeId = createUniqueId()
   const treeService = useMachine(tree.machine, () => ({
     id: treeId,
+    dir: controls.state().dir,
     collection: collection(),
     expandedValue: expandedValue(),
     onExpandedChange(details: tree.ExpandedChangeDetails) {
@@ -142,37 +144,31 @@ export default function Page() {
   }))
   const treeApi = createMemo(() => tree.connect(treeService, normalizeProps))
 
-  const dndService = useMachine(dnd.machine, {
-    id: createUniqueId(),
+  const dndId = createUniqueId()
+  const dndService = useMachine(dnd.machine, (): dnd.Props => ({
+    id: dndId,
+    dir: controls.state().dir,
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     getValueText(value) {
       return collection().stringify(value) ?? value
     },
-    canDrop(source, target, placement) {
-      const sourcePath = collection().getIndexPath(source)
-      const targetPath = collection().getIndexPath(target)
-      // A folder can't go inside itself
-      if (!sourcePath || !targetPath || collection().contains(sourcePath, targetPath)) return false
-
-      // Files in a closed folder are hidden
-      const parents = collection().getParentNodes(target)
-      if (!parents.every((node) => expandedValue().includes(node.id))) return false
-
-      const node = collection().at(targetPath)
+    getValuePath(value) {
+      return collection().getValuePath(collection().getIndexPath(value))
+    },
+    canDrop(_source, target, placement) {
+      const node = collection().findNode(target)
       return placement !== "on" || (!!node && collection().isBranchNode(node))
     },
-    onDrop({ values, target, placement }) {
-      // Right below an open folder is the start of its files
-      const isInside = placement === "on" || (placement === "after" && expandedValue().includes(target))
-
-      setCollection(collection().drop({ values, target, placement: isInside ? "on" : placement }))
-      if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
+    onDrop(details) {
+      setCollection(collection().drop(details))
+      if (details.placement === "on") setExpandedValue((prev) => [...new Set([...prev, details.target])])
     },
     onDragEnd({ source }) {
       // Once the row has moved
       requestAnimationFrame(() => treeApi().focus(source))
     },
-  })
+  }))
   const dndApi = createMemo(() => dnd.connect(dndService, normalizeProps))
 
   return (
@@ -186,11 +182,16 @@ export default function Page() {
                 {(node, index) => <TreeNode node={node()} indexPath={[index]} treeApi={treeApi} dndApi={dndApi} />}
               </For>
             </div>
+            <Show when={dndApi().getDragPreviewState().visible}>
+              <div {...dndApi().getDragPreviewProps()} class={styles.dragPreview}>
+                {collection().stringify(dndApi().dragSource!)}
+              </div>
+            </Show>
           </div>
         </div>
       </main>
 
-      <Toolbar>
+      <Toolbar controls={controls}>
         <StateVisualizer state={dndService} />
       </Toolbar>
     </>

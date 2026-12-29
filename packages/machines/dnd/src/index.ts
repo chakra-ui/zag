@@ -31,4 +31,5 @@ export type {
   IntlTranslations,
   MoveDetails,
   RootState,
+  TreeDropContext,
 } from "./dnd.types"

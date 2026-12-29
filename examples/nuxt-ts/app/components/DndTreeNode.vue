@@ -34,7 +34,6 @@ const nodeState = computed(() => props.treeApi.getNodeState(nodeProps.value))
       <div
         v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'before' })"
         :class="styles.dropIndicator"
-        :style="{ '--depth': nodeState.depth }"
       />
 
       <div v-bind="treeApi.getNodeCellProps(nodeProps)" :class="styles.cell">
@@ -59,7 +58,6 @@ const nodeState = computed(() => props.treeApi.getNodeState(nodeProps.value))
       <div
         v-bind="dndApi.getDropIndicatorProps({ value: node.id, placement: 'after' })"
         :class="styles.dropIndicator"
-        :style="{ '--depth': nodeState.depth + (nodeState.expanded ? 1 : 0) }"
       />
     </div>
 

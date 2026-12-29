@@ -40,56 +40,62 @@ export function connect<T extends PropTypes>(service: DndService, normalize: Nor
 
     const keyMap: EventKeyMap = {
       Tab() {
-        event.preventDefault()
-        send({ type: event.shiftKey ? "KEYBOARD.TAB_PREV" : "KEYBOARD.TAB_NEXT" })
+        if (prop("getValuePath")) {
+          send({ type: "KEYBOARD.TREE_MOVE", step: event.shiftKey ? -1 : 1, loop: true })
+        } else {
+          send({ type: event.shiftKey ? "KEYBOARD.TAB_PREV" : "KEYBOARD.TAB_NEXT" })
+        }
       },
       Enter() {
-        event.preventDefault()
         send({ type: "KEYBOARD.DROP" })
       },
       Escape() {
-        event.preventDefault()
         send({ type: "KEYBOARD.CANCEL" })
       },
     }
 
-    if (isGrid) {
-      // Grid: all 4 arrows active. Left/Right = reading order, Up/Down = jump rows
+    if (prop("getValuePath")) {
+      keyMap.ArrowDown = () => {
+        send({ type: "KEYBOARD.TREE_MOVE", step: 1 })
+      }
+      keyMap.ArrowUp = () => {
+        send({ type: "KEYBOARD.TREE_MOVE", step: -1 })
+      }
       keyMap.ArrowRight = () => {
-        event.preventDefault()
+        send({ type: "KEYBOARD.TREE_DEPTH", step: 1 })
+      }
+      keyMap.ArrowLeft = () => {
+        send({ type: "KEYBOARD.TREE_DEPTH", step: -1 })
+      }
+    } else if (isGrid) {
+      keyMap.ArrowRight = () => {
         send({ type: "KEYBOARD.TAB_NEXT" })
       }
       keyMap.ArrowLeft = () => {
-        event.preventDefault()
         send({ type: "KEYBOARD.TAB_PREV" })
       }
       keyMap.ArrowDown = () => {
-        event.preventDefault()
         send({ type: "KEYBOARD.GRID_DOWN" })
       }
       keyMap.ArrowUp = () => {
-        event.preventDefault()
         send({ type: "KEYBOARD.GRID_UP" })
       }
     } else {
-      // List: 2 arrows based on orientation
       keyMap[isVertical ? "ArrowDown" : "ArrowRight"] = () => {
-        event.preventDefault()
         send({ type: "KEYBOARD.ARROW_NEXT" })
       }
       keyMap[isVertical ? "ArrowUp" : "ArrowLeft"] = () => {
-        event.preventDefault()
         send({ type: "KEYBOARD.ARROW_PREV" })
       }
     }
 
     const key = getEventKey(event, { dir })
     const exec = keyMap[key]
-    if (exec) {
-      exec(event)
-      return true
-    }
-    return false
+    if (!exec) return false
+
+    event.preventDefault()
+    exec(event)
+    return true
   }
 
   function startKeyboardDrag(event: any, value: string) {

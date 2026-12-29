@@ -54,6 +54,8 @@ function createCollection(rootNode: Node) {
     rootNode,
     nodeToValue: (node) => node.id,
     nodeToString: (node) => node.name,
+    // An emptied folder is still a folder
+    nodeToChildrenCount: (node) => node.children?.length,
   })
 }
 
@@ -123,11 +125,7 @@ function TreeNode(props: TreeNodeProps): JSX.Element {
   return (
     <div {...itemProps}>
       <div className={styles.row}>
-        <div
-          {...dndApi.getDropIndicatorProps({ value, placement: "before" })}
-          className={styles.dropIndicator}
-          style={{ ["--depth" as string]: nodeState.depth }}
-        />
+        <div {...dndApi.getDropIndicatorProps({ value, placement: "before" })} className={styles.dropIndicator} />
 
         <div
           {...mergeProps(
@@ -160,11 +158,7 @@ function TreeNode(props: TreeNodeProps): JSX.Element {
           </div>
         </div>
 
-        <div
-          {...dndApi.getDropIndicatorProps({ value, placement: "after" })}
-          className={styles.dropIndicator}
-          style={{ ["--depth" as string]: nodeState.depth }}
-        />
+        <div {...dndApi.getDropIndicatorProps({ value, placement: "after" })} className={styles.dropIndicator} />
       </div>
     </div>
   )
@@ -188,44 +182,27 @@ export default function Page() {
     id: dndId,
     orientation: "vertical",
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     activationConstraint: { distance: 6 },
     scrollThreshold: 36,
     scrollMaxSpeed: 12,
     getValueText(value) {
       return collection.stringify(value) ?? value
     },
-    canDrop(source, target, placement) {
-      if (source === target && placement === "on") return false
-      const targetNode = collection.findNode(target)
-      if (placement === "on" && (!targetNode || !collection.isBranchNode(targetNode))) return false
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (sourcePath && targetPath) {
-        return !collection.contains(sourcePath, targetPath)
-      }
-      return true
+    getValuePath(value) {
+      return collection.getValuePath(collection.getIndexPath(value))
     },
-    onDrop({ source, target, placement }) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      if (!sourcePath || !targetPath) return
-
-      let toPath: number[]
-      switch (placement) {
-        case "before":
-          toPath = targetPath
-          break
-        case "after":
-          toPath = [...targetPath.slice(0, -1), targetPath[targetPath.length - 1] + 1]
-          break
-        case "on":
-          toPath = [...targetPath, 0]
-          setExpanded((prev) => [...new Set([...prev, target])])
-          break
-      }
-
-      const nextCollection = collection.move([sourcePath], toPath)
-      setCollection(nextCollection)
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
+      return placement !== "on" || (!!node && collection.isBranchNode(node))
+    },
+    onDrop(details) {
+      setCollection(collection.drop(details))
+      if (details.placement === "on") setExpanded((prev) => [...new Set([...prev, details.target])])
+    },
+    onDragEnd({ source }) {
+      // Once the row has moved
+      requestAnimationFrame(() => api.focus(source))
     },
   })
 
@@ -273,7 +250,7 @@ export default function Page() {
   return (
     <>
       <main>
-        <div {...dndApi.getRootProps()} className={styles.root}>
+        <div {...mergeProps(api.getRootProps(), dndApi.getRootProps())} className={styles.root}>
           <div className={styles.header}>
             <div>
               <h2 {...api.getLabelProps()}>Virtualized Tree</h2>
@@ -299,8 +276,6 @@ export default function Page() {
                 const item = visibleNodes[virtualItem.index]
                 if (!item) return null
 
-                const isDropTarget = dndApi.dropTarget === item.node.id
-
                 return (
                   <TreeNode
                     key={item.node.id}
@@ -309,7 +284,7 @@ export default function Page() {
                     node={item.node}
                     indexPath={item.indexPath}
                     itemProps={mergeProps(virtualizer.getItemProps(virtualItem), {
-                      style: { zIndex: isDropTarget ? 2 : undefined, overflow: "visible" },
+                      style: { overflow: "visible" },
                     })}
                   />
                 )
@@ -326,7 +301,7 @@ export default function Page() {
             </button>
           </div>
 
-          {dndApi.isDragging && draggedNode && (
+          {dndApi.getDragPreviewState().visible && draggedNode && (
             <div
               {...dragPreviewProps}
               className={styles.dragPreview}

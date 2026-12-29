@@ -50,6 +50,8 @@ function createCollection(rootNode: Node) {
     rootNode,
     nodeToValue: (node) => node.id,
     nodeToString: (node) => node.name,
+    // An emptied folder is still a folder
+    nodeToChildrenCount: (node) => node.children?.length,
   })
 }
 
@@ -85,44 +87,27 @@ const dndService = useMachine(dnd.machine, {
   id: dndId,
   orientation: "vertical",
   dropPlacements: ["before", "after", "on"],
+  edgeThreshold: 8,
   activationConstraint: { distance: 6 },
   scrollThreshold: 36,
   scrollMaxSpeed: 12,
   getValueText(value) {
     return collection.value.stringify(value) ?? value
   },
-  canDrop(source, target, placement) {
-    const c = collection.value
-    if (source === target && placement === "on") return false
-    const targetNode = c.findNode(target)
-    if (placement === "on" && (!targetNode || !c.isBranchNode(targetNode))) return false
-    const sourcePath = c.getIndexPath(source)
-    const targetPath = c.getIndexPath(target)
-    if (sourcePath && targetPath) {
-      return !c.contains(sourcePath, targetPath)
-    }
-    return true
+  getValuePath(value) {
+    return collection.value.getValuePath(collection.value.getIndexPath(value))
   },
-  onDrop({ source, target, placement }) {
-    const sourcePath = collection.value.getIndexPath(source)
-    const targetPath = collection.value.getIndexPath(target)
-    if (!sourcePath || !targetPath) return
-
-    let toPath: number[]
-    switch (placement) {
-      case "before":
-        toPath = targetPath
-        break
-      case "after":
-        toPath = [...targetPath.slice(0, -1), (targetPath[targetPath.length - 1] ?? 0) + 1]
-        break
-      case "on":
-        toPath = [...targetPath, 0]
-        expanded.value = [...new Set([...expanded.value, target])]
-        break
-    }
-
-    collection.value = collection.value.move([sourcePath], toPath)
+  canDrop(_source, target, placement) {
+    const node = collection.value.findNode(target)
+    return placement !== "on" || (!!node && collection.value.isBranchNode(node))
+  },
+  onDrop(details) {
+    collection.value = collection.value.drop(details)
+    if (details.placement === "on") expanded.value = [...new Set([...expanded.value, details.target])]
+  },
+  onDragEnd({ source }) {
+    // Once the row has moved
+    requestAnimationFrame(() => api.value.focus(source))
   },
 })
 
@@ -175,7 +160,7 @@ const rows = computed(() =>
         nodeProps,
         nodeState,
         itemProps: mergeProps(virtualizer.value.getItemProps(virtualItem), {
-          style: { zIndex: dndApi.value.dropTarget === item.node.id ? 2 : undefined, overflow: "visible" },
+          style: { overflow: "visible" },
         }),
       },
     ]
@@ -207,7 +192,7 @@ const dragPreviewProps = computed(() => {
 
 <template>
   <main>
-    <div v-bind="dndApi.getRootProps()" :class="styles.root">
+    <div v-bind="mergeProps(api.getRootProps(), dndApi.getRootProps())" :class="styles.root">
       <div :class="styles.header">
         <div>
           <h2 v-bind="api.getLabelProps()">Virtualized Tree</h2>
@@ -229,7 +214,6 @@ const dragPreviewProps = computed(() => {
               <div
                 v-bind="dndApi.getDropIndicatorProps({ value: row.nodeState.value, placement: 'before' })"
                 :class="styles.dropIndicator"
-                :style="{ '--depth': row.nodeState.depth }"
               />
 
               <div
@@ -263,7 +247,6 @@ const dragPreviewProps = computed(() => {
               <div
                 v-bind="dndApi.getDropIndicatorProps({ value: row.nodeState.value, placement: 'after' })"
                 :class="styles.dropIndicator"
-                :style="{ '--depth': row.nodeState.depth }"
               />
             </div>
           </div>
@@ -275,7 +258,11 @@ const dragPreviewProps = computed(() => {
         <button type="button" @click="api.collapse()">Collapse all</button>
       </div>
 
-      <div v-if="dndApi.isDragging && draggedNode" v-bind="dragPreviewProps" :class="styles.dragPreview">
+      <div
+        v-if="dndApi.getDragPreviewState().visible && draggedNode"
+        v-bind="dragPreviewProps"
+        :class="styles.dragPreview"
+      >
         <div :class="styles.previewNode">
           <template v-if="draggedIsBranch">
             <span :class="styles.chevron">

@@ -4,8 +4,10 @@ import * as tree from "@zag-js/tree-view"
 import { ChevronRightIcon, FileIcon, FolderIcon, GripVerticalIcon } from "lucide-preact"
 import type { JSX } from "preact"
 import { useId, useState } from "preact/hooks"
+import { treeDndControls } from "@zag-js/shared"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
+import { useControls } from "../../hooks/use-controls"
 import styles from "@styles/dnd-tree.module.css"
 import "@styles/tree-view.css"
 
@@ -81,7 +83,6 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         <div
           {...dndApi.getDropIndicatorProps({ value: node.id, placement: "before" })}
           className={styles.dropIndicator}
-          style={{ ["--depth" as string]: nodeState.depth }}
         />
 
         <div {...treeApi.getNodeCellProps(nodeProps)} className={styles.cell}>
@@ -107,7 +108,6 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
         <div
           {...dndApi.getDropIndicatorProps({ value: node.id, placement: "after" })}
           className={styles.dropIndicator}
-          style={{ ["--depth" as string]: nodeState.depth + (nodeState.expanded ? 1 : 0) }}
         />
       </div>
 
@@ -130,11 +130,13 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
 }
 
 export default function Page() {
+  const controls = useControls(treeDndControls)
   const [collection, setCollection] = useState(() => createCollection(initialData))
   const [expandedValue, setExpandedValue] = useState<string[]>(["src", "public"])
 
   const treeService = useMachine(tree.machine, {
     id: useId(),
+    dir: controls.context.dir,
     collection,
     expandedValue,
     onExpandedChange(details) {
@@ -145,29 +147,22 @@ export default function Page() {
 
   const dndService = useMachine(dnd.machine, {
     id: useId(),
+    dir: controls.context.dir,
     dropPlacements: ["before", "after", "on"],
+    edgeThreshold: 8,
     getValueText(value) {
       return collection.stringify(value) ?? value
     },
-    canDrop(source, target, placement) {
-      const sourcePath = collection.getIndexPath(source)
-      const targetPath = collection.getIndexPath(target)
-      // A folder can't go inside itself
-      if (!sourcePath || !targetPath || collection.contains(sourcePath, targetPath)) return false
-
-      // Files in a closed folder are hidden
-      const parents = collection.getParentNodes(target)
-      if (!parents.every((node) => expandedValue.includes(node.id))) return false
-
-      const node = collection.at(targetPath)
+    getValuePath(value) {
+      return collection.getValuePath(collection.getIndexPath(value))
+    },
+    canDrop(_source, target, placement) {
+      const node = collection.findNode(target)
       return placement !== "on" || (!!node && collection.isBranchNode(node))
     },
-    onDrop({ values, target, placement }) {
-      // Right below an open folder is the start of its files
-      const isInside = placement === "on" || (placement === "after" && expandedValue.includes(target))
-
-      setCollection(collection.drop({ values, target, placement: isInside ? "on" : placement }))
-      if (isInside) setExpandedValue((prev) => [...new Set([...prev, target])])
+    onDrop(details) {
+      setCollection(collection.drop(details))
+      if (details.placement === "on") setExpandedValue((prev) => [...new Set([...prev, details.target])])
     },
     onDragEnd({ source }) {
       // Once the row has moved
@@ -187,11 +182,16 @@ export default function Page() {
                 <TreeNode key={node.id} node={node} indexPath={[index]} treeApi={treeApi} dndApi={dndApi} />
               ))}
             </div>
+            {dndApi.getDragPreviewState().visible && (
+              <div {...dndApi.getDragPreviewProps()} className={styles.dragPreview}>
+                {collection.stringify(dndApi.dragSource!)}
+              </div>
+            )}
           </div>
         </div>
       </main>
 
-      <Toolbar>
+      <Toolbar controls={controls.ui}>
         <StateVisualizer state={dndService} />
       </Toolbar>
     </>

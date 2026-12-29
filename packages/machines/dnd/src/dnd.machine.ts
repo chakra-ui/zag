@@ -1,39 +1,73 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, contains, getElementRect } from "@zag-js/dom-query"
-import { disableTextSelection } from "@zag-js/dom-query/drag"
-import { trackDrag } from "@zag-js/dom-query/drag"
+import { disableTextSelection, trackDrag } from "@zag-js/dom-query/drag"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { createRect, distance as pointDistance, type Rect } from "@zag-js/utils/geometry"
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import type { Point } from "@zag-js/types"
 import * as dom from "./dnd.dom"
-import type { DndSchema, DropEntry, DropIndicatorDetails, DropPlacement, IntlTranslations } from "./dnd.types"
+import type {
+  DndSchema,
+  DropEntry,
+  DropIndicatorDetails,
+  DropPlacement,
+  IntlTranslations,
+  TreeDropContext,
+} from "./dnd.types"
 import { createAutoScroll } from "@zag-js/dom-query/scroll"
 import { closestEdge, closestGrid, midpointPlacement } from "./utils/collision"
 import { getMoveTarget } from "./utils/move-target"
-import { getTreeDrop, getTreeGap, getTreeIndicator, isDraggedRow, type TreeRow } from "./utils/tree-drop"
+import {
+  getTreeDrop,
+  getTreeGap,
+  getTreeSpots,
+  getTreeStartSpot,
+  isDraggedRow,
+  type TreeDrop,
+  type TreeGap,
+  type TreeRow,
+} from "./utils/tree-drop"
 
 type ActionParams = Params<DndSchema>
+
+function describeTree(tree: TreeDropContext | undefined) {
+  if (!tree) return ""
+  return tree.parent == null ? ", at the top level" : `, in ${tree.parent}, level ${tree.depth}`
+}
 
 const defaultTranslations: IntlTranslations = {
   pickup: (source) =>
     `Picked up ${source}. Press Tab to navigate to a drop target, then press Enter to drop, or press Escape to cancel.`,
-  dragOver: (_source, target, placement) => {
+  dragOver: (_source, target, placement, tree) => {
     if (placement === "on") return `Over ${target}. Press Enter to drop.`
-    return `${placement === "before" ? "Before" : "After"} ${target}. Press Enter to drop.`
+    return `${placement === "before" ? "Before" : "After"} ${target}${describeTree(tree)}. Press Enter to drop.`
   },
-  drop: (source, target, placement) => {
+  dragOrigin: (source) => `${source} is back where it started.`,
+  drop: (source, target, placement, tree) => {
     if (placement === "on") return `Dropped ${source} on ${target}.`
-    return `Dropped ${source} ${placement} ${target}.`
+    return `Dropped ${source} ${placement} ${target}${describeTree(tree)}.`
   },
   cancel: (source) => `Cancelled dragging ${source}.`,
   instructions: "Press Enter or Space to start dragging.",
   roleDescription: "draggable",
 }
 
-function getTranslations(params: ActionParams): IntlTranslations {
-  return { ...defaultTranslations, ...params.prop("translations") }
+const treeTranslations: Partial<IntlTranslations> = {
+  pickup: (source) =>
+    `Picked up ${source}. Use the Up and Down arrow keys to move, and Left and Right to change the level. Press Enter to drop, or Escape to cancel.`,
+}
+
+function getTranslations({ prop }: ActionParams): IntlTranslations {
+  return { ...defaultTranslations, ...(prop("getValuePath") && treeTranslations), ...prop("translations") }
+}
+
+function getTreeContext(params: ActionParams, target: string, placement: DropPlacement): TreeDropContext | undefined {
+  const path = params.prop("getValuePath")?.(target)
+  if (!path) return
+  if (placement === "on") return { parent: getLabel(params, target), depth: path.length + 1 }
+  const parent = path[path.length - 2]
+  return { parent: parent == null ? null : getLabel(params, parent), depth: path.length }
 }
 
 function getDragValues(params: ActionParams): string[] {
@@ -120,6 +154,100 @@ function getTreeRows({ prop }: ActionParams, entries: DropEntry[]): TreeRow[] {
   return entries.map(({ value }) => ({ value, path: getValuePath(value) }))
 }
 
+function getKeyboardTreeRows({ prop, scope }: ActionParams): TreeRow[] {
+  const getValuePath = prop("getValuePath")!
+  return dom.getVisibleDropValues(scope).map((value) => ({ value, path: getValuePath(value) }))
+}
+
+function setTreeDrop({ context }: ActionParams, drop: TreeDrop) {
+  context.set("dropTarget", drop.target)
+  context.set("dropPlacement", drop.placement)
+  context.set("dropIndicator", drop.indicator)
+}
+
+function setTreeDropOn({ context }: ActionParams, value: string) {
+  context.set("dropTarget", value)
+  context.set("dropPlacement", "on")
+  context.set("dropIndicator", null)
+}
+
+function setTreeStart(params: ActionParams) {
+  const { event, prop, refs } = params
+  const rows = getKeyboardTreeRows(params)
+  const dragValues = new Set(getDragValues(params))
+  refs.set("treeSpot", getTreeStartSpot({ rows, dragValues, source: event.value }))
+  refs.set("treeDepth", prop("getValuePath")!(event.value).length)
+}
+
+/** Steps past the spots `canDrop` refuses. Stops where the item started, with no drop target */
+function moveInTree(params: ActionParams) {
+  const { context, event, prop, refs, scope } = params
+  const source = context.get("dragSource")!
+  const dragValues = new Set(getDragValues(params))
+  const canDrop = prop("canDrop")
+  const placements = prop("dropPlacements")
+  const hasGaps = placements.some((placement) => placement !== "on")
+
+  const rows = getKeyboardTreeRows(params)
+  const spots = getTreeSpots({
+    rows,
+    dragValues,
+    canDropOn: (value) => placements.includes("on") && canDrop?.(source, value, "on") !== false,
+  })
+
+  const current = refs.get("treeSpot")
+  let index = spots.findIndex((spot) => spot.value === current?.value && spot.placement === current.placement)
+  if (index === -1 && event.step < 0) index = spots.length
+
+  for (let i = 0; i < spots.length; i++) {
+    index += event.step
+    if (event.loop) index = (index + spots.length) % spots.length
+    // In a virtual tree, the last row on the page isn't the last row of the tree
+    const spot = spots[index]
+    if (!spot) return
+    if (spot.placement === "on") {
+      setTreeDropOn(params, spot.value)
+    } else {
+      if (!hasGaps) continue
+      const gap = getTreeGap({ rows, hit: spot, dragValues })
+      if (!gap || !dropInTreeGap(params, rows, gap, dragValues)) continue
+    }
+
+    refs.set("treeSpot", spot)
+    dom.focusDropTarget(scope, spot.value)
+    return
+  }
+}
+
+function changeTreeDepth(params: ActionParams) {
+  const { event, refs } = params
+  const spot = refs.get("treeSpot")
+  if (!spot || spot.placement === "on") return
+
+  const rows = getKeyboardTreeRows(params)
+  const dragValues = new Set(getDragValues(params))
+  const gap = getTreeGap({ rows, hit: spot, dragValues })
+  if (!gap) return
+
+  const previous = refs.get("treeDepth")
+  const current = Math.max(gap.minDepth, Math.min(previous, gap.maxDepth))
+  refs.set("treeDepth", Math.max(gap.minDepth, Math.min(current + event.step, gap.maxDepth)))
+  if (!dropInTreeGap(params, rows, gap, dragValues)) refs.set("treeDepth", previous)
+}
+
+function dropInTreeGap(params: ActionParams, rows: TreeRow[], gap: TreeGap, dragValues: Set<string>): boolean {
+  const { context, prop, refs } = params
+  const drop = getTreeDrop({ rows, gap, dragValues, steps: refs.get("treeDepth") - gap.depth })
+  if (!drop) {
+    clearDropTarget(context)
+    return true
+  }
+
+  if (prop("canDrop")?.(context.get("dragSource")!, drop.target, drop.placement) === false) return false
+  setTreeDrop(params, drop)
+  return true
+}
+
 function updateTreeDropTarget(params: ActionParams) {
   const { context, event, scope, prop, refs } = params
   const { point } = event
@@ -128,7 +256,7 @@ function updateTreeDropTarget(params: ActionParams) {
   const canDrop = prop("canDrop")
   const placements = prop("dropPlacements")
 
-  const entries = dom.getVisibleDropEntries(scope)
+  const entries = dom.getDropEntries(scope, true)
   const rows = getTreeRows(params, entries)
 
   let hit = (prop("collisionStrategy") ?? closestEdge)(point, entries, {
@@ -146,9 +274,7 @@ function updateTreeDropTarget(params: ActionParams) {
   if (hit.placement === "on") {
     if (!isDraggedRow(rows[index], dragValues) && canDrop?.(source, hit.value, "on") !== false) {
       refs.set("gapAnchor", null)
-      context.set("dropTarget", hit.value)
-      context.set("dropPlacement", "on")
-      context.set("dropIndicator", null)
+      setTreeDropOn(params, hit.value)
       return
     }
     hit = { value: hit.value, placement: midpointPlacement(point, entries[index].rect, prop("orientation")) }
@@ -176,9 +302,7 @@ function updateTreeDropTarget(params: ActionParams) {
     return
   }
 
-  context.set("dropTarget", drop.target)
-  context.set("dropPlacement", drop.placement)
-  context.set("dropIndicator", drop.indicator)
+  setTreeDrop(params, drop)
 }
 
 export const machine = createMachine<DndSchema>({
@@ -214,6 +338,8 @@ export const machine = createMachine<DndSchema>({
   refs() {
     return {
       gapAnchor: null,
+      treeSpot: null,
+      treeDepth: 1,
       liveRegion: null,
       ariaHideCleanup: null,
       pointerOrigin: null,
@@ -318,22 +444,28 @@ export const machine = createMachine<DndSchema>({
       effects: ["ariaHideOutside"],
       on: {
         "KEYBOARD.TAB_NEXT": {
-          actions: ["cycleNextTarget", "updateDropIndicator", "announceDropTarget"],
+          actions: ["cycleNextTarget", "announceDropTarget"],
         },
         "KEYBOARD.TAB_PREV": {
-          actions: ["cyclePrevTarget", "updateDropIndicator", "announceDropTarget"],
+          actions: ["cyclePrevTarget", "announceDropTarget"],
         },
         "KEYBOARD.ARROW_NEXT": {
-          actions: ["cycleNextPlacement", "updateDropIndicator", "announceDropTarget"],
+          actions: ["cycleNextPlacement", "announceDropTarget"],
         },
         "KEYBOARD.ARROW_PREV": {
-          actions: ["cyclePrevPlacement", "updateDropIndicator", "announceDropTarget"],
+          actions: ["cyclePrevPlacement", "announceDropTarget"],
         },
         "KEYBOARD.GRID_DOWN": {
           actions: ["cycleGridDown", "announceDropTarget"],
         },
         "KEYBOARD.GRID_UP": {
           actions: ["cycleGridUp", "announceDropTarget"],
+        },
+        "KEYBOARD.TREE_MOVE": {
+          actions: ["moveInTree", "announceDropTarget"],
+        },
+        "KEYBOARD.TREE_DEPTH": {
+          actions: ["changeTreeDepth", "announceDropTarget"],
         },
         "KEYBOARD.DROP": [
           {
@@ -508,6 +640,7 @@ export const machine = createMachine<DndSchema>({
         clearDropTarget(context)
         context.set("pointerPosition", null)
         refs.set("gapAnchor", null)
+        refs.set("treeSpot", null)
         refs.set("pointerOrigin", null)
         refs.set("pointerId", null)
         refs.set("pendingValue", undefined)
@@ -608,24 +741,21 @@ export const machine = createMachine<DndSchema>({
 
       buildDropSequence(params) {
         const { scope, refs, event, prop } = params
+        if (prop("getValuePath")) {
+          setTreeStart(params)
+          return
+        }
+
         const source = event.value as string
         const selectedValues = prop("selectedValues")
         const dragValues = selectedValues?.includes(source) ? new Set(selectedValues) : new Set([source])
         const canDrop = prop("canDrop")
         const els = dom.getDropTargetEls(scope)
-        const staying =
-          prop("getValuePath") &&
-          new Set(
-            getTreeRows(params, dom.getVisibleDropEntries(scope))
-              .filter((row) => !isDraggedRow(row, dragValues))
-              .map((row) => row.value),
-          )
         const values: string[] = []
         for (const el of els) {
           const value = el.dataset.value
           if (!value || el.dataset.disabled) continue
           if (dragValues.has(value)) continue
-          if (staying && !staying.has(value)) continue
           if (canDrop && !isAnyPlacementAllowed(source, value, prop("dropPlacements"), canDrop)) continue
           values.push(value)
         }
@@ -633,115 +763,31 @@ export const machine = createMachine<DndSchema>({
         refs.set("dropTargetIndex", -1)
       },
 
-      cycleNextTarget({ context, refs, prop, scope }) {
-        const seq = refs.get("dropTargetSequence")
-        if (seq.length === 0) return
-
-        const source = context.get("dragSource")!
-        const idx = nextIndex(seq, refs.get("dropTargetIndex"))
-        refs.set("dropTargetIndex", idx)
-        context.set("dropTarget", seq[idx])
-        context.set(
-          "dropPlacement",
-          getFirstAllowedPlacement(source, seq[idx], prop("dropPlacements"), prop("canDrop")),
-        )
-        dom.focusDropTarget(scope, seq[idx])
+      cycleNextTarget(params) {
+        cycleTarget(params, nextIndex)
       },
 
-      cyclePrevTarget({ context, refs, prop, scope }) {
-        const seq = refs.get("dropTargetSequence")
-        if (seq.length === 0) return
-
-        const source = context.get("dragSource")!
-        const idx = prevIndex(seq, refs.get("dropTargetIndex"))
-        refs.set("dropTargetIndex", idx)
-        context.set("dropTarget", seq[idx])
-        context.set(
-          "dropPlacement",
-          getFirstAllowedPlacement(source, seq[idx], prop("dropPlacements"), prop("canDrop")),
-        )
-        dom.focusDropTarget(scope, seq[idx])
+      cyclePrevTarget(params) {
+        cycleTarget(params, prevIndex)
       },
 
-      cycleGridDown({ context, refs, prop, scope }) {
-        const seq = refs.get("dropTargetSequence")
-        if (seq.length === 0) return
-
-        const source = context.get("dragSource")!
-        const step = prop("columnCount") ?? 1
-        const idx = nextIndex(seq, refs.get("dropTargetIndex"), { step, loop: false })
-        refs.set("dropTargetIndex", idx)
-        context.set("dropTarget", seq[idx])
-        context.set(
-          "dropPlacement",
-          getFirstAllowedPlacement(source, seq[idx], prop("dropPlacements"), prop("canDrop")),
-        )
-        dom.focusDropTarget(scope, seq[idx])
+      cycleGridDown(params) {
+        cycleTarget(params, nextIndex, true)
       },
 
-      cycleGridUp({ context, refs, prop, scope }) {
-        const seq = refs.get("dropTargetSequence")
-        if (seq.length === 0) return
-
-        const source = context.get("dragSource")!
-        const step = prop("columnCount") ?? 1
-        const idx = prevIndex(seq, refs.get("dropTargetIndex"), { step, loop: false })
-        refs.set("dropTargetIndex", idx)
-        context.set("dropTarget", seq[idx])
-        context.set(
-          "dropPlacement",
-          getFirstAllowedPlacement(source, seq[idx], prop("dropPlacements"), prop("canDrop")),
-        )
-        dom.focusDropTarget(scope, seq[idx])
+      cycleGridUp(params) {
+        cycleTarget(params, prevIndex, true)
       },
 
-      cycleNextPlacement({ context, prop }) {
-        const placements = prop("dropPlacements")
-        const current = context.get("dropPlacement")
-        if (!current || placements.length <= 1) return
+      moveInTree,
+      changeTreeDepth,
 
-        const canDrop = prop("canDrop")
-        const source = context.get("dragSource")
-        const target = context.get("dropTarget")
-        let idx = placements.indexOf(current)
-
-        for (let i = 0; i < placements.length; i++) {
-          idx = (idx + 1) % placements.length
-          const candidate = placements[idx]
-          if (!canDrop || !source || !target || canDrop(source, target, candidate)) {
-            context.set("dropPlacement", candidate)
-            return
-          }
-        }
+      cycleNextPlacement(params) {
+        cyclePlacement(params, 1)
       },
 
-      cyclePrevPlacement({ context, prop }) {
-        const placements = prop("dropPlacements")
-        const current = context.get("dropPlacement")
-        if (!current || placements.length <= 1) return
-
-        const canDrop = prop("canDrop")
-        const source = context.get("dragSource")
-        const target = context.get("dropTarget")
-        let idx = placements.indexOf(current)
-
-        for (let i = 0; i < placements.length; i++) {
-          idx = (idx - 1 + placements.length) % placements.length
-          const candidate = placements[idx]
-          if (!canDrop || !source || !target || canDrop(source, target, candidate)) {
-            context.set("dropPlacement", candidate)
-            return
-          }
-        }
-      },
-
-      updateDropIndicator(params) {
-        const { context, prop, scope } = params
-        const target = context.get("dropTarget")
-        const placement = context.get("dropPlacement")
-        if (!prop("getValuePath") || !target || !placement) return
-        const rows = getTreeRows(params, dom.getVisibleDropEntries(scope))
-        context.set("dropIndicator", getTreeIndicator({ rows, target, placement }))
+      cyclePrevPlacement(params) {
+        cyclePlacement(params, -1)
       },
 
       commitDrop(params) {
@@ -757,7 +803,9 @@ export const machine = createMachine<DndSchema>({
         const t = getTranslations(params)
         const sourceLabel = getLabel(params, source)
         const targetLabel = getLabel(params, target)
-        refs.get("liveRegion")?.announce(t.drop(sourceLabel, targetLabel, placement))
+        refs
+          .get("liveRegion")
+          ?.announce(t.drop(sourceLabel, targetLabel, placement, getTreeContext(params, target, placement)))
       },
 
       moveItem(params) {
@@ -843,34 +891,15 @@ export const machine = createMachine<DndSchema>({
       },
 
       announceDropTarget(params) {
-        const { context, refs } = params
-        const target = context.get("dropTarget")
-        const placement = context.get("dropPlacement")
-        const source = context.get("dragSource")
-        if (!target || !placement || !source) return
-
-        const t = getTranslations(params)
-        const sourceLabel = getLabel(params, source)
-        const targetLabel = getLabel(params, target)
-        refs.get("liveRegion")?.announce(t.dragOver(sourceLabel, targetLabel, placement))
+        announceDropTarget(params, true)
       },
 
       announceDropTargetDebounced(params) {
-        const { context, refs, prop } = params
+        const { refs, prop } = params
         const announceTimer = refs.get("announceTimer")
         if (announceTimer) clearTimeout(announceTimer)
 
-        const timer = setTimeout(() => {
-          const target = context.get("dropTarget")
-          const placement = context.get("dropPlacement")
-          const source = context.get("dragSource")
-          if (!target || !placement || !source) return
-
-          const t = getTranslations(params)
-          const sourceLabel = getLabel(params, source)
-          const targetLabel = getLabel(params, target)
-          refs.get("liveRegion")?.announce(t.dragOver(sourceLabel, targetLabel, placement))
-        }, prop("dragOverDelay"))
+        const timer = setTimeout(() => announceDropTarget(params, false), prop("dragOverDelay"))
         refs.set("announceTimer", timer)
       },
 
@@ -904,3 +933,59 @@ export const machine = createMachine<DndSchema>({
     },
   },
 })
+
+function cycleTarget(params: ActionParams, getIndex: typeof nextIndex, grid = false) {
+  const { context, refs, prop, scope } = params
+  const sequence = refs.get("dropTargetSequence")
+  if (sequence.length === 0) return
+
+  const source = context.get("dragSource")!
+  const options = grid ? { step: prop("columnCount") ?? 1, loop: false } : undefined
+  const index = getIndex(sequence, refs.get("dropTargetIndex"), options)
+  const target = sequence[index]
+
+  refs.set("dropTargetIndex", index)
+  context.set("dropTarget", target)
+  context.set("dropPlacement", getFirstAllowedPlacement(source, target, prop("dropPlacements"), prop("canDrop")))
+  dom.focusDropTarget(scope, target)
+}
+
+function cyclePlacement({ context, prop }: ActionParams, step: -1 | 1) {
+  const placements = prop("dropPlacements")
+  const current = context.get("dropPlacement")
+  if (!current || placements.length <= 1) return
+
+  const canDrop = prop("canDrop")
+  const source = context.get("dragSource")
+  const target = context.get("dropTarget")
+  let index = placements.indexOf(current)
+
+  for (let i = 0; i < placements.length; i++) {
+    index = (index + step + placements.length) % placements.length
+    const candidate = placements[index]
+    if (!canDrop || !source || !target || canDrop(source, target, candidate)) {
+      context.set("dropPlacement", candidate)
+      return
+    }
+  }
+}
+
+function announceDropTarget(params: ActionParams, announceOrigin: boolean) {
+  const { context, refs } = params
+  const target = context.get("dropTarget")
+  const placement = context.get("dropPlacement")
+  const source = context.get("dragSource")
+  if (!source || (!announceOrigin && (!target || !placement))) return
+
+  const t = getTranslations(params)
+  const sourceLabel = getLabel(params, source)
+  if (!target || !placement) {
+    refs.get("liveRegion")?.announce(t.dragOrigin(sourceLabel))
+    return
+  }
+
+  const targetLabel = getLabel(params, target)
+  refs
+    .get("liveRegion")
+    ?.announce(t.dragOver(sourceLabel, targetLabel, placement, getTreeContext(params, target, placement)))
+}

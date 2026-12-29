@@ -72,6 +72,8 @@
 }
 
 .dragPreview {
+  /* Clear of the pointer, so it doesn't cover the drop line */
+  margin: 12px 0 0 12px;
   padding: 8px 12px;
   border: 1px solid var(--dnd-border, #d4d4d8);
   border-radius: 4px;

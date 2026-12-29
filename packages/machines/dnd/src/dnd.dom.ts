@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, getElementRect } from "@zag-js/dom-query"
+import { escapeSelectorValue } from "@zag-js/dom-query"
+import { createRect } from "@zag-js/utils/geometry"
 import { parts } from "./dnd.anatomy"
 import type { DropEntry, DropPlacement } from "./dnd.types"
 
@@ -38,19 +39,28 @@ export const getDraggableEls = (ctx: Scope): HTMLElement[] => ctx.queryAll(ctx.s
  * Rect collection for collision detection
  * -----------------------------------------------------------------------------*/
 
-export function getDropEntries(ctx: Scope): DropEntry[] {
-  const els = getDropTargetEls(ctx)
+export function getDropEntries(ctx: Scope, visibleOnly = false): DropEntry[] {
   const entries: DropEntry[] = []
-  for (const el of els) {
+  for (const el of getDropTargetEls(ctx)) {
     const value = el.dataset.value
     if (!value) continue
-    entries.push({ value, rect: getElementRect(el) })
+
+    const rect = el.getBoundingClientRect()
+    if (visibleOnly && rect.height <= 0) continue
+    entries.push({ value, rect: createRect(rect) })
   }
   return entries
 }
 
 /** Rows inside a closed folder are rendered but hidden */
-export const getVisibleDropEntries = (ctx: Scope) => getDropEntries(ctx).filter((entry) => entry.rect.height > 0)
+export function getVisibleDropValues(ctx: Scope): string[] {
+  const values: string[] = []
+  for (const el of getDropTargetEls(ctx)) {
+    const value = el.dataset.value
+    if (value && el.getBoundingClientRect().height > 0) values.push(value)
+  }
+  return values
+}
 
 /* -----------------------------------------------------------------------------
  * Focus utilities
@@ -64,4 +74,5 @@ export function focusDraggable(ctx: Scope, value: string) {
 export function focusDropTarget(ctx: Scope, value: string) {
   const el = getDropTargetEl(ctx, value)
   el?.focus({ preventScroll: true })
+  el?.scrollIntoView({ block: "nearest", inline: "nearest" })
 }
