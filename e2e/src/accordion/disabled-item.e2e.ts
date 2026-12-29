@@ -6,7 +6,7 @@ let I: AccordionModel
 test.describe("accordion / disabled item", () => {
   test.beforeEach(async ({ page }) => {
     I = new AccordionModel({ page })
-    await I.page.goto("/accordion/disabled-item")
+    await page.goto("/accordion/disabled-item")
   })
 
   test("can't be opened", async () => {

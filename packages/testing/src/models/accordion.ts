@@ -130,6 +130,35 @@ export class AccordionModel extends Model {
     })
   }
 
+  seeAllItemsAreExpanded() {
+    return this.see({
+      name: "seeAllItemsAreExpanded",
+      check: async () => {
+        const triggers = await this.driver.snapshot(this.triggers)
+        const collapsed = triggers.filter((el) => el.attrs["aria-expanded"] !== "true").map((el) => el.name || el.text)
+        return {
+          pass: triggers.length > 0 && collapsed.length === 0,
+          actual: triggers.length ? `collapsed items are ${JSON.stringify(collapsed)}` : "no items are rendered",
+        }
+      },
+    })
+  }
+
+  /** Every item is collapsed */
+  dontSeeExpandedItem() {
+    return this.see({
+      name: "dontSeeExpandedItem",
+      check: async () => {
+        const triggers = await this.driver.snapshot(this.triggers)
+        const expanded = triggers.filter((el) => el.attrs["aria-expanded"] === "true").map((el) => el.name || el.text)
+        return {
+          pass: triggers.length > 0 && expanded.length === 0,
+          actual: triggers.length ? `expanded items are ${JSON.stringify(expanded)}` : "no items are rendered",
+        }
+      },
+    })
+  }
+
   seeTriggerIsFocused(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
       name: "seeTriggerIsFocused",

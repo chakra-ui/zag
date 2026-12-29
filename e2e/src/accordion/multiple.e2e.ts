@@ -6,7 +6,7 @@ let I: AccordionModel
 test.describe("accordion / multiple", () => {
   test.beforeEach(async ({ page, controls }) => {
     I = new AccordionModel({ page })
-    await I.page.goto("/accordion/basic")
+    await page.goto("/accordion/basic")
     await controls.bool("multiple")
   })
 
