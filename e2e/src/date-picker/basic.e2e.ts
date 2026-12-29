@@ -779,6 +779,36 @@ test.describe("datepicker [controlled open]", () => {
   })
 })
 
+test.describe("datepicker [view focus]", () => {
+  const focusedCell = (page: Page, view: string) =>
+    page.locator(`[data-date-picker-table-cell-trigger][data-view="${view}"]:focus`)
+
+  const viewTrigger = (page: Page, view: string) => page.locator(`[data-date-picker-view-trigger][data-view="${view}"]`)
+
+  test("[keyboard] should keep focus on a cell when the view changes", async ({ page }) => {
+    I = new DatePickerModel({ locator: page.locator("main") })
+    await page.goto("/date-picker/basic")
+    await I.clickTrigger()
+    await I.seeContent()
+
+    await viewTrigger(page, "day").press("Enter")
+    await expect(focusedCell(page, "month")).toBeVisible()
+
+    await viewTrigger(page, "month").press("Enter")
+    await expect(focusedCell(page, "year")).toBeVisible()
+
+    await I.pressKey("Enter")
+    await expect(focusedCell(page, "month")).toBeVisible()
+
+    await I.pressKey("Enter")
+    await expect(focusedCell(page, "day")).toBeVisible()
+
+    const day = await focusedCell(page, "day").textContent()
+    await I.pressKey("ArrowRight")
+    await expect(focusedCell(page, "day")).not.toHaveText(day!)
+  })
+})
+
 test.describe("datepicker [min-view]", () => {
   test.beforeEach(async ({ page }) => {
     I = new DatePickerModel({ locator: page.locator("main") })

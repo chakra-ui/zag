@@ -74,9 +74,9 @@ function attach(content: HTMLElement, options: FocusRecoveryOptions): VoidFuncti
       if (contains(content, activeEl)) focusedEl = activeEl
     }),
     addDomEvent(content, "focusout", (event) => {
-      // Focus moved to a real element outside: nothing to recover
-      if (event.relatedTarget && !contains(content, event.relatedTarget as Node)) focusedEl = null
-      check()
+      // Focus is moving to a real element: nothing to recover
+      if (!event.relatedTarget) return check()
+      if (!contains(content, event.relatedTarget as Node)) focusedEl = null
     }),
     observer.observe(content, () => {
       if (focusedEl) check()

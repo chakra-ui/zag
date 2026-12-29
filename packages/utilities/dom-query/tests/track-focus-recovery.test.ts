@@ -113,3 +113,13 @@ test("recovers inside a shadow root", async () => {
 
   expect(shadow.activeElement).toBe(content)
 })
+
+test("focus moving on from a hidden element keeps its new target", async () => {
+  const { get } = setup()
+  get("item").focus()
+  get("group").hidden = true
+  get("other").focus()
+  await settle()
+
+  expect(document.activeElement).toBe(get("other"))
+})
