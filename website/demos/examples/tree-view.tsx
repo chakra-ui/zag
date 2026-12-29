@@ -221,16 +221,16 @@ function NodeRow(props: NodeViewProps) {
       )}
       {dndApi && (
         <div {...api.getNodeCellProps(nodeProps)}>
-          <span
+          <button
             className={styles.DragHandle}
             {...dndApi.getDragHandleProps({ value: node.id })}
-            role="button"
+            type="button"
             aria-label={`Move ${node.name}`}
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
           >
             <LuGripVertical />
-          </span>
+          </button>
         </div>
       )}
       {dndApi && (
