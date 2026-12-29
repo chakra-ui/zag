@@ -1,5 +1,5 @@
 import { SliderModel } from "@zag-js/testing/playwright"
-import { expect, test } from "../../_test"
+import { test } from "../../_test"
 
 let I: SliderModel
 
@@ -25,13 +25,10 @@ test.describe("slider", () => {
     await I.dontSeeIsDisabled()
   })
 
-  test("should mark the thumb invalid", async ({ page, controls }) => {
-    const thumb = page.locator("[data-slider-thumb]")
-    await expect(thumb).not.toHaveAttribute("data-invalid")
-    await expect(thumb).not.toHaveAttribute("aria-invalid")
+  test("should mark the thumb invalid", async ({ controls }) => {
+    await I.dontSeeThumbIsInvalid()
     await controls.bool("invalid")
-    await expect(thumb).toHaveAttribute("data-invalid", "")
-    await expect(thumb).toHaveAttribute("aria-invalid", "true")
+    await I.seeThumbIsInvalid()
   })
 
   test("should mark the thumb read-only", async ({ controls }) => {

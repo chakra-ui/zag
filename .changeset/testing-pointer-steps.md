@@ -14,6 +14,9 @@
 
 - **Breaking:** Rename `ScrollAreaModel`'s `clickScrollbarAtPercent(80)` to `clickScrollbar({ percent: 80 })`.
 - **Breaking:** Add `movePointerTo()` and `pressPointer()` to `Driver`. Custom drivers need to implement both.
-- Add `pressPointerAt()` and `movePointerTo()` to `SliderModel`, to check a drag before the pointer lifts.
+- Add `pressPointerAt()` and `movePointerTo()` to `SliderModel`, to check a drag before the pointer lifts. Both take an
+  `offset` in px.
+- Add `clickLabel()`, `rightClickControl()`, `seeThumbRange()`, and `see` and `dontSee` checks for `ThumbFocusRing`,
+  `ThumbIsDragging`, `ThumbIsInvalid` and `ThumbIsTabbable` to `SliderModel`.
 - Add `steps` to `SliderModel`'s `dragThumb()`, to drag in several pointer moves.
 - Add `releasePointer()` to every model.

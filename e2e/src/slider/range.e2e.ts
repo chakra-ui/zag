@@ -1,5 +1,5 @@
 import { SliderModel } from "@zag-js/testing/playwright"
-import { expect, test } from "../../_test"
+import { test } from "../../_test"
 
 let I: SliderModel
 
@@ -57,18 +57,17 @@ test.describe("slider / range", () => {
     await I.seeThumbValue({ index: 1, value: 96 })
   })
 
-  test("each thumb's limits follow the other thumb", async ({ page }) => {
-    const thumbs = page.getByRole("slider")
-    await expect(thumbs.nth(0)).toHaveAttribute("aria-valuemax", "60")
-    await expect(thumbs.nth(1)).toHaveAttribute("aria-valuemin", "20")
+  test("each thumb's limits follow the other thumb", async () => {
+    await I.seeThumbRange({ index: 0, min: 0, max: 60 })
+    await I.seeThumbRange({ index: 1, min: 20, max: 100 })
 
     await I.focusThumb(0)
     await I.pressKey("ArrowRight")
-    await expect(thumbs.nth(1)).toHaveAttribute("aria-valuemin", "21")
+    await I.seeThumbRange({ index: 1, min: 21, max: 100 })
   })
 
-  test("clicking the label focuses the first thumb", async ({ page }) => {
-    await page.locator("[data-slider-label]").click()
+  test("clicking the label focuses the first thumb", async () => {
+    await I.clickLabel()
     await I.seeThumbIsFocused(0)
   })
 

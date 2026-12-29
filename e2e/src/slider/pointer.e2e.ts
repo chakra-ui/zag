@@ -1,5 +1,5 @@
 import { SliderModel } from "@zag-js/testing/playwright"
-import { expect, test } from "../../_test"
+import { test } from "../../_test"
 
 let I: SliderModel
 
@@ -15,10 +15,9 @@ test.describe("slider / pointer", () => {
     await I.seeValueText("100")
   })
 
-  test("keeps dragging when the pointer leaves the track", async ({ page }) => {
+  test("keeps dragging when the pointer leaves the track", async () => {
     await I.pressPointerAt({ percent: 50 })
-    const point = await I.grabPoint({ percent: 70 })
-    await page.mouse.move(point.x, point.y + 150)
+    await I.movePointerTo({ percent: 70, offset: { y: 150 } })
     await I.seeValueText("70")
   })
 
@@ -28,59 +27,50 @@ test.describe("slider / pointer", () => {
     await I.seeValueText("50")
   })
 
-  test("doesn't move the thumb when it is grabbed off center", async ({ page }) => {
+  test("doesn't move the thumb when it is grabbed off center", async () => {
     await I.clickControl({ percent: 50 })
 
-    const point = await I.grabPoint({ percent: 50 })
-    await page.mouse.move(point.x + 6, point.y)
-    await page.mouse.down()
+    await I.pressPointerAt({ percent: 50, offset: { x: 6 } })
     await I.seeThumbIsFocused()
-    await page.mouse.up()
+    await I.releasePointer()
     await I.seeValueText("50")
   })
 
-  test("reaches both ends when the thumb is grabbed off center", async ({ page }) => {
+  test("reaches both ends when the thumb is grabbed off center", async () => {
     await I.clickControl({ percent: 50 })
 
-    const right = await I.grabPoint({ percent: 50 })
-    await page.mouse.move(right.x + 6, right.y)
-    await page.mouse.down()
+    await I.pressPointerAt({ percent: 50, offset: { x: 6 } })
     await I.movePointerTo({ percent: 120 })
-    await page.mouse.up()
+    await I.releasePointer()
     await I.seeValueText("100")
 
-    const left = await I.grabPoint({ percent: 100 })
-    await page.mouse.move(left.x - 6, left.y)
-    await page.mouse.down()
+    await I.pressPointerAt({ percent: 100, offset: { x: -6 } })
     await I.movePointerTo({ percent: -20 })
-    await page.mouse.up()
+    await I.releasePointer()
     await I.seeValueText("0")
   })
 
-  test("a track press focuses the thumb without a focus ring", async ({ page }) => {
+  test("a track press focuses the thumb without a focus ring", async () => {
     await I.clickControl({ percent: 80 })
-    await I.seeThumbIsFocused()
-    await expect(page.locator("[data-slider-thumb]:focus-visible")).toHaveCount(0)
+    await I.dontSeeThumbFocusRing()
   })
 
-  test("marks the thumb as dragging until release", async ({ page }) => {
-    const thumb = page.getByRole("slider")
+  test("marks the thumb as dragging until release", async () => {
     await I.pressPointerAt({ percent: 50 })
     await I.movePointerTo({ percent: 70 })
-    await expect(thumb).toHaveAttribute("data-dragging", "")
+    await I.seeThumbIsDragging()
 
     await I.releasePointer()
-    await expect(thumb).not.toHaveAttribute("data-dragging")
+    await I.dontSeeThumbIsDragging()
   })
 
-  test("clicking the label focuses the thumb", async ({ page }) => {
-    await page.locator("[data-slider-label]").click()
+  test("clicking the label focuses the thumb", async () => {
+    await I.clickLabel()
     await I.seeThumbIsFocused()
   })
 
-  test("ignores a right click on the track", async ({ page }) => {
-    const point = await I.grabPoint({ percent: 80 })
-    await page.mouse.click(point.x, point.y, { button: "right" })
+  test("ignores a right click on the track", async () => {
+    await I.rightClickControl({ percent: 80 })
     await I.seeValueText("0")
   })
 })

@@ -1,5 +1,5 @@
 import { SliderModel } from "@zag-js/testing/playwright"
-import { expect, test } from "../../_test"
+import { test } from "../../_test"
 
 let I: SliderModel
 
@@ -9,12 +9,12 @@ test.describe("slider / disabled and read-only", () => {
     await page.goto("/slider/range")
   })
 
-  test("disabled: ignores presses and drags, and can't be tabbed to", async ({ page, controls }) => {
+  test("disabled: ignores presses and drags, and can't be tabbed to", async ({ controls }) => {
     await controls.bool("disabled")
     await I.clickControl({ percent: 80 })
     await I.dragThumb({ index: 0, percent: 40 })
     await I.seeValueText("20 – 60")
-    await expect(page.getByRole("slider").first()).not.toHaveAttribute("tabindex")
+    await I.dontSeeThumbIsTabbable(0)
   })
 
   test("read-only: can be focused but not changed", async ({ controls }) => {

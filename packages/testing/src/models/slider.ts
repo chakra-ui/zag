@@ -21,9 +21,20 @@ export interface ThumbValueOptions {
   value: number
 }
 
+export interface ThumbRangeOptions {
+  index: number
+  min: number
+  max: number
+}
+
 export interface TrackPositionOptions {
   /** In percent of the track, from its start */
   percent: number
+}
+
+export interface PointerPositionOptions extends TrackPositionOptions {
+  /** How far off that point, in px, like the edge of a thumb or outside the track */
+  offset?: Partial<Point> | undefined
 }
 
 export interface DragThumbOptions extends TrackPositionOptions {
@@ -103,7 +114,23 @@ export class SliderModel extends Model {
     return { box, point: { x: thumbBox.width / 2 + size * fraction, y: box.height / 2 } }
   }
 
+  private async movePointer({ percent, offset }: PointerPositionOptions) {
+    const { point } = await this.pointAt(percent)
+    const position = { x: point.x + (offset?.x ?? 0), y: point.y + (offset?.y ?? 0) }
+    await this.driver.movePointerTo(this.control, { position })
+  }
+
   // Actions
+
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
 
   /** Clicks the control at this percent of the track, which moves the closest thumb there */
   clickControl(options: TrackPositionOptions) {
@@ -116,6 +143,17 @@ export class SliderModel extends Model {
           interactionType: interactionType === "keyboard" ? "mouse" : interactionType,
           position: point,
         })
+      },
+    })
+  }
+
+  rightClickControl(options: TrackPositionOptions) {
+    return this.act({
+      name: "rightClickControl",
+      args: [options],
+      run: async () => {
+        const { point } = await this.pointAt(options.percent)
+        await this.driver.rightClick(this.control, { position: point })
       },
     })
   }
@@ -141,26 +179,24 @@ export class SliderModel extends Model {
   }
 
   /** Presses the control at this percent of the track and leaves the pointer down, until `releasePointer` */
-  pressPointerAt(options: TrackPositionOptions) {
+  pressPointerAt(options: PointerPositionOptions) {
     return this.act({
       name: "pressPointerAt",
       args: [options],
       run: async () => {
-        const { point } = await this.pointAt(options.percent)
-        await this.driver.movePointerTo(this.control, { position: point })
+        await this.movePointer(options)
         await this.driver.pressPointer()
       },
     })
   }
 
   /** Moves the pointer to this percent of the track, pressed or not. Below 0 or above 100 is past the track's ends */
-  movePointerTo(options: TrackPositionOptions) {
+  movePointerTo(options: PointerPositionOptions) {
     return this.act({
       name: "movePointerTo",
       args: [options],
       run: async () => {
-        const { point } = await this.pointAt(options.percent)
-        await this.driver.movePointerTo(this.control, { position: point })
+        await this.movePointer(options)
       },
     })
   }
@@ -270,6 +306,128 @@ export class SliderModel extends Model {
       check: async () => {
         const el = await this.first(this.thumb(index))
         return { pass: !!el && !el.focused, actual: el ? "thumb is focused" : "thumb is not rendered" }
+      },
+    })
+  }
+
+  seeThumbFocusRing(index = 0) {
+    return this.see({
+      name: "seeThumbFocusRing",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        return { pass: !!el?.focusVisible, actual: el?.focused ? "thumb has no focus ring" : "thumb is not focused" }
+      },
+    })
+  }
+
+  /** The thumb is focused, without a focus ring */
+  dontSeeThumbFocusRing(index = 0) {
+    return this.see({
+      name: "dontSeeThumbFocusRing",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        return {
+          pass: !!el?.focused && !el.focusVisible,
+          actual: el?.focused ? "thumb has a focus ring" : "thumb is not focused",
+        }
+      },
+    })
+  }
+
+  seeThumbIsDragging(index = 0) {
+    return this.see({
+      name: "seeThumbIsDragging",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        return { pass: el?.attrs["data-dragging"] != null, actual: "thumb is not dragging" }
+      },
+    })
+  }
+
+  dontSeeThumbIsDragging(index = 0) {
+    return this.see({
+      name: "dontSeeThumbIsDragging",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        return {
+          pass: !!el && el.attrs["data-dragging"] == null,
+          actual: el ? "thumb is dragging" : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  seeThumbIsInvalid(index = 0) {
+    return this.see({
+      name: "seeThumbIsInvalid",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const attrs = (await this.first(this.thumb(index)))?.attrs
+        return {
+          pass: attrs?.["aria-invalid"] === "true" && attrs["data-invalid"] != null,
+          actual: `aria-invalid is ${attrs?.["aria-invalid"]}, data-invalid is ${attrs?.["data-invalid"]}`,
+        }
+      },
+    })
+  }
+
+  dontSeeThumbIsInvalid(index = 0) {
+    return this.see({
+      name: "dontSeeThumbIsInvalid",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        return {
+          pass: !!el && el.attrs["aria-invalid"] == null && el.attrs["data-invalid"] == null,
+          actual: el ? "thumb is invalid" : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  /** Tab can reach the thumb */
+  seeThumbIsTabbable(index = 0) {
+    return this.see({
+      name: "seeThumbIsTabbable",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const tabIndex = (await this.first(this.thumb(index)))?.attrs.tabindex
+        return { pass: tabIndex === "0", actual: `tabindex is ${tabIndex}` }
+      },
+    })
+  }
+
+  dontSeeThumbIsTabbable(index = 0) {
+    return this.see({
+      name: "dontSeeThumbIsTabbable",
+      args: index === 0 ? [] : [index],
+      check: async () => {
+        const el = await this.first(this.thumb(index))
+        const tabIndex = el?.attrs.tabindex
+        return {
+          pass: !!el && (tabIndex == null || tabIndex === "-1"),
+          actual: el ? `tabindex is ${tabIndex}` : "thumb is not rendered",
+        }
+      },
+    })
+  }
+
+  /** The lowest and highest value the thumb can take, from `aria-valuemin` and `aria-valuemax` */
+  seeThumbRange(options: ThumbRangeOptions) {
+    const { index, min, max } = options
+    return this.see({
+      name: "seeThumbRange",
+      args: [options],
+      check: async () => {
+        const attrs = (await this.first(this.thumb(index)))?.attrs
+        return {
+          pass: attrs?.["aria-valuemin"] === String(min) && attrs["aria-valuemax"] === String(max),
+          actual: `range is ${attrs?.["aria-valuemin"]} to ${attrs?.["aria-valuemax"]}`,
+        }
       },
     })
   }
