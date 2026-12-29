@@ -59,7 +59,16 @@ Then use the framework integration helpers:
 When the dialog opens, it focuses the first focusable element and keeps keyboard
 focus inside the dialog.
 
-To control what receives focus on open, pass `initialFocusEl`.
+If the close button comes first, it receives focus. To skip it, add
+`data-no-autofocus`. Focus moves to the next focusable element, or to the dialog
+content if there is none.
+
+```html
+<button data-no-autofocus>Close</button>
+```
+
+To focus a specific element, add `data-autofocus` to it, or pass
+`initialFocusEl`.
 
 <CodeSnippet id="dialog/initial-focus.mdx" />
 

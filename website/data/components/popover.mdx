@@ -71,6 +71,13 @@ this, set `initialFocusEl`.
 
 <CodeSnippet id="popover/initial-focus.mdx" />
 
+To skip an element, such as a close button that comes first, add
+`data-no-autofocus` to it.
+
+```html
+<button data-no-autofocus>Close</button>
+```
+
 To disable automatic focus on open, set `autoFocus` to `false`.
 
 ```tsx

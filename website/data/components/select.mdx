@@ -494,6 +494,15 @@ For a select with a search input, use a
 to `false` instead. The select content handles keys like `Space` itself, so a
 plain input inside it can't take every keystroke.
 
+### Focus on open
+
+A button placed before the list gets focus when the select opens. Add
+`data-no-autofocus` to it to focus the list instead.
+
+```html
+<button data-no-autofocus>Clear</button>
+```
+
 ### Usage within dialog
 
 When using select in a dialog, avoid rendering it in a `Portal` or `Teleport`
