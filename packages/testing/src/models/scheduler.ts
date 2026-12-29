@@ -355,11 +355,6 @@ export class SchedulerModel extends Model {
     })
   }
 
-  /** Lifts the pointer a drag left down with `release: false` */
-  releasePointer() {
-    return this.act({ name: "releasePointer", run: () => this.driver.releasePointer() })
-  }
-
   // Grabbers
 
   /** Waits for the title to render, so a read right after load isn't `null` */

@@ -188,31 +188,34 @@ Before you add a method:
 
 CodeceptJS's helper vocabulary, applied to one component's parts instead of page locators:
 
-| CodeceptJS                                                  | Model method                                                                      |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `click(locator)`, `doubleClick`, `rightClick`, `forceClick` | `click<Part>(label?)`, `doubleClick<Part>`, `rightClick<Part>`, `{ force: true }` |
-| `moveCursorTo(locator)`                                     | `hover<Part>(label?)`                                                             |
-| `focus(locator)`, `blur(locator)`                           | `focus<Part>()`, `blur<Part>()`                                                   |
-| `fillField(field, value)`, `appendField`, `clearField`      | `fill<Field>(value)` (replaces), `type(text)` (at the caret), `clear<Field>()`    |
-| `selectOption(select, option)`                              | `selectOption(label)`, any list: select, combobox, menu, listbox                  |
-| `checkOption`, `uncheckOption`                              | `check(label?)`, `uncheck(label?)`: only act when the state differs               |
-| `pressKey(key)`, `pressKeyDown`, `pressKeyUp`, `type(text)` | `pressKey(key, times?)`, `type(text)` on the base class                           |
-| No helper; user-event has `paste(text)`                     | `paste(text)` on the base class: pastes into the focused element                  |
-| `dragAndDrop(from, to)`, `dragSlider(locator, offset)`      | `drag<Part>To(target)`, `drag<Part>({ x, y })`                                    |
-| `attachFile(locator, path)`                                 | `attachFile(path)` on models with a file input                                    |
-| `grabTextFrom`, `grabValueFrom`, `grabAttributeFrom`        | `grab<Thing>()`: `grabValue()`, `grabValueText()`, `grabIsOpen()`                 |
-| `grabNumberOfVisibleElements(locator)`                      | `grabNumberOf<Parts>()`: `grabNumberOfItems()`                                    |
-| `see(text)`, `dontSee`, `seeElement`, `dontSeeElement`      | `see<Part>()`, `dontSee<Part>()`: visible or not                                  |
-| `seeInField(field, value)`, `dontSeeInField`                | `see<Field>Value(value)`: `seeInputValue("5")`, `seeValue(["NG"])`                |
-| `seeCheckboxIsChecked`, `dontSeeCheckboxIsChecked`          | `see<Part>Is<State>()`, `dontSee<Part>Is<State>()`: `seeTriggerIsFocused()`       |
-| `seeNumberOfVisibleElements(locator, n)`                    | `seeNumberOf<Parts>(n)`: `seeNumberOfItems(3)`                                    |
-| `seeAttributesOnElements`, `seeCssPropertiesOnElements`     | Name the meaning instead: `seeItemIsHighlighted(label)`, not `seeDataAttr(...)`   |
+| CodeceptJS                                                  | Model method                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `click(locator)`, `doubleClick`, `rightClick`, `forceClick` | `click<Part>(label?)`, `doubleClick<Part>`, `rightClick<Part>`, `{ force: true }`      |
+| `moveCursorTo(locator)`                                     | `hover<Part>(label?)`                                                                  |
+| `focus(locator)`, `blur(locator)`                           | `focus<Part>()`, `blur<Part>()`                                                        |
+| `fillField(field, value)`, `appendField`, `clearField`      | `fill<Field>(value)` (replaces), `type(text)` (at the caret), `clear<Field>()`         |
+| `selectOption(select, option)`                              | `selectOption(label)`, any list: select, combobox, menu, listbox                       |
+| `checkOption`, `uncheckOption`                              | `check(label?)`, `uncheck(label?)`: only act when the state differs                    |
+| `pressKey(key)`, `pressKeyDown`, `pressKeyUp`, `type(text)` | `pressKey(key, times?)`, `type(text)` on the base class                                |
+| No helper; user-event has `paste(text)`                     | `paste(text)` on the base class: pastes into the focused element                       |
+| No helper; Playwright has `mouse.down()`, `mouse.move()`    | `pressPointerAt(...)`, `movePointerTo(...)`, then `releasePointer()` on the base class |
+| `dragAndDrop(from, to)`, `dragSlider(locator, offset)`      | `drag<Part>To(target)`, `drag<Part>({ x, y })`                                         |
+| `attachFile(locator, path)`                                 | `attachFile(path)` on models with a file input                                         |
+| `grabTextFrom`, `grabValueFrom`, `grabAttributeFrom`        | `grab<Thing>()`: `grabValue()`, `grabValueText()`, `grabIsOpen()`                      |
+| `grabNumberOfVisibleElements(locator)`                      | `grabNumberOf<Parts>()`: `grabNumberOfItems()`                                         |
+| `see(text)`, `dontSee`, `seeElement`, `dontSeeElement`      | `see<Part>()`, `dontSee<Part>()`: visible or not                                       |
+| `seeInField(field, value)`, `dontSeeInField`                | `see<Field>Value(value)`: `seeInputValue("5")`, `seeValue(["NG"])`                     |
+| `seeCheckboxIsChecked`, `dontSeeCheckboxIsChecked`          | `see<Part>Is<State>()`, `dontSee<Part>Is<State>()`: `seeTriggerIsFocused()`            |
+| `seeNumberOfVisibleElements(locator, n)`                    | `seeNumberOf<Parts>(n)`: `seeNumberOfItems(3)`                                         |
+| `seeAttributesOnElements`, `seeCssPropertiesOnElements`     | Name the meaning instead: `seeItemIsHighlighted(label)`, not `seeDataAttr(...)`        |
 
 Parameters:
 
 - **The part's label first, options last.** `clickItem("Nigeria", { exact: true })`. Labels are `TextMatch`, so every
   method that takes one also takes `{ exact }`
 - **No more than two positional parameters**; anything else goes in an options object
+- **No two numbers in a row.** `seeThumbValue(1, 60)` doesn't say which is which;
+  `seeThumbValue({ index: 1, value: 60 })` does
 - **No boolean parameters.** `seeTriggerIsExpanded(id, false)` becomes `dontSeeContent(label)`; a flag that changes what
   a method does becomes two methods
 - **No test ids or selectors.** Parts are found by anatomy attributes and labels, so models work on any app

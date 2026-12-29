@@ -16,6 +16,22 @@ export interface InsetOptions {
   within?: number | undefined
 }
 
+export interface ThumbValueOptions {
+  index: number
+  value: number
+}
+
+export interface TrackPositionOptions {
+  /** In percent of the track, from its start */
+  percent: number
+}
+
+export interface DragThumbOptions extends TrackPositionOptions {
+  index: number
+  /** Pointer moves between press and release. @default 1 */
+  steps?: number | undefined
+}
+
 /**
  * Drives a slider through its thumbs and control. Positions on the track are in percent from its start (the bottom
  * when vertical), accounting for the thumb staying inside the control
@@ -89,13 +105,13 @@ export class SliderModel extends Model {
 
   // Actions
 
-  /** Presses the control at this percent of the track, which moves the closest thumb there */
-  clickControlAtPercent(percent: number) {
+  /** Clicks the control at this percent of the track, which moves the closest thumb there */
+  clickControl(options: TrackPositionOptions) {
     return this.act({
-      name: "clickControlAtPercent",
-      args: [percent],
+      name: "clickControl",
+      args: [options],
       run: async (interactionType) => {
-        const { point } = await this.pointAt(percent)
+        const { point } = await this.pointAt(options.percent)
         await this.driver.click(this.control, {
           interactionType: interactionType === "keyboard" ? "mouse" : interactionType,
           position: point,
@@ -105,10 +121,11 @@ export class SliderModel extends Model {
   }
 
   /** Drags the thumb from its center to this percent of the track */
-  dragThumbToPercent(index: number, percent: number) {
+  dragThumb(options: DragThumbOptions) {
+    const { index, percent, steps } = options
     return this.act({
-      name: "dragThumbToPercent",
-      args: [index, percent],
+      name: "dragThumb",
+      args: [options],
       run: async () => {
         await this.waitFor(this.thumb(index))
         const thumbBox = await this.driver.box(this.thumb(index))
@@ -117,7 +134,33 @@ export class SliderModel extends Model {
         await this.driver.drag(this.thumb(index), {
           from: { x: thumbBox.width / 2, y: thumbBox.height / 2 },
           to: { x: box.x + point.x - thumbBox.x, y: box.y + point.y - thumbBox.y },
+          steps,
         })
+      },
+    })
+  }
+
+  /** Presses the control at this percent of the track and leaves the pointer down, until `releasePointer` */
+  pressPointerAt(options: TrackPositionOptions) {
+    return this.act({
+      name: "pressPointerAt",
+      args: [options],
+      run: async () => {
+        const { point } = await this.pointAt(options.percent)
+        await this.driver.movePointerTo(this.control, { position: point })
+        await this.driver.pressPointer()
+      },
+    })
+  }
+
+  /** Moves the pointer to this percent of the track, pressed or not. Below 0 or above 100 is past the track's ends */
+  movePointerTo(options: TrackPositionOptions) {
+    return this.act({
+      name: "movePointerTo",
+      args: [options],
+      run: async () => {
+        const { point } = await this.pointAt(options.percent)
+        await this.driver.movePointerTo(this.control, { position: point })
       },
     })
   }
@@ -136,7 +179,7 @@ export class SliderModel extends Model {
   // Grabbers
 
   /** The point at this percent of the track, in px from the viewport's top-left corner */
-  async grabPointAtPercent(percent: number): Promise<Point> {
+  async grabPoint({ percent }: TrackPositionOptions): Promise<Point> {
     const { box, point } = await this.pointAt(percent)
     return { x: box.x + point.x, y: box.y + point.y }
   }
@@ -191,10 +234,11 @@ export class SliderModel extends Model {
     })
   }
 
-  seeThumbValue(index: number, value: number) {
+  seeThumbValue(options: ThumbValueOptions) {
+    const { index, value } = options
     return this.see({
       name: "seeThumbValue",
-      args: [index, value],
+      args: [options],
       check: async () => {
         const actual = await this.grabThumbValue(index)
         return { pass: actual === value, actual: `value is ${actual}` }
@@ -202,10 +246,11 @@ export class SliderModel extends Model {
     })
   }
 
-  dontSeeThumbValue(index: number, value: number) {
+  dontSeeThumbValue(options: ThumbValueOptions) {
+    const { index, value } = options
     return this.see({
       name: "dontSeeThumbValue",
-      args: [index, value],
+      args: [options],
       check: async () => ({ pass: (await this.grabThumbValue(index)) !== value, actual: `value is ${value}` }),
     })
   }

@@ -48,7 +48,7 @@ test.describe("content that grows", () => {
   test("should keep focus on the viewport when the scrollbar is pressed", async ({ ui }) => {
     await ui.clickButton("Add rows")
     await I.focusViewport()
-    await I.clickScrollbarAtPercent(98)
+    await I.clickScrollbar({ percent: 98 })
     await I.seeViewportIsFocused()
   })
 

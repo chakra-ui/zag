@@ -112,6 +112,11 @@ export interface WheelOptions {
   deltaY?: number | undefined
 }
 
+export interface MovePointerOptions {
+  /** Where to move, in px from the element's top-left corner; it may be outside the element. Defaults to the center */
+  position?: Point | undefined
+}
+
 export interface DragOptions {
   /** Where to press, in px from the element's top-left corner */
   from: Point
@@ -237,7 +242,11 @@ export interface Driver {
    * found once the pointer is down, so pressing may render it, like an item in a popup the press opens
    */
   dragOnto(target: Target, destination: Target, options?: DragOntoOptions): Promise<void>
-  /** Lifts a pointer a drag left down with `release: false`, where it is */
+  /** Moves the pointer over the target, pressed or not */
+  movePointerTo(target: Target, options?: MovePointerOptions): Promise<void>
+  /** Presses the pointer where it is, after `movePointerTo`, and leaves it down */
+  pressPointer(): Promise<void>
+  /** Lifts a pointer left down by `pressPointer`, or by a drag with `release: false`, where it is */
   releasePointer(): Promise<void>
   /** Turns the mouse wheel with the pointer over the target's center */
   wheel(target: Target, options: WheelOptions): Promise<void>

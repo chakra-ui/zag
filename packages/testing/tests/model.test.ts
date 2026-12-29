@@ -199,6 +199,51 @@ describe("dom input", () => {
   })
 })
 
+describe("driver / held pointer", () => {
+  function recordPointer(el: HTMLElement) {
+    const events: string[] = []
+    const record = (event: Event) => events.push(`${event.type} ${(event as MouseEvent).buttons}`)
+    el.addEventListener("pointerdown", record)
+    el.addEventListener("pointermove", record)
+    el.addEventListener("pointerup", record)
+    return events
+  }
+
+  test("stays down between steps until released", async () => {
+    const root = render(`<button>Drag</button>`)
+    const driver = new DomDriver(root)
+    await driver.movePointerTo(self)
+    const events = recordPointer(root)
+
+    await driver.pressPointer()
+    await driver.movePointerTo(self, { position: { x: 40, y: 0 } })
+    expect(events).toEqual(["pointerdown 1", "pointermove 1"])
+
+    await driver.releasePointer()
+    await driver.movePointerTo(self, { position: { x: 60, y: 0 } })
+    expect(events).toEqual(["pointerdown 1", "pointermove 1", "pointerup 0", "pointermove 0"])
+  })
+
+  test("lifts where it was last moved to", async () => {
+    const root = render(`<button>Drag</button>`)
+    const driver = new DomDriver(root)
+    const left = root.getBoundingClientRect().left
+    let releasedAt: number | undefined
+    root.addEventListener("pointerup", (event) => (releasedAt = event.clientX))
+
+    await driver.movePointerTo(self, { position: { x: 5, y: 0 } })
+    await driver.pressPointer()
+    await driver.movePointerTo(self, { position: { x: 200, y: 0 } })
+    await driver.releasePointer()
+    expect(releasedAt).toBeCloseTo(left + 200, 0)
+  })
+
+  test("can't be pressed before it is somewhere", async () => {
+    const driver = new DomDriver(render(`<button>Drag</button>`))
+    await expect(driver.pressPointer()).rejects.toThrow("movePointerTo")
+  })
+})
+
 describe("model / keyboard selection", () => {
   test("selectOption moves up to an item above the highlighted one", async () => {
     const root = render(selectItems)

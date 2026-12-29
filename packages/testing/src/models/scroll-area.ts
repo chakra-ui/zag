@@ -11,6 +11,11 @@ export interface OrientationOptions {
   orientation?: ScrollAreaOrientation | undefined
 }
 
+export interface ClickScrollbarOptions extends OrientationOptions {
+  /** In percent of the track, from its start */
+  percent: number
+}
+
 export interface ScrollPosition {
   top: number
   left: number
@@ -96,13 +101,13 @@ export class ScrollAreaModel extends Model {
     })
   }
 
-  /** Presses the scrollbar's track at this percent of its length, which jumps there */
-  clickScrollbarAtPercent(percent: number, options: OrientationOptions = {}) {
-    const orientation = options.orientation ?? "vertical"
+  /** Clicks the scrollbar's track at this percent of its length, which jumps there */
+  clickScrollbar(options: ClickScrollbarOptions) {
+    const { percent, orientation = "vertical" } = options
     const target = this.scrollbar(orientation)
     return this.act({
-      name: "clickScrollbarAtPercent",
-      args: options.orientation ? [percent, options] : [percent],
+      name: "clickScrollbar",
+      args: [options],
       run: async (interactionType) => {
         await this.waitFor(target)
         const box = await this.driver.box(target)

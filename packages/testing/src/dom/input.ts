@@ -194,8 +194,8 @@ export function doubleClick(el: Element) {
   mouse(el, "dblclick", { detail: 2 })
 }
 
-/** Where a drag left the pointer down, so it can be lifted later */
-export interface HeldPointer {
+/** The element the pointer is over, and where */
+export interface PointerPosition {
   el: Element
   point: { clientX: number; clientY: number }
 }
@@ -216,8 +216,7 @@ export async function drag(el: Element, { from, to, steps = 1, release = true, w
   const dx = (to.x - from.x) / steps
   const dy = (to.y - from.y) / steps
   hover(el)
-  const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1, ...start })
-  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...start })) focusFrom(el)
+  pressPointer({ el, point: start })
   await wait(16)
   let point = start
   for (let i = 1; i <= steps; i++) {
@@ -230,8 +229,28 @@ export async function drag(el: Element, { from, to, steps = 1, release = true, w
   releasePointer({ el, point })
 }
 
+interface MovePointerInit {
+  /** In px from the element's top-left corner. Defaults to the center */
+  position?: Point | undefined
+  pressed: boolean
+}
+
+export function movePointerTo(el: Element, { position, pressed }: MovePointerInit): PointerPosition {
+  const point = at(el, position)
+  const buttons = pressed ? 1 : 0
+  if (!pressed && hovered.get(el.ownerDocument) !== el) hover(el)
+  pointer(el, "pointermove", { pointerType: "mouse", buttons, ...point })
+  mouse(el, "mousemove", { buttons, ...point })
+  return { el, point }
+}
+
+export function pressPointer({ el, point }: PointerPosition) {
+  const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1, ...point })
+  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...point })) focusFrom(el)
+}
+
 /** Lifts a held pointer where it was left */
-export function releasePointer({ el, point }: HeldPointer) {
+export function releasePointer({ el, point }: PointerPosition) {
   pointer(el, "pointerup", { pointerType: "mouse", ...point })
   mouse(el, "mouseup", { detail: 1, ...point })
 }
@@ -249,8 +268,7 @@ export async function dragOnto(el: Element, { destination, steps = 1, release = 
   if (isDisabled(el)) throw new Error("cannot drag a disabled element")
   const start = center(el)
   hover(el)
-  const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1, ...start })
-  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...start })) focusFrom(el)
+  pressPointer({ el, point: start })
   await wait(16)
   const target = destination()
   const end = center(target)

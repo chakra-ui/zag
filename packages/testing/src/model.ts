@@ -198,6 +198,11 @@ export abstract class Model {
     return this.act({ name: "paste", args: [text], run: () => this.driver.paste(text) })
   }
 
+  /** Lifts a pointer an earlier step left down, where it is */
+  releasePointer() {
+    return this.act({ name: "releasePointer", run: () => this.driver.releasePointer() })
+  }
+
   /**
    * Replaces the pending text of an input method (IME) in the focused field, like `か` before it's confirmed. The first
    * call starts the composition. In Playwright, Chromium only

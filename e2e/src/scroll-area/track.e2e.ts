@@ -28,11 +28,11 @@ test.describe("track", () => {
   })
 
   test("should jump to where the track is pressed", async () => {
-    await I.clickScrollbarAtPercent(80)
+    await I.clickScrollbar({ percent: 80 })
     const max = (await I.grabScrollPosition())?.maxTop ?? 0
     await expect.poll(scrollTop).toBeGreaterThan(max * 0.6)
 
-    await I.clickScrollbarAtPercent(5)
+    await I.clickScrollbar({ percent: 5 })
     await expect.poll(scrollTop).toBeLessThan(max * 0.2)
   })
 
@@ -42,7 +42,7 @@ test.describe("track", () => {
   })
 
   test("should mark scrolling when the track is pressed", async () => {
-    await I.clickScrollbarAtPercent(80)
+    await I.clickScrollbar({ percent: 80 })
     await I.seeIsScrolling()
   })
 })

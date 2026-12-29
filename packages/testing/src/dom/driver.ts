@@ -11,6 +11,7 @@ import type {
   Driver,
   InputAdapter,
   InteractionType,
+  MovePointerOptions,
   RightClickOptions,
   RootFilter,
   Target,
@@ -53,7 +54,8 @@ export function findRoot({ anchor, filter, scope = document }: FindRootOptions):
 /** Drives elements in the current document: jsdom, happy-dom, or a real browser page */
 export class DomDriver implements Driver {
   private readonly getRoot: () => Element | null
-  private held: input.HeldPointer | undefined
+  private pointer: input.PointerPosition | undefined
+  private held: input.PointerPosition | undefined
 
   /** @param options the model's options, which win over `configure` and runner defaults */
   constructor(
@@ -170,6 +172,20 @@ export class DomDriver implements Driver {
       destination: () => this.one(destination),
       wait: (ms) => this.wait(ms),
     })
+  }
+
+  async movePointerTo(target: Target, { position }: MovePointerOptions = {}) {
+    this.pointer = input.movePointerTo(this.one(target), { position, pressed: !!this.held })
+    if (!this.held) return
+    this.held = this.pointer
+    await this.wait(16)
+  }
+
+  async pressPointer() {
+    if (!this.pointer) throw new Error("move the pointer with `movePointerTo` before pressing it")
+    input.pressPointer(this.pointer)
+    this.held = this.pointer
+    await this.wait(16)
   }
 
   async releasePointer() {

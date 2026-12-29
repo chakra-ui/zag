@@ -12,6 +12,7 @@ import type {
   Driver,
   ElementSnapshot,
   InteractionType,
+  MovePointerOptions,
   RightClickOptions,
   RootFilter,
   Target,
@@ -190,6 +191,17 @@ export class PlaywrightDriver implements Driver {
     if (!to) throw new Error(`${destination.name} has no box`)
     await mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps })
     if (release) await mouse.up()
+  }
+
+  async movePointerTo(target: Target, { position }: MovePointerOptions = {}) {
+    const box = await this.box(target)
+    if (!box) throw new Error(`${target.name} has no box`)
+    const { x, y } = position ?? { x: box.width / 2, y: box.height / 2 }
+    await (await this.page()).mouse.move(box.x + x, box.y + y)
+  }
+
+  async pressPointer() {
+    await (await this.page()).mouse.down()
   }
 
   async releasePointer() {

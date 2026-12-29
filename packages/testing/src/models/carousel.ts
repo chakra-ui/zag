@@ -209,11 +209,6 @@ export class CarouselModel extends Model {
     })
   }
 
-  /** Lifts the pointer a drag left down with `release: false` */
-  releasePointer() {
-    return this.act({ name: "releasePointer", run: () => this.driver.releasePointer() })
-  }
-
   /** Waits until the slides stop moving */
   waitForScrollSettle() {
     return this.act({
