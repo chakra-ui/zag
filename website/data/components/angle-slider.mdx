@@ -86,6 +86,9 @@ const service = useMachine(angleSlider.machine, {
 
 </Example>
 
+The arrow and page keys wrap around the top: going past it lands on `0`, and
+going back past `0` lands on the last step below 360.
+
 ### Value changes
 
 `onValueChange` fires while the value changes, and `onValueChangeEnd` fires once

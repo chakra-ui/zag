@@ -13,6 +13,11 @@ export interface CloseToOptions extends AngleOptions {
   within: number
 }
 
+export interface ThumbRangeOptions {
+  min: number
+  max: number
+}
+
 export interface DragThumbOptions extends AngleOptions {
   /** Where to grab the thumb, as a fraction of its box. @default { x: 0.5, y: 0.5 } */
   grab?: Point | undefined
@@ -210,6 +215,22 @@ export class AngleSliderModel extends Model {
     return this.see({
       name: "seeThumbIsFocused",
       check: async () => ({ pass: !!(await this.first(this.thumb))?.focused, actual: "thumb is not focused" }),
+    })
+  }
+
+  /** The lowest and highest angle the thumb can take, from `aria-valuemin` and `aria-valuemax` */
+  seeThumbRange(options: ThumbRangeOptions) {
+    const { min, max } = options
+    return this.see({
+      name: "seeThumbRange",
+      args: [options],
+      check: async () => {
+        const attrs = (await this.first(this.thumb))?.attrs
+        return {
+          pass: attrs?.["aria-valuemin"] === String(min) && attrs["aria-valuemax"] === String(max),
+          actual: `range is ${attrs?.["aria-valuemin"]} to ${attrs?.["aria-valuemax"]}`,
+        }
+      },
     })
   }
 

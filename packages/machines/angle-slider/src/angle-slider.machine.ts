@@ -2,9 +2,10 @@ import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
+import { getLastAngle, moveAngle, snapAngleToStep } from "@zag-js/utils/geometry"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderSchema, ValueChangeReason } from "./angle-slider.types"
-import { clampAngle, constrainAngle, getAngle, MIN_VALUE, MAX_VALUE, snapAngleToStep } from "./angle-slider.utils"
+import { clampAngle, getAngle, MIN_VALUE } from "./angle-slider.utils"
 
 export const machine = createMachine<AngleSliderSchema>({
   props({ props }) {
@@ -157,24 +158,22 @@ export const machine = createMachine<AngleSliderSchema>({
         if (!controlEl) return
         const angularOffset = refs.get("thumbDragOffset") ?? 0
         const deg = getAngle(controlEl, event.point, prop("dir")) - angularOffset
-        context.set("value", constrainAngle(deg, prop("step")))
+        context.set("value", snapAngleToStep(deg, prop("step")))
       },
       setValueToMin({ context }) {
         context.set("value", MIN_VALUE)
       },
-      setValueToMax({ context }) {
-        context.set("value", MAX_VALUE)
+      setValueToMax({ context, prop }) {
+        context.set("value", getLastAngle(prop("step")))
       },
       setValue({ context, event }) {
         context.set("value", clampAngle(event.value))
       },
       decrementValue({ context, event, prop }) {
-        const value = snapAngleToStep(context.get("value") - event.step, prop("step"))
-        context.set("value", value)
+        context.set("value", moveAngle({ value: context.get("value"), delta: -event.step, step: prop("step") }))
       },
       incrementValue({ context, event, prop }) {
-        const value = snapAngleToStep(context.get("value") + event.step, prop("step"))
-        context.set("value", value)
+        context.set("value", moveAngle({ value: context.get("value"), delta: event.step, step: prop("step") }))
       },
       focusThumb({ scope, refs }) {
         const focusedEl = scope.getActiveElement()

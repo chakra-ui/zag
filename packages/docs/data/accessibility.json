@@ -31,19 +31,19 @@
       },
       {
         "keys": ["ArrowUp"],
-        "description": "<span>Decreases the value by the step amount.</span>"
-      },
-      {
-        "keys": ["ArrowDown"],
         "description": "<span>Increases the value by the step amount.</span>"
       },
       {
+        "keys": ["ArrowDown"],
+        "description": "<span>Decreases the value by the step amount.</span>"
+      },
+      {
         "keys": ["Shift + ArrowUp"],
-        "description": "<span>Decreases the value by a larger step</span>"
+        "description": "<span>Increases the value by a larger step</span>"
       },
       {
         "keys": ["Shift + ArrowDown"],
-        "description": "<span>Increases the value by a larger step</span>"
+        "description": "<span>Decreases the value by a larger step</span>"
       },
       {
         "keys": ["Home"],
@@ -51,7 +51,7 @@
       },
       {
         "keys": ["End"],
-        "description": "Sets the value to 360 degrees."
+        "description": "Sets the value to the last step below 360 degrees."
       }
     ]
   },

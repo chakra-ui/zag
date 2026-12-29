@@ -1,5 +1,6 @@
 import { ariaAttr, dataAttr, getEventMove, getEventPoint, getNativeEvent, isLeftClick } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
+import { getLastAngle } from "@zag-js/utils/geometry"
 import { parts } from "./angle-slider.anatomy"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderApi, AngleSliderService, MarkerProps, MarkerState, RootState } from "./angle-slider.types"
@@ -164,7 +165,7 @@ export function connect<T extends PropTypes>(
         "aria-disabled": ariaAttr(rootState.disabled),
         "aria-invalid": ariaAttr(rootState.invalid),
         "aria-readonly": ariaAttr(rootState.readOnly),
-        "aria-valuemax": 360,
+        "aria-valuemax": getLastAngle(prop("step")),
         "aria-valuemin": 0,
         "aria-valuenow": value,
         tabIndex: rootState.readOnly || interactive ? 0 : undefined,

@@ -7,6 +7,6 @@
 - **Breaking:** Rename `AngleSliderModel`'s `seeValueNear(90, { within: 5 })` to
   `seeValueCloseTo({ degrees: 90, within: 5 })`, and `NumberInputModel`'s `seeInputValueNear(60)` to
   `seeInputValueCloseTo({ value: 60 })`.
-- Add `clickLabel()`, and `see` and `dontSee` checks for `ThumbIsDisabled`, `ThumbIsReadOnly`, `ThumbIsInvalid` and
-  `IsInvalid` to `AngleSliderModel`.
+- Add `clickLabel()`, `seeThumbRange()`, and `see` and `dontSee` checks for `ThumbIsDisabled`, `ThumbIsReadOnly`,
+  `ThumbIsInvalid` and `IsInvalid` to `AngleSliderModel`.
 - Add `pressPointerAt()` and `movePointerTo()` to `AngleSliderModel`, to check a drag before the pointer lifts.

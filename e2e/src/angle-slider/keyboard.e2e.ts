@@ -37,4 +37,29 @@ test.describe("angle-slider / keyboard", () => {
     await I.pressKey("Home")
     await I.seeValueText("0deg")
   })
+
+  test("arrow keys wrap around the top", async () => {
+    await I.focusThumb()
+
+    await I.pressKey("ArrowLeft")
+    await I.seeValue(359)
+
+    await I.pressKey("ArrowRight")
+    await I.seeValue(0)
+  })
+
+  test("page keys stop at the top before going past it", async () => {
+    await I.clickControl({ degrees: 355 })
+    await I.seeValueCloseTo({ degrees: 355, within: 2 })
+
+    await I.pressKey("PageUp")
+    await I.seeValue(0)
+
+    await I.pressKey("PageDown")
+    await I.seeValue(359)
+  })
+
+  test("the thumb's range ends at the last angle", async () => {
+    await I.seeThumbRange({ min: 0, max: 359 })
+  })
 })
