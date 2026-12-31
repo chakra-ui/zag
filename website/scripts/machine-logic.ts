@@ -32,7 +32,7 @@ const machinesDir = join(rootDir, "packages/machines")
 const outDir = join(rootDir, "website/public/machines")
 const coreEntry = join(rootDir, "packages/core/src/index.ts")
 
-// Swap `createGuards` for a version that tags composed guards with a readable label (e.g. `isOpen && !isDisabled`).
+// Swap the guard helpers for a version that tags composed guards with a readable label (e.g. `isOpen && !isDisabled`).
 // tsx runs the machines as CommonJS, so the swap goes through the require cache.
 const require = createRequire(join(rootDir, "packages/core/package.json"))
 const core = require(coreEntry)
@@ -61,7 +61,7 @@ shim.loaded = true
 shim.exports = {
   ...core,
   createGuards,
-  setup: () => ({ ...core.setup(), guards: createGuards() }),
+  setup: () => ({ ...core.setup(), ...createGuards() }),
 }
 ;(Module as any)._cache[SHIM_ID] = shim
 const resolveFilename = (Module as any)._resolveFilename
