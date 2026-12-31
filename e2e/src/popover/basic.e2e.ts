@@ -112,6 +112,17 @@ test.describe("popover", () => {
     await expect(checkedRadio).toBeFocused()
   })
 
+  test("[keyboard / non-modal] on tab outside: should scroll to the next tabbable element", async ({ page }) => {
+    const buttonAfter = page.getByRole("button", { name: "Button :after" })
+    await buttonAfter.evaluate((el) => (el.style.marginTop = "2000px"))
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await expect(link(page)).toBeFocused()
+    await I.pressKey("Tab", 3)
+    await expect(buttonAfter).toBeFocused()
+    await expect(buttonAfter).toBeInViewport()
+  })
+
   test("[keyboard / non-modal] on tab outside: should move focus to next tabbable element after button", async ({
     page,
   }) => {

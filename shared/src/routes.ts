@@ -655,6 +655,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "popover-nested", title: "Popover Nested" },
       { slug: "reactive-props", title: "Reactive Props" },
       { slug: "scroll-outside", title: "Scroll Outside" },
+      { slug: "scrollable", title: "Scrollable" },
       { slug: "search-params", title: "Search Params" },
     ],
   },

@@ -63,7 +63,7 @@ export function trackPopupTabOrder(popup: MaybeElementOrFn, opener: MaybeElement
 
 function moveFocus(event: KeyboardEvent, target: HTMLElement) {
   event.preventDefault()
-  target.focus({ preventScroll: true })
+  target.focus()
 }
 
 function resolveElement(value: MaybeElementOrFn) {

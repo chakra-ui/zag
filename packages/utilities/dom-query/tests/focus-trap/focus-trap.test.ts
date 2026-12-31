@@ -242,6 +242,46 @@ describe("FocusTrap", () => {
     expect(document.activeElement).toBe(second)
   })
 
+  it("scrolls to the wrapped element on Tab, but not on activation", () => {
+    const container = createContainer()
+    const first = createButton("First")
+    const last = createButton("Last")
+    container.append(first, last)
+    const focusFirst = vi.spyOn(first, "focus")
+    const focusLast = vi.spyOn(last, "focus")
+
+    const trap = track(
+      new FocusTrap(container, { document, delayInitialFocus: false, fallbackFocus: container, preventScroll: true }),
+    )
+    trap.activate()
+    expect(focusFirst).toHaveBeenLastCalledWith({ preventScroll: true })
+
+    dispatchTab(first, true)
+    expect(focusLast).toHaveBeenLastCalledWith({ preventScroll: false })
+
+    dispatchTab(last)
+    expect(focusFirst).toHaveBeenLastCalledWith({ preventScroll: false })
+  })
+
+  it("does not scroll when it pulls escaped focus back", () => {
+    const outside = createButton("Outside")
+    document.body.append(outside)
+    const container = createContainer()
+    const inside = createButton("Inside")
+    container.append(inside)
+
+    const trap = track(
+      new FocusTrap(container, { document, delayInitialFocus: false, fallbackFocus: container, preventScroll: true }),
+    )
+    trap.activate()
+    const focusInside = vi.spyOn(inside, "focus")
+
+    outside.focus()
+
+    expect(document.activeElement).toBe(inside)
+    expect(focusInside).toHaveBeenLastCalledWith({ preventScroll: true })
+  })
+
   it("cycles correctly when there is only one effective tab stop", () => {
     const container = createContainer()
     const asc = createRadio("sort", true)

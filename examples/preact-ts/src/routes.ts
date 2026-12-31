@@ -214,6 +214,7 @@ export const routes: RouteDefinition[] = [
   { path: "/dialog/popover-nested", component: lazy(() => import("./pages/dialog/popover-nested")) },
   { path: "/dialog/reactive-props", component: lazy(() => import("./pages/dialog/reactive-props")) },
   { path: "/dialog/scroll-outside", component: lazy(() => import("./pages/dialog/scroll-outside")) },
+  { path: "/dialog/scrollable", component: lazy(() => import("./pages/dialog/scrollable")) },
   { path: "/dialog/search-params", component: lazy(() => import("./pages/dialog/search-params")) },
   { path: "/dialog/set-open", component: lazy(() => import("./pages/dialog/set-open")) },
   { path: "/dismissable/basic", component: lazy(() => import("./pages/dismissable/basic")) },
