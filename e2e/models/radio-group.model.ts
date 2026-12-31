@@ -31,6 +31,22 @@ export class RadioGroupModel extends Model {
     return this.getRadio(value).radio.click()
   }
 
+  getOption(name: string) {
+    return this.page.getByRole("radio", { name })
+  }
+
+  clickOption(name: string) {
+    return this.root.getByText(name, { exact: true }).click()
+  }
+
+  async seeOptionIsChecked(name: string) {
+    await expect(this.getOption(name)).toBeChecked()
+  }
+
+  async seeSubmitted(value: string) {
+    await expect(this.page.getByRole("status")).toHaveText(`Submitted: ${value}`)
+  }
+
   async clickMain() {
     return this.page.click("main")
   }

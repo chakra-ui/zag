@@ -457,7 +457,10 @@ export const componentRoutes: ComponentRoute[] = [
   {
     slug: "radio-group",
     label: "Radio Group",
-    examples: [{ slug: "basic", title: "Basic" }],
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "controlled-refused", title: "Controlled Refused" },
+    ],
   },
   {
     slug: "range-slider",

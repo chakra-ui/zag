@@ -228,6 +228,7 @@ export const routes: RouteDefinition[] = [
   { path: "/popover/sibling-dialog", component: lazy(() => import("./pages/popover/sibling-dialog")) },
   { path: "/popover/tooltip", component: lazy(() => import("./pages/popover/tooltip")) },
   { path: "/radio-group/basic", component: lazy(() => import("./pages/radio-group/basic")) },
+  { path: "/radio-group/controlled-refused", component: lazy(() => import("./pages/radio-group/controlled-refused")) },
   { path: "/range-slider/basic", component: lazy(() => import("./pages/range-slider/basic")) },
   { path: "/rating-group/basic", component: lazy(() => import("./pages/rating-group/basic")) },
   { path: "/slider/basic", component: lazy(() => import("./pages/slider/basic")) },
