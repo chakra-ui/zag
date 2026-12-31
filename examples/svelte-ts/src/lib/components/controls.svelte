@@ -72,13 +72,29 @@
           {max}
           {value}
           onkeydown={(e) => {
-          if (e.key === "Enter") {
-            const val = parseFloat((e.target as HTMLInputElement).value)
-            controls.setContext(key, isNaN(val) ? 0 : val)
-          }
-        }}
+            if (e.key === "Enter") {
+              const val = parseFloat((e.target as HTMLInputElement).value)
+              controls.setContext(key, isNaN(val) ? 0 : val)
+            }
+          }}
         />
       </div>
-    {:else if type === "number"}{/if}
+    {:else if type === "date"}
+      <div class="text">
+        <label for={label} style="margin-right:10px;">
+          {label}
+        </label>
+        <input
+          data-testid={key}
+          id={label}
+          type="date"
+          {placeholder}
+          {value}
+          onchange={(e) => {
+            controls.setContext(key, e.currentTarget.value)
+          }}
+        />
+      </div>
+    {/if}
   {/each}
 </div>

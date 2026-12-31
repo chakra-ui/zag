@@ -18,6 +18,7 @@
   "@zag-js/color-utils": "../../packages/utilities/color-utils/src",
   "@zag-js/combobox": "../../packages/machines/combobox/src",
   "@zag-js/core": "../../packages/core/src",
+  "@zag-js/date-input": "../../packages/machines/date-input/src",
   "@zag-js/date-picker": "../../packages/machines/date-picker/src",
   "@zag-js/date-utils": "../../packages/utilities/date-utils/src",
   "@zag-js/dialog": "../../packages/machines/dialog/src",
