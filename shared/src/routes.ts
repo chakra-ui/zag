@@ -602,6 +602,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "virtualized", title: "Virtualized" },
       { slug: "emoji-picker", title: "Emoji Picker" },
       { slug: "creatable", title: "Creatable" },
+      { slug: "creatable-refetch", title: "Creatable (Refetch)" },
       { slug: "select-all", title: "Select All" },
       { slug: "max-selected", title: "Max Selected" },
       { slug: "chips", title: "Chips" },

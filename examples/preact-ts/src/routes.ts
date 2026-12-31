@@ -113,6 +113,7 @@ export const routes: RouteDefinition[] = [
   { path: "/combobox/default-open", component: lazy(() => import("./pages/combobox/default-open")) },
   { path: "/combobox/emoji-picker", component: lazy(() => import("./pages/combobox/emoji-picker")) },
   { path: "/combobox/creatable", component: lazy(() => import("./pages/combobox/creatable")) },
+  { path: "/combobox/creatable-refetch", component: lazy(() => import("./pages/combobox/creatable-refetch")) },
   { path: "/combobox/select-all", component: lazy(() => import("./pages/combobox/select-all")) },
   { path: "/combobox/max-selected", component: lazy(() => import("./pages/combobox/max-selected")) },
   { path: "/combobox/disabled-item", component: lazy(() => import("./pages/combobox/disabled-item")) },

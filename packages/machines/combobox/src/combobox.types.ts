@@ -509,6 +509,8 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     initialHighlight: InitialHighlight | null
     /** The value the text was last synced with, to tell added items from removed ones */
     syncedValue: string[]
+    /** Labels of created items by value, needed until the collection has the item */
+    createdLabels: Map<string, string>
     createController: AbortController | null
     /** The event that asked a controlled list to close, until it closes or the user's next key or press */
     closeRequest: EventObject | undefined

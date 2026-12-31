@@ -123,6 +123,7 @@ export const machine = createMachine({
       createController: null,
       clearedValue: null,
       closeRequest: undefined,
+      createdLabels: new Map(),
     }
   },
 
@@ -262,7 +263,7 @@ export const machine = createMachine({
         collection: prop("collection"),
         selectedItemMap: context.get("selectedItemMap"),
       }),
-    valueAsString: ({ computed, prop }) => prop("collection").stringifyItems(computed("selectedItems")),
+    valueAsString: (params) => getSelectionText(params),
     isCustomValue: ({ context, computed }) => context.get("inputValue") !== computed("valueAsString"),
     hiddenInputValue: ({ context, computed, prop }) => {
       if (prop("multiple")) return context.get("value").join(",")
@@ -1481,10 +1482,9 @@ export const machine = createMachine({
         )
       },
       selectCreatedItem(params) {
-        const { context, prop, event } = params
+        const { context, prop, event, refs } = params
         const created = event.value as string | undefined
         if (created == null) return
-        const collection = prop("collection")
         const value = context.get("value")
         const multiple = prop("multiple")
         const nextValue = multiple ? (value.includes(created) ? value : [...value, created]) : [created]
@@ -1494,10 +1494,10 @@ export const machine = createMachine({
           itemValue: created,
           modifiers: event.modifiers,
         })
-        context.set("value", nextValue)
-        // The created item may not be in the collection yet
         const text = event.inputValue as string
-        const replace = multiple ? [collection.stringifyMany(value), text].filter(Boolean).join(", ") : text
+        refs.get("createdLabels").set(created, text)
+        context.set("value", nextValue)
+        const replace = getSelectionText(params, nextValue)
         context.set("inputValue", match(prop("selectionBehavior"), { replace, clear: "", preserve: text }))
       },
       // For values selected before their item reached the collection
@@ -1558,7 +1558,23 @@ interface SyncSelectionOptions {
 }
 
 /** Caches the items of the selected values and updates the text to match */
-function syncSelection({ context, prop }: Params<ComboboxSchema>, { clearText }: SyncSelectionOptions) {
+/** The selected labels as text. A created item keeps the text it was created from until it's in the collection */
+function getSelectionText(
+  { context, prop, refs }: Pick<Params<ComboboxSchema>, "context" | "prop" | "refs">,
+  value = context.get("value"),
+) {
+  const collection = prop("collection")
+  const selectedItemMap = context.get("selectedItemMap")
+  const labels = value.map((v) => {
+    const item = collection.find(v) ?? selectedItemMap.get(v)
+    if (item != null) return collection.stringifyItem(item)
+    return refs.get("createdLabels").get(v)
+  })
+  return labels.filter((label) => label != null).join(", ")
+}
+
+function syncSelection(params: Params<ComboboxSchema>, { clearText }: SyncSelectionOptions) {
+  const { context, prop } = params
   const collection = prop("collection")
   const value = context.get("value")
   const next = deriveSelectionState({
@@ -1572,8 +1588,7 @@ function syncSelection({ context, prop }: Params<ComboboxSchema>, { clearText }:
   context.set(
     "inputValue",
     match(prop("selectionBehavior"), {
-      // The results may not include a selected item
-      replace: collection.stringifyItems(next.selectedItems),
+      replace: getSelectionText(params),
       clear: clearText ? "" : inputValue,
       preserve: inputValue,
     }),
