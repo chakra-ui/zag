@@ -1,9 +1,15 @@
 import { exceedsMaxSelected, getSelectAllCoverage, selectAllValues } from "@zag-js/collection"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissDetails,
+  isDismissable,
+} from "@zag-js/dom-query/dismissable"
 import {
   ariaAttr,
   dataAttr,
   getEventKey,
+  getNativeEvent,
   getModifierKeys,
   isAnchorElement,
   isAndroid,
@@ -14,6 +20,7 @@ import {
 } from "@zag-js/dom-query"
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
+import { getAdjacentTabbable } from "@zag-js/dom-query/tabbable"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -88,6 +95,14 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       value: collection.getItemValue(props.item) ?? "",
       disabled: !interactive,
     }
+  }
+
+  // Focus moving outside closes the list, but the browser's own toolbar never gets a focus event
+  function closeOnTabOut(event: JSX.KeyboardEvent<HTMLInputElement>) {
+    if (!open || prop("inline") || event.ctrlKey || event.metaKey || event.altKey) return
+    if (getAdjacentTabbable(event.currentTarget, { backward: event.shiftKey, getShadowRoot: true })) return
+    if (!isDismissable(prop("dismissable"), getDismissDetails("focus-outside", getNativeEvent(event)))) return
+    send({ type: "LAYER.INTERACT_OUTSIDE", src: "interact-outside", restoreFocus: false })
   }
 
   // Focus a chip by value, or the input when there's none
@@ -417,6 +432,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           if (!interactive) return
 
           if (isComposingEvent(event)) return
+          if (event.key === "Tab") {
+            closeOnTabOut(event)
+            return
+          }
           if ((event.ctrlKey || event.shiftKey) && event.key !== "Enter") return
 
           const openOnKeyPress = prop("openOnKeyPress")

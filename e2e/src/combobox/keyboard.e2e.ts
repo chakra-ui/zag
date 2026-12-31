@@ -1,5 +1,6 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
 import { test } from "../../_test"
+import { makeOnlyTabStop, part } from "../../_utils"
 
 let I: ComboboxModel
 
@@ -245,5 +246,28 @@ test.describe("combobox / keyboard", () => {
     await I.pressKey("Tab")
     await I.dontSeeContent()
     await I.seeInputValue("Atlantis")
+  })
+
+  test("Tab closes the list and drops the typed text when nothing else on the page takes focus", async ({ page }) => {
+    await I.focusInput()
+    await I.type("zam")
+    await I.seeContent()
+    await makeOnlyTabStop(page.locator(part("combobox", "input")))
+
+    await I.pressKey("Tab")
+    await I.dontSeeContent()
+    await I.dontSeeInputIsFocused()
+    await I.seeInputValue("")
+  })
+
+  test("Shift+Tab closes the list when nothing else on the page takes focus", async ({ page }) => {
+    await I.focusInput()
+    await I.type("ca")
+    await I.seeContent()
+    await makeOnlyTabStop(page.locator(part("combobox", "input")))
+
+    await I.pressKey("Shift+Tab")
+    await I.dontSeeContent()
+    await I.dontSeeInputIsFocused()
   })
 })

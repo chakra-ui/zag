@@ -1,5 +1,6 @@
 import { AutocompleteModel } from "@zag-js/testing/playwright"
 import { test } from "../../_test"
+import { makeOnlyTabStop, part } from "../../_utils"
 
 let I: AutocompleteModel
 
@@ -98,5 +99,28 @@ test.describe("autocomplete / keyboard", () => {
 
     await I.pressKey("ArrowUp")
     await I.seeItemIsHighlighted("Zambia")
+  })
+
+  test("Tab closes the list when nothing else on the page takes focus", async ({ page }) => {
+    await I.focusInput()
+    await I.type("ca")
+    await I.seeContent()
+    await makeOnlyTabStop(page.locator(part("autocomplete", "input")))
+
+    await I.pressKey("Tab")
+    await I.dontSeeContent()
+    await I.dontSeeInputIsFocused()
+    await I.seeInputValue("ca")
+  })
+
+  test("Shift+Tab closes the list when nothing else on the page takes focus", async ({ page }) => {
+    await I.focusInput()
+    await I.type("ca")
+    await I.seeContent()
+    await makeOnlyTabStop(page.locator(part("autocomplete", "input")))
+
+    await I.pressKey("Shift+Tab")
+    await I.dontSeeContent()
+    await I.dontSeeInputIsFocused()
   })
 })

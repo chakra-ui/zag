@@ -1,8 +1,14 @@
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissDetails,
+  isDismissable,
+} from "@zag-js/dom-query/dismissable"
 import {
   ariaAttr,
   dataAttr,
   getEventKey,
+  getNativeEvent,
   getModifierKeys,
   isAnchorElement,
   isAndroid,
@@ -12,6 +18,7 @@ import {
 } from "@zag-js/dom-query"
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
+import { getAdjacentTabbable } from "@zag-js/dom-query/tabbable"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -100,6 +107,14 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       "data-invalid": dataAttr(rootState.invalid),
       "data-readonly": dataAttr(rootState.readOnly),
     }
+  }
+
+  // Focus moving outside closes the list, but the browser's own toolbar never gets a focus event
+  function closeOnTabOut(event: JSX.KeyboardEvent<HTMLInputElement>) {
+    if (!open || event.ctrlKey || event.metaKey || event.altKey) return
+    if (getAdjacentTabbable(event.currentTarget, { backward: event.shiftKey, getShadowRoot: true })) return
+    if (!isDismissable(prop("dismissable"), getDismissDetails("focus-outside", getNativeEvent(event)))) return
+    send({ type: "LAYER.INTERACT_OUTSIDE", src: "interact-outside", restoreFocus: false })
   }
 
   return {
@@ -225,6 +240,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         onKeyDown(event) {
           if (event.defaultPrevented || !interactive) return
           if (isComposingEvent(event)) return
+          if (event.key === "Tab") {
+            closeOnTabOut(event)
+            return
+          }
           if (event.ctrlKey || event.metaKey || event.shiftKey) return
 
           const keypress = true

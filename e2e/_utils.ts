@@ -78,6 +78,16 @@ export const dropFocusedElement = (page: Page, how: "remove" | "hide" | "inert")
     else el.inert = true
   }, how)
 
+/** Makes everything around the element inert, so Tab has nowhere else to go on the page */
+export const makeOnlyTabStop = (el: Locator) =>
+  el.evaluate((node) => {
+    for (let el: Element = node; el.parentElement && el !== document.body; el = el.parentElement) {
+      for (const sibling of el.parentElement.children) {
+        if (sibling !== el) (sibling as HTMLElement).inert = true
+      }
+    }
+  })
+
 export const esc = (str: string) => `"${str.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
 
 export const clickViz = (page: Page) => page.locator("text=Visualizer").first().click()
