@@ -357,6 +357,8 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     valueAsString: string
   }
   refs: {
+    /** The event that asked a controlled popup to close, until it closes or the user's next key or press */
+    closeRequest: EventObject | undefined
     typeahead: Typeahead
     highlightReason: HighlightChangeReason | undefined
     openMethod: "mouse" | "touch" | "keyboard" | null

@@ -335,6 +335,8 @@ export interface MenuSchema {
     menubarDisabled: boolean
   }
   refs: {
+    /** The event that asked a controlled popup to close, until it closes or the user's next key or press */
+    closeRequest: EventObject | undefined
     parent: MenuService | null
     children: Record<string, MenuService>
     pointerRoutingLocked: boolean

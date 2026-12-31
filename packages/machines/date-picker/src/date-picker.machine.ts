@@ -29,7 +29,7 @@ import {
 } from "@zag-js/utils/date"
 import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
-import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { disableTextSelection, restoreTextSelection } from "@zag-js/dom-query/drag"
 import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
@@ -161,6 +161,7 @@ export const machine = createMachine<DatePickerSchema>({
 
   refs() {
     return {
+      closeRequest: undefined,
       announcer: undefined,
       syncFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
@@ -454,7 +455,7 @@ export const machine = createMachine<DatePickerSchema>({
     open: {
       tags: ["open"],
       entry: ["resumeRangeSelection"],
-      effects: ["trackPopup", "trackPositioning"],
+      effects: ["trackCloseRequest", "trackPopup", "trackPositioning"],
       exit: ["clearHoveredDate"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -802,6 +803,20 @@ export const machine = createMachine<DatePickerSchema>({
     },
 
     effects: {
+      // A close request lasts until the user's next key or press. On the window, so it's dropped before that
+      // key or press asks to close
+      trackCloseRequest({ scope, refs }) {
+        const forget = () => refs.set("closeRequest", undefined)
+        forget()
+        const win = scope.getWin()
+        const stopKeys = addDomEvent(win, "keydown", forget, { capture: true })
+        const stopPresses = addDomEvent(win, "pointerdown", forget, { capture: true })
+        return () => {
+          stopKeys()
+          stopPresses()
+        }
+      },
+
       trackPositioning({ context, prop, scope }) {
         if (prop("inline")) return
 
@@ -1375,8 +1390,9 @@ export const machine = createMachine<DatePickerSchema>({
         prop("onOpenChange")?.({ open: true, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
 
-      invokeOnClose({ prop, context, event }) {
+      invokeOnClose({ prop, context, event, refs }) {
         if (prop("inline")) return
+        refs.set("closeRequest", event)
         prop("onOpenChange")?.({ open: false, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
       invokeOnVisibleRangeChange({ prop, context, computed }) {
@@ -1386,8 +1402,13 @@ export const machine = createMachine<DatePickerSchema>({
         })
       },
 
-      toggleVisibility({ event, send, prop }) {
-        send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event })
+      toggleVisibility({ event, send, prop, refs }) {
+        const isOpen = !!prop("open")
+        send({
+          type: isOpen ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+          // Something else can happen before the owner closes, like new results
+          previousEvent: isOpen ? event : (refs.get("closeRequest") ?? event),
+        })
       },
     },
   },

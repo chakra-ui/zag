@@ -307,6 +307,8 @@ export interface AutocompleteSchema<T extends CollectionItem = CollectionItem> {
     currentPlacement: Placement | undefined
   }
   refs: {
+    /** The event that asked a controlled popup to close, until it closes or the user's next key or press */
+    closeRequest: EventObject | undefined
     highlightReason: HighlightChangeReason | undefined
     liveRegion: LiveRegion | null
     resultsRegion: LiveRegion | null

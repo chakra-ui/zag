@@ -2777,6 +2777,9 @@ importers:
       '@internationalized/date':
         specifier: 3.12.4
         version: 3.12.4
+      '@zag-js/testing':
+        specifier: workspace:*
+        version: link:../../testing
       '@zag-js/vanilla':
         specifier: workspace:*
         version: link:../../frameworks/vanilla

@@ -2,6 +2,7 @@ import { createGuards, createMachine, type Params, type Transition } from "@zag-
 import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import {
+  addDomEvent,
   addGlobalEvent,
   AnimationFrame,
   clickIfLink,
@@ -210,6 +211,7 @@ export const machine = createMachine<MenuSchema>({
 
   refs() {
     return {
+      closeRequest: undefined,
       parent: null,
       children: {},
       pointerRoutingLocked: false,
@@ -420,7 +422,7 @@ export const machine = createMachine<MenuSchema>({
 
     closing: {
       tags: ["open"],
-      effects: ["trackPointerMove", "trackInteractOutside", "waitForCloseDelay"],
+      effects: ["trackCloseRequest", "trackPointerMove", "trackInteractOutside", "waitForCloseDelay"],
       on: {
         OPEN: openTransitions,
         CLOSE: closeTransitions,
@@ -551,6 +553,7 @@ export const machine = createMachine<MenuSchema>({
     open: {
       tags: ["open"],
       effects: [
+        "trackCloseRequest",
         "trackInteractOutside",
         "trackFocusVisible",
         "trackPositioning",
@@ -778,6 +781,20 @@ export const machine = createMachine<MenuSchema>({
     },
 
     effects: {
+      // A close request lasts until the user's next key or press. On the window, so it's dropped before that
+      // key or press asks to close
+      trackCloseRequest({ scope, refs }) {
+        const forget = () => refs.set("closeRequest", undefined)
+        forget()
+        const win = scope.getWin()
+        const stopKeys = addDomEvent(win, "keydown", forget, { capture: true })
+        const stopPresses = addDomEvent(win, "pointerdown", forget, { capture: true })
+        return () => {
+          stopKeys()
+          stopPresses()
+        }
+      },
+
       // Open this menu when the menubar requests it (keyboard switch to a sibling menu).
       trackMenubarOpenRequest({ scope, prop, send }) {
         const menubarEl = dom.getMenubarEl(scope, prop("menubar")?.rootId)
@@ -1594,17 +1611,20 @@ export const machine = createMachine<MenuSchema>({
       invokeOnOpen({ prop, event }) {
         prop("onOpenChange")?.({ open: true, reason: getOpenChangeReason(event) })
       },
-      invokeOnClose({ prop, event }) {
+      invokeOnClose({ prop, event, refs }) {
+        refs.set("closeRequest", event)
         prop("onOpenChange")?.({ open: false, reason: getOpenChangeReason(event) })
       },
       releaseParentRoutingLock({ refs, context }) {
         if (!context.get("isSubmenu")) return
         unlockParentOnSubmenuClose(refs.get("parent"))
       },
-      toggleVisibility({ prop, event, send }) {
+      toggleVisibility({ event, send, prop, refs }) {
+        const isOpen = !!prop("open")
         send({
-          type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
-          previousEvent: event,
+          type: isOpen ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+          // Something else can happen before the owner closes, like new results
+          previousEvent: isOpen ? event : (refs.get("closeRequest") ?? event),
         })
       },
       setTriggerValue({ context, event }) {

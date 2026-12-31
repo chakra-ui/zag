@@ -118,7 +118,7 @@ export const machine = createMachine<SelectSchema>({
               : deriveSelectionState({
                   values: effectiveValue,
                   collection,
-                  selectedItemMap: proposed.nextSelectedItemMap,
+                  selectedItemMap,
                 })
 
           context.set("selectedItemMap", effective.nextSelectedItemMap)
@@ -175,6 +175,7 @@ export const machine = createMachine<SelectSchema>({
 
   refs() {
     return {
+      closeRequest: undefined,
       typeahead: createTypeahead(),
       highlightReason: undefined,
       openMethod: null,
@@ -445,6 +446,7 @@ export const machine = createMachine<SelectSchema>({
         "clearInitialHighlight",
       ],
       effects: [
+        "trackCloseRequest",
         "trackDismissableElement",
         "trackFocusVisible",
         "trackFocusRecovery",
@@ -679,6 +681,20 @@ export const machine = createMachine<SelectSchema>({
     },
 
     effects: {
+      // A close request lasts until the user's next key or press. On the window, so it's dropped before that
+      // key or press asks to close
+      trackCloseRequest({ scope, refs }) {
+        const forget = () => refs.set("closeRequest", undefined)
+        forget()
+        const win = scope.getWin()
+        const stopKeys = addDomEvent(win, "keydown", forget, { capture: true })
+        const stopPresses = addDomEvent(win, "pointerdown", forget, { capture: true })
+        return () => {
+          stopKeys()
+          stopPresses()
+        }
+      },
+
       trackRenderedElements({ context, scope }) {
         return trackRenderedParts({
           getContainerEl: () => dom.getRootEl(scope),
@@ -879,8 +895,13 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      toggleVisibility({ send, prop, event }) {
-        send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event })
+      toggleVisibility({ event, send, prop, refs }) {
+        const isOpen = !!prop("open")
+        send({
+          type: isOpen ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+          // Something else can happen before the owner closes, like new results
+          previousEvent: isOpen ? event : (refs.get("closeRequest") ?? event),
+        })
       },
 
       highlightPreviousItem(params) {
@@ -1187,7 +1208,8 @@ export const machine = createMachine<SelectSchema>({
         prop("onOpenChange")?.({ open: true, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
 
-      invokeOnClose({ prop, context, event }) {
+      invokeOnClose({ prop, context, event, refs }) {
+        refs.set("closeRequest", event)
         prop("onOpenChange")?.({ open: false, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
 

@@ -72,7 +72,7 @@ export const machine = createMachine({
               : deriveSelectionState({
                   values: effectiveValue,
                   collection,
-                  selectedItemMap: proposed.nextSelectedItemMap,
+                  selectedItemMap,
                 })
 
           context.set("selectedItemMap", effective.nextSelectedItemMap)

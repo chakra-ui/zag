@@ -7,7 +7,7 @@ import type {
   DateFormatter,
   ZonedDateTime,
 } from "@internationalized/date"
-import type { Machine, Service } from "@zag-js/core"
+import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DateMatchers, DateRangePreset, DateValue } from "@zag-js/utils/date"
 import type { LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
@@ -495,6 +495,8 @@ type Refs = {
   /**
    * The live region to announce changes
    */
+  /** The event that asked a controlled popup to close, until it closes or the user's next key or press */
+  closeRequest: EventObject | undefined
   announcer?: LiveRegion | undefined
   syncFrame: AnimationFrame
   focusFrame: AnimationFrame
@@ -504,6 +506,7 @@ type Refs = {
 export interface DatePickerSchema {
   state: "idle" | "focused" | "open"
   tag: "open" | "closed"
+  event: EventObject
   props: DatePickerProps
   defaultPropKey: PropsWithDefault
   context: PrivateContext
