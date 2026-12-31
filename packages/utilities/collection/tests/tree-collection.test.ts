@@ -539,6 +539,46 @@ describe("tree / move", () => {
       └── child2"
     `)
   })
+
+  it("moves several nodes further down the same parent", () => {
+    const list = createTreeCollection({
+      nodeToChildren: (node: Node) => node.children ?? [],
+      rootNode: {
+        value: "ROOT",
+        children: [{ value: "a" }, { value: "b" }, { value: "c" }, { value: "d" }, { value: "e" }],
+      },
+    })
+    expect(draw(list.move([[0], [1], [2]], [4]).rootNode)).toMatchInlineSnapshot(`
+      "ROOT
+      ├── d
+      ├── a
+      ├── b
+      ├── c
+      └── e"
+    `)
+  })
+
+  it("keeps the order when several nodes move to where they already are", () => {
+    expect(
+      move(
+        [
+          [0, 0],
+          [0, 1],
+        ],
+        [0, 2],
+      ),
+    ).toMatchInlineSnapshot(`
+      "ROOT
+      ├── branch1
+      │   ├── child1-1
+      │   ├── child1-2
+      │   ├── child1-3
+      │   └── branch1-1
+      │       └── child2-1
+      ├── child1
+      └── child2"
+    `)
+  })
 })
 
 describe("tree / drop", () => {
