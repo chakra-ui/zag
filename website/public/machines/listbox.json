@@ -13,6 +13,12 @@
     {
       "from": "*",
       "to": null,
+      "event": "HIGHLIGHT.CLEAR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "HIGHLIGHT.FIRST",
       "guard": null
     },
@@ -74,7 +80,7 @@
       "from": "idle",
       "to": null,
       "event": "CONTENT.FOCUS",
-      "guard": "hasHighlightedValue"
+      "guard": "hasHighlightedValue || isFocused"
     },
     {
       "from": "idle",
@@ -103,7 +109,7 @@
     {
       "from": "idle",
       "to": null,
-      "event": "ITEM.POINTER_LEAVE",
+      "event": "ITEM.FOCUS",
       "guard": null
     },
     {

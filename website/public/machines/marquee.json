@@ -13,25 +13,49 @@
     {
       "from": "*",
       "to": null,
-      "event": "PAUSE",
+      "event": "ANIMATION.RESTART",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "RESTART",
+      "event": "FOCUS.ENTER",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "RESUME",
+      "event": "FOCUS.LEAVE",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "TOGGLE_PAUSE",
+      "event": "PLAYBACK.PAUSE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PLAYBACK.PLAY",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PLAYBACK.TOGGLE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "POINTER.ENTER",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "POINTER.LEAVE",
       "guard": null
     }
   ],

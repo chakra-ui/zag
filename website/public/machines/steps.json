@@ -13,12 +13,6 @@
     {
       "from": "idle",
       "to": null,
-      "event": "COMPLETED.SET",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": null,
       "event": "STEP.NEXT",
       "guard": null
     },

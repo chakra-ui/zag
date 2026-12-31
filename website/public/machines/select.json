@@ -331,6 +331,18 @@
     {
       "from": "open",
       "to": null,
+      "event": "CONTENT.PAGE_DOWN",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "CONTENT.PAGE_UP",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
       "event": "CONTENT.TAB",
       "guard": "isOpenControlled"
     },
@@ -379,6 +391,12 @@
     {
       "from": "open",
       "to": null,
+      "event": "ITEM.FOCUS",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
       "event": "ITEM.POINTER_LEAVE",
       "guard": null
     },
@@ -386,6 +404,12 @@
       "from": "open",
       "to": null,
       "event": "ITEM.POINTER_MOVE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "LIST.FOCUS",
       "guard": null
     },
     {
@@ -421,6 +445,42 @@
     {
       "from": "open",
       "to": null,
+      "event": "TRIGGER.ARROW_DOWN",
+      "guard": "hasHighlightedItem && loop && isLastItemHighlighted"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ARROW_DOWN",
+      "guard": "hasHighlightedItem"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ARROW_DOWN",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ARROW_UP",
+      "guard": "hasHighlightedItem && loop && isFirstItemHighlighted"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ARROW_UP",
+      "guard": "hasHighlightedItem"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ARROW_UP",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
       "event": "TRIGGER.CLICK",
       "guard": "isOpenControlled"
     },
@@ -433,6 +493,36 @@
     {
       "from": "open",
       "to": null,
+      "event": "TRIGGER.END",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ENTER",
+      "guard": "closeOnSelect && isOpenControlled"
+    },
+    {
+      "from": "open",
+      "to": "focused",
+      "event": "TRIGGER.ENTER",
+      "guard": "closeOnSelect"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.ENTER",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.HOME",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
       "event": "TRIGGER.POINTER_DOWN",
       "guard": "isOpenControlled"
     },
@@ -440,6 +530,12 @@
       "from": "open",
       "to": "focused",
       "event": "TRIGGER.POINTER_DOWN",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TRIGGER.TYPEAHEAD",
       "guard": null
     }
   ],
@@ -565,9 +661,10 @@
             "CONTROLLED.CLOSE",
             "ITEM.CLICK",
             "TRIGGER.CLICK",
+            "TRIGGER.ENTER",
             "TRIGGER.POINTER_DOWN"
           ],
-          "lines": ["CLOSE", "CONTROLLED.CLOSE", "ITEM.CLICK", "+2 more"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "ITEM.CLICK", "+3 more"],
           "points": [
             [925, 241],
             [841, 241],
@@ -720,9 +817,10 @@
             "CONTROLLED.CLOSE",
             "ITEM.CLICK",
             "TRIGGER.CLICK",
+            "TRIGGER.ENTER",
             "TRIGGER.POINTER_DOWN"
           ],
-          "lines": ["CLOSE", "CONTROLLED.CLOSE", "ITEM.CLICK", "+2 more"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "ITEM.CLICK", "+3 more"],
           "points": [
             [367, 684],
             [367, 610],

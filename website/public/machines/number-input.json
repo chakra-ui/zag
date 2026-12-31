@@ -67,6 +67,12 @@
     {
       "from": "*",
       "to": null,
+      "event": "VALUE.RESET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "VALUE.SET",
       "guard": null
     },
@@ -81,6 +87,12 @@
       "to": null,
       "event": "INPUT.ARROW_UP",
       "guard": null
+    },
+    {
+      "from": "focused",
+      "to": "idle",
+      "event": "INPUT.BLUR",
+      "guard": "isReadOnly"
     },
     {
       "from": "focused",
@@ -181,13 +193,13 @@
     {
       "from": "pressed.repeating",
       "to": null,
-      "event": "SPIN",
+      "event": "HOLD",
       "guard": null
     },
     {
       "from": "pressed.waiting",
       "to": "pressed.repeating",
-      "event": "CHANGE_DELAY",
+      "event": "HOLD",
       "guard": "isInRange && spinOnPress"
     },
     {
@@ -229,7 +241,7 @@
   ],
   "layouts": {
     "right": {
-      "width": 1857,
+      "width": 1804,
       "height": 408,
       "states": {
         "idle": {
@@ -239,7 +251,7 @@
           "h": 44
         },
         "focused": {
-          "x": 1247,
+          "x": 1194,
           "y": 90,
           "w": 101,
           "h": 44
@@ -247,7 +259,7 @@
         "pressed": {
           "x": 481,
           "y": 241,
-          "w": 400,
+          "w": 347,
           "h": 135
         },
         "pressed.waiting": {
@@ -257,13 +269,13 @@
           "h": 44
         },
         "pressed.repeating": {
-          "x": 741,
+          "x": 688,
           "y": 302,
           "w": 116,
           "h": 44
         },
         "scrubbing": {
-          "x": 1709,
+          "x": 1656,
           "y": 80,
           "w": 116,
           "h": 44
@@ -276,13 +288,13 @@
           "events": ["INPUT.BLUR"],
           "lines": ["INPUT.BLUR"],
           "points": [
-            [1247, 97],
-            [1163, 97],
-            [1163, 88],
+            [1194, 97],
+            [1110, 97],
+            [1110, 88],
             [126, 88]
           ],
           "label": {
-            "x": 643,
+            "x": 616,
             "y": 57,
             "w": 82,
             "h": 24
@@ -294,13 +306,13 @@
           "events": ["SCRUBBER.PRESS_DOWN"],
           "lines": ["SCRUBBER.PRESS_DOWN"],
           "points": [
-            [1348, 105],
-            [1374, 105],
-            [1374, 102],
-            [1709, 102]
+            [1295, 105],
+            [1321, 105],
+            [1321, 102],
+            [1656, 102]
           ],
           "label": {
-            "x": 1458,
+            "x": 1405,
             "y": 71,
             "w": 141,
             "h": 24
@@ -312,15 +324,15 @@
           "events": ["TRIGGER.PRESS_DOWN"],
           "lines": ["TRIGGER.PRESS_DOWN"],
           "points": [
-            [1247, 112],
-            [1163, 112],
-            [1163, 153],
+            [1194, 112],
+            [1110, 112],
+            [1110, 153],
             [397, 153],
             [397, 285],
             [481, 285]
           ],
           "label": {
-            "x": 616,
+            "x": 590,
             "y": 160,
             "w": 135,
             "h": 24
@@ -335,10 +347,10 @@
             [126, 96],
             [162, 96],
             [162, 105],
-            [1247, 105]
+            [1194, 105]
           ],
           "label": {
-            "x": 639,
+            "x": 613,
             "y": 112,
             "w": 89,
             "h": 24
@@ -353,12 +365,12 @@
             [126, 79],
             [152, 79],
             [152, 32],
-            [1625, 32],
-            [1625, 91],
-            [1709, 91]
+            [1572, 32],
+            [1572, 91],
+            [1656, 91]
           ],
           "label": {
-            "x": 996,
+            "x": 943,
             "y": 39,
             "w": 141,
             "h": 24
@@ -388,13 +400,13 @@
           "events": ["TRIGGER.PRESS_UP"],
           "lines": ["TRIGGER.PRESS_UP"],
           "points": [
-            [881, 311],
-            [1183, 311],
-            [1183, 127],
-            [1247, 127]
+            [828, 311],
+            [1130, 311],
+            [1130, 127],
+            [1194, 127]
           ],
           "label": {
-            "x": 1006,
+            "x": 953,
             "y": 318,
             "w": 122,
             "h": 24
@@ -403,16 +415,16 @@
         {
           "from": "pressed.waiting",
           "to": "pressed.repeating",
-          "events": ["CHANGE_DELAY"],
-          "lines": ["CHANGE_DELAY"],
+          "events": ["HOLD"],
+          "lines": ["HOLD"],
           "points": [
             [606, 324],
-            [741, 324]
+            [688, 324]
           ],
           "label": {
             "x": 626,
             "y": 327,
-            "w": 95,
+            "w": 42,
             "h": 24
           }
         },
@@ -425,13 +437,13 @@
             [606, 310],
             [616, 310],
             [616, 291],
-            [886, 291],
-            [1173, 291],
-            [1173, 119],
-            [1247, 119]
+            [833, 291],
+            [1120, 291],
+            [1120, 119],
+            [1194, 119]
           ],
           "label": {
-            "x": 1006,
+            "x": 953,
             "y": 260,
             "w": 122,
             "h": 24
@@ -443,13 +455,13 @@
           "events": ["SCRUBBER.POINTER_UP"],
           "lines": ["SCRUBBER.POINTER_UP"],
           "points": [
-            [1709, 113],
-            [1625, 113],
-            [1625, 119],
-            [1348, 119]
+            [1656, 113],
+            [1572, 113],
+            [1572, 119],
+            [1295, 119]
           ],
           "label": {
-            "x": 1458,
+            "x": 1405,
             "y": 126,
             "w": 141,
             "h": 24
@@ -458,7 +470,7 @@
       ]
     },
     "down": {
-      "width": 890,
+      "width": 850,
       "height": 1153,
       "states": {
         "idle": {
@@ -476,7 +488,7 @@
         "pressed": {
           "x": 635,
           "y": 320,
-          "w": 223,
+          "w": 183,
           "h": 220
         },
         "pressed.waiting": {
@@ -632,8 +644,8 @@
         {
           "from": "pressed.waiting",
           "to": "pressed.repeating",
-          "events": ["CHANGE_DELAY"],
-          "lines": ["CHANGE_DELAY"],
+          "events": ["HOLD"],
+          "lines": ["HOLD"],
           "points": [
             [736, 408],
             [736, 472]
@@ -641,7 +653,7 @@
           "label": {
             "x": 739,
             "y": 428,
-            "w": 95,
+            "w": 42,
             "h": 24
           }
         },

@@ -72,7 +72,7 @@
     },
     {
       "from": "open",
-      "to": "closed",
+      "to": null,
       "event": "CLOSE",
       "guard": "isOpenControlled"
     },
@@ -140,6 +140,12 @@
       "from": "open.idle",
       "to": null,
       "event": "MOVE",
+      "guard": null
+    },
+    {
+      "from": "open.idle",
+      "to": null,
+      "event": "RESIZE",
       "guard": null
     },
     {
@@ -213,39 +219,15 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              821,
-              179
-            ],
-            [
-              737,
-              179
-            ],
-            [
-              737,
-              341
-            ],
-            [
-              48,
-              341
-            ],
-            [
-              48,
-              76
-            ],
-            [
-              74,
-              76
-            ]
+            [821, 179],
+            [737, 179],
+            [737, 341],
+            [48, 341],
+            [48, 76],
+            [74, 76]
           ],
           "label": {
             "x": 219,
@@ -257,31 +239,13 @@
         {
           "from": "open",
           "to": "closed",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              474,
-              148
-            ],
-            [
-              737,
-              148
-            ],
-            [
-              737,
-              157
-            ],
-            [
-              821,
-              157
-            ]
+            [474, 148],
+            [737, 148],
+            [737, 157],
+            [821, 157]
           ],
           "label": {
             "x": 589,
@@ -293,39 +257,15 @@
         {
           "from": "open.dragging",
           "to": "open.idle",
-          "events": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
-          "lines": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
+          "events": ["DRAG_END", "ESCAPE"],
+          "lines": ["DRAG_END", "ESCAPE"],
           "points": [
-            [
-              341,
-              118
-            ],
-            [
-              331,
-              118
-            ],
-            [
-              331,
-              114
-            ],
-            [
-              216,
-              114
-            ],
-            [
-              216,
-              110
-            ],
-            [
-              176,
-              110
-            ]
+            [341, 118],
+            [331, 118],
+            [331, 114],
+            [216, 114],
+            [216, 110],
+            [176, 110]
           ],
           "label": {
             "x": 239,
@@ -337,21 +277,11 @@
         {
           "from": "open.idle",
           "to": "open.dragging",
-          "events": [
-            "DRAG_START"
-          ],
-          "lines": [
-            "DRAG_START"
-          ],
+          "events": ["DRAG_START"],
+          "lines": ["DRAG_START"],
           "points": [
-            [
-              176,
-              103
-            ],
-            [
-              341,
-              103
-            ]
+            [176, 103],
+            [341, 103]
           ],
           "label": {
             "x": 233,
@@ -363,29 +293,13 @@
         {
           "from": "open.idle",
           "to": "closed",
-          "events": [
-            "ESCAPE"
-          ],
-          "lines": [
-            "ESCAPE"
-          ],
+          "events": ["ESCAPE"],
+          "lines": ["ESCAPE"],
           "points": [
-            [
-              176,
-              118
-            ],
-            [
-              206,
-              118
-            ],
-            [
-              206,
-              168
-            ],
-            [
-              821,
-              168
-            ]
+            [176, 118],
+            [206, 118],
+            [206, 168],
+            [821, 168]
           ],
           "label": {
             "x": 622,
@@ -397,37 +311,15 @@
         {
           "from": "open.idle",
           "to": "open.resizing",
-          "events": [
-            "RESIZE_START"
-          ],
-          "lines": [
-            "RESIZE_START"
-          ],
+          "events": ["RESIZE_START"],
+          "lines": ["RESIZE_START"],
           "points": [
-            [
-              176,
-              132
-            ],
-            [
-              186,
-              132
-            ],
-            [
-              186,
-              233
-            ],
-            [
-              331,
-              233
-            ],
-            [
-              331,
-              237
-            ],
-            [
-              341,
-              237
-            ]
+            [176, 132],
+            [186, 132],
+            [186, 233],
+            [331, 233],
+            [331, 237],
+            [341, 237]
           ],
           "label": {
             "x": 226,
@@ -439,31 +331,13 @@
         {
           "from": "open.resizing",
           "to": "open.idle",
-          "events": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
-          "lines": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
+          "events": ["DRAG_END", "ESCAPE"],
+          "lines": ["DRAG_END", "ESCAPE"],
           "points": [
-            [
-              341,
-              222
-            ],
-            [
-              196,
-              222
-            ],
-            [
-              196,
-              125
-            ],
-            [
-              176,
-              125
-            ]
+            [341, 222],
+            [196, 222],
+            [196, 125],
+            [176, 125]
           ],
           "label": {
             "x": 239,
@@ -513,39 +387,15 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              278,
-              579
-            ],
-            [
-              278,
-              495
-            ],
-            [
-              522,
-              495
-            ],
-            [
-              522,
-              32
-            ],
-            [
-              72,
-              32
-            ],
-            [
-              72,
-              58
-            ]
+            [278, 579],
+            [278, 495],
+            [522, 495],
+            [522, 32],
+            [72, 32],
+            [72, 58]
           ],
           "label": {
             "x": 529,
@@ -557,23 +407,11 @@
         {
           "from": "open",
           "to": "closed",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              231,
-              314
-            ],
-            [
-              231,
-              579
-            ]
+            [231, 314],
+            [231, 579]
           ],
           "label": {
             "x": 103,
@@ -585,31 +423,13 @@
         {
           "from": "open.dragging",
           "to": "open.idle",
-          "events": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
-          "lines": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
+          "events": ["DRAG_END", "ESCAPE"],
+          "lines": ["DRAG_END", "ESCAPE"],
           "points": [
-            [
-              192,
-              246
-            ],
-            [
-              192,
-              236
-            ],
-            [
-              169,
-              236
-            ],
-            [
-              169,
-              146
-            ]
+            [192, 246],
+            [192, 236],
+            [169, 236],
+            [169, 146]
           ],
           "label": {
             "x": 172,
@@ -621,21 +441,11 @@
         {
           "from": "open.idle",
           "to": "open.dragging",
-          "events": [
-            "DRAG_START"
-          ],
-          "lines": [
-            "DRAG_START"
-          ],
+          "events": ["DRAG_START"],
+          "lines": ["DRAG_START"],
           "points": [
-            [
-              156,
-              146
-            ],
-            [
-              156,
-              246
-            ]
+            [156, 146],
+            [156, 246]
           ],
           "label": {
             "x": 72,
@@ -647,37 +457,15 @@
         {
           "from": "open.idle",
           "to": "closed",
-          "events": [
-            "ESCAPE"
-          ],
-          "lines": [
-            "ESCAPE"
-          ],
+          "events": ["ESCAPE"],
+          "lines": ["ESCAPE"],
           "points": [
-            [
-              182,
-              146
-            ],
-            [
-              182,
-              176
-            ],
-            [
-              251,
-              176
-            ],
-            [
-              251,
-              495
-            ],
-            [
-              254,
-              495
-            ],
-            [
-              254,
-              579
-            ]
+            [182, 146],
+            [182, 176],
+            [251, 176],
+            [251, 495],
+            [254, 495],
+            [254, 579]
           ],
           "label": {
             "x": 258,
@@ -689,37 +477,15 @@
         {
           "from": "open.idle",
           "to": "open.resizing",
-          "events": [
-            "RESIZE_START"
-          ],
-          "lines": [
-            "RESIZE_START"
-          ],
+          "events": ["RESIZE_START"],
+          "lines": ["RESIZE_START"],
           "points": [
-            [
-              208,
-              146
-            ],
-            [
-              208,
-              156
-            ],
-            [
-              344,
-              156
-            ],
-            [
-              344,
-              236
-            ],
-            [
-              369,
-              236
-            ],
-            [
-              369,
-              246
-            ]
+            [208, 146],
+            [208, 156],
+            [344, 156],
+            [344, 236],
+            [369, 236],
+            [369, 246]
           ],
           "label": {
             "x": 347,
@@ -731,31 +497,13 @@
         {
           "from": "open.resizing",
           "to": "open.idle",
-          "events": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
-          "lines": [
-            "DRAG_END",
-            "ESCAPE"
-          ],
+          "events": ["DRAG_END", "ESCAPE"],
+          "lines": ["DRAG_END", "ESCAPE"],
           "points": [
-            [
-              333,
-              246
-            ],
-            [
-              333,
-              166
-            ],
-            [
-              195,
-              166
-            ],
-            [
-              195,
-              146
-            ]
+            [333, 246],
+            [333, 166],
+            [195, 166],
+            [195, 146]
           ],
           "label": {
             "x": 262,

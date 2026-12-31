@@ -19,6 +19,12 @@
     {
       "from": "idle",
       "to": null,
+      "event": "OVERLAY.RESIZE",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": null,
       "event": "VALUE.SET",
       "guard": null
     }

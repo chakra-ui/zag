@@ -72,6 +72,12 @@
     },
     {
       "from": "closed",
+      "to": null,
+      "event": "POINTER_MOVE",
+      "guard": "!hasPointerMoveOpened && isOpenControlled"
+    },
+    {
+      "from": "closed",
       "to": "open",
       "event": "POINTER_MOVE",
       "guard": "!hasPointerMoveOpened"
@@ -201,6 +207,18 @@
       "to": "closed",
       "event": "POINTER_LEAVE",
       "guard": "!isInteractive"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "POINTER_MOVE",
+      "guard": "!hasPointerMoveOpened"
     },
     {
       "from": "open",

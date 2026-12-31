@@ -13,37 +13,49 @@
     {
       "from": "*",
       "to": null,
-      "event": "FIRST_PAGE",
+      "event": "COUNT.CHANGE",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "LAST_PAGE",
+      "event": "PAGE.FIRST",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "NEXT_PAGE",
+      "event": "PAGE.LAST",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PAGE.NEXT",
       "guard": "canGoToNextPage"
     },
     {
       "from": "*",
       "to": null,
-      "event": "PREVIOUS_PAGE",
-      "guard": "canGoToPrevPage"
+      "event": "PAGE.PREV",
+      "guard": "canGoToPreviousPage"
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_PAGE",
-      "guard": "isValidPage"
+      "event": "PAGE.SET",
+      "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_PAGE_SIZE",
+      "event": "PAGE_SIZE.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PAGE_SIZE.SET",
       "guard": null
     }
   ],

@@ -43,30 +43,6 @@
     {
       "from": "*",
       "to": "running.scrolling",
-      "event": "STEP.CHANGED",
-      "guard": "isValidStep && hasResolvedTarget"
-    },
-    {
-      "from": "*",
-      "to": "running.resolving",
-      "event": "STEP.CHANGED",
-      "guard": "isValidStep && hasTarget"
-    },
-    {
-      "from": "*",
-      "to": "running.waiting",
-      "event": "STEP.CHANGED",
-      "guard": "isValidStep && isWaitingStep"
-    },
-    {
-      "from": "*",
-      "to": "running.active",
-      "event": "STEP.CHANGED",
-      "guard": "isValidStep"
-    },
-    {
-      "from": "*",
-      "to": "running.scrolling",
       "event": "STEP.ROUTE",
       "guard": "isValidStep && hasResolvedTarget"
     },
@@ -98,12 +74,6 @@
       "from": "running",
       "to": "tourInactive",
       "event": "DISMISS",
-      "guard": "isLastStep"
-    },
-    {
-      "from": "running",
-      "to": "tourInactive",
-      "event": "DISMISS",
       "guard": null
     },
     {
@@ -111,6 +81,12 @@
       "to": "tourInactive",
       "event": "SKIP",
       "guard": null
+    },
+    {
+      "from": "running",
+      "to": null,
+      "event": "START",
+      "guard": "hasStepValue"
     },
     {
       "from": "running",
@@ -152,6 +128,12 @@
       "from": "tourInactive",
       "to": null,
       "event": "START",
+      "guard": null
+    },
+    {
+      "from": "tourInactive",
+      "to": null,
+      "event": "STEP.SET",
       "guard": null
     }
   ],
@@ -201,39 +183,15 @@
         {
           "from": "running",
           "to": "tourInactive",
-          "events": [
-            "DISMISS",
-            "SKIP"
-          ],
-          "lines": [
-            "DISMISS",
-            "SKIP"
-          ],
+          "events": ["DISMISS", "SKIP"],
+          "lines": ["DISMISS", "SKIP"],
           "points": [
-            [
-              699,
-              145
-            ],
-            [
-              730,
-              145
-            ],
-            [
-              730,
-              152
-            ],
-            [
-              962,
-              152
-            ],
-            [
-              962,
-              149
-            ],
-            [
-              1046,
-              149
-            ]
+            [699, 145],
+            [730, 145],
+            [730, 152],
+            [962, 152],
+            [962, 149],
+            [1046, 149]
           ],
           "label": {
             "x": 844,
@@ -245,29 +203,13 @@
         {
           "from": "running.resolving",
           "to": "tourInactive",
-          "events": [
-            "TARGET.NOT_FOUND"
-          ],
-          "lines": [
-            "TARGET.NOT_FOUND"
-          ],
+          "events": ["TARGET.NOT_FOUND"],
+          "lines": ["TARGET.NOT_FOUND"],
           "points": [
-            [
-              188,
-              118
-            ],
-            [
-              198,
-              118
-            ],
-            [
-              198,
-              135
-            ],
-            [
-              1046,
-              135
-            ]
+            [188, 118],
+            [198, 118],
+            [198, 135],
+            [1046, 135]
           ],
           "label": {
             "x": 814,
@@ -279,21 +221,11 @@
         {
           "from": "running.resolving",
           "to": "running.scrolling",
-          "events": [
-            "TARGET.RESOLVED"
-          ],
-          "lines": [
-            "TARGET.RESOLVED"
-          ],
+          "events": ["TARGET.RESOLVED"],
+          "lines": ["TARGET.RESOLVED"],
           "points": [
-            [
-              188,
-              103
-            ],
-            [
-              343,
-              103
-            ]
+            [188, 103],
+            [343, 103]
           ],
           "label": {
             "x": 208,
@@ -305,21 +237,11 @@
         {
           "from": "running.scrolling",
           "to": "running.active",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              459,
-              103
-            ],
-            [
-              581,
-              103
-            ]
+            [459, 103],
+            [581, 103]
           ],
           "label": {
             "x": 479,
@@ -375,31 +297,13 @@
         {
           "from": "running",
           "to": "tourInactive",
-          "events": [
-            "DISMISS",
-            "SKIP"
-          ],
-          "lines": [
-            "DISMISS",
-            "SKIP"
-          ],
+          "events": ["DISMISS", "SKIP"],
+          "lines": ["DISMISS", "SKIP"],
           "points": [
-            [
-              267,
-              360
-            ],
-            [
-              267,
-              391
-            ],
-            [
-              304,
-              391
-            ],
-            [
-              304,
-              625
-            ]
+            [267, 360],
+            [267, 391],
+            [304, 391],
+            [304, 625]
           ],
           "label": {
             "x": 311,
@@ -411,29 +315,13 @@
         {
           "from": "running.resolving",
           "to": "tourInactive",
-          "events": [
-            "TARGET.NOT_FOUND"
-          ],
-          "lines": [
-            "TARGET.NOT_FOUND"
-          ],
+          "events": ["TARGET.NOT_FOUND"],
+          "lines": ["TARGET.NOT_FOUND"],
           "points": [
-            [
-              228,
-              120
-            ],
-            [
-              228,
-              130
-            ],
-            [
-              257,
-              130
-            ],
-            [
-              257,
-              625
-            ]
+            [228, 120],
+            [228, 130],
+            [257, 130],
+            [257, 625]
           ],
           "label": {
             "x": 129,
@@ -445,21 +333,11 @@
         {
           "from": "running.resolving",
           "to": "running.scrolling",
-          "events": [
-            "TARGET.RESOLVED"
-          ],
-          "lines": [
-            "TARGET.RESOLVED"
-          ],
+          "events": ["TARGET.RESOLVED"],
+          "lines": ["TARGET.RESOLVED"],
           "points": [
-            [
-              189,
-              120
-            ],
-            [
-              189,
-              184
-            ]
+            [189, 120],
+            [189, 184]
           ],
           "label": {
             "x": 72,
@@ -471,21 +349,11 @@
         {
           "from": "running.scrolling",
           "to": "running.active",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              189,
-              228
-            ],
-            [
-              189,
-              292
-            ]
+            [189, 228],
+            [189, 292]
           ],
           "label": {
             "x": 105,

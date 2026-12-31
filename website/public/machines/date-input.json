@@ -79,6 +79,12 @@
     {
       "from": "focused",
       "to": null,
+      "event": "SEGMENT.ENTER",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
       "event": "SEGMENT.FOCUS",
       "guard": "isActiveSegmentFocus"
     },

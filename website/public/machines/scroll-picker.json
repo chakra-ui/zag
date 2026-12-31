@@ -1,0 +1,306 @@
+{
+  "id": "scroll-picker",
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "idle",
+      "parent": null,
+      "initial": true
+    },
+    {
+      "id": "scrolling",
+      "label": "scrolling",
+      "parent": null,
+      "initial": false
+    },
+    {
+      "id": "dragging",
+      "label": "dragging",
+      "parent": null,
+      "initial": false
+    },
+    {
+      "id": "settling",
+      "label": "settling",
+      "parent": null,
+      "initial": false
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": null,
+      "event": "BOUNDARY",
+      "guard": "isInteractive"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.CLICK",
+      "guard": "isInteractive"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "SCROLL.END",
+      "guard": "isCenterDisabled"
+    },
+    {
+      "from": "*",
+      "to": "idle",
+      "event": "SCROLL.END",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": "settling",
+      "event": "SETTLE.START",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "STEP",
+      "guard": "isInteractive"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TYPEAHEAD",
+      "guard": "isInteractive"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.SET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VIEWPORT.BLUR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VIEWPORT.FOCUS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": "dragging",
+      "event": "VIEWPORT.POINTER_DOWN",
+      "guard": "isInteractive"
+    },
+    {
+      "from": "dragging",
+      "to": "idle",
+      "event": "DRAG.END",
+      "guard": null
+    },
+    {
+      "from": "dragging",
+      "to": null,
+      "event": "DRAG.MOVE",
+      "guard": null
+    },
+    {
+      "from": "dragging",
+      "to": null,
+      "event": "SCROLL.END",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": "scrolling",
+      "event": "SCROLL",
+      "guard": null
+    },
+    {
+      "from": "settling",
+      "to": "idle",
+      "event": "SCROLL.END",
+      "guard": "isAtTarget"
+    },
+    {
+      "from": "settling",
+      "to": "idle",
+      "event": "SETTLE.INTERRUPT",
+      "guard": null
+    },
+    {
+      "from": "settling",
+      "to": "idle",
+      "event": "SETTLE.REST",
+      "guard": null
+    }
+  ],
+  "layouts": {
+    "right": {
+      "width": 1001,
+      "height": 259,
+      "states": {
+        "idle": {
+          "x": 499,
+          "y": 48,
+          "w": 78,
+          "h": 44
+        },
+        "scrolling": {
+          "x": 853,
+          "y": 48,
+          "w": 116,
+          "h": 44
+        },
+        "dragging": {
+          "x": 48,
+          "y": 41,
+          "w": 109,
+          "h": 44
+        },
+        "settling": {
+          "x": 48,
+          "y": 141,
+          "w": 109,
+          "h": 44
+        }
+      },
+      "edges": [
+        {
+          "from": "dragging",
+          "to": "idle",
+          "events": ["DRAG.END"],
+          "lines": ["DRAG.END"],
+          "points": [
+            [157, 63],
+            [499, 63]
+          ],
+          "label": {
+            "x": 294,
+            "y": 32,
+            "w": 69,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "scrolling",
+          "events": ["SCROLL"],
+          "lines": ["SCROLL"],
+          "points": [
+            [577, 70],
+            [853, 70]
+          ],
+          "label": {
+            "x": 687,
+            "y": 77,
+            "w": 56,
+            "h": 24
+          }
+        },
+        {
+          "from": "settling",
+          "to": "idle",
+          "events": ["SCROLL.END", "SETTLE.INTERRUPT", "SETTLE.REST"],
+          "lines": ["SCROLL.END", "SETTLE.INTERRUPT", "SETTLE.REST"],
+          "points": [
+            [157, 163],
+            [415, 163],
+            [415, 77],
+            [499, 77]
+          ],
+          "label": {
+            "x": 267,
+            "y": 170,
+            "w": 122,
+            "h": 56
+          }
+        }
+      ]
+    },
+    "down": {
+      "width": 374,
+      "height": 716,
+      "states": {
+        "idle": {
+          "x": 97,
+          "y": 352,
+          "w": 78,
+          "h": 44
+        },
+        "scrolling": {
+          "x": 78,
+          "y": 640,
+          "w": 116,
+          "h": 44
+        },
+        "dragging": {
+          "x": 68,
+          "y": 32,
+          "w": 109,
+          "h": 44
+        },
+        "settling": {
+          "x": 233,
+          "y": 32,
+          "w": 109,
+          "h": 44
+        }
+      },
+      "edges": [
+        {
+          "from": "dragging",
+          "to": "idle",
+          "events": ["DRAG.END"],
+          "lines": ["DRAG.END"],
+          "points": [
+            [123, 76],
+            [123, 352]
+          ],
+          "label": {
+            "x": 48,
+            "y": 202,
+            "w": 69,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "scrolling",
+          "events": ["SCROLL"],
+          "lines": ["SCROLL"],
+          "points": [
+            [136, 396],
+            [136, 640]
+          ],
+          "label": {
+            "x": 74,
+            "y": 506,
+            "w": 56,
+            "h": 24
+          }
+        },
+        {
+          "from": "settling",
+          "to": "idle",
+          "events": ["SCROLL.END", "SETTLE.INTERRUPT", "SETTLE.REST"],
+          "lines": ["SCROLL.END", "SETTLE.INTERRUPT", "SETTLE.REST"],
+          "points": [
+            [288, 76],
+            [288, 102],
+            [149, 102],
+            [149, 352]
+          ],
+          "label": {
+            "x": 156,
+            "y": 186,
+            "w": 122,
+            "h": 56
+          }
+        }
+      ]
+    }
+  }
+}

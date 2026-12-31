@@ -92,6 +92,12 @@
       "from": "overlap",
       "to": null,
       "event": "REGION.POINTER_LEAVE",
+      "guard": "isLayoutSettling"
+    },
+    {
+      "from": "overlap",
+      "to": null,
+      "event": "REGION.POINTER_LEAVE",
       "guard": null
     },
     {
@@ -117,6 +123,12 @@
       "to": null,
       "event": "REGION.POINTER_ENTER",
       "guard": null
+    },
+    {
+      "from": "stack",
+      "to": null,
+      "event": "REGION.POINTER_LEAVE",
+      "guard": "isLayoutSettling"
     },
     {
       "from": "stack",
@@ -153,25 +165,11 @@
         {
           "from": "overlap",
           "to": "stack",
-          "events": [
-            "REGION.FOCUS",
-            "REGION.POINTER_ENTER",
-            "REGION.STACK"
-          ],
-          "lines": [
-            "REGION.FOCUS",
-            "REGION.POINTER_ENTER",
-            "REGION.STACK"
-          ],
+          "events": ["REGION.FOCUS", "REGION.POINTER_ENTER", "REGION.STACK"],
+          "lines": ["REGION.FOCUS", "REGION.POINTER_ENTER", "REGION.STACK"],
           "points": [
-            [
-              149,
-              95
-            ],
-            [
-              517,
-              95
-            ]
+            [149, 95],
+            [517, 95]
           ],
           "label": {
             "x": 259,
@@ -183,39 +181,15 @@
         {
           "from": "stack",
           "to": "overlap",
-          "events": [
-            "REGION.OVERLAP",
-            "REGION.POINTER_LEAVE"
-          ],
-          "lines": [
-            "REGION.OVERLAP",
-            "REGION.POINTER_LEAVE"
-          ],
+          "events": ["REGION.OVERLAP", "REGION.POINTER_LEAVE"],
+          "lines": ["REGION.OVERLAP", "REGION.POINTER_LEAVE"],
           "points": [
-            [
-              517,
-              109
-            ],
-            [
-              433,
-              109
-            ],
-            [
-              433,
-              112
-            ],
-            [
-              175,
-              112
-            ],
-            [
-              175,
-              109
-            ],
-            [
-              149,
-              109
-            ]
+            [517, 109],
+            [433, 109],
+            [433, 112],
+            [175, 112],
+            [175, 109],
+            [149, 109]
           ],
           "label": {
             "x": 259,
@@ -247,25 +221,11 @@
         {
           "from": "overlap",
           "to": "stack",
-          "events": [
-            "REGION.FOCUS",
-            "REGION.POINTER_ENTER",
-            "REGION.STACK"
-          ],
-          "lines": [
-            "REGION.FOCUS",
-            "REGION.POINTER_ENTER",
-            "REGION.STACK"
-          ],
+          "events": ["REGION.FOCUS", "REGION.POINTER_ENTER", "REGION.STACK"],
+          "lines": ["REGION.FOCUS", "REGION.POINTER_ENTER", "REGION.STACK"],
           "points": [
-            [
-              202,
-              76
-            ],
-            [
-              202,
-              352
-            ]
+            [202, 76],
+            [202, 352]
           ],
           "label": {
             "x": 48,
@@ -277,31 +237,13 @@
         {
           "from": "stack",
           "to": "overlap",
-          "events": [
-            "REGION.OVERLAP",
-            "REGION.POINTER_LEAVE"
-          ],
-          "lines": [
-            "REGION.OVERLAP",
-            "REGION.POINTER_LEAVE"
-          ],
+          "events": ["REGION.OVERLAP", "REGION.POINTER_LEAVE"],
+          "lines": ["REGION.OVERLAP", "REGION.POINTER_LEAVE"],
           "points": [
-            [
-              230,
-              352
-            ],
-            [
-              230,
-              102
-            ],
-            [
-              235,
-              102
-            ],
-            [
-              235,
-              76
-            ]
+            [230, 352],
+            [230, 102],
+            [235, 102],
+            [235, 76]
           ],
           "label": {
             "x": 237,

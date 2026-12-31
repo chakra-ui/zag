@@ -20,6 +20,12 @@
       "from": "*",
       "to": null,
       "event": "CHECKED.SET",
+      "guard": "isControlled"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CHECKED.SET",
       "guard": null
     },
     {

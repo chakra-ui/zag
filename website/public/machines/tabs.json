@@ -42,6 +42,12 @@
     },
     {
       "from": "*",
+      "to": null,
+      "event": "LIST.POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "*",
       "to": "focused",
       "event": "TRIGGER.CLICK",
       "guard": null
@@ -50,6 +56,12 @@
       "from": "*",
       "to": "focused",
       "event": "TRIGGER.FOCUS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTER_MOVE",
       "guard": null
     },
     {

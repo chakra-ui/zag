@@ -14,6 +14,12 @@
       "from": "*",
       "to": null,
       "event": "CLOSE",
+      "guard": "isOpen"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CLOSE",
       "guard": null
     },
     {
@@ -21,6 +27,18 @@
       "to": null,
       "event": "CONTENT.BLUR",
       "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CONTENT.FOCUS",
+      "guard": "isClosed && isClosedItem"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CONTENT.FOCUS",
+      "guard": "isClosedItem"
     },
     {
       "from": "*",
@@ -38,13 +56,7 @@
       "from": "*",
       "to": null,
       "event": "CONTENT.POINTERLEAVE",
-      "guard": null
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "ITEM.CLOSE",
-      "guard": null
+      "guard": "isOpenedByHover"
     },
     {
       "from": "*",
@@ -56,7 +68,13 @@
       "from": "*",
       "to": null,
       "event": "TRIGGER.CLICK",
-      "guard": "isItemOpen"
+      "guard": "isOpenItem && isPointerClick && isJustOpenedByHover"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.CLICK",
+      "guard": "isOpenItem"
     },
     {
       "from": "*",
@@ -68,12 +86,66 @@
       "from": "*",
       "to": null,
       "event": "TRIGGER.POINTERENTER",
+      "guard": "isOpenItem"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERENTER",
+      "guard": "isOpen && isMovingToViewport"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERENTER",
+      "guard": "isOpen"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERENTER",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
       "event": "TRIGGER.POINTERLEAVE",
+      "guard": "isOpenedByHover"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERLEAVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERMOVE",
+      "guard": "isOpenItem"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERMOVE",
+      "guard": "isOpen && isMovingToViewport"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERMOVE",
+      "guard": "isOpen && hasLeftOpenTrigger"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERMOVE",
+      "guard": "isClosed && isPointerMoving && !isPressedClosed"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER.POINTERMOVE",
       "guard": null
     },
     {

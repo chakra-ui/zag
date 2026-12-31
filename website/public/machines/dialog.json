@@ -17,6 +17,12 @@
   ],
   "transitions": [
     {
+      "from": "*",
+      "to": null,
+      "event": "TRIGGER_VALUE.SET",
+      "guard": null
+    },
+    {
       "from": "closed",
       "to": "open",
       "event": "CONTROLLED.OPEN",
@@ -44,12 +50,6 @@
       "from": "closed",
       "to": "open",
       "event": "TOGGLE",
-      "guard": null
-    },
-    {
-      "from": "closed",
-      "to": null,
-      "event": "TRIGGER_VALUE.SET",
       "guard": null
     },
     {
@@ -81,12 +81,6 @@
       "to": "closed",
       "event": "TOGGLE",
       "guard": null
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "TRIGGER_VALUE.SET",
-      "guard": null
     }
   ],
   "layouts": {
@@ -111,25 +105,11 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TOGGLE"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TOGGLE"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN", "TOGGLE"],
+          "lines": ["CONTROLLED.OPEN", "OPEN", "TOGGLE"],
           "points": [
-            [
-              142,
-              95
-            ],
-            [
-              484,
-              95
-            ]
+            [142, 95],
+            [484, 95]
           ],
           "label": {
             "x": 256,
@@ -141,41 +121,15 @@
         {
           "from": "open",
           "to": "closed",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TOGGLE"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TOGGLE"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE", "TOGGLE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "TOGGLE"],
           "points": [
-            [
-              484,
-              109
-            ],
-            [
-              400,
-              109
-            ],
-            [
-              400,
-              112
-            ],
-            [
-              168,
-              112
-            ],
-            [
-              168,
-              109
-            ],
-            [
-              142,
-              109
-            ]
+            [484, 109],
+            [400, 109],
+            [400, 112],
+            [168, 112],
+            [168, 109],
+            [142, 109]
           ],
           "label": {
             "x": 252,
@@ -207,25 +161,11 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TOGGLE"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TOGGLE"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN", "TOGGLE"],
+          "lines": ["CONTROLLED.OPEN", "OPEN", "TOGGLE"],
           "points": [
-            [
-              169,
-              76
-            ],
-            [
-              169,
-              352
-            ]
+            [169, 76],
+            [169, 352]
           ],
           "label": {
             "x": 48,
@@ -237,33 +177,13 @@
         {
           "from": "open",
           "to": "closed",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TOGGLE"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TOGGLE"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE", "TOGGLE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "TOGGLE"],
           "points": [
-            [
-              195,
-              352
-            ],
-            [
-              195,
-              102
-            ],
-            [
-              201,
-              102
-            ],
-            [
-              201,
-              76
-            ]
+            [195, 352],
+            [195, 102],
+            [201, 102],
+            [201, 76]
           ],
           "label": {
             "x": 202,

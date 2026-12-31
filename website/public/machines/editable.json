@@ -19,7 +19,7 @@
     {
       "from": "*",
       "to": null,
-      "event": "VALUE.SET",
+      "event": "INPUT.CHANGE",
       "guard": null
     },
     {
@@ -36,26 +36,38 @@
     },
     {
       "from": "edit",
-      "to": "preview",
-      "event": "CONTROLLED.PREVIEW",
-      "guard": "isSubmitEvent"
-    },
-    {
-      "from": "edit",
-      "to": "preview",
-      "event": "CONTROLLED.PREVIEW",
-      "guard": null
+      "to": null,
+      "event": "COMMIT",
+      "guard": "isTextRejected"
     },
     {
       "from": "edit",
       "to": null,
-      "event": "SUBMIT",
+      "event": "COMMIT",
       "guard": "isEditControlled"
     },
     {
       "from": "edit",
       "to": "preview",
-      "event": "SUBMIT",
+      "event": "COMMIT",
+      "guard": null
+    },
+    {
+      "from": "edit",
+      "to": null,
+      "event": "CONTROLLED.EDIT",
+      "guard": null
+    },
+    {
+      "from": "edit",
+      "to": "preview",
+      "event": "CONTROLLED.PREVIEW",
+      "guard": "isCommitEvent"
+    },
+    {
+      "from": "edit",
+      "to": "preview",
+      "event": "CONTROLLED.PREVIEW",
       "guard": null
     },
     {
@@ -99,25 +111,11 @@
         {
           "from": "edit",
           "to": "preview",
-          "events": [
-            "CANCEL",
-            "CONTROLLED.PREVIEW",
-            "SUBMIT"
-          ],
-          "lines": [
-            "CANCEL",
-            "CONTROLLED.PREVIEW",
-            "SUBMIT"
-          ],
+          "events": ["CANCEL", "COMMIT", "CONTROLLED.PREVIEW"],
+          "lines": ["CANCEL", "COMMIT", "CONTROLLED.PREVIEW"],
           "points": [
-            [
-              126,
-              95
-            ],
-            [
-              481,
-              95
-            ]
+            [126, 95],
+            [481, 95]
           ],
           "label": {
             "x": 236,
@@ -129,39 +127,15 @@
         {
           "from": "preview",
           "to": "edit",
-          "events": [
-            "CONTROLLED.EDIT",
-            "EDIT"
-          ],
-          "lines": [
-            "CONTROLLED.EDIT",
-            "EDIT"
-          ],
+          "events": ["CONTROLLED.EDIT", "EDIT"],
+          "lines": ["CONTROLLED.EDIT", "EDIT"],
           "points": [
-            [
-              481,
-              109
-            ],
-            [
-              397,
-              109
-            ],
-            [
-              397,
-              112
-            ],
-            [
-              152,
-              112
-            ],
-            [
-              152,
-              109
-            ],
-            [
-              126,
-              109
-            ]
+            [481, 109],
+            [397, 109],
+            [397, 112],
+            [152, 112],
+            [152, 109],
+            [126, 109]
           ],
           "label": {
             "x": 246,
@@ -193,25 +167,11 @@
         {
           "from": "edit",
           "to": "preview",
-          "events": [
-            "CANCEL",
-            "CONTROLLED.PREVIEW",
-            "SUBMIT"
-          ],
-          "lines": [
-            "CANCEL",
-            "CONTROLLED.PREVIEW",
-            "SUBMIT"
-          ],
+          "events": ["CANCEL", "COMMIT", "CONTROLLED.PREVIEW"],
+          "lines": ["CANCEL", "COMMIT", "CONTROLLED.PREVIEW"],
           "points": [
-            [
-              189,
-              76
-            ],
-            [
-              189,
-              352
-            ]
+            [189, 76],
+            [189, 352]
           ],
           "label": {
             "x": 48,
@@ -223,31 +183,13 @@
         {
           "from": "preview",
           "to": "edit",
-          "events": [
-            "CONTROLLED.EDIT",
-            "EDIT"
-          ],
-          "lines": [
-            "CONTROLLED.EDIT",
-            "EDIT"
-          ],
+          "events": ["CONTROLLED.EDIT", "EDIT"],
+          "lines": ["CONTROLLED.EDIT", "EDIT"],
           "points": [
-            [
-              222,
-              352
-            ],
-            [
-              222,
-              268
-            ],
-            [
-              215,
-              268
-            ],
-            [
-              215,
-              76
-            ]
+            [222, 352],
+            [222, 268],
+            [215, 268],
+            [215, 76]
           ],
           "label": {
             "x": 222,

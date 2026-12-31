@@ -113,6 +113,18 @@
       "guard": null
     },
     {
+      "from": "keyboard:session",
+      "to": null,
+      "event": "KEYBOARD.TREE_DEPTH",
+      "guard": null
+    },
+    {
+      "from": "keyboard:session",
+      "to": null,
+      "event": "KEYBOARD.TREE_MOVE",
+      "guard": null
+    },
+    {
       "from": "pointer:dragging",
       "to": null,
       "event": "AUTO_SCROLL",

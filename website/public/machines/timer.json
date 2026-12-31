@@ -44,6 +44,12 @@
       "from": "idle",
       "to": "running",
       "event": "START",
+      "guard": "hasReachedTarget"
+    },
+    {
+      "from": "idle",
+      "to": "running",
+      "event": "START",
       "guard": null
     },
     {
@@ -66,7 +72,7 @@
     },
     {
       "from": "running",
-      "to": null,
+      "to": "idle",
       "event": "RESET",
       "guard": null
     },
@@ -74,7 +80,7 @@
       "from": "running",
       "to": "idle",
       "event": "TICK",
-      "guard": "hasReachedTarget"
+      "guard": "isFinalTick"
     },
     {
       "from": "running",
@@ -123,29 +129,13 @@
         {
           "from": "idle",
           "to": "running",
-          "events": [
-            "START"
-          ],
-          "lines": [
-            "START"
-          ],
+          "events": ["START"],
+          "lines": ["START"],
           "points": [
-            [
-              530,
-              63
-            ],
-            [
-              765,
-              63
-            ],
-            [
-              765,
-              164
-            ],
-            [
-              839,
-              164
-            ]
+            [530, 63],
+            [765, 63],
+            [765, 164],
+            [839, 164]
           ],
           "label": {
             "x": 670,
@@ -157,29 +147,13 @@
         {
           "from": "paused",
           "to": "idle",
-          "events": [
-            "RESET"
-          ],
-          "lines": [
-            "RESET"
-          ],
+          "events": ["RESET"],
+          "lines": ["RESET"],
           "points": [
-            [
-              142,
-              168
-            ],
-            [
-              168,
-              168
-            ],
-            [
-              168,
-              70
-            ],
-            [
-              452,
-              70
-            ]
+            [142, 168],
+            [168, 168],
+            [168, 70],
+            [452, 70]
           ],
           "label": {
             "x": 252,
@@ -191,21 +165,11 @@
         {
           "from": "paused",
           "to": "running",
-          "events": [
-            "RESUME"
-          ],
-          "lines": [
-            "RESUME"
-          ],
+          "events": ["RESUME"],
+          "lines": ["RESUME"],
           "points": [
-            [
-              142,
-              179
-            ],
-            [
-              839,
-              179
-            ]
+            [142, 179],
+            [839, 179]
           ],
           "label": {
             "x": 453,
@@ -217,37 +181,15 @@
         {
           "from": "running",
           "to": "paused",
-          "events": [
-            "PAUSE"
-          ],
-          "lines": [
-            "PAUSE"
-          ],
+          "events": ["PAUSE"],
+          "lines": ["PAUSE"],
           "points": [
-            [
-              839,
-              186
-            ],
-            [
-              755,
-              186
-            ],
-            [
-              755,
-              196
-            ],
-            [
-              168,
-              196
-            ],
-            [
-              168,
-              190
-            ],
-            [
-              142,
-              190
-            ]
+            [839, 186],
+            [755, 186],
+            [755, 196],
+            [168, 196],
+            [168, 190],
+            [142, 190]
           ],
           "label": {
             "x": 456,
@@ -259,71 +201,33 @@
         {
           "from": "running",
           "to": "idle",
-          "events": [
-            "TICK"
-          ],
-          "lines": [
-            "TICK"
-          ],
+          "events": ["RESET", "TICK"],
+          "lines": ["RESET", "TICK"],
           "points": [
-            [
-              839,
-              172
-            ],
-            [
-              755,
-              172
-            ],
-            [
-              755,
-              123
-            ],
-            [
-              576,
-              123
-            ],
-            [
-              576,
-              77
-            ],
-            [
-              530,
-              77
-            ]
+            [839, 172],
+            [755, 172],
+            [755, 107],
+            [576, 107],
+            [576, 77],
+            [530, 77]
           ],
           "label": {
-            "x": 674,
-            "y": 130,
-            "w": 42,
-            "h": 24
+            "x": 670,
+            "y": 114,
+            "w": 49,
+            "h": 40
           }
         },
         {
           "from": "running:temp",
           "to": "running",
-          "events": [
-            "CONTINUE"
-          ],
-          "lines": [
-            "CONTINUE"
-          ],
+          "events": ["CONTINUE"],
+          "lines": ["CONTINUE"],
           "points": [
-            [
-              550,
-              306
-            ],
-            [
-              765,
-              306
-            ],
-            [
-              765,
-              194
-            ],
-            [
-              839,
-              194
-            ]
+            [550, 306],
+            [765, 306],
+            [765, 194],
+            [839, 194]
           ],
           "label": {
             "x": 660,
@@ -336,7 +240,7 @@
     },
     "down": {
       "width": 573,
-      "height": 684,
+      "height": 700,
       "states": {
         "idle": {
           "x": 77,
@@ -352,7 +256,7 @@
         },
         "running": {
           "x": 222,
-          "y": 608,
+          "y": 624,
           "w": 101,
           "h": 44
         },
@@ -367,33 +271,17 @@
         {
           "from": "idle",
           "to": "running",
-          "events": [
-            "START"
-          ],
-          "lines": [
-            "START"
-          ],
+          "events": ["START"],
+          "lines": ["START"],
           "points": [
-            [
-              103,
-              364
-            ],
-            [
-              103,
-              534
-            ],
-            [
-              239,
-              534
-            ],
-            [
-              239,
-              608
-            ]
+            [103, 364],
+            [103, 550],
+            [239, 550],
+            [239, 624]
           ],
           "label": {
             "x": 48,
-            "y": 474,
+            "y": 482,
             "w": 49,
             "h": 24
           }
@@ -401,29 +289,13 @@
         {
           "from": "paused",
           "to": "idle",
-          "events": [
-            "RESET"
-          ],
-          "lines": [
-            "RESET"
-          ],
+          "events": ["RESET"],
+          "lines": ["RESET"],
           "points": [
-            [
-              243,
-              76
-            ],
-            [
-              243,
-              102
-            ],
-            [
-              116,
-              102
-            ],
-            [
-              116,
-              320
-            ]
+            [243, 76],
+            [243, 102],
+            [116, 102],
+            [116, 320]
           ],
           "label": {
             "x": 61,
@@ -435,29 +307,13 @@
         {
           "from": "paused",
           "to": "running",
-          "events": [
-            "RESUME"
-          ],
-          "lines": [
-            "RESUME"
-          ],
+          "events": ["RESUME"],
+          "lines": ["RESUME"],
           "points": [
-            [
-              266,
-              76
-            ],
-            [
-              266,
-              102
-            ],
-            [
-              273,
-              102
-            ],
-            [
-              273,
-              608
-            ]
+            [266, 76],
+            [266, 102],
+            [273, 102],
+            [273, 624]
           ],
           "label": {
             "x": 211,
@@ -469,29 +325,13 @@
         {
           "from": "running",
           "to": "paused",
-          "events": [
-            "PAUSE"
-          ],
-          "lines": [
-            "PAUSE"
-          ],
+          "events": ["PAUSE"],
+          "lines": ["PAUSE"],
           "points": [
-            [
-              289,
-              608
-            ],
-            [
-              289,
-              524
-            ],
-            [
-              290,
-              524
-            ],
-            [
-              290,
-              76
-            ]
+            [289, 624],
+            [289, 540],
+            [290, 540],
+            [290, 76]
           ],
           "label": {
             "x": 297,
@@ -503,67 +343,35 @@
         {
           "from": "running",
           "to": "idle",
-          "events": [
-            "TICK"
-          ],
-          "lines": [
-            "TICK"
-          ],
+          "events": ["RESET", "TICK"],
+          "lines": ["RESET", "TICK"],
           "points": [
-            [
-              256,
-              608
-            ],
-            [
-              256,
-              524
-            ],
-            [
-              129,
-              524
-            ],
-            [
-              129,
-              364
-            ]
+            [256, 624],
+            [256, 540],
+            [129, 540],
+            [129, 364]
           ],
           "label": {
             "x": 136,
             "y": 474,
-            "w": 42,
-            "h": 24
+            "w": 49,
+            "h": 40
           }
         },
         {
           "from": "running:temp",
           "to": "running",
-          "events": [
-            "CONTINUE"
-          ],
-          "lines": [
-            "CONTINUE"
-          ],
+          "events": ["CONTINUE"],
+          "lines": ["CONTINUE"],
           "points": [
-            [
-              472,
-              364
-            ],
-            [
-              472,
-              524
-            ],
-            [
-              306,
-              524
-            ],
-            [
-              306,
-              608
-            ]
+            [472, 364],
+            [472, 540],
+            [306, 540],
+            [306, 624]
           ],
           "label": {
             "x": 397,
-            "y": 474,
+            "y": 482,
             "w": 69,
             "h": 24
           }

@@ -41,6 +41,12 @@
       "guard": null
     },
     {
+      "from": "dragging",
+      "to": "focused",
+      "event": "DRAG.CANCEL",
+      "guard": null
+    },
+    {
       "from": "focused",
       "to": "dragging",
       "event": "CONTROL.POINTER_DOWN",
@@ -92,7 +98,7 @@
   "layouts": {
     "right": {
       "width": 1092,
-      "height": 213,
+      "height": 216,
       "states": {
         "idle": {
           "x": 48,
@@ -108,7 +114,7 @@
         },
         "dragging": {
           "x": 951,
-          "y": 110,
+          "y": 113,
           "w": 109,
           "h": 44
         }
@@ -117,67 +123,35 @@
         {
           "from": "dragging",
           "to": "focused",
-          "events": [
-            "DOC.POINTER_UP"
-          ],
-          "lines": [
-            "DOC.POINTER_UP"
-          ],
+          "events": ["DOC.POINTER_UP", "DRAG.CANCEL"],
+          "lines": ["DOC.POINTER_UP", "DRAG.CANCEL"],
           "points": [
-            [
-              951,
-              132
-            ],
-            [
-              609,
-              132
-            ],
-            [
-              609,
-              135
-            ],
-            [
-              560,
-              135
-            ]
+            [951, 135],
+            [560, 135]
           ],
           "label": {
             "x": 713,
-            "y": 101,
+            "y": 88,
             "w": 108,
-            "h": 24
+            "h": 40
           }
         },
         {
           "from": "focused",
           "to": "dragging",
-          "events": [
-            "CONTROL.POINTER_DOWN"
-          ],
-          "lines": [
-            "CONTROL.POINTER_DOWN"
-          ],
+          "events": ["CONTROL.POINTER_DOWN"],
+          "lines": ["CONTROL.POINTER_DOWN"],
           "points": [
-            [
-              560,
-              149
-            ],
-            [
-              867,
-              149
-            ],
-            [
-              867,
-              143
-            ],
-            [
-              951,
-              143
-            ]
+            [560, 149],
+            [609, 149],
+            [609, 152],
+            [867, 152],
+            [867, 146],
+            [951, 146]
           ],
           "label": {
             "x": 693,
-            "y": 156,
+            "y": 159,
             "w": 148,
             "h": 24
           }
@@ -185,29 +159,13 @@
         {
           "from": "focused",
           "to": "idle",
-          "events": [
-            "THUMB.BLUR"
-          ],
-          "lines": [
-            "THUMB.BLUR"
-          ],
+          "events": ["THUMB.BLUR"],
+          "lines": ["THUMB.BLUR"],
           "points": [
-            [
-              459,
-              135
-            ],
-            [
-              351,
-              135
-            ],
-            [
-              351,
-              132
-            ],
-            [
-              126,
-              132
-            ]
+            [459, 135],
+            [351, 135],
+            [351, 132],
+            [126, 132]
           ],
           "label": {
             "x": 240,
@@ -219,37 +177,15 @@
         {
           "from": "idle",
           "to": "dragging",
-          "events": [
-            "CONTROL.POINTER_DOWN"
-          ],
-          "lines": [
-            "CONTROL.POINTER_DOWN"
-          ],
+          "events": ["CONTROL.POINTER_DOWN"],
+          "lines": ["CONTROL.POINTER_DOWN"],
           "points": [
-            [
-              126,
-              121
-            ],
-            [
-              152,
-              121
-            ],
-            [
-              152,
-              63
-            ],
-            [
-              867,
-              63
-            ],
-            [
-              867,
-              121
-            ],
-            [
-              951,
-              121
-            ]
+            [126, 121],
+            [152, 121],
+            [152, 63],
+            [867, 63],
+            [867, 124],
+            [951, 124]
           ],
           "label": {
             "x": 435,
@@ -261,29 +197,13 @@
         {
           "from": "idle",
           "to": "focused",
-          "events": [
-            "THUMB.FOCUS"
-          ],
-          "lines": [
-            "THUMB.FOCUS"
-          ],
+          "events": ["THUMB.FOCUS"],
+          "lines": ["THUMB.FOCUS"],
           "points": [
-            [
-              126,
-              143
-            ],
-            [
-              152,
-              143
-            ],
-            [
-              152,
-              149
-            ],
-            [
-              459,
-              149
-            ]
+            [126, 143],
+            [152, 143],
+            [152, 149],
+            [459, 149]
           ],
           "label": {
             "x": 236,
@@ -296,7 +216,7 @@
     },
     "down": {
       "width": 555,
-      "height": 684,
+      "height": 700,
       "states": {
         "idle": {
           "x": 296,
@@ -312,7 +232,7 @@
         },
         "dragging": {
           "x": 286,
-          "y": 608,
+          "y": 624,
           "w": 109,
           "h": 44
         }
@@ -321,59 +241,33 @@
         {
           "from": "dragging",
           "to": "focused",
-          "events": [
-            "DOC.POINTER_UP"
-          ],
-          "lines": [
-            "DOC.POINTER_UP"
-          ],
+          "events": ["DOC.POINTER_UP", "DRAG.CANCEL"],
+          "lines": ["DOC.POINTER_UP", "DRAG.CANCEL"],
           "points": [
-            [
-              341,
-              608
-            ],
-            [
-              341,
-              390
-            ],
-            [
-              335,
-              390
-            ],
-            [
-              335,
-              364
-            ]
+            [341, 624],
+            [341, 390],
+            [335, 390],
+            [335, 364]
           ],
           "label": {
             "x": 227,
             "y": 474,
             "w": 108,
-            "h": 24
+            "h": 40
           }
         },
         {
           "from": "focused",
           "to": "dragging",
-          "events": [
-            "CONTROL.POINTER_DOWN"
-          ],
-          "lines": [
-            "CONTROL.POINTER_DOWN"
-          ],
+          "events": ["CONTROL.POINTER_DOWN"],
+          "lines": ["CONTROL.POINTER_DOWN"],
           "points": [
-            [
-              368,
-              364
-            ],
-            [
-              368,
-              608
-            ]
+            [368, 364],
+            [368, 624]
           ],
           "label": {
             "x": 375,
-            "y": 474,
+            "y": 482,
             "w": 148,
             "h": 24
           }
@@ -381,21 +275,11 @@
         {
           "from": "focused",
           "to": "idle",
-          "events": [
-            "THUMB.BLUR"
-          ],
-          "lines": [
-            "THUMB.BLUR"
-          ],
+          "events": ["THUMB.BLUR"],
+          "lines": ["THUMB.BLUR"],
           "points": [
-            [
-              335,
-              320
-            ],
-            [
-              335,
-              76
-            ]
+            [335, 320],
+            [335, 76]
           ],
           "label": {
             "x": 247,
@@ -407,37 +291,15 @@
         {
           "from": "idle",
           "to": "dragging",
-          "events": [
-            "CONTROL.POINTER_DOWN"
-          ],
-          "lines": [
-            "CONTROL.POINTER_DOWN"
-          ],
+          "events": ["CONTROL.POINTER_DOWN"],
+          "lines": ["CONTROL.POINTER_DOWN"],
           "points": [
-            [
-              316,
-              76
-            ],
-            [
-              316,
-              102
-            ],
-            [
-              202,
-              102
-            ],
-            [
-              202,
-              524
-            ],
-            [
-              313,
-              524
-            ],
-            [
-              313,
-              608
-            ]
+            [316, 76],
+            [316, 102],
+            [202, 102],
+            [202, 540],
+            [313, 540],
+            [313, 624]
           ],
           "label": {
             "x": 48,
@@ -449,29 +311,13 @@
         {
           "from": "idle",
           "to": "focused",
-          "events": [
-            "THUMB.FOCUS"
-          ],
-          "lines": [
-            "THUMB.FOCUS"
-          ],
+          "events": ["THUMB.FOCUS"],
+          "lines": ["THUMB.FOCUS"],
           "points": [
-            [
-              355,
-              76
-            ],
-            [
-              355,
-              236
-            ],
-            [
-              368,
-              236
-            ],
-            [
-              368,
-              320
-            ]
+            [355, 76],
+            [355, 236],
+            [368, 236],
+            [368, 320]
           ],
           "label": {
             "x": 362,

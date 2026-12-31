@@ -49,7 +49,19 @@
     {
       "from": "*",
       "to": null,
+      "event": "CHILD.REMOVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "CHILD.SET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CONTENT_FOCUS",
       "guard": null
     },
     {
@@ -68,6 +80,12 @@
       "from": "*",
       "to": null,
       "event": "HIGHLIGHTED.SUGGEST",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM_FOCUS",
       "guard": null
     },
     {
@@ -464,7 +482,19 @@
       "from": "open",
       "to": null,
       "event": "ITEM_POINTERLEAVE",
-      "guard": "!isPointerRoutingLocked && !isTriggerItem && !isAutoHighlightAlways"
+      "guard": "highlightOnHover && !isPointerRoutingLocked && !isTriggerItem && !isAutoHighlightAlways"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "ITEM_POINTERMOVE",
+      "guard": "!highlightOnHover && !isPointerRoutingLocked"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "ITEM_POINTERMOVE",
+      "guard": "!highlightOnHover"
     },
     {
       "from": "open",
@@ -476,6 +506,24 @@
       "from": "open",
       "to": null,
       "event": "ITEM_POINTERMOVE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "OPEN_AUTOFOCUS",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "PAGE_DOWN",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "PAGE_UP",
       "guard": null
     },
     {
@@ -530,12 +578,6 @@
       "from": "open",
       "to": null,
       "event": "TYPEAHEAD",
-      "guard": null
-    },
-    {
-      "from": "opening",
-      "to": "closed",
-      "event": "BLUR",
       "guard": null
     },
     {
@@ -656,7 +698,7 @@
   "layouts": {
     "right": {
       "width": 2140,
-      "height": 819,
+      "height": 817,
       "states": {
         "idle": {
           "x": 48,
@@ -684,7 +726,7 @@
         },
         "closing": {
           "x": 1097,
-          "y": 655,
+          "y": 639,
           "w": 101,
           "h": 44
         },
@@ -796,8 +838,8 @@
           ],
           "lines": ["CLOSE", "CONTROLLED.CLOSE", "DELAY.CLOSE", "+1 more"],
           "points": [
-            [1198, 666],
-            [1224, 666],
+            [1198, 650],
+            [1224, 650],
             [1224, 544],
             [1476, 544],
             [1476, 461],
@@ -816,8 +858,8 @@
           "events": ["CONTROLLED.OPEN", "MENU_POINTERENTER", "OPEN"],
           "lines": ["CONTROLLED.OPEN", "MENU_POINTERENTER", "OPEN"],
           "points": [
-            [1198, 677],
-            [1234, 677],
+            [1198, 661],
+            [1234, 661],
             [1234, 648],
             [1956, 648],
             [1956, 445],
@@ -947,8 +989,8 @@
             [1966, 450],
             [1966, 665],
             [1244, 665],
-            [1244, 688],
-            [1198, 688]
+            [1244, 672],
+            [1198, 672]
           ],
           "label": {
             "x": 1540,
@@ -960,13 +1002,8 @@
         {
           "from": "opening",
           "to": "closed",
-          "events": [
-            "BLUR",
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TRIGGER_POINTERLEAVE"
-          ],
-          "lines": ["BLUR", "CLOSE", "CONTROLLED.CLOSE", "+1 more"],
+          "events": ["CLOSE", "CONTROLLED.CLOSE", "TRIGGER_POINTERLEAVE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "TRIGGER_POINTERLEAVE"],
           "points": [
             [661, 510],
             [715, 510],
@@ -976,10 +1013,10 @@
             [1551, 456]
           ],
           "label": {
-            "x": 1049,
+            "x": 1036,
             "y": 526,
-            "w": 122,
-            "h": 72
+            "w": 148,
+            "h": 56
           }
         },
         {
@@ -990,14 +1027,14 @@
           "points": [
             [661, 519],
             [705, 519],
-            [705, 723],
-            [1976, 723],
+            [705, 721],
+            [1976, 721],
             [1976, 455],
             [2030, 455]
           ],
           "label": {
             "x": 1312,
-            "y": 730,
+            "y": 728,
             "w": 115,
             "h": 56
           }
@@ -1153,7 +1190,7 @@
           "h": 44
         },
         "closing": {
-          "x": 1294,
+          "x": 1320,
           "y": 652,
           "w": 101,
           "h": 44
@@ -1268,8 +1305,8 @@
           ],
           "lines": ["CLOSE", "CONTROLLED.CLOSE", "DELAY.CLOSE", "+1 more"],
           "points": [
-            [1319, 696],
-            [1319, 722],
+            [1345, 696],
+            [1345, 722],
             [1262, 722],
             [1262, 924],
             [952, 924],
@@ -1288,8 +1325,8 @@
           "events": ["CONTROLLED.OPEN", "MENU_POINTERENTER", "OPEN"],
           "lines": ["CONTROLLED.OPEN", "MENU_POINTERENTER", "OPEN"],
           "points": [
-            [1345, 696],
-            [1345, 732],
+            [1371, 696],
+            [1371, 732],
             [1287, 732],
             [1287, 1252],
             [931, 1252],
@@ -1417,8 +1454,8 @@
             [940, 1262],
             [1304, 1262],
             [1304, 742],
-            [1370, 742],
-            [1370, 696]
+            [1396, 742],
+            [1396, 696]
           ],
           "label": {
             "x": 1311,
@@ -1430,13 +1467,8 @@
         {
           "from": "opening",
           "to": "closed",
-          "events": [
-            "BLUR",
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "TRIGGER_POINTERLEAVE"
-          ],
-          "lines": ["BLUR", "CLOSE", "CONTROLLED.CLOSE", "+1 more"],
+          "events": ["CLOSE", "CONTROLLED.CLOSE", "TRIGGER_POINTERLEAVE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE", "TRIGGER_POINTERLEAVE"],
           "points": [
             [1109, 364],
             [1109, 914],
@@ -1445,9 +1477,9 @@
           ],
           "label": {
             "x": 1116,
-            "y": 624,
-            "w": 122,
-            "h": 72
+            "y": 632,
+            "w": 148,
+            "h": 56
           }
         },
         {

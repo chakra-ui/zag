@@ -26,6 +26,12 @@
       "from": "*",
       "to": null,
       "event": "CONTROL.CHANGE",
+      "guard": "isValueUnchanged"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CONTROL.CHANGE",
       "guard": "shouldCommit"
     },
     {
@@ -44,6 +50,12 @@
       "from": "*",
       "to": null,
       "event": "ERRORS.CLEAR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "FORM.SUBMIT",
       "guard": null
     },
     {

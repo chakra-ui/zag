@@ -13,43 +13,49 @@
     {
       "from": "*",
       "to": null,
-      "event": "INDICATOR_RESIZE",
-      "guard": "isIndicatorTransitioning"
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "INDICATOR_RESIZE",
+      "event": "ITEM.BLUR",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_ACTIVE",
+      "event": "ITEM.CHECK",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_FOCUSED",
+      "event": "ITEM.FOCUS",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_HOVERED",
+      "event": "ITEM.POINTER_LEAVE",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_VALUE",
-      "guard": "!isTrusted"
+      "event": "ITEM.POINTER_MOVE",
+      "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_VALUE",
+      "event": "ITEM.PRESS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ITEM.RELEASE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.SET",
       "guard": null
     }
   ],

@@ -9,8 +9,8 @@
       "initial": true
     },
     {
-      "id": "rolling",
-      "label": "rolling",
+      "id": "spinning",
+      "label": "spinning",
       "parent": null,
       "initial": false
     }
@@ -19,47 +19,41 @@
     {
       "from": "*",
       "to": null,
-      "event": "PRESENCE.COMMIT",
+      "event": "SEGMENTS.ENTER",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "PRESENCE.EXITED",
-      "guard": null
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "VALUE.SET",
+      "event": "SEGMENTS.EXITED",
       "guard": null
     },
     {
       "from": "idle",
       "to": null,
       "event": "VALUE.CHANGE",
-      "guard": "isReducedMotionActive"
+      "guard": "shouldReduceMotion"
     },
     {
       "from": "idle",
-      "to": "rolling",
+      "to": "spinning",
       "event": "VALUE.CHANGE",
       "guard": null
     },
     {
-      "from": "rolling",
+      "from": "spinning",
       "to": "idle",
-      "event": "SETTLE",
+      "event": "SPIN.END",
       "guard": null
     },
     {
-      "from": "rolling",
+      "from": "spinning",
       "to": "idle",
       "event": "VALUE.CHANGE",
-      "guard": "isReducedMotionActive"
+      "guard": "shouldReduceMotion"
     },
     {
-      "from": "rolling",
+      "from": "spinning",
       "to": null,
       "event": "VALUE.CHANGE",
       "guard": null
@@ -67,88 +61,54 @@
   ],
   "layouts": {
     "right": {
-      "width": 574,
+      "width": 582,
       "height": 160,
       "states": {
         "idle": {
-          "x": 464,
+          "x": 472,
           "y": 48,
           "w": 78,
           "h": 44
         },
-        "rolling": {
+        "spinning": {
           "x": 48,
           "y": 48,
-          "w": 101,
+          "w": 109,
           "h": 44
         }
       },
       "edges": [
         {
           "from": "idle",
-          "to": "rolling",
-          "events": [
-            "VALUE.CHANGE"
-          ],
-          "lines": [
-            "VALUE.CHANGE"
-          ],
+          "to": "spinning",
+          "events": ["VALUE.CHANGE"],
+          "lines": ["VALUE.CHANGE"],
           "points": [
-            [
-              464,
-              63
-            ],
-            [
-              149,
-              63
-            ]
+            [472, 63],
+            [157, 63]
           ],
           "label": {
-            "x": 259,
+            "x": 267,
             "y": 32,
             "w": 95,
             "h": 24
           }
         },
         {
-          "from": "rolling",
+          "from": "spinning",
           "to": "idle",
-          "events": [
-            "SETTLE",
-            "VALUE.CHANGE"
-          ],
-          "lines": [
-            "SETTLE",
-            "VALUE.CHANGE"
-          ],
+          "events": ["SPIN.END", "VALUE.CHANGE"],
+          "lines": ["SPIN.END", "VALUE.CHANGE"],
           "points": [
-            [
-              149,
-              77
-            ],
-            [
-              175,
-              77
-            ],
-            [
-              175,
-              80
-            ],
-            [
-              380,
-              80
-            ],
-            [
-              380,
-              77
-            ],
-            [
-              464,
-              77
-            ]
+            [157, 77],
+            [183, 77],
+            [183, 80],
+            [388, 80],
+            [388, 77],
+            [472, 77]
           ],
           "label": {
-            "x": 259,
+            "x": 267,
             "y": 87,
             "w": 95,
             "h": 40
@@ -166,32 +126,22 @@
           "w": 78,
           "h": 44
         },
-        "rolling": {
-          "x": 115,
+        "spinning": {
+          "x": 113,
           "y": 32,
-          "w": 101,
+          "w": 109,
           "h": 44
         }
       },
       "edges": [
         {
           "from": "idle",
-          "to": "rolling",
-          "events": [
-            "VALUE.CHANGE"
-          ],
-          "lines": [
-            "VALUE.CHANGE"
-          ],
+          "to": "spinning",
+          "events": ["VALUE.CHANGE"],
+          "lines": ["VALUE.CHANGE"],
           "points": [
-            [
-              149,
-              336
-            ],
-            [
-              149,
-              76
-            ]
+            [149, 336],
+            [149, 76]
           ],
           "label": {
             "x": 48,
@@ -201,33 +151,15 @@
           }
         },
         {
-          "from": "rolling",
+          "from": "spinning",
           "to": "idle",
-          "events": [
-            "SETTLE",
-            "VALUE.CHANGE"
-          ],
-          "lines": [
-            "SETTLE",
-            "VALUE.CHANGE"
-          ],
+          "events": ["SPIN.END", "VALUE.CHANGE"],
+          "lines": ["SPIN.END", "VALUE.CHANGE"],
           "points": [
-            [
-              182,
-              76
-            ],
-            [
-              182,
-              102
-            ],
-            [
-              175,
-              102
-            ],
-            [
-              175,
-              336
-            ]
+            [186, 76],
+            [186, 102],
+            [175, 102],
+            [175, 336]
           ],
           "label": {
             "x": 182,

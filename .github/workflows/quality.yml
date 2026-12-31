@@ -102,3 +102,6 @@ jobs:
 
       - name: Check type exports
         run: pnpm check-type-exports
+
+      - name: Check machine diagrams
+        run: pnpm website machine-logic:check

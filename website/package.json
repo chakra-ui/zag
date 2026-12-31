@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "typecheck": "panda codegen && pnpm demo-registry && fumadocs-mdx && tsc --noEmit",
     "demo-registry": "tsx scripts/demo-registry.ts",
-    "machine-logic": "tsx scripts/machine-logic.ts"
+    "machine-logic": "tsx scripts/machine-logic.ts",
+    "machine-logic:check": "tsx scripts/machine-logic.ts --check"
   },
   "dependencies": {
     "@internationalized/date": "3.12.4",

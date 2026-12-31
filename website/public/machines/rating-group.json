@@ -25,138 +25,144 @@
     {
       "from": "*",
       "to": null,
-      "event": "CLEAR_VALUE",
+      "event": "ITEM.CLICK",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_VALUE",
+      "event": "VALUE.CLEAR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.RESET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.SET",
       "guard": null
     },
     {
       "from": "focus",
       "to": null,
-      "event": "ARROW_LEFT",
+      "event": "CONTROL.POINTER_LEAVE",
       "guard": null
     },
     {
       "from": "focus",
-      "to": null,
-      "event": "ARROW_RIGHT",
-      "guard": null
+      "to": "hover",
+      "event": "ITEM.BLUR",
+      "guard": "isHovering"
     },
     {
       "from": "focus",
       "to": "idle",
-      "event": "BLUR",
+      "event": "ITEM.BLUR",
       "guard": null
     },
     {
       "from": "focus",
       "to": null,
-      "event": "CLICK",
+      "event": "ITEM.POINTER_MOVE",
       "guard": null
     },
     {
       "from": "focus",
       "to": null,
-      "event": "END",
-      "guard": null
-    },
-    {
-      "from": "focus",
-      "to": null,
-      "event": "GROUP_POINTER_LEAVE",
-      "guard": null
-    },
-    {
-      "from": "focus",
-      "to": null,
-      "event": "HOME",
-      "guard": null
-    },
-    {
-      "from": "focus",
-      "to": null,
-      "event": "POINTER_OVER",
-      "guard": null
-    },
-    {
-      "from": "focus",
-      "to": null,
-      "event": "SPACE",
+      "event": "ITEM.SELECT",
       "guard": "isValueEmpty"
     },
     {
-      "from": "hover",
+      "from": "focus",
       "to": null,
-      "event": "CLICK",
+      "event": "VALUE.DECREMENT",
+      "guard": null
+    },
+    {
+      "from": "focus",
+      "to": null,
+      "event": "VALUE.FIRST",
+      "guard": null
+    },
+    {
+      "from": "focus",
+      "to": null,
+      "event": "VALUE.INCREMENT",
+      "guard": null
+    },
+    {
+      "from": "focus",
+      "to": null,
+      "event": "VALUE.LAST",
       "guard": null
     },
     {
       "from": "hover",
       "to": "focus",
-      "event": "GROUP_POINTER_LEAVE",
-      "guard": "isRadioFocused"
+      "event": "CONTROL.POINTER_LEAVE",
+      "guard": "isItemFocused"
     },
     {
       "from": "hover",
       "to": "idle",
-      "event": "GROUP_POINTER_LEAVE",
+      "event": "CONTROL.POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "hover",
+      "to": "focus",
+      "event": "ITEM.FOCUS",
       "guard": null
     },
     {
       "from": "hover",
       "to": null,
-      "event": "POINTER_OVER",
+      "event": "ITEM.POINTER_MOVE",
       "guard": null
     },
     {
       "from": "idle",
-      "to": null,
-      "event": "CLICK",
+      "to": "hover",
+      "event": "CONTROL.POINTER_MOVE",
       "guard": null
     },
     {
       "from": "idle",
       "to": "focus",
-      "event": "FOCUS",
+      "event": "ITEM.FOCUS",
       "guard": null
     },
     {
       "from": "idle",
       "to": "hover",
-      "event": "GROUP_POINTER_OVER",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": "hover",
-      "event": "POINTER_OVER",
+      "event": "ITEM.POINTER_MOVE",
       "guard": null
     }
   ],
   "layouts": {
     "right": {
-      "width": 1023,
-      "height": 229,
+      "width": 1076,
+      "height": 293,
       "states": {
         "idle": {
-          "x": 527,
-          "y": 120,
+          "x": 48,
+          "y": 62,
           "w": 78,
           "h": 44
         },
         "focus": {
-          "x": 905,
-          "y": 110,
+          "x": 463,
+          "y": 184,
           "w": 86,
           "h": 44
         },
         "hover": {
-          "x": 48,
-          "y": 110,
+          "x": 958,
+          "y": 62,
           "w": 86,
           "h": 44
         }
@@ -164,117 +170,137 @@
       "edges": [
         {
           "from": "focus",
-          "to": "idle",
-          "events": ["BLUR"],
-          "lines": ["BLUR"],
+          "to": "hover",
+          "events": ["ITEM.BLUR"],
+          "lines": ["ITEM.BLUR"],
           "points": [
-            [905, 132],
-            [662, 132],
-            [662, 135],
-            [605, 135]
+            [549, 199],
+            [609, 199],
+            [609, 136],
+            [874, 136],
+            [874, 88],
+            [958, 88]
           ],
           "label": {
-            "x": 750,
-            "y": 101,
-            "w": 42,
+            "x": 733,
+            "y": 105,
+            "w": 75,
+            "h": 24
+          }
+        },
+        {
+          "from": "focus",
+          "to": "idle",
+          "events": ["ITEM.BLUR"],
+          "lines": ["ITEM.BLUR"],
+          "points": [
+            [463, 199],
+            [344, 199],
+            [344, 136],
+            [162, 136],
+            [162, 88],
+            [126, 88]
+          ],
+          "label": {
+            "x": 240,
+            "y": 105,
+            "w": 75,
             "h": 24
           }
         },
         {
           "from": "hover",
           "to": "focus",
-          "events": ["GROUP_POINTER_LEAVE"],
-          "lines": ["GROUP_POINTER_LEAVE"],
+          "events": ["CONTROL.POINTER_LEAVE", "ITEM.FOCUS"],
+          "lines": ["CONTROL.POINTER_LEAVE", "ITEM.FOCUS"],
           "points": [
-            [134, 121],
-            [160, 121],
-            [160, 63],
-            [821, 63],
-            [821, 121],
-            [905, 121]
+            [958, 97],
+            [884, 97],
+            [884, 213],
+            [549, 213]
           ],
           "label": {
-            "x": 495,
+            "x": 693,
+            "y": 220,
+            "w": 155,
+            "h": 40
+          }
+        },
+        {
+          "from": "hover",
+          "to": "idle",
+          "events": ["CONTROL.POINTER_LEAVE"],
+          "lines": ["CONTROL.POINTER_LEAVE"],
+          "points": [
+            [958, 71],
+            [874, 71],
+            [874, 63],
+            [152, 63],
+            [152, 71],
+            [126, 71]
+          ],
+          "label": {
+            "x": 428,
             "y": 32,
-            "w": 141,
-            "h": 24
-          }
-        },
-        {
-          "from": "hover",
-          "to": "idle",
-          "events": ["GROUP_POINTER_LEAVE"],
-          "lines": ["GROUP_POINTER_LEAVE"],
-          "points": [
-            [134, 132],
-            [411, 132],
-            [411, 135],
-            [527, 135]
-          ],
-          "label": {
-            "x": 244,
-            "y": 101,
-            "w": 141,
-            "h": 24
-          }
-        },
-        {
-          "from": "idle",
-          "to": "focus",
-          "events": ["FOCUS"],
-          "lines": ["FOCUS"],
-          "points": [
-            [605, 149],
-            [821, 149],
-            [821, 143],
-            [905, 143]
-          ],
-          "label": {
-            "x": 746,
-            "y": 156,
-            "w": 49,
+            "w": 155,
             "h": 24
           }
         },
         {
           "from": "idle",
           "to": "hover",
-          "events": ["GROUP_POINTER_OVER", "POINTER_OVER"],
-          "lines": ["GROUP_POINTER_OVER", "POINTER_OVER"],
+          "events": ["CONTROL.POINTER_MOVE", "ITEM.POINTER_MOVE"],
+          "lines": ["CONTROL.POINTER_MOVE", "ITEM.POINTER_MOVE"],
           "points": [
-            [527, 149],
-            [160, 149],
-            [160, 143],
-            [134, 143]
+            [126, 80],
+            [958, 80]
           ],
           "label": {
-            "x": 247,
-            "y": 156,
-            "w": 135,
+            "x": 432,
+            "y": 87,
+            "w": 148,
             "h": 40
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focus",
+          "events": ["ITEM.FOCUS"],
+          "lines": ["ITEM.FOCUS"],
+          "points": [
+            [126, 97],
+            [152, 97],
+            [152, 213],
+            [463, 213]
+          ],
+          "label": {
+            "x": 236,
+            "y": 220,
+            "w": 82,
+            "h": 24
           }
         }
       ]
     },
     "down": {
-      "width": 558,
+      "width": 688,
       "height": 700,
       "states": {
         "idle": {
-          "x": 332,
-          "y": 336,
+          "x": 195,
+          "y": 32,
           "w": 78,
           "h": 44
         },
         "focus": {
-          "x": 315,
-          "y": 624,
+          "x": 437,
+          "y": 320,
           "w": 86,
           "h": 44
         },
         "hover": {
-          "x": 319,
-          "y": 32,
+          "x": 192,
+          "y": 624,
           "w": 86,
           "h": 44
         }
@@ -282,92 +308,108 @@
       "edges": [
         {
           "from": "focus",
-          "to": "idle",
-          "events": ["BLUR"],
-          "lines": ["BLUR"],
+          "to": "hover",
+          "events": ["ITEM.BLUR"],
+          "lines": ["ITEM.BLUR"],
           "points": [
-            [358, 624],
-            [358, 380]
+            [466, 364],
+            [466, 540],
+            [244, 540],
+            [244, 624]
           ],
           "label": {
-            "x": 310,
-            "y": 490,
-            "w": 42,
+            "x": 385,
+            "y": 482,
+            "w": 75,
+            "h": 24
+          }
+        },
+        {
+          "from": "focus",
+          "to": "idle",
+          "events": ["ITEM.BLUR"],
+          "lines": ["ITEM.BLUR"],
+          "points": [
+            [466, 320],
+            [466, 112],
+            [242, 112],
+            [242, 76]
+          ],
+          "label": {
+            "x": 385,
+            "y": 186,
+            "w": 75,
             "h": 24
           }
         },
         {
           "from": "hover",
           "to": "focus",
-          "events": ["GROUP_POINTER_LEAVE"],
-          "lines": ["GROUP_POINTER_LEAVE"],
+          "events": ["CONTROL.POINTER_LEAVE", "ITEM.FOCUS"],
+          "lines": ["CONTROL.POINTER_LEAVE", "ITEM.FOCUS"],
           "points": [
-            [341, 76],
-            [341, 102],
-            [195, 102],
-            [195, 540],
-            [337, 540],
-            [337, 624]
+            [261, 624],
+            [261, 550],
+            [494, 550],
+            [494, 364]
+          ],
+          "label": {
+            "x": 501,
+            "y": 474,
+            "w": 155,
+            "h": 40
+          }
+        },
+        {
+          "from": "hover",
+          "to": "idle",
+          "events": ["CONTROL.POINTER_LEAVE"],
+          "lines": ["CONTROL.POINTER_LEAVE"],
+          "points": [
+            [209, 624],
+            [209, 102],
+            [211, 102],
+            [211, 76]
           ],
           "label": {
             "x": 48,
-            "y": 346,
-            "w": 141,
-            "h": 24
-          }
-        },
-        {
-          "from": "hover",
-          "to": "idle",
-          "events": ["GROUP_POINTER_LEAVE"],
-          "lines": ["GROUP_POINTER_LEAVE"],
-          "points": [
-            [362, 76],
-            [362, 102],
-            [367, 102],
-            [367, 252],
-            [358, 252],
-            [358, 336]
-          ],
-          "label": {
-            "x": 220,
-            "y": 194,
-            "w": 141,
-            "h": 24
-          }
-        },
-        {
-          "from": "idle",
-          "to": "focus",
-          "events": ["FOCUS"],
-          "lines": ["FOCUS"],
-          "points": [
-            [384, 380],
-            [384, 406],
-            [380, 406],
-            [380, 624]
-          ],
-          "label": {
-            "x": 387,
-            "y": 490,
-            "w": 49,
+            "y": 330,
+            "w": 155,
             "h": 24
           }
         },
         {
           "from": "idle",
           "to": "hover",
-          "events": ["GROUP_POINTER_OVER", "POINTER_OVER"],
-          "lines": ["GROUP_POINTER_OVER", "POINTER_OVER"],
+          "events": ["CONTROL.POINTER_MOVE", "ITEM.POINTER_MOVE"],
+          "lines": ["CONTROL.POINTER_MOVE", "ITEM.POINTER_MOVE"],
           "points": [
-            [384, 336],
-            [384, 76]
+            [226, 76],
+            [226, 624]
           ],
           "label": {
-            "x": 391,
-            "y": 186,
-            "w": 135,
+            "x": 233,
+            "y": 322,
+            "w": 148,
             "h": 40
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focus",
+          "events": ["ITEM.FOCUS"],
+          "lines": ["ITEM.FOCUS"],
+          "points": [
+            [257, 76],
+            [257, 102],
+            [494, 102],
+            [494, 320]
+          ],
+          "label": {
+            "x": 501,
+            "y": 186,
+            "w": 82,
+            "h": 24
           }
         }
       ]

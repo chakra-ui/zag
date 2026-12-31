@@ -25,114 +25,102 @@
     {
       "from": "closed",
       "to": "open",
-      "event": "controlled.open",
+      "event": "CONTROLLED.OPEN",
       "guard": null
     },
     {
       "from": "closed",
       "to": null,
-      "event": "open",
+      "event": "OPEN",
       "guard": "isOpenControlled"
     },
     {
       "from": "closed",
       "to": "open",
-      "event": "open",
+      "event": "OPEN",
       "guard": null
     },
     {
       "from": "closing",
       "to": "closed",
-      "event": "animation.end",
-      "guard": null
-    },
-    {
-      "from": "closing",
-      "to": null,
-      "event": "close",
-      "guard": "isOpenControlled"
-    },
-    {
-      "from": "closing",
-      "to": "closed",
-      "event": "close",
+      "event": "ANIMATION.END",
       "guard": null
     },
     {
       "from": "closing",
       "to": "closed",
-      "event": "controlled.close",
+      "event": "CONTROLLED.CLOSE",
       "guard": null
     },
     {
       "from": "closing",
       "to": "open",
-      "event": "controlled.open",
+      "event": "CONTROLLED.OPEN",
       "guard": null
     },
     {
       "from": "closing",
       "to": null,
-      "event": "open",
+      "event": "OPEN",
       "guard": "isOpenControlled"
     },
     {
       "from": "closing",
       "to": "open",
-      "event": "open",
+      "event": "OPEN",
       "guard": null
     },
     {
       "from": "open",
       "to": null,
-      "event": "animation.end",
+      "event": "ANIMATION.END",
       "guard": null
     },
     {
       "from": "open",
       "to": null,
-      "event": "close",
+      "event": "CLOSE",
       "guard": "isOpenControlled"
     },
     {
       "from": "open",
       "to": "closing",
-      "event": "close",
+      "event": "CLOSE",
       "guard": null
     },
     {
       "from": "open",
       "to": "closing",
-      "event": "controlled.close",
+      "event": "CONTROLLED.CLOSE",
       "guard": null
     },
     {
       "from": "open",
       "to": null,
-      "event": "size.measure",
+      "event": "SIZE.MEASURE",
       "guard": null
     }
   ],
   "layouts": {
     "right": {
       "width": 1058,
-      "height": 317,
+      "height": 301,
       "states": {
         "closed": {
           "x": 505,
-          "y": 73,
+          "y": 57,
           "w": 94,
           "h": 44
         },
         "closing": {
           "x": 48,
-          "y": 84,
+          "y": 68,
           "w": 101,
           "h": 44
         },
         "open": {
           "x": 948,
-          "y": 84,
+          "y": 68,
           "w": 78,
           "h": 44
         }
@@ -141,27 +129,15 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "controlled.open",
-            "open"
-          ],
-          "lines": [
-            "controlled.open",
-            "open"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              599,
-              95
-            ],
-            [
-              948,
-              95
-            ]
+            [599, 79],
+            [948, 79]
           ],
           "label": {
             "x": 723,
-            "y": 48,
+            "y": 32,
             "w": 115,
             "h": 40
           }
@@ -169,73 +145,35 @@
         {
           "from": "closing",
           "to": "closed",
-          "events": [
-            "animation.end",
-            "close",
-            "controlled.close"
-          ],
-          "lines": [
-            "animation.end",
-            "close",
-            "controlled.close"
-          ],
+          "events": ["ANIMATION.END", "CONTROLLED.CLOSE"],
+          "lines": ["ANIMATION.END", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              149,
-              95
-            ],
-            [
-              505,
-              95
-            ]
+            [149, 79],
+            [505, 79]
           ],
           "label": {
             "x": 259,
             "y": 32,
             "w": 122,
-            "h": 56
+            "h": 40
           }
         },
         {
           "from": "closing",
           "to": "open",
-          "events": [
-            "controlled.open",
-            "open"
-          ],
-          "lines": [
-            "controlled.open",
-            "open"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              149,
-              106
-            ],
-            [
-              185,
-              106
-            ],
-            [
-              185,
-              220
-            ],
-            [
-              864,
-              220
-            ],
-            [
-              864,
-              106
-            ],
-            [
-              948,
-              106
-            ]
+            [149, 90],
+            [185, 90],
+            [185, 204],
+            [864, 204],
+            [864, 90],
+            [948, 90]
           ],
           "label": {
             "x": 495,
-            "y": 173,
+            "y": 157,
             "w": 115,
             "h": 40
           }
@@ -243,43 +181,19 @@
         {
           "from": "open",
           "to": "closing",
-          "events": [
-            "close",
-            "controlled.close"
-          ],
-          "lines": [
-            "close",
-            "controlled.close"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              948,
-              117
-            ],
-            [
-              874,
-              117
-            ],
-            [
-              874,
-              237
-            ],
-            [
-              175,
-              237
-            ],
-            [
-              175,
-              117
-            ],
-            [
-              149,
-              117
-            ]
+            [948, 101],
+            [874, 101],
+            [874, 221],
+            [175, 221],
+            [175, 101],
+            [149, 101]
           ],
           "label": {
             "x": 491,
-            "y": 244,
+            "y": 228,
             "w": 122,
             "h": 40
           }
@@ -288,11 +202,11 @@
     },
     "down": {
       "width": 578,
-      "height": 732,
+      "height": 716,
       "states": {
         "closed": {
           "x": 129,
-          "y": 352,
+          "y": 336,
           "w": 94,
           "h": 44
         },
@@ -304,7 +218,7 @@
         },
         "open": {
           "x": 156,
-          "y": 656,
+          "y": 640,
           "w": 78,
           "h": 44
         }
@@ -313,27 +227,15 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "controlled.open",
-            "open"
-          ],
-          "lines": [
-            "controlled.open",
-            "open"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              176,
-              396
-            ],
-            [
-              176,
-              656
-            ]
+            [176, 380],
+            [176, 640]
           ],
           "label": {
             "x": 55,
-            "y": 506,
+            "y": 490,
             "w": 115,
             "h": 40
           }
@@ -341,81 +243,37 @@
         {
           "from": "closing",
           "to": "closed",
-          "events": [
-            "animation.end",
-            "close",
-            "controlled.close"
-          ],
-          "lines": [
-            "animation.end",
-            "close",
-            "controlled.close"
-          ],
+          "events": ["ANIMATION.END", "CONTROLLED.CLOSE"],
+          "lines": ["ANIMATION.END", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              366,
-              76
-            ],
-            [
-              366,
-              102
-            ],
-            [
-              176,
-              102
-            ],
-            [
-              176,
-              352
-            ]
+            [366, 76],
+            [366, 102],
+            [176, 102],
+            [176, 336]
           ],
           "label": {
             "x": 48,
             "y": 186,
             "w": 122,
-            "h": 56
+            "h": 40
           }
         },
         {
           "from": "closing",
           "to": "open",
-          "events": [
-            "controlled.open",
-            "open"
-          ],
-          "lines": [
-            "controlled.open",
-            "open"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              392,
-              76
-            ],
-            [
-              392,
-              102
-            ],
-            [
-              400,
-              102
-            ],
-            [
-              400,
-              572
-            ],
-            [
-              195,
-              572
-            ],
-            [
-              195,
-              656
-            ]
+            [392, 76],
+            [392, 102],
+            [400, 102],
+            [400, 556],
+            [195, 556],
+            [195, 640]
           ],
           "label": {
             "x": 279,
-            "y": 354,
+            "y": 338,
             "w": 115,
             "h": 40
           }
@@ -423,35 +281,17 @@
         {
           "from": "open",
           "to": "closing",
-          "events": [
-            "close",
-            "controlled.close"
-          ],
-          "lines": [
-            "close",
-            "controlled.close"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              215,
-              656
-            ],
-            [
-              215,
-              582
-            ],
-            [
-              417,
-              582
-            ],
-            [
-              417,
-              76
-            ]
+            [215, 640],
+            [215, 566],
+            [417, 566],
+            [417, 76]
           ],
           "label": {
             "x": 424,
-            "y": 354,
+            "y": 338,
             "w": 122,
             "h": 40
           }

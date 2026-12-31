@@ -4,10 +4,12 @@
  * Output: `website/public/machines/<name>.json` (one per `*.machine.ts` file).
  *
  * Run with `pnpm machine-logic` from `website/` after changing any machine.
+ * `pnpm machine-logic --check` writes nothing and fails when a file is missing or out of date.
  */
 import {
   readdirSync,
   mkdirSync,
+  readFileSync,
   writeFileSync,
   existsSync,
   rmSync,
@@ -405,11 +407,22 @@ async function computeLayout(
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
+/** Compares the logic only: the layout and formatting follow from it */
+function isUpToDate(name: string, json: object) {
+  const file = join(outDir, `${name}.json`)
+  if (!existsSync(file)) return false
+  const { layouts: _, ...current } = JSON.parse(readFileSync(file, "utf8"))
+  return JSON.stringify(current) === JSON.stringify(json)
+}
+
 async function main() {
-  mkdirSync(outDir, { recursive: true })
-  for (const file of readdirSync(outDir)) {
-    if (file.endsWith(".mmd") || file.endsWith(".json"))
-      rmSync(join(outDir, file))
+  const check = process.argv.includes("--check")
+  if (!check) {
+    mkdirSync(outDir, { recursive: true })
+    for (const file of readdirSync(outDir)) {
+      if (file.endsWith(".mmd") || file.endsWith(".json"))
+        rmSync(join(outDir, file))
+    }
   }
 
   const dirs = readdirSync(machinesDir, { withFileTypes: true })
@@ -419,6 +432,8 @@ async function main() {
 
   const written: string[] = []
   const failed: string[] = []
+  const names: string[] = []
+  const outdated: string[] = []
 
   for (const dir of dirs) {
     const srcDir = join(machinesDir, dir, "src")
@@ -428,11 +443,16 @@ async function main() {
       .sort()
     for (const file of files) {
       const name = file.replace(/\.machine\.ts$/, "")
+      names.push(name)
       try {
         const mod = await import(pathToFileURL(join(srcDir, file)).href)
         const machine = Object.values(mod).find(isMachine)
         if (!machine) throw new Error("no machine export")
         const json = generate(name, machine)
+        if (check) {
+          if (!isUpToDate(name, json)) outdated.push(name)
+          continue
+        }
         json.layouts = {
           right: await computeLayout(json, "RIGHT"),
           down: await computeLayout(json, "DOWN"),
@@ -449,7 +469,21 @@ async function main() {
     }
   }
 
-  console.log(`Wrote ${written.length} machines to ${outDir}`)
+  if (check) {
+    const removed = readdirSync(outDir)
+      .map((file) => file.replace(/\.json$/, ""))
+      .filter((name) => !names.includes(name))
+    outdated.push(...removed)
+    if (outdated.length) {
+      console.error(`Out of date: ${outdated.join(", ")}`)
+      console.error("Run `pnpm machine-logic` from `website/`")
+      process.exitCode = 1
+    } else {
+      console.log(`${names.length} machine diagrams checked`)
+    }
+  } else {
+    console.log(`Wrote ${written.length} machines to ${outDir}`)
+  }
   if (failed.length) {
     console.error(`Failed: ${failed.join(", ")}`)
     process.exitCode = 1

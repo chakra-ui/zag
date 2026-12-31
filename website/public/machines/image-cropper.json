@@ -25,25 +25,55 @@
     {
       "from": "*",
       "to": null,
-      "event": "ADJUST_ASPECT_RATIO",
+      "event": "ASPECT_RATIO.CHANGE",
       "guard": "hasViewportRect"
     },
     {
       "from": "*",
       "to": null,
-      "event": "PINCH_END",
+      "event": "CROP.RESIZE",
+      "guard": "canResizeCrop"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "CROP.SET",
+      "guard": "canResizeCrop"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "FLIP.SET",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "PINCH_MOVE",
+      "event": "IMAGE.ERROR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": "idle",
+      "event": "IMAGE_SOURCE.CHANGE",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "PINCH_START",
+      "event": "PINCH.END",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PINCH.MOVE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PINCH.START",
       "guard": null
     },
     {
@@ -55,37 +85,37 @@
     {
       "from": "*",
       "to": null,
-      "event": "RESIZE_CROP",
-      "guard": "canResizeCrop"
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "SET_CROP",
-      "guard": "canResizeCrop"
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "SET_FLIP",
+      "event": "ROTATION.SET",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_ROTATION",
+      "event": "ROTATION.SYNC",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "SET_ZOOM",
+      "event": "VIEWPORT.RESIZE",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "VIEWPORT_RESIZE",
+      "event": "ZOOM.SET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "ZOOM.SYNC",
+      "guard": null
+    },
+    {
+      "from": "dragging",
+      "to": "idle",
+      "event": "ESCAPE",
       "guard": null
     },
     {
@@ -103,50 +133,56 @@
     {
       "from": "idle",
       "to": null,
-      "event": "NUDGE_MOVE_CROP",
+      "event": "CROP.NUDGE_MOVE",
       "guard": "hasViewportRect"
     },
     {
       "from": "idle",
       "to": null,
-      "event": "NUDGE_PAN",
+      "event": "CROP.NUDGE_RESIZE",
       "guard": "hasViewportRect"
     },
     {
       "from": "idle",
       "to": null,
-      "event": "NUDGE_RESIZE_CROP",
-      "guard": "hasViewportRect"
+      "event": "DEFAULT_CROP.SET",
+      "guard": null
     },
     {
       "from": "idle",
-      "to": "panning",
-      "event": "PAN_POINTER_DOWN",
-      "guard": "canPan"
+      "to": null,
+      "event": "IMAGE.LOAD",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": null,
+      "event": "OFFSET.NUDGE",
+      "guard": "hasViewportRect"
     },
     {
       "from": "idle",
       "to": "dragging",
-      "event": "POINTER_DOWN",
+      "event": "SELECTION.POINTER_DOWN",
       "guard": "canDragSelection"
     },
     {
       "from": "idle",
-      "to": null,
-      "event": "SET_DEFAULT_CROP",
-      "guard": null
+      "to": "panning",
+      "event": "VIEWPORT.POINTER_DOWN",
+      "guard": "canPan"
     },
     {
       "from": "idle",
       "to": null,
-      "event": "SET_NATURAL_SIZE",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": null,
-      "event": "ZOOM",
+      "event": "ZOOM.CHANGE",
       "guard": "hasViewportRect"
+    },
+    {
+      "from": "panning",
+      "to": "idle",
+      "event": "ESCAPE",
+      "guard": null
     },
     {
       "from": "panning",
@@ -163,24 +199,24 @@
   ],
   "layouts": {
     "right": {
-      "width": 609,
-      "height": 241,
+      "width": 648,
+      "height": 273,
       "states": {
         "idle": {
           "x": 48,
-          "y": 62,
+          "y": 78,
           "w": 78,
           "h": 44
         },
         "dragging": {
-          "x": 468,
-          "y": 148,
+          "x": 507,
+          "y": 64,
           "w": 109,
           "h": 44
         },
         "panning": {
-          "x": 468,
-          "y": 48,
+          "x": 507,
+          "y": 164,
           "w": 101,
           "h": 44
         }
@@ -189,168 +225,98 @@
         {
           "from": "dragging",
           "to": "idle",
-          "events": [
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_UP"
-          ],
+          "events": ["ESCAPE", "POINTER_UP"],
+          "lines": ["ESCAPE", "POINTER_UP"],
           "points": [
-            [
-              468,
-              163
-            ],
-            [
-              384,
-              163
-            ],
-            [
-              384,
-              159
-            ],
-            [
-              162,
-              159
-            ],
-            [
-              162,
-              88
-            ],
-            [
-              126,
-              88
-            ]
+            [507, 79],
+            [152, 79],
+            [152, 87],
+            [126, 87]
           ],
           "label": {
-            "x": 256,
-            "y": 128,
+            "x": 276,
+            "y": 32,
             "w": 82,
+            "h": 40
+          }
+        },
+        {
+          "from": "idle",
+          "to": "dragging",
+          "events": ["SELECTION.POINTER_DOWN"],
+          "lines": ["SELECTION.POINTER_DOWN"],
+          "points": [
+            [126, 96],
+            [423, 96],
+            [423, 93],
+            [507, 93]
+          ],
+          "label": {
+            "x": 236,
+            "y": 103,
+            "w": 161,
             "h": 24
           }
         },
         {
           "from": "idle",
           "to": "panning",
-          "events": [
-            "PAN_POINTER_DOWN"
-          ],
-          "lines": [
-            "PAN_POINTER_DOWN"
-          ],
+          "events": ["VIEWPORT.POINTER_DOWN"],
+          "lines": ["VIEWPORT.POINTER_DOWN"],
           "points": [
-            [
-              126,
-              71
-            ],
-            [
-              152,
-              71
-            ],
-            [
-              152,
-              63
-            ],
-            [
-              468,
-              63
-            ]
+            [126, 104],
+            [162, 104],
+            [162, 175],
+            [423, 175],
+            [423, 179],
+            [507, 179]
           ],
           "label": {
-            "x": 236,
-            "y": 32,
-            "w": 122,
-            "h": 24
-          }
-        },
-        {
-          "from": "idle",
-          "to": "dragging",
-          "events": [
-            "POINTER_DOWN"
-          ],
-          "lines": [
-            "POINTER_DOWN"
-          ],
-          "points": [
-            [
-              126,
-              97
-            ],
-            [
-              152,
-              97
-            ],
-            [
-              152,
-              177
-            ],
-            [
-              468,
-              177
-            ]
-          ],
-          "label": {
-            "x": 250,
-            "y": 184,
-            "w": 95,
+            "x": 239,
+            "y": 144,
+            "w": 155,
             "h": 24
           }
         },
         {
           "from": "panning",
           "to": "idle",
-          "events": [
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_UP"
-          ],
+          "events": ["ESCAPE", "POINTER_UP"],
+          "lines": ["ESCAPE", "POINTER_UP"],
           "points": [
-            [
-              468,
-              77
-            ],
-            [
-              384,
-              77
-            ],
-            [
-              384,
-              80
-            ],
-            [
-              126,
-              80
-            ]
+            [507, 193],
+            [152, 193],
+            [152, 113],
+            [126, 113]
           ],
           "label": {
-            "x": 256,
-            "y": 87,
+            "x": 276,
+            "y": 200,
             "w": 82,
-            "h": 24
+            "h": 40
           }
         }
       ]
     },
     "down": {
-      "width": 537,
-      "height": 396,
+      "width": 636,
+      "height": 412,
       "states": {
         "idle": {
-          "x": 162,
+          "x": 122,
           "y": 32,
           "w": 78,
           "h": 44
         },
         "dragging": {
-          "x": 330,
-          "y": 320,
+          "x": 100,
+          "y": 336,
           "w": 109,
           "h": 44
         },
         "panning": {
-          "x": 142,
-          "y": 320,
+          "x": 448,
+          "y": 336,
           "w": 101,
           "h": 44
         }
@@ -359,145 +325,75 @@
         {
           "from": "dragging",
           "to": "idle",
-          "events": [
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_UP"
-          ],
+          "events": ["ESCAPE", "POINTER_UP"],
+          "lines": ["ESCAPE", "POINTER_UP"],
           "points": [
-            [
-              366,
-              320
-            ],
-            [
-              366,
-              236
-            ],
-            [
-              386,
-              236
-            ],
-            [
-              386,
-              112
-            ],
-            [
-              209,
-              112
-            ],
-            [
-              209,
-              76
-            ]
+            [136, 336],
+            [136, 102],
+            [138, 102],
+            [138, 76]
           ],
           "label": {
-            "x": 298,
+            "x": 48,
             "y": 186,
             "w": 82,
+            "h": 40
+          }
+        },
+        {
+          "from": "idle",
+          "to": "dragging",
+          "events": ["SELECTION.POINTER_DOWN"],
+          "lines": ["SELECTION.POINTER_DOWN"],
+          "points": [
+            [153, 76],
+            [153, 252],
+            [173, 252],
+            [173, 336]
+          ],
+          "label": {
+            "x": 160,
+            "y": 194,
+            "w": 161,
             "h": 24
           }
         },
         {
           "from": "idle",
           "to": "panning",
-          "events": [
-            "PAN_POINTER_DOWN"
-          ],
-          "lines": [
-            "PAN_POINTER_DOWN"
-          ],
+          "events": ["VIEWPORT.POINTER_DOWN"],
+          "lines": ["VIEWPORT.POINTER_DOWN"],
           "points": [
-            [
-              178,
-              76
-            ],
-            [
-              178,
-              102
-            ],
-            [
-              176,
-              102
-            ],
-            [
-              176,
-              320
-            ]
+            [169, 76],
+            [169, 112],
+            [498, 112],
+            [498, 252],
+            [482, 252],
+            [482, 336]
           ],
           "label": {
-            "x": 48,
-            "y": 186,
-            "w": 122,
-            "h": 24
-          }
-        },
-        {
-          "from": "idle",
-          "to": "dragging",
-          "events": [
-            "POINTER_DOWN"
-          ],
-          "lines": [
-            "POINTER_DOWN"
-          ],
-          "points": [
-            [
-              224,
-              76
-            ],
-            [
-              224,
-              102
-            ],
-            [
-              403,
-              102
-            ],
-            [
-              403,
-              320
-            ]
-          ],
-          "label": {
-            "x": 410,
-            "y": 186,
-            "w": 95,
+            "x": 337,
+            "y": 194,
+            "w": 155,
             "h": 24
           }
         },
         {
           "from": "panning",
           "to": "idle",
-          "events": [
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_UP"
-          ],
+          "events": ["ESCAPE", "POINTER_UP"],
+          "lines": ["ESCAPE", "POINTER_UP"],
           "points": [
-            [
-              209,
-              320
-            ],
-            [
-              209,
-              236
-            ],
-            [
-              193,
-              236
-            ],
-            [
-              193,
-              76
-            ]
+            [515, 336],
+            [515, 102],
+            [184, 102],
+            [184, 76]
           ],
           "label": {
-            "x": 200,
+            "x": 522,
             "y": 186,
             "w": 82,
-            "h": 24
+            "h": 40
           }
         }
       ]
