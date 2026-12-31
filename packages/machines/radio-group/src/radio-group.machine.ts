@@ -94,6 +94,11 @@ export const machine = createMachine<RadioGroupSchema>({
         actions: ["setValue", "dispatchChangeEvent"],
       },
       {
+        // The browser already checked the input, so undo it if the parent keeps the old value
+        guard: "isControlled",
+        actions: ["setValue", "restoreInputElements"],
+      },
+      {
         actions: ["setValue"],
       },
     ],
@@ -118,6 +123,7 @@ export const machine = createMachine<RadioGroupSchema>({
   implementations: {
     guards: {
       isTrusted: ({ event }) => !!event.isTrusted,
+      isControlled: ({ prop }) => prop("value") !== undefined,
     },
 
     effects: {
@@ -174,9 +180,12 @@ export const machine = createMachine<RadioGroupSchema>({
         context.set("animateIndicator", false)
       },
       syncInputElements({ context, scope }) {
-        const inputs = dom.getInputEls(scope)
-        inputs.forEach((input) => {
-          input.checked = input.value === context.get("value")
+        dom.syncInputEls(scope, context.get("value"))
+      },
+      restoreInputElements({ context, scope }) {
+        // Runs after the parent's update renders, so an accepted value isn't undone
+        queueMicrotask(() => {
+          dom.syncInputEls(scope, context.get("value"))
         })
       },
       cleanupObserver({ refs }) {

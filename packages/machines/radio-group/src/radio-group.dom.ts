@@ -27,6 +27,12 @@ export const getInputEls = (ctx: Scope) => {
   return queryAll<HTMLInputElement>(getRootEl(ctx), selector)
 }
 
+export const syncInputEls = (ctx: Scope, value: string | null) => {
+  getInputEls(ctx).forEach((inputEl) => {
+    inputEl.checked = inputEl.value === value
+  })
+}
+
 export const getRadioEl = (ctx: Scope, value: string | null) => {
   if (!value) return
   return ctx.getById(getItemId(ctx, value))
