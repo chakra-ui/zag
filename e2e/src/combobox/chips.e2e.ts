@@ -1,5 +1,6 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
+import { delayFrames } from "../../_utils"
 
 let I: ComboboxModel
 
@@ -158,5 +159,91 @@ test.describe("combobox / chips", () => {
 
     await I.seeInputIsFocused()
     await I.seeContent()
+  })
+
+  test("should have no accessibility violations when open", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.seeContent()
+
+    await I.checkAccessibility()
+  })
+
+  test("removing a chip keeps the typed text", async () => {
+    await I.focusInput()
+    await I.type("nig")
+    await I.seeItems(["Nigeria"])
+
+    await I.clickChipRemoveTrigger("Canada")
+    await I.seeChips(["United States"])
+    await I.seeInputValue("nig")
+  })
+
+  test("removing a chip keeps the list open and unselects its item", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsSelected("Canada")
+
+    await I.clickChipRemoveTrigger("Canada")
+    await I.seeContent()
+    await I.dontSeeItemIsSelected("Canada")
+    await I.seeItemIsSelected("United States")
+  })
+
+  test("choosing a chosen item again removes its chip", async () => {
+    await I.focusInput()
+    await I.type("cana")
+    await I.clickItem("Canada")
+
+    await I.seeChips(["United States"])
+  })
+
+  test("Enter and ArrowUp on a chip return to the input", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowLeft")
+    await I.seeChipIsFocused("Canada")
+
+    await I.pressKey("Enter")
+    await I.seeInputIsFocused()
+    await I.dontSeeContent()
+
+    await I.pressKey("ArrowLeft")
+    await I.pressKey("ArrowUp")
+    await I.seeInputIsFocused()
+    await I.seeContent()
+  })
+
+  test("a shortcut on a chip leaves focus on it", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowLeft")
+    await I.pressKey("ControlOrMeta+c")
+
+    await I.seeChipIsFocused("Canada")
+  })
+
+  test("late frames: Backspace held down removes every chip", async ({ page }) => {
+    await I.focusInput()
+    await delayFrames(page, 300)
+    await I.pressKey("Backspace", 3)
+
+    await I.seeChips([])
+    await I.seeInputIsFocused()
+  })
+
+  test("late frames: a key pressed right after removing a chip moves from its neighbor", async ({ page }) => {
+    await I.focusInput()
+    await I.type("mal")
+    await I.clickItem("Malta")
+    await I.seeChips(["United States", "Canada", "Malta"])
+    await I.pressKey("Escape")
+
+    await delayFrames(page, 300)
+    await I.pressKey("Backspace", 2)
+    await I.pressKey("ArrowLeft")
+    await I.seeChips(["United States", "Canada"])
+
+    // outlasts the late frame, which must not move focus back
+    await page.waitForTimeout(400)
+    await I.seeChipIsFocused("United States")
   })
 })

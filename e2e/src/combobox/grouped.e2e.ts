@@ -1,5 +1,5 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
-import { test } from "../../_test"
+import { expect, test } from "../../_test"
 
 let I: ComboboxModel
 
@@ -66,5 +66,32 @@ test.describe("combobox / grouped", () => {
     await I.seeItemIsHighlighted("Carrot")
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Apricot")
+  })
+
+  test("groups are named by their label, and a group without matches is hidden", async ({ page }) => {
+    await I.clickTrigger()
+    await expect(page.getByRole("group", { name: "Fruit" })).toBeVisible()
+    await expect(page.getByRole("group", { name: "Vegetable" })).toBeVisible()
+
+    await I.type("apple")
+    await I.seeItems(["Apple"])
+    await expect(page.getByRole("group", { name: "Vegetable" })).toBeHidden()
+  })
+
+  test("Home and End go to the first and last item that isn't disabled", async () => {
+    await I.clickTrigger()
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Carrot")
+
+    await I.pressKey("Home")
+    await I.seeItemIsHighlighted("Apple")
+  })
+
+  test("clicking a group's label keeps the list open", async ({ page }) => {
+    await I.clickTrigger()
+    await page.getByRole("group", { name: "Fruit" }).getByText("Fruit").click()
+
+    await I.seeContent()
+    await I.seeInputIsFocused()
   })
 })

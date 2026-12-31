@@ -33,8 +33,9 @@ export default function Page() {
     id,
     collection: collection(),
     multiple: true,
-    onOpenChange({ open }) {
-      if (open) setQuery("")
+    onOpenChange({ open, reason }) {
+      // Typing opens the list already filtered
+      if (open && reason !== "input-change") setQuery("")
     },
     onInputValueChange({ inputValue, reason }) {
       if (reason === "input-change") setQuery(inputValue)

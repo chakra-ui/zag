@@ -22,8 +22,9 @@ export default function Page() {
     }),
   )
 
+  const id = createUniqueId()
   const service = useMachine(combobox.machine, () => ({
-    id: createUniqueId(),
+    id,
     collection: collection(),
     onInputValueChange({ inputValue, reason }) {
       // A selected label or cleared input isn't a query

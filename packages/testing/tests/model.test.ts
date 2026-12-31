@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest"
 import { serializeElements } from "../src/in-page"
 import {
   AccordionModel,
+  ComboboxModel,
   configure,
   DialogModel,
   DomDriver,
@@ -258,6 +259,26 @@ describe("model / form reset", () => {
     render(switches)
     const reset = new SwitchModel({ text: "Wi-Fi", timeout: 50 }).resetForm()
     await expect(reset).rejects.toThrow("form not found")
+  })
+})
+
+describe("combobox / form value", () => {
+  test("an empty input still submits an empty value", async () => {
+    const html = `<div data-combobox-root><input data-combobox-hidden-input name="country" value="" /></div>`
+    const I = new ComboboxModel({ element: render(html), timeout: 40 })
+
+    await I.seeFormValue([""])
+  })
+
+  test("a disabled or unnamed input submits nothing", async () => {
+    const html = `
+      <div data-combobox-root>
+        <input data-combobox-hidden-input value="NG" />
+        <input data-combobox-hidden-input name="country" value="GH" disabled />
+      </div>`
+    const I = new ComboboxModel({ element: render(html), timeout: 40 })
+
+    await I.seeFormValue([])
   })
 })
 

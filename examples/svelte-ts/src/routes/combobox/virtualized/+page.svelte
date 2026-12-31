@@ -38,8 +38,9 @@
     scrollToIndexFn(details) {
       vz.virtualizer.scrollToIndex(details.index, { align: details.immediate ? "center" : "auto" })
     },
-    onOpenChange() {
-      options = comboboxData
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") options = comboboxData
     },
     onInputValueChange({ inputValue }) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

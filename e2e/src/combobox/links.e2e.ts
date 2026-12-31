@@ -49,4 +49,14 @@ test.describe("combobox / links", () => {
     await expect(page).toHaveURL(/\/combobox\/links$/)
     await seeSelection(page, { itemValue: "/combobox/basic", modifiers: { shiftKey: true } })
   })
+
+  test("Enter follows the highlighted link", async ({ page }) => {
+    await I.pressKey("Enter")
+    await expect(page).toHaveURL(/\/combobox\/basic$/)
+  })
+
+  test("clicking a link follows it", async ({ page }) => {
+    await I.clickItem("Basic")
+    await expect(page).toHaveURL(/\/combobox\/basic$/)
+  })
 })

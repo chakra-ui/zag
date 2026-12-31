@@ -35,7 +35,8 @@ export default function Page() {
     open,
     onOpenChange(details) {
       setOpen(details.open)
-      setOptions(comboboxData)
+      // Typing opens the list already filtered
+      if (details.reason !== "input-change") setOptions(comboboxData)
     },
     onInputValueChange({ inputValue }) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

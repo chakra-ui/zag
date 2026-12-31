@@ -29,7 +29,7 @@ test.describe("combobox / controlled refused", () => {
     await delayFrames(page, 300)
 
     await I.clickClearTrigger()
-    await page.getByRole("combobox").focus()
+    await I.focusInput()
     await I.setComposition("s")
 
     await ui.seeKeepsValue(page.getByRole("combobox"), "s")
@@ -40,11 +40,11 @@ test.describe("combobox / controlled refused", () => {
     await I.clickItem("Solid")
     await I.seeInputValue("Solid")
 
-    await page.getByRole("combobox").blur()
+    await I.blurInput()
     await delayFrames(page, 300)
 
     await I.clickClearTrigger()
-    await page.keyboard.type("so")
+    await I.type("so")
 
     await I.seeInputValue("so")
   })
@@ -53,11 +53,11 @@ test.describe("combobox / controlled refused", () => {
     await I.clickTrigger()
     await I.seeContent()
 
-    await page.getByRole("combobox").blur()
+    await I.blurInput()
     await delayFrames(page, 300)
 
     await I.clickClearTrigger()
-    await page.keyboard.type("so")
+    await I.type("so")
 
     await I.seeInputValue("so")
   })

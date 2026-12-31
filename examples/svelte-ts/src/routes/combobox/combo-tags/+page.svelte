@@ -39,8 +39,9 @@
     multiple: true,
     selectionBehavior: "clear" as const,
     value,
-    onOpenChange() {
-      options = comboboxData.filter((item) => !value.includes(item.code))
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") options = comboboxData.filter((item) => !value.includes(item.code))
     },
     onInputValueChange({ inputValue }) {
       const result = comboboxData.filter((item) => matchContains(item.label, inputValue))
@@ -88,7 +89,7 @@
       {#each tagApi.value as value, index (value)}
         <span {...tagApi.getItemProps({ index, value })}>
           <div {...tagApi.getItemPreviewProps({ index, value })}>
-            <span {...tagApi.getItemTextProps({ index, value })}>{value} </span>
+            <span {...tagApi.getItemTextProps({ index, value })}>{value}</span>
             <button {...tagApi.getItemRemoveTriggerProps({ index, value })}>&#x2715;</button>
           </div>
           <input {...tagApi.getItemInputProps({ index, value })} />

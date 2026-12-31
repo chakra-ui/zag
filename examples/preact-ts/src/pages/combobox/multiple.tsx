@@ -66,6 +66,7 @@ export default function Page() {
             <label {...api.getLabelProps()}>Select country</label>
             <div {...api.getControlProps()}>
               <input data-testid="input" {...api.getInputProps()} />
+              <input {...api.getHiddenInputProps()} />
               {api.value.map((value) => (
                 <input key={value} {...api.getHiddenInputProps({ value })} />
               ))}

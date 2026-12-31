@@ -31,8 +31,9 @@
     id,
     collection,
     multiple: true,
-    onOpenChange({ open }) {
-      if (open) query = ""
+    onOpenChange({ open, reason }) {
+      // Typing opens the list already filtered
+      if (open && reason !== "input-change") query = ""
     },
     onInputValueChange({ inputValue, reason }) {
       if (reason === "input-change") query = inputValue

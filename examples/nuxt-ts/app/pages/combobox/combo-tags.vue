@@ -41,8 +41,9 @@ const service = useMachine(
     multiple: true,
     selectionBehavior: "clear" as const,
     value: value.value,
-    onOpenChange() {
-      options.value = comboboxData.filter((item) => !value.value.includes(item.code))
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") options.value = comboboxData.filter((item) => !value.value.includes(item.code))
     },
     onInputValueChange({ inputValue }: combobox.InputValueChangeDetails) {
       options.value = comboboxData.filter((item) => matchContains(item.label, inputValue))

@@ -86,6 +86,10 @@ export class ComboboxModel extends Model {
     })
   }
 
+  private get hiddenInputs() {
+    return this.find({ from: this.root(), name: "hiddenInputs", css: partSelector("combobox", "hidden-input") })
+  }
+
   protected parts() {
     return { input: this.input, trigger: this.trigger, clearTrigger: this.clearTrigger, content: this.content }
   }
@@ -98,6 +102,16 @@ export class ComboboxModel extends Model {
       run: async () => {
         await this.waitFor(this.input)
         await this.driver.focus(this.input)
+      },
+    })
+  }
+
+  blurInput() {
+    return this.act({
+      name: "blurInput",
+      run: async () => {
+        await this.waitFor(this.input)
+        await this.driver.blur(this.input)
       },
     })
   }
@@ -197,6 +211,31 @@ export class ComboboxModel extends Model {
     })
   }
 
+  /** Moves the pointer off the item, out of the list */
+  unhoverItem(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.act({
+      name: "unhoverItem",
+      args: [label],
+      run: async () => {
+        const target = this.item(label, options)
+        await this.waitFor(target)
+        await this.driver.unhover(target)
+      },
+    })
+  }
+
+  rightClickItem(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.act({
+      name: "rightClickItem",
+      args: [label],
+      run: async () => {
+        const target = this.item(label, options)
+        await this.waitFor(target)
+        await this.driver.rightClick(target)
+      },
+    })
+  }
+
   /** Presses the chip group, beside the chips at `position` when given */
   clickChipGroup(options: ClickOptions = {}) {
     return this.act({
@@ -256,6 +295,12 @@ export class ComboboxModel extends Model {
     return chips.map((el) => trimText(el.text))
   }
 
+  /** What a form submits: a value per selected item, or the typed text with `allowCustomValue` */
+  async grabFormValue(): Promise<string[]> {
+    const inputs = await this.driver.snapshot(this.hiddenInputs)
+    return inputs.filter((el) => el.attrs.name && !el.disabled).map((el) => el.value ?? "")
+  }
+
   // Assertions
 
   /** The input is expanded and the content is visible */
@@ -290,6 +335,24 @@ export class ComboboxModel extends Model {
     })
   }
 
+  /**
+   * What a form submits: a value per selected item, in order. `[]` when nothing is submitted, like when disabled.
+   * A single combobox without a value submits `[""]`
+   */
+  seeFormValue(values: string[]) {
+    return this.see({
+      name: "seeFormValue",
+      args: [values],
+      check: async () => {
+        const actual = await this.grabFormValue()
+        return {
+          pass: JSON.stringify(actual) === JSON.stringify(values),
+          actual: `form value is ${JSON.stringify(actual)}`,
+        }
+      },
+    })
+  }
+
   seeInputIsFocused() {
     return this.see({
       name: "seeInputIsFocused",
@@ -308,6 +371,16 @@ export class ComboboxModel extends Model {
     return this.see({
       name: "seeInputIsDisabled",
       check: async () => ({ pass: !!(await this.first(this.input))?.disabled, actual: "input is enabled" }),
+    })
+  }
+
+  dontSeeInputIsDisabled() {
+    return this.see({
+      name: "dontSeeInputIsDisabled",
+      check: async () => {
+        const el = await this.first(this.input)
+        return { pass: !!el && !el.disabled, actual: el ? "input is disabled" : "input is not rendered" }
+      },
     })
   }
 

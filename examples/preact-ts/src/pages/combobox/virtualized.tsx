@@ -35,8 +35,9 @@ export default function Page() {
     scrollToIndexFn(details) {
       virtualizer.scrollToIndex(details.index, { align: details.immediate ? "center" : "auto" })
     },
-    onOpenChange() {
-      setOptions(comboboxData)
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") setOptions(comboboxData)
     },
     onInputValueChange({ inputValue }) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

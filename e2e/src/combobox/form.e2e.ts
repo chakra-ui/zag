@@ -5,10 +5,6 @@ const seeSubmitCount = (page: Page, count: number) => expect(page.getByTestId("s
 
 const seeLastSubmit = (page: Page, value: string) => expect(page.getByTestId("last-submit")).toHaveText(value)
 
-/** The value the form submits for the combobox */
-const seeHiddenInputValue = (page: Page, value: string) =>
-  expect(page.locator("form input[name]").first()).toHaveValue(value)
-
 let I: ComboboxModel
 
 test.describe("combobox / form", () => {
@@ -127,15 +123,71 @@ test.describe("combobox / form", () => {
     await seeLastSubmit(page, "Atlantis")
   })
 
-  test("resetting the form restores the initial value", async ({ page }) => {
+  test("resetting the form restores the initial value", async () => {
     await I.focusInput()
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
     await I.seeInputValue("Zambia")
-    await seeHiddenInputValue(page, "ZA")
+    await I.seeFormValue(["ZA"])
 
     await I.resetForm()
     await I.seeInputValue("")
-    await seeHiddenInputValue(page, "")
+    await I.seeFormValue([""])
+  })
+
+  test("Enter submits the form once the list is closed", async ({ page }) => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeInputValue("Zambia")
+    await I.dontSeeContent()
+    await seeSubmitCount(page, 0)
+
+    await I.pressKey("Enter")
+    await seeSubmitCount(page, 1)
+    await seeLastSubmit(page, "ZA")
+  })
+
+  test("[disabled] leaves the value out of the submission", async ({ page, controls, ui }) => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeFormValue(["ZA"])
+
+    await controls.bool("disabled")
+    await I.seeFormValue([])
+    await ui.clickButton("Submit")
+    await seeSubmitCount(page, 1)
+    await seeLastSubmit(page, "")
+  })
+
+  test("[readOnly] still submits the value", async ({ page, controls, ui }) => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeFormValue(["ZA"])
+
+    await controls.bool("readOnly")
+    await ui.clickButton("Submit")
+    await seeLastSubmit(page, "ZA")
+  })
+
+  test("[required] a blocked submit moves focus to the input", async ({ controls, ui }) => {
+    await controls.bool("required")
+    await ui.clickButton("Submit")
+    await I.seeInputIsFocused()
+  })
+
+  test("[required] clearing the value blocks submitting again", async ({ page, controls, ui }) => {
+    await controls.bool("required")
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeFormValue(["ZA"])
+
+    await I.clickClearTrigger()
+    await I.seeFormValue([""])
+    await ui.clickButton("Submit")
+    await seeSubmitCount(page, 0)
   })
 })

@@ -60,13 +60,14 @@
 <main class="combobox">
   <div>
     <b>{service.state.get()}</b>
-    <b> / {api.highlightedValue || "-"}</b>
+    <b>/ {api.highlightedValue || "-"}</b>
     <pre data-testid="value-text">{api.valueAsString}</pre>
     <div {...api.getRootProps()}>
       <!-- svelte-ignore a11y_label_has_associated_control -->
       <label {...api.getLabelProps()}>Select country</label>
       <div {...api.getControlProps()}>
         <input data-testid="input" {...api.getInputProps()} />
+        <input {...api.getHiddenInputProps()} />
         {#each api.value as value (value)}
           <input {...api.getHiddenInputProps({ value })} />
         {/each}

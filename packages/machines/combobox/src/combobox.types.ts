@@ -72,6 +72,9 @@ export type InputValueChangeReason =
   | "script" // Programmatically changed
   | "agent" // An agent changed it on the user's behalf
   | "interact-outside" // User clicked outside or blurred the input
+  | "escape-key" // Escape closed the list
+  | "trigger-click" // The trigger closed the list
+  | "arrow-key" // Alt+ArrowUp closed the list
   | "form-reset" // The parent form was reset
 
 export interface InputValueChangeDetails {
@@ -504,7 +507,11 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     autoHighlightPending: boolean
     /** The open-time highlight rule, re-applied as the value or items change until the user takes over */
     initialHighlight: InitialHighlight | null
+    /** The value the text was last synced with, to tell added items from removed ones */
+    syncedValue: string[]
     createController: AbortController | null
+    /** The event that asked a controlled list to close, until it closes or the user's next key or press */
+    closeRequest: EventObject | undefined
     clearedValue: { value: string[]; label: string; items: (readonly [string, CollectionItem])[] } | null
   }
   computed: {

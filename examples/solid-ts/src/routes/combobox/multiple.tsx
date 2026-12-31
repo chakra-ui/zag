@@ -68,6 +68,7 @@ export default function Page() {
             <label {...api().getLabelProps()}>Select country</label>
             <div {...api().getControlProps()}>
               <input data-testid="input" {...api().getInputProps()} />
+              <input {...api().getHiddenInputProps()} />
               <For each={api().value}>{(value) => <input {...api().getHiddenInputProps({ value })} />}</For>
               <button
                 data-testid="trigger"

@@ -36,8 +36,9 @@ const service = useMachine(
     id,
     collection: collection.value,
     name: "country",
-    onOpenChange() {
-      options.value = comboboxData
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") options.value = comboboxData
     },
     onInputValueChange({ inputValue }) {
       options.value = comboboxData.filter((item) => contains(item.label, inputValue))

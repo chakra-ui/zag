@@ -18,7 +18,7 @@ export default function Page() {
   const listService = useMachine(asyncList.machine as asyncList.Machine<Item>, {
     autoReload: true,
     async load({ signal, filter }) {
-      const response = await fetch(`https://swapi.py4e.com/api/people/?search=${filter}`, { signal })
+      const response = await fetch(`https://swapi.py4e.com/api/people/?search=${filter ?? ""}`, { signal })
       const data = await response.json()
       return {
         items: data.results,

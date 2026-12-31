@@ -40,7 +40,8 @@
       open,
       onOpenChange(details) {
         open = details.open
-        options = comboboxData
+        // Typing opens the list already filtered
+        if (details.reason !== "input-change") options = comboboxData
       },
       onInputValueChange({ inputValue }) {
         const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

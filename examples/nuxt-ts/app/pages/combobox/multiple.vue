@@ -68,6 +68,7 @@ const api = computed(() => combobox.connect(service, normalizeProps))
         <label v-bind="api.getLabelProps()">Select country</label>
         <div v-bind="api.getControlProps()">
           <input data-testid="input" v-bind="api.getInputProps()" />
+          <input v-bind="api.getHiddenInputProps()" />
           <input v-for="value in api.value" :key="value" v-bind="api.getHiddenInputProps({ value })" />
           <button
             data-testid="trigger"

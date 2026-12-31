@@ -39,8 +39,9 @@ const service = useMachine(
     scrollToIndexFn(details: { index: number; immediate?: boolean }) {
       virtualizer.value.scrollToIndex(details.index, { align: details.immediate ? "center" : "auto" })
     },
-    onOpenChange() {
-      options.value = comboboxData
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") options.value = comboboxData
     },
     onInputValueChange({ inputValue }: combobox.InputValueChangeDetails) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

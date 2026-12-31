@@ -68,16 +68,57 @@ test.describe("combobox / multiple", () => {
     await I.dontSeeItemIsSelected("Benin")
   })
 
-  test("renders a hidden input per selected value", async ({ page }) => {
+  test("submits a value per chosen item", async () => {
     await I.clickTrigger()
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
     await I.pressKey("ArrowDown")
     await I.pressKey("Enter")
 
-    const values = await page
-      .locator('input[type="hidden"][name="countries"]')
-      .evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))
-    expect(values).toEqual(["ZA", "BN"])
+    await I.seeFormValue(["ZA", "BN"])
+  })
+
+  test("the list stays open while choosing several items with the pointer", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Zambia")
+    await I.clickItem("Canada")
+
+    await I.seeContent()
+    await I.seeItemIsSelected("Zambia")
+    await I.seeItemIsSelected("Canada")
+    await I.seeFormValue(["ZA", "CA"])
+  })
+
+  test("reopening highlights the first chosen item", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Canada")
+    await I.clickItem("Japan")
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Canada")
+  })
+
+  test("the clear button removes every value", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Zambia")
+    await I.clickItem("Canada")
+    await I.seeFormValue(["ZA", "CA"])
+
+    await I.clickClearTrigger()
+    await I.seeFormValue([])
+  })
+
+  test("clicking outside drops the typed text and keeps the values", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Zambia")
+    await I.type("mal")
+    await I.seeInputValue("mal")
+
+    await I.clickOutside()
+    await I.dontSeeContent()
+    await I.seeInputValue("")
+    await I.seeFormValue(["ZA"])
   })
 })

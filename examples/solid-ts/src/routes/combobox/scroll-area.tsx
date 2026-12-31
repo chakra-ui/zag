@@ -25,13 +25,15 @@ export default function Page() {
   // The content doubles as the scroll area viewport, so both machines share one id
   const contentId = createUniqueId()
 
+  const id = createUniqueId()
   const service = useMachine(combobox.machine, () => ({
-    id: createUniqueId(),
+    id,
     ids: { content: contentId },
     collection: collection(),
     defaultValue: ["TG"],
-    onOpenChange() {
-      setOptions(comboboxData)
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") setOptions(comboboxData)
     },
     onInputValueChange({ inputValue }) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

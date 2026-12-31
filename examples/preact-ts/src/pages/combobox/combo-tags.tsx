@@ -41,8 +41,9 @@ export default function Page() {
     multiple: true,
     selectionBehavior: "clear",
     value,
-    onOpenChange() {
-      setOptions(comboboxData.filter((item) => !value.includes(item.code)))
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") setOptions(comboboxData.filter((item) => !value.includes(item.code)))
     },
     onInputValueChange({ inputValue }) {
       const result = comboboxData.filter((item) => matchContains(item.label, inputValue))

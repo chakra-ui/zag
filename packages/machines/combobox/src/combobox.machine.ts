@@ -10,7 +10,16 @@ import {
 import { setup, type Params, type Scope, type TeardownReason, type Transition } from "@zag-js/core"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, clickIfLink, getModifierKeys, isApple, isFocusOutside, nextTick, raf } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  AnimationFrame,
+  clickIfLink,
+  getModifierKeys,
+  isApple,
+  isFocusOutside,
+  nextTick,
+  raf,
+} from "@zag-js/dom-query"
 import { setCaretToEnd } from "@zag-js/dom-query/caret"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, trackRenderedParts } from "@zag-js/dom-query/observe"
@@ -41,14 +50,10 @@ import { skipsFocus } from "./utils/touch"
 const { and, not, createMachine, choose } = setup<ComboboxSchema>()
 
 function escapeWith(closeActions: string[]): Transition<ComboboxSchema, never>[] {
-  const revertsText = and("isCustomValue", not("allowCustomValue"))
   return [
-    { guard: and("isOpenControlled", "hasClearedValue"), actions: ["restoreClearedValue", "invokeOnClose"] },
-    { guard: and("isOpenControlled", revertsText), actions: ["revertInputValue", "invokeOnClose"] },
     { guard: "isOpenControlled", actions: ["invokeOnClose"] },
-    { guard: "hasClearedValue", target: "closed.focused", actions: ["restoreClearedValue", ...closeActions] },
-    { guard: revertsText, target: "closed.focused", actions: ["revertInputValue", ...closeActions] },
-    { target: "closed.focused", actions: closeActions },
+    { guard: "canRestoreClearedValue", target: "closed.focused", actions: ["restoreClearedValue", ...closeActions] },
+    { target: "closed.focused", actions: ["discardCustomInputValue", ...closeActions] },
   ]
 }
 
@@ -100,8 +105,9 @@ export const machine = createMachine({
     return open ? "open.suggesting" : "closed.idle"
   },
 
-  refs() {
+  refs({ context }) {
     return {
+      syncedValue: context.get("value"),
       highlightReason: undefined,
       liveRegion: null,
       resultsRegion: null,
@@ -116,6 +122,7 @@ export const machine = createMachine({
       initialHighlight: null,
       createController: null,
       clearedValue: null,
+      closeRequest: undefined,
     }
   },
 
@@ -166,7 +173,7 @@ export const machine = createMachine({
               : deriveSelectionState({
                   values: effectiveValue,
                   collection,
-                  selectedItemMap: proposed.nextSelectedItemMap,
+                  selectedItemMap,
                 })
 
           context.set("selectedItemMap", effective.nextSelectedItemMap)
@@ -276,7 +283,7 @@ export const machine = createMachine({
 
   watch({ context, prop, track, action, send }) {
     track([() => context.hash("value")], () => {
-      action(["syncSelectedItems", "syncInitialHighlight", "syncHiddenInput", "checkHiddenInputs"])
+      action(["syncSelectionWithValue", "syncInitialHighlight", "syncHiddenInput", "checkHiddenInputs"])
     })
     track([() => context.get("inputValue")], () => {
       action(["syncInputValue", "syncHiddenInput", "announceResults", "cancelCreate"])
@@ -289,7 +296,7 @@ export const machine = createMachine({
     })
     track([() => prop("collection").toString()], () => {
       send({ type: "CHILDREN_CHANGE" })
-      action(["resolveSelectedItems", "announceResults"])
+      action(["syncSelectionWithCollection", "announceResults"])
     })
     track([() => prop("loading")], () => {
       action(["announceResults"])
@@ -298,7 +305,7 @@ export const machine = createMachine({
 
   on: {
     "SELECTED_ITEMS.SYNC": {
-      actions: ["syncSelectedItems"],
+      actions: ["syncSelectionWithValue"],
     },
     "HIGHLIGHTED_VALUE.SET": {
       actions: ["cancelAutoHighlight", "setHighlightedValue"],
@@ -310,6 +317,7 @@ export const machine = createMachine({
       actions: ["clearItem"],
     },
     "CHIP.REMOVE": {
+      // Focus last: it sends its own event, which replaces this one
       actions: ["removeChip", "focusChip"],
     },
     "VALUE.SET": {
@@ -437,8 +445,7 @@ export const machine = createMachine({
               target: "idle",
             },
             "INPUT.ESCAPE": {
-              guard: and("isCustomValue", not("allowCustomValue")),
-              actions: ["revertInputValue"],
+              actions: ["discardCustomInputValue"],
             },
             "INPUT.BLUR": {
               target: "idle",
@@ -507,19 +514,27 @@ export const machine = createMachine({
       effects: [
         "trackFocusVisible",
         "scrollToHighlightedItem",
+        "trackCloseRequest",
         "trackDismissableLayer",
         "trackPlacement",
         "trackLiveRegion",
       ],
       on: {
+        // The owner may refuse a close, so the text and value change here and not when it's requested
         "CONTROLLED.CLOSE": [
+          {
+            guard: and("isEscapeEvent", "canRestoreClearedValue"),
+            target: "closed.focused",
+            actions: ["restoreClearedValue", "setFinalFocus"],
+          },
           {
             guard: "restoreFocus",
             target: "closed.focused",
-            actions: ["setFinalFocus"],
+            actions: ["discardCustomInputValue", "setFinalFocus"],
           },
           {
             target: "closed.idle",
+            actions: ["discardCustomInputValue"],
           },
         ],
         "INPUT.ENTER": [
@@ -527,17 +542,21 @@ export const machine = createMachine({
             guard: "isCreateHighlighted",
             actions: ["createItem"],
           },
-          // == group 1 ==
+          // == group 1: text that matches no item ==
+          {
+            guard: and("isInline", "isCustomValue", not("hasHighlightedItem"), not("allowCustomValue")),
+            actions: ["discardCustomInputValue"],
+          },
           {
             guard: and("isOpenControlled", "isCustomValue", not("hasHighlightedItem"), not("allowCustomValue")),
-            actions: ["revertInputValue", "invokeOnClose"],
+            actions: ["invokeOnClose"],
           },
           {
             guard: and("isCustomValue", not("hasHighlightedItem"), not("allowCustomValue")),
             target: "closed.focused",
-            actions: ["revertInputValue", "invokeOnClose"],
+            actions: ["discardCustomInputValue", "invokeOnClose"],
           },
-          // == group 2 ==
+          // == group 2: the highlighted item ==
           {
             guard: and("isOpenControlled", "closeOnSelect"),
             actions: ["selectHighlightedItem", "invokeOnClose"],
@@ -607,32 +626,21 @@ export const machine = createMachine({
           {
             guard: "skipFocus",
             target: "closed.idle",
-            actions: ["invokeOnClose"],
+            actions: ["discardCustomInputValue", "invokeOnClose"],
           },
           {
             target: "closed.focused",
-            actions: ["invokeOnClose"],
+            actions: ["discardCustomInputValue", "invokeOnClose"],
           },
         ],
         "LAYER.INTERACT_OUTSIDE": [
-          // == group 1 ==
-          {
-            guard: and("isOpenControlled", "isCustomValue", not("allowCustomValue")),
-            actions: ["revertInputValue", "invokeOnClose"],
-          },
-          {
-            guard: and("isCustomValue", not("allowCustomValue")),
-            target: "closed.idle",
-            actions: ["revertInputValue", "invokeOnClose"],
-          },
-          // == group 2 ==
           {
             guard: "isOpenControlled",
             actions: ["invokeOnClose"],
           },
           {
             target: "closed.idle",
-            actions: ["invokeOnClose"],
+            actions: ["discardCustomInputValue", "invokeOnClose"],
           },
         ],
         CLOSE: [
@@ -642,7 +650,7 @@ export const machine = createMachine({
           },
           {
             target: "closed.focused",
-            actions: ["invokeOnClose", "setFinalFocus"],
+            actions: ["discardCustomInputValue", "invokeOnClose", "setFinalFocus"],
           },
         ],
         "VALUE.CLEAR": [
@@ -671,7 +679,7 @@ export const machine = createMachine({
                 actions: ["syncInitialHighlight"],
               },
               {
-                guard: and("isHighlightedItemRemoved", "hasCollectionItems", "autoHighlight"),
+                guard: and("isHighlightedItemRemoved", "hasItemToAutoHighlight", "autoHighlight"),
                 actions: ["clearHighlightedValue", "autoHighlightFirstItem"],
               },
               {
@@ -730,7 +738,7 @@ export const machine = createMachine({
                 actions: ["syncInitialHighlight"],
               },
               {
-                guard: and("isHighlightedItemRemoved", "hasCollectionItems", "autoHighlight"),
+                guard: and("isHighlightedItemRemoved", "hasItemToAutoHighlight", "autoHighlight"),
                 actions: ["clearHighlightedValue", "autoHighlightFirstItem"],
               },
               {
@@ -794,10 +802,13 @@ export const machine = createMachine({
       isInputValueEmpty: ({ computed }) => computed("isInputValueEmpty"),
       autoHighlight: ({ prop }) => !!prop("autoHighlight"),
       isCustomValue: ({ computed }) => computed("isCustomValue"),
-      hasClearedValue: ({ refs }) => refs.get("clearedValue") != null,
+      // Not once another value is chosen
+      canRestoreClearedValue: ({ context, refs }) =>
+        refs.get("clearedValue") != null && context.get("value").length === 0,
       allowCustomValue: ({ prop }) => !!prop("allowCustomValue"),
       hasHighlightedItem: ({ context }) => context.get("highlightedValue") != null,
       closeOnSelect: ({ prop }) => !!prop("closeOnSelect"),
+      isInline: ({ prop }) => !!prop("inline"),
       isOpenControlled: ({ prop }) => prop("open") != null || !!prop("inline"),
       openOnChange: ({ prop, context }) => {
         const openOnChange = prop("openOnChange")
@@ -810,10 +821,11 @@ export const machine = createMachine({
         const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
         return restoreFocus == null ? true : !!restoreFocus
       },
+      isEscapeEvent: ({ event }) => event.previousEvent?.type === "LAYER.ESCAPE",
       isChangeEvent: ({ event }) => event.previousEvent?.type === "INPUT.CHANGE",
       autoFocus: ({ prop }) => !!prop("autoFocus"),
       isHighlightedItemRemoved: (params) => !navigate(params).has(params.context.get("highlightedValue")),
-      hasCollectionItems: ({ prop }) => prop("collection").size > 0,
+      hasItemToAutoHighlight: (params) => getAutoHighlightValue(params) != null,
       hasInitialHighlight: ({ refs }) => refs.get("initialHighlight") != null,
       isCreateHighlighted: ({ context }) => context.get("highlightedValue") === CREATE_VALUE,
       isCreateEvent: ({ event }) => event.value === CREATE_VALUE,
@@ -823,6 +835,20 @@ export const machine = createMachine({
     },
 
     effects: {
+      // A close request lasts until the user's next key or press. On the window, so it's dropped before that
+      // key or press asks to close
+      trackCloseRequest({ scope, refs }) {
+        const forget = () => refs.set("closeRequest", undefined)
+        forget()
+        const win = scope.getWin()
+        const stopKeys = addDomEvent(win, "keydown", forget, { capture: true })
+        const stopPresses = addDomEvent(win, "pointerdown", forget, { capture: true })
+        return () => {
+          stopKeys()
+          stopPresses()
+        }
+      },
+
       trackRenderedElements({ context, scope }) {
         return trackRenderedParts({
           getContainerEl: () => dom.getRootEl(scope),
@@ -1115,15 +1141,17 @@ export const machine = createMachine({
         const translations = mergeWithDefault(defaultTranslations, prop("translations"))
         announce(refs.get("chipRegion"), translations.chipRemoved(label))
       },
-      // After the chip is gone, focus the one beside it, or the input
+      // Focuses the chip beside the removed one, or the input. Right away, so the next key lands there
       focusChip({ refs, scope, event }) {
-        const focusedEl = scope.getActiveElement()
-        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
-        refs.get("chipFocusFrame").request(() => {
-          const activeEl = scope.getActiveElement()
-          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+        const focus = () => {
           const chipEl = event.focusValue != null ? dom.getChipEl(scope, event.focusValue) : null
           ;(chipEl ?? dom.getInputEl(scope))?.focus({ preventScroll: true })
+        }
+        focus()
+        // Removing the chip can re-render the focused one and drop its focus
+        refs.get("chipFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (!activeEl || activeEl === scope.getDoc().body) focus()
         })
       },
       clearItem(params) {
@@ -1248,7 +1276,9 @@ export const machine = createMachine({
       forgetClearedValue({ refs }) {
         refs.set("clearedValue", null)
       },
-      revertInputValue({ context, prop, computed }) {
+      // Replaces text that isn't the value's label
+      discardCustomInputValue({ context, prop, computed }) {
+        if (!computed("isCustomValue") || prop("allowCustomValue")) return
         const inputValue = match(prop("selectionBehavior"), {
           replace: computed("hasSelectedItems") ? computed("valueAsString") : "",
           clear: "",
@@ -1298,8 +1328,9 @@ export const machine = createMachine({
           value: context.get("value"),
         })
       },
-      invokeOnClose({ prop, event, context }) {
+      invokeOnClose({ prop, event, context, refs }) {
         if (prop("inline")) return
+        refs.set("closeRequest", event)
         const reason = getOpenChangeReason(event)
         prop("onOpenChange")?.({
           open: false,
@@ -1324,8 +1355,7 @@ export const machine = createMachine({
         const fn = () => {
           if (!refs.get("autoHighlightPending")) return
           refs.set("autoHighlightPending", false)
-          // the first match, or create when nothing matches; never select-all
-          const value = navigate(params, { selectAll: false }).first
+          const value = getAutoHighlightValue(params)
           if (value) context.set("highlightedValue", value)
         }
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
@@ -1387,29 +1417,14 @@ export const machine = createMachine({
       clearInitialHighlight({ refs }) {
         refs.set("initialHighlight", null)
       },
-      syncSelectedItems(params) {
-        queueMicrotask(() => {
-          const { context, prop } = params
-          const collection = prop("collection")
-          const value = context.get("value")
-          const selectedItemMap = context.get("selectedItemMap")
-
-          // sync selected item cache based on value
-          const next = deriveSelectionState({
-            values: value,
-            collection,
-            selectedItemMap,
-          })
-          context.set("selectedItemMap", next.nextSelectedItemMap)
-
-          // set input value
-          const inputValue = match(prop("selectionBehavior"), {
-            replace: collection.stringifyMany(value),
-            clear: "",
-            preserve: context.get("inputValue"),
-          })
-          context.set("inputValue", inputValue)
-        })
+      syncSelectionWithValue(params) {
+        const { context, refs } = params
+        const previousValue = refs.get("syncedValue")
+        const value = context.get("value")
+        refs.set("syncedValue", value)
+        // Removing a chip keeps the text being typed
+        const hasNewValue = value.some((v) => !previousValue.includes(v))
+        queueMicrotask(() => syncSelection(params, { clearText: hasNewValue }))
       },
       createItem({ context, prop, refs, send, event }) {
         if (context.get("createPending")) return
@@ -1485,12 +1500,13 @@ export const machine = createMachine({
         const replace = multiple ? [collection.stringifyMany(value), text].filter(Boolean).join(", ") : text
         context.set("inputValue", match(prop("selectionBehavior"), { replace, clear: "", preserve: text }))
       },
-      // Resolves values selected before their item reached the collection
-      resolveSelectedItems({ context, prop, action }) {
+      // For values selected before their item reached the collection
+      syncSelectionWithCollection(params) {
+        const { context, prop } = params
         const collection = prop("collection")
         const selectedItemMap = context.get("selectedItemMap")
         const resolved = context.get("value").some((value) => !selectedItemMap.has(value) && collection.has(value))
-        if (resolved) action(["syncSelectedItems"])
+        if (resolved) queueMicrotask(() => syncSelection(params, { clearText: false }))
       },
       syncHighlightedItem({ context, prop }) {
         const item = prop("collection").find(context.get("highlightedValue"))
@@ -1524,15 +1540,45 @@ export const machine = createMachine({
       cancelResultsAnnouncement({ refs }) {
         refs.get("resultsRegion")?.cancel()
       },
-      toggleVisibility({ event, send, prop }) {
-        send({
-          type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
-          previousEvent: event,
-        })
+      toggleVisibility({ event, send, prop, refs }) {
+        if (prop("open")) {
+          send({ type: "CONTROLLED.OPEN", previousEvent: event })
+          return
+        }
+        // Not the last event: results can arrive before the owner closes the list
+        send({ type: "CONTROLLED.CLOSE", previousEvent: refs.get("closeRequest") })
       },
     },
   },
 })
+
+interface SyncSelectionOptions {
+  /** Whether `selectionBehavior: "clear"` empties the text */
+  clearText: boolean
+}
+
+/** Caches the items of the selected values and updates the text to match */
+function syncSelection({ context, prop }: Params<ComboboxSchema>, { clearText }: SyncSelectionOptions) {
+  const collection = prop("collection")
+  const value = context.get("value")
+  const next = deriveSelectionState({
+    values: value,
+    collection,
+    selectedItemMap: context.get("selectedItemMap"),
+  })
+  context.set("selectedItemMap", next.nextSelectedItemMap)
+
+  const inputValue = context.get("inputValue")
+  context.set(
+    "inputValue",
+    match(prop("selectionBehavior"), {
+      // The results may not include a selected item
+      replace: collection.stringifyItems(next.selectedItems),
+      clear: clearText ? "" : inputValue,
+      preserve: inputValue,
+    }),
+  )
+}
 
 type NavigateParams = Pick<Params<ComboboxSchema>, "prop" | "scope" | "computed">
 
@@ -1543,6 +1589,11 @@ function navigate({ prop, scope, computed }: NavigateParams, { selectAll = true 
     before: hasSelectAll ? [SELECT_ALL_VALUE] : [],
     after: computed("createVisible") ? [CREATE_VALUE] : [],
   })
+}
+
+/** The first match, or create when nothing matches; never select-all */
+function getAutoHighlightValue(params: NavigateParams) {
+  return navigate(params, { selectAll: false }).first
 }
 
 /** Chooses the select-all option. The create option goes through `createItem`. */
@@ -1638,11 +1689,11 @@ function focusInputOrTrigger(scope: Scope) {
 }
 
 /** A controlled value can refuse the change: put the text back to what the owner kept */
-function syncRefusedValue({ context, prop, refs }: Params<ComboboxSchema>, nextValue: string[]) {
+function syncRefusedValue({ context, computed, prop, refs }: Params<ComboboxSchema>, nextValue: string[]) {
   if (prop("selectionBehavior") !== "replace") return
   refs.get("reconcileFrame").request(() => {
     const value = context.get("value")
     if (isEqual(value, nextValue)) return
-    context.set("inputValue", prop("collection").stringifyMany(value))
+    context.set("inputValue", computed("valueAsString"))
   })
 }

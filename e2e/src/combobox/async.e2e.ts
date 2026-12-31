@@ -1,33 +1,8 @@
 import { ComboboxModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
+import { expect, test } from "../../_test"
+import { mockSwapiPeople } from "./_swapi"
 
 let I: ComboboxModel
-const swapiPeople = ["Luke Skywalker", "Leia Organa", "Lando Calrissian", "Han Solo"]
-
-const mockSwapiPeople = async (page: Page, options: { gate?: Promise<void> } = {}) => {
-  await page.route("https://swapi.py4e.com/api/people/*", async (route) => {
-    const search = new URL(route.request().url()).searchParams.get("search")?.toLowerCase() ?? ""
-    // hold filtered requests until the test releases them, to observe the loading state
-    if (search && options.gate) await options.gate
-    const people = swapiPeople
-      .filter((name) => name.toLowerCase().includes(search))
-      .map((name, index) => ({ name, url: `https://swapi.py4e.com/api/people/${index + 1}/` }))
-
-    // superseded requests are aborted by the page while held
-    await route
-      .fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          count: people.length,
-          next: null,
-          previous: null,
-          results: people,
-        }),
-      })
-      .catch(() => {})
-  })
-}
 
 test.describe("combobox / async", () => {
   test.beforeEach(async ({ page }) => {
@@ -95,5 +70,37 @@ test.describe("combobox / async", () => {
 
     release()
     await expect(ui.liveRegion()).toHaveText("No results")
+  })
+
+  test("a failed request shows an error, and retrying loads the results", async ({ page, ui }) => {
+    let fails = true
+    await mockSwapiPeople(page)
+    await page.route("https://swapi.py4e.com/api/people/*", (route) => (fails ? route.abort() : route.fallback()))
+
+    await page.goto("/combobox/async")
+    await I.clickTrigger()
+    await ui.see("Couldn’t load people.")
+
+    fails = false
+    await ui.clickButton("Retry")
+    await I.seeItem("Luke Skywalker")
+    await ui.dontSee("Couldn’t load people.")
+  })
+
+  test("the highlight moves to the first result once results arrive", async ({ page }) => {
+    await mockSwapiPeople(page)
+
+    await page.goto("/combobox/async")
+    await I.focusInput()
+    await I.type("l")
+    await I.seeItem("Leia Organa")
+    await I.pressKey("ArrowDown")
+    await I.seeHighlightedItem()
+
+    await I.type("an")
+    await I.seeItems(["Lando Calrissian"])
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeInputValue("Lando Calrissian")
   })
 })

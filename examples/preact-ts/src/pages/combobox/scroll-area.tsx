@@ -3,7 +3,7 @@ import { createFilter } from "@zag-js/utils/search"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/preact"
 import * as scrollArea from "@zag-js/scroll-area"
 import { comboboxData } from "@zag-js/shared"
-import { useId, useState } from "react"
+import { useId, useState } from "preact/hooks"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/combobox.css"
@@ -28,8 +28,9 @@ export default function Page() {
     ids: { content: contentId },
     collection,
     defaultValue: ["TG"],
-    onOpenChange() {
-      setOptions(comboboxData)
+    onOpenChange({ reason }) {
+      // Typing opens the list already filtered
+      if (reason !== "input-change") setOptions(comboboxData)
     },
     onInputValueChange({ inputValue }) {
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))

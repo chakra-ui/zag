@@ -33,8 +33,9 @@ const service = useMachine(
     collection: collection.value,
     multiple: true,
     maxSelected: 2,
-    onOpenChange({ open }) {
-      if (open) query.value = ""
+    onOpenChange({ open, reason }) {
+      // Typing opens the list already filtered
+      if (open && reason !== "input-change") query.value = ""
     },
     onInputValueChange({ inputValue, reason }) {
       if (reason === "input-change") query.value = inputValue

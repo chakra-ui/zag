@@ -751,8 +751,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       return normalize.element({
         ...parts.separator.attrs(scope.id),
         dir: prop("dir"),
-        role: "separator",
-        "aria-orientation": "horizontal",
+        role: "presentation",
       })
     },
 
