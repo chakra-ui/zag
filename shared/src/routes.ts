@@ -370,6 +370,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "popover-nested", title: "Popover Nested" },
       { slug: "presence", title: "Presence" },
       { slug: "scroll-outside", title: "Scroll Outside" },
+      { slug: "scrollable", title: "Scrollable" },
     ],
   },
   {

@@ -188,6 +188,7 @@ export const routes: RouteDefinition[] = [
   { path: "/dialog/no-autofocus-attr", component: lazy(() => import("./pages/dialog/no-autofocus-attr")) },
   { path: "/dialog/popover-nested", component: lazy(() => import("./pages/dialog/popover-nested")) },
   { path: "/dialog/scroll-outside", component: lazy(() => import("./pages/dialog/scroll-outside")) },
+  { path: "/dialog/scrollable", component: lazy(() => import("./pages/dialog/scrollable")) },
   { path: "/hover-card/basic", component: lazy(() => import("./pages/hover-card/basic")) },
   { path: "/hover-card/hovercard-in-dialog", component: lazy(() => import("./pages/hover-card/hovercard-in-dialog")) },
   { path: "/hover-card/multiple-trigger", component: lazy(() => import("./pages/hover-card/multiple-trigger")) },

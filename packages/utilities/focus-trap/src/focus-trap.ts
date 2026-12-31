@@ -445,7 +445,8 @@ export class FocusTrap {
         event.preventDefault()
       }
 
-      this.tryFocus(destinationNode)
+      // Scroll like a native Tab, which this replaces
+      this.tryFocus(destinationNode, { preventScroll: false })
     }
   }
 

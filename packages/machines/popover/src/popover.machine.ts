@@ -227,9 +227,6 @@ export const machine = createMachine<PopoverSchema>({
           triggerElement: dom.getActiveTriggerEl(scope, context.get("triggerValue")),
           defer: true,
           getShadowRoot: true,
-          onFocus(el) {
-            el.focus({ preventScroll: true })
-          },
         })
       },
 
