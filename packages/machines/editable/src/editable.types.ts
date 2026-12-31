@@ -142,6 +142,8 @@ export interface EditableSchema {
     inputValue: string
   }
   refs: {
+    /** The event that asked a controlled edit to end */
+    exitRequest: EventObject | undefined
     focusFrame: AnimationFrame
     syncFrame: AnimationFrame
     /** The edit's item; `editingValue` can be cleared or switched before its callbacks run */

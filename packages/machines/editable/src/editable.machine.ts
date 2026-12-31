@@ -25,6 +25,7 @@ export const machine = createMachine<EditableSchema>({
 
   refs() {
     return {
+      exitRequest: undefined,
       focusFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
       lastEditingValue: SINGLE_ITEM,
@@ -86,12 +87,12 @@ export const machine = createMachine<EditableSchema>({
     },
 
     edit: {
-      entry: ["recordOrigin", "fillInput", "focusInput"],
+      entry: ["forgetExitRequest", "recordOrigin", "fillInput", "focusInput"],
       effects: ["trackInteractOutside", "trackInputKeys"],
       on: {
         // a controlled `editingValue` moved to another item; edit isn't re-entered
         "CONTROLLED.EDIT": {
-          actions: ["fillInput", "focusInput"],
+          actions: ["forgetExitRequest", "fillInput", "focusInput"],
         },
         "CONTROLLED.PREVIEW": [
           {
@@ -187,7 +188,11 @@ export const machine = createMachine<EditableSchema>({
       setEditingValue({ context, event }) {
         context.set("editingValue", event.value ?? SINGLE_ITEM)
       },
-      clearEditingValue({ context }) {
+      forgetExitRequest({ refs }) {
+        refs.set("exitRequest", undefined)
+      },
+      clearEditingValue({ context, event, refs }) {
+        refs.set("exitRequest", event)
         context.set("editingValue", null)
       },
       recordOrigin({ scope, refs }) {
@@ -270,10 +275,12 @@ export const machine = createMachine<EditableSchema>({
       invokeOnCancel({ prop, refs, event }) {
         prop("onCancel")?.({ value: refs.get("lastEditingValue"), reason: getReason(event) })
       },
-      toggleEditing({ prop, send, event }) {
+      toggleEditing({ prop, send, event, refs }) {
+        const isEditing = prop("editingValue") != null
         send({
-          type: prop("editingValue") != null ? "CONTROLLED.EDIT" : "CONTROLLED.PREVIEW",
-          previousEvent: event,
+          type: isEditing ? "CONTROLLED.EDIT" : "CONTROLLED.PREVIEW",
+          // The user can type more before the owner ends the edit
+          previousEvent: isEditing ? event : (refs.get("exitRequest") ?? event),
         })
       },
     },

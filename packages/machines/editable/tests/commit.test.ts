@@ -46,6 +46,32 @@ describe("@zag-js/editable single field", () => {
     expect(onCommit).toHaveBeenCalledWith({ value: "", text: "Jane Smith", reason: "script" })
   })
 
+  test("a controlled commit isn't lost when the user types before the owner ends the edit", async () => {
+    const onCommit = vi.fn()
+    const onCancel = vi.fn()
+    const { api, act, setProps } = setup({ editingValue: "", onCommit, onCancel })
+    await act(() => api().setInputValue("Jane Smith"))
+    await act(() => api().commit())
+    await act(() => api().setInputValue("Jane Smithe"))
+
+    await setProps({ editingValue: null })
+    await act(() => {})
+    expect(onCommit).toHaveBeenCalledWith({ value: "", text: "Jane Smithe", reason: "script" })
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  test("an edit the owner ends without a commit is still a cancel", async () => {
+    const onCommit = vi.fn()
+    const onCancel = vi.fn()
+    const { api, act, setProps } = setup({ editingValue: "", onCommit, onCancel })
+    await act(() => api().setInputValue("Jane Smith"))
+
+    await setProps({ editingValue: null })
+    await act(() => {})
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
   test("cancel calls onCancel", async () => {
     const onCancel = vi.fn()
     const { api, act } = setup({ onCancel })
