@@ -23,15 +23,12 @@ export function ancestorIndexPaths(indexPaths: IndexPath[]): IndexPath[] {
   // Sort index paths to ensure we process parents before children
   const sortedPaths = sortIndexPaths(indexPaths)
   const result: IndexPath[] = []
-  const seen = new Set<string>()
 
   for (const indexPath of sortedPaths) {
-    // Only include the exact path, not ancestors
-    const key = indexPath.join()
-    if (!seen.has(key)) {
-      seen.add(key)
-      result.push(indexPath)
-    }
+    // Skip duplicates and descendants, they move with the last included path
+    const last = result[result.length - 1]
+    if (last?.every((value, depth) => indexPath[depth] === value)) continue
+    result.push(indexPath)
   }
   return result
 }
@@ -337,10 +334,8 @@ function mutate<T>(node: T, operations: OperationMap<T>, options: MutationBaseOp
           )
         case "removeThenInsert":
           const updatedChildren = children.filter((_, index) => !operation.removeIndexes.includes(index))
-          const adjustedIndex = operation.removeIndexes.reduce(
-            (index, removedIndex) => (removedIndex < index ? index - 1 : index),
-            operation.insertIndex,
-          )
+          const adjustedIndex =
+            operation.insertIndex - operation.removeIndexes.filter((index) => index < operation.insertIndex).length
           return options.create(node, splice(updatedChildren, adjustedIndex, 0, ...operation.insertNodes), indexPath)
         case "insert":
           return options.create(node, splice(children, operation.index, 0, ...operation.nodes), indexPath)
