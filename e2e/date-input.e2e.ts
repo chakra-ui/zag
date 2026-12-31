@@ -409,6 +409,105 @@ test.describe("date-input [single]", () => {
     await I.seeSegmentFocused("era")
   })
 
+  test("[input] ArrowUp in the era segment should show AD until focus leaves it", async () => {
+    await I.fillBCDate()
+    await I.focusSegment("era")
+    await I.pressKey("ArrowUp")
+    await I.seeSegmentText("era", "AD")
+    await I.seeSegmentFocused("era")
+    await I.seeSelectedValue("12/15/1")
+
+    await I.pressKey("ArrowLeft")
+    await I.seeSegmentFocused("year")
+    await I.seeSegmentHasCount("era", 0)
+  })
+
+  test("[locale] the year keeps focus when an era in front of it comes and goes", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "zh-CN")
+    await I.fillBCDate()
+    await I.seeSegmentText("era", "公元前")
+    await I.seeSegmentFocused("year")
+
+    await I.pressKey("ArrowUp")
+    await I.seeSegmentHasCount("era", 0)
+    await I.seeSegmentFocused("year")
+  })
+
+  test("[locale] typing '公元前' in the era segment should keep BC", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "zh-CN")
+    await I.fillBCDate()
+    await I.focusSegment("era")
+    await I.type("公元")
+    await I.seeSegmentText("era", "公元")
+    await I.seeSegmentFocused("era")
+    await I.type("前")
+    await I.seeSegmentText("era", "公元前")
+    await I.seeSegmentFocused("year")
+  })
+
+  test("[locale] typing '公元' in the era segment should switch to AD on blur", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "zh-CN")
+    await I.fillBCDate()
+    await I.focusSegment("era")
+    await I.type("公元")
+    await I.clickOutsideToBlur()
+    await I.seeSegmentHasCount("era", 0)
+    await I.seeSelectedValue("1/12/15")
+  })
+
+  test("[input] committing a composed digit enters it once", async () => {
+    await I.focusSegment("month")
+    await I.compose("1")
+    await I.seeSegmentText("month", "1")
+    await I.seeSegmentFocused("month")
+    await I.compose("2")
+    await I.seeSegmentText("month", "12")
+    await I.seeSegmentFocused("day")
+  })
+
+  test("[locale] cancelling a composition in the era segment should keep BC", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "zh-CN")
+    await I.fillBCDate()
+    await I.focusSegment("era")
+    await I.previewComposition("公元")
+    await I.previewComposition("")
+    await I.seeSegmentText("era", "公元前")
+    await I.clickOutsideToBlur()
+    await I.seeControlNotFocused()
+    await I.seeSegmentText("era", "公元前")
+    await I.seeSelectedValue("0/12/15")
+  })
+
+  test("[locale] Backspace after typing '公元' in the era segment should go back to BC", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "zh-CN")
+    await I.fillBCDate()
+    await I.focusSegment("era")
+    await I.type("公元")
+    await I.seeSegmentText("era", "公元")
+    await I.pressKey("Backspace")
+    await I.seeSegmentText("era", "公元前")
+    await I.seeSegmentFocused("era")
+    await I.clickOutsideToBlur()
+    await I.seeControlNotFocused()
+    await I.seeSelectedValue("0/12/15")
+  })
+
+  test("[input] Backspace in the era segment should keep BC and focus", async () => {
+    await I.focusSegment("year")
+    await I.pressKey("ArrowDown") // seed year=1, era=AD from placeholder
+    await I.type("1")
+    await I.pressKey("ArrowDown")
+    await I.focusSegment("era")
+    await I.pressKey("Backspace")
+    await I.seeSegmentText("era", "BC")
+    await I.seeSegmentFocused("era")
+  })
+
   // --- placeholderValue stability (editingValue behaviour) ---
 
   test("[placeholderValue] is not changed after a complete valid input", async () => {
@@ -970,6 +1069,69 @@ test.describe("date-input [granularity cycle]", () => {
     await I.seeSegmentText("dayPeriod", "PM")
     await I.pressKey("a")
     await I.seeSegmentText("dayPeriod", "AM")
+  })
+
+  test("[locale] typing 'ös' on dayPeriod sets PM when AM starts with the same letter", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "tr-TR")
+    await I.controls.select("granularity", "minute")
+    await I.controls.select("hourCycle", "12")
+
+    await I.focusSegment("dayPeriod")
+    await I.type("ö")
+    await I.seeSegmentText("dayPeriod", "ÖÖ")
+    await I.seeSegmentFocused("dayPeriod")
+    await I.type("s")
+    await I.seeSegmentText("dayPeriod", "ÖS")
+    await I.seeSegmentFocused("hour")
+  })
+
+  test("[locale] typing '오후' on dayPeriod sets PM when AM starts with the same letter", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "ko-KR")
+    await I.controls.select("granularity", "minute")
+    await I.controls.select("hourCycle", "12")
+
+    await I.focusSegment("dayPeriod")
+    await I.type("오")
+    await I.seeSegmentText("dayPeriod", "오전")
+    await I.type("후")
+    await I.seeSegmentText("dayPeriod", "오후")
+  })
+
+  test("[locale] composing AM or PM leaves no stray letters behind", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "ko-KR")
+    await I.controls.select("granularity", "minute")
+    await I.controls.select("hourCycle", "12")
+
+    await I.focusSegment("dayPeriod")
+    await I.compose("오")
+    await I.seeSegmentText("dayPeriod", "오전")
+    await I.seeSegmentFocused("dayPeriod")
+    await I.compose("전")
+    await I.seeSegmentFocused("hour")
+    await I.seeSegmentText("dayPeriod", "오전")
+
+    await I.focusSegment("dayPeriod")
+    await I.compose("오")
+    await I.compose("후")
+    await I.seeSegmentFocused("hour")
+    await I.seeSegmentText("dayPeriod", "오후")
+  })
+
+  test("[locale] an unconfirmed composition on dayPeriod changes nothing", async () => {
+    await I.clickControls()
+    await I.controls.select("locale", "ko-KR")
+    await I.controls.select("granularity", "minute")
+    await I.controls.select("hourCycle", "12")
+
+    await I.focusSegment("dayPeriod")
+    await I.previewComposition("오후")
+    await I.seeSegmentFocused("dayPeriod")
+    await I.previewComposition("")
+    await I.seeSegmentText("dayPeriod", "오전")
+    await I.seeSegmentFocused("dayPeriod")
   })
 
   test("[granularity] switching to minute granularity allows ArrowUp/ArrowDown to toggle dayPeriod", async () => {

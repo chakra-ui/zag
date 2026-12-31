@@ -1,5 +1,6 @@
 import type { Params } from "@zag-js/core"
-import type { DateInputSchema, DateSegment, SelectionMode } from "../date-input.types"
+import * as dom from "../date-input.dom"
+import type { DateInputSchema, DateSegment, SegmentType, SelectionMode } from "../date-input.types"
 import type { IncompleteDate } from "./incomplete-date"
 
 /** A segment is focusable (gets a spinbutton role + tab stop) when it's not a layout literal. */
@@ -40,16 +41,51 @@ export function getActiveSegment(ctx: Params<DateInputSchema>) {
   return allSegments[index]?.[localIndex]
 }
 
+// These values render synchronously on every set, so skip the ones that change nothing
+function setIfChanged<K extends "activeIndex" | "activeSegmentIndex" | "enteredKeys">(
+  ctx: Params<DateInputSchema>,
+  key: K,
+  value: DateInputSchema["context"][K],
+) {
+  if (ctx.context.get(key) !== value) ctx.context.set(key, value)
+}
+
+export function setEnteredKeys(ctx: Params<DateInputSchema>, keys: string) {
+  setIfChanged(ctx, "enteredKeys", keys)
+}
+
+/** Indexes shift when the era comes or goes. */
+export function syncActiveSegmentIndex(ctx: Params<DateInputSchema>) {
+  const { context, computed } = ctx
+  const index = context.get("activeIndex")
+  const type = context.get("activeSegmentType")
+  if (type == null) return
+  const allSegments = computed("segments")
+  const localIndex = allSegments[index]?.findIndex((segment) => segment.type === type) ?? -1
+  if (localIndex === -1) return
+  setIfChanged(ctx, "activeSegmentIndex", getGroupOffset(allSegments, index) + localIndex)
+}
+
+export function setActiveSegment(ctx: Params<DateInputSchema>, index: number, type: SegmentType) {
+  const { context, scope } = ctx
+  if (context.get("activeSegmentType") === "era" && type !== "era") {
+    // Move focus before the era goes, so its blur stays inside the control
+    dom.getSegmentElByType(scope, index, type)?.focus({ preventScroll: true })
+  }
+  setIfChanged(ctx, "activeIndex", index)
+  context.set("activeSegmentType", type)
+  syncActiveSegmentIndex(ctx)
+}
+
 type SegmentPredicate = (segment: DateSegment) => boolean
 
 export function goToNextSegment(ctx: Params<DateInputSchema>, predicate: SegmentPredicate = isFocusableSegment) {
-  const { context } = ctx
-  const index = context.get("activeIndex")
-  const { allSegments, segments, offset, localIndex } = resolveActiveSegment(ctx)
+  const index = ctx.context.get("activeIndex")
+  const { allSegments, segments, localIndex } = resolveActiveSegment(ctx)
   const nextLocalIndex = segments.findIndex((s, i) => i > localIndex && predicate(s))
 
   if (nextLocalIndex !== -1) {
-    context.set("activeSegmentIndex", offset + nextLocalIndex)
+    setActiveSegment(ctx, index, segments[nextLocalIndex].type as SegmentType)
     return
   }
 
@@ -60,18 +96,16 @@ export function goToNextSegment(ctx: Params<DateInputSchema>, predicate: Segment
   const firstNextGroupLocalIndex = nextGroupSegments.findIndex(predicate)
   if (firstNextGroupLocalIndex === -1) return
 
-  context.set("activeIndex", index + 1)
-  context.set("activeSegmentIndex", offset + segments.length + firstNextGroupLocalIndex)
+  setActiveSegment(ctx, index + 1, nextGroupSegments[firstNextGroupLocalIndex].type as SegmentType)
 }
 
 export function goToPreviousSegment(ctx: Params<DateInputSchema>, predicate: SegmentPredicate = isFocusableSegment) {
-  const { context } = ctx
-  const index = context.get("activeIndex")
-  const { allSegments, segments, offset, localIndex } = resolveActiveSegment(ctx)
+  const index = ctx.context.get("activeIndex")
+  const { allSegments, segments, localIndex } = resolveActiveSegment(ctx)
   const prevLocalIndex = segments.findLastIndex((s, i) => i < localIndex && predicate(s))
 
   if (prevLocalIndex !== -1) {
-    context.set("activeSegmentIndex", offset + prevLocalIndex)
+    setActiveSegment(ctx, index, segments[prevLocalIndex].type as SegmentType)
     return
   }
 
@@ -84,8 +118,7 @@ export function goToPreviousSegment(ctx: Params<DateInputSchema>, predicate: Seg
   const lastPrevGroupLocalIndex = prevGroupSegments.findLastIndex(predicate)
   if (lastPrevGroupLocalIndex === -1) return
 
-  context.set("activeIndex", prevGroupIndex)
-  context.set("activeSegmentIndex", getGroupOffset(allSegments, prevGroupIndex) + lastPrevGroupLocalIndex)
+  setActiveSegment(ctx, prevGroupIndex, prevGroupSegments[lastPrevGroupLocalIndex].type as SegmentType)
 }
 
 // ---------------------------------------------------------------------------
@@ -103,4 +136,5 @@ export function setDisplayValue(ctx: Params<DateInputSchema>, index: number, dv:
   const displayValues = [...ctx.context.get("displayValues")]
   displayValues[index] = dv
   ctx.context.set("displayValues", displayValues)
+  syncActiveSegmentIndex(ctx)
 }

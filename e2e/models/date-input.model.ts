@@ -80,6 +80,30 @@ export class DateInputModel extends Model {
     }, text)
   }
 
+  /** An empty `text` cancels the composition */
+  async previewComposition(text: string) {
+    const client = await this.page.context().newCDPSession(this.page)
+    await client.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length })
+    await client.detach()
+  }
+
+  async compose(text: string) {
+    await this.previewComposition(text)
+    const client = await this.page.context().newCDPSession(this.page)
+    await client.send("Input.insertText", { text })
+    await client.detach()
+  }
+
+  async fillBCDate() {
+    await this.focusSegment("day")
+    await this.type("15")
+    await this.focusSegment("month")
+    await this.type("12")
+    await this.focusSegment("year")
+    await this.type("1")
+    await this.pressKey("ArrowDown")
+  }
+
   // --- Assertions ---
 
   seeSegmentFocused(type: string) {

@@ -4,19 +4,27 @@ import {
   dataAttr,
   getEventKey,
   getNativeEvent,
+  isAndroid,
   isComposingEvent,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./date-input.anatomy"
 import * as dom from "./date-input.dom"
-import type { DateInputApi, DateInputService, SegmentProps, SegmentState } from "./date-input.types"
+import type {
+  DateInputApi,
+  DateInputService,
+  DateSegment,
+  SegmentProps,
+  SegmentsProps,
+  SegmentState,
+} from "./date-input.types"
 import { getLocaleSeparator, isValidCharacter } from "@zag-js/date-utils"
-import { getSegmentLabel, PAGE_STEP } from "./utils/segments"
+import { getSegmentLabel, isLabelSegment, PAGE_STEP } from "./utils/segments"
 import { getGroupOffset } from "./utils/validity"
 
 export function connect<T extends PropTypes>(service: DateInputService, normalize: NormalizeProps<T>): DateInputApi<T> {
-  const { state, context, prop, send, computed, scope } = service
+  const { state, context, prop, send, computed, scope, refs } = service
 
   const disabled = Boolean(prop("disabled"))
   const readOnly = Boolean(prop("readOnly"))
@@ -46,6 +54,37 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
     }
   }
 
+  function getSegments(props: SegmentsProps = {}): DateSegment[] {
+    const { index = 0 } = props
+    const allSegments = computed("segments")
+    const segments = allSegments[index] ?? []
+    const enteredKeys = context.get("enteredKeys")
+
+    const activeIndex = context.get("activeIndex")
+    const activeSegmentIndex = context.get("activeSegmentIndex")
+
+    // Show entered keys as segment text while user is typing
+    if (focused && enteredKeys && index === activeIndex && activeSegmentIndex >= 0) {
+      const localActiveSegmentIndex = activeSegmentIndex - getGroupOffset(allSegments, index)
+      return segments.map((segment, index) => {
+        if (index !== localActiveSegmentIndex || isLabelSegment(segment)) return segment
+        return { ...segment, text: enteredKeys, isPlaceholder: false }
+      })
+    }
+
+    return segments
+  }
+
+  // Browsers write composed text into the segment even when `beforeinput` is prevented
+  function restoreSegmentText() {
+    computed("segments").forEach((_, index) => {
+      getSegments({ index }).forEach((segment) => {
+        if (segment.type === "literal") return
+        dom.setSegmentText(dom.getSegmentElByType(scope, index, segment.type), segment.text)
+      })
+    })
+  }
+
   return {
     focused,
     disabled,
@@ -66,26 +105,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
       send({ type: "VALUE.CLEAR" })
     },
 
-    getSegments(props = {}) {
-      const { index = 0 } = props
-      const allSegments = computed("segments")
-      const segments = allSegments[index] ?? []
-      const enteredKeys = context.get("enteredKeys")
-
-      const activeIndex = context.get("activeIndex")
-      const activeSegmentIndex = context.get("activeSegmentIndex")
-
-      // Show entered keys as segment text while user is typing
-      if (focused && enteredKeys && index === activeIndex && activeSegmentIndex >= 0) {
-        const localActiveSegmentIndex = activeSegmentIndex - getGroupOffset(allSegments, index)
-        return segments.map((segment, index) => {
-          if (index !== localActiveSegmentIndex) return segment
-          return { ...segment, text: enteredKeys, isPlaceholder: false }
-        })
-      }
-
-      return segments
-    },
+    getSegments,
 
     getSegmentState,
 
@@ -197,11 +217,8 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
           caretColor: "transparent",
         },
         onFocus(event) {
-          const segmentEls = dom.getSegmentEls(scope)
           const target = event.currentTarget as HTMLInputElement
-          const segmentIndex = segmentEls.indexOf(target)
-
-          send({ type: "SEGMENT.FOCUS", dateIndex: index, segmentIndex })
+          send({ type: "SEGMENT.FOCUS", dateIndex: index, segmentType: segment.type })
 
           // Collapse selection to start or Chrome won't fire input events
           const selection = target.ownerDocument?.getSelection?.()
@@ -213,6 +230,8 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
           const next = event.relatedTarget as Node | null
           const control = dom.getControlEl(scope)
           if (contains(control, next)) return
+          // Blurred by the era going away, not by the user
+          if (!disabled && !event.currentTarget.hasAttribute("tabindex")) return
           send({ type: "SEGMENT.BLUR", index: -1 })
         },
         onKeyDown(event) {
@@ -284,7 +303,10 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
           event.stopPropagation()
         },
         onBeforeInput(event) {
-          const { data, inputType } = getNativeEvent(event)
+          const { data, inputType, type } = getNativeEvent(event)
+
+          // React also builds this event from `compositionend`, handled below
+          if (type === "compositionend") return
 
           if (ALLOWED_INPUT_TYPES.includes(inputType)) {
             event.preventDefault()
@@ -296,29 +318,36 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
             return
           }
 
-          // Handle composition events from Android/iOS
-          // Record current state to restore after composition
           if (inputType === "insertCompositionText") {
-            const target = event.currentTarget || event.target
-            if (target) {
-              event.preventDefault()
-              // Android sometimes fires key presses as composition events
-              if (data != null) {
-                send({ type: "SEGMENT.INPUT", segment, input: data })
-              }
+            event.preventDefault()
+            // Android sends plain digits as compositions. Anything else can still be cancelled, so wait for the end.
+            if (!isAndroid() || isLabelSegment(segment) || data == null) return
+            const sent = refs.get("composedText")
+            refs.set("composedText", data)
+            if (data.length < sent.length) {
+              send({ type: "SEGMENT.BACKSPACE", segment })
+            } else if (data !== sent) {
+              send({ type: "SEGMENT.INPUT", segment, input: data.startsWith(sent) ? data.slice(sent.length) : data })
             }
             return
           }
 
           // For dayPeriod and era segments, accept letter input (a/p for AM/PM, etc.)
-          const isTextSegment = segment.type === "dayPeriod" || segment.type === "era"
-
-          if (data && (isTextSegment || isValidCharacter(data, separator, locale))) {
+          if (data && (isLabelSegment(segment) || isValidCharacter(data, separator, locale))) {
             event.preventDefault()
+            refs.set("composedText", data)
             send({ type: "SEGMENT.INPUT", segment, input: data })
           } else {
             event.preventDefault()
           }
+        },
+        onCompositionStart() {
+          refs.set("composedText", "")
+        },
+        onCompositionEnd(event) {
+          restoreSegmentText()
+          const { data } = getNativeEvent(event)
+          if (data && data !== refs.get("composedText")) send({ type: "SEGMENT.INPUT", segment, input: data })
         },
         onPaste(event) {
           event.preventDefault()

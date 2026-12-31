@@ -1,10 +1,9 @@
 import { DateFormatter } from "@internationalized/date"
 import type { Params } from "@zag-js/core"
-import * as dom from "../date-input.dom"
 import type { DateInputSchema, DateSegment } from "../date-input.types"
 import { IncompleteDate } from "./incomplete-date"
-import { isGregorianBC } from "./segments"
-import { getActiveDisplayValue, goToNextSegment, setDisplayValue } from "./validity"
+import { matchLabel } from "./label-match"
+import { getActiveDisplayValue, goToNextSegment, setActiveSegment, setDisplayValue, setEnteredKeys } from "./validity"
 
 export function isNumberString(value: string) {
   return !Number.isNaN(Number.parseInt(value))
@@ -39,17 +38,13 @@ export function updateSegmentValue(
       const am = amPmFormatter.formatToParts(amDate).find((p) => p.type === "dayPeriod")?.value || "AM"
       const pm = amPmFormatter.formatToParts(pmDate).find((p) => p.type === "dayPeriod")?.value || "PM"
 
-      const lowerInput = input.toLowerCase()
-      if (am.toLowerCase().startsWith(lowerInput)) {
-        next = dv.set("dayPeriod", 0, placeholderValue)
-      } else if (pm.toLowerCase().startsWith(lowerInput)) {
-        next = dv.set("dayPeriod", 1, placeholderValue)
-      } else {
-        break
-      }
+      const match = matchLabel({ labels: [am, pm], typed: enteredKeys, input })
+      if (!match) break
 
+      next = dv.set("dayPeriod", match.index, placeholderValue)
       setDisplayValue(ctx, index, next)
-      goToNextSegment(ctx)
+      setEnteredKeys(ctx, match.done ? "" : match.typed)
+      if (match.done) goToNextSegment(ctx)
       break
     }
     case "era": {
@@ -57,23 +52,27 @@ export function updateSegmentValue(
 
       // Try to match input against formatted era names
       const eraFormatter = new DateFormatter(prop("locale"), { era: "short", timeZone: "UTC" })
-      const lowerInput = input.toLowerCase()
-
-      for (let i = 0; i < eras.length; i++) {
+      const labels = eras.map((era) => {
         // Year 2 stays clear of era start dates the formatter disagrees on (e.g. Meiji)
-        const eraDate = dv.toValue(placeholderValue).set({ era: eras[i], year: 2, month: 1, day: 1 }).toDate("UTC")
-        const formattedEra = eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value
-        if (formattedEra && formattedEra.toLowerCase().startsWith(lowerInput)) {
-          next = dv.set("era", eras[i], placeholderValue)
-          setDisplayValue(ctx, index, next)
-          if (isGregorianBC(dv) && !isGregorianBC(next)) {
-            // The era segment is about to be removed: focus the year now so its blur stays inside the control
-            dom.getSegmentElByType(ctx.scope, index, "year")?.focus({ preventScroll: true })
-          } else {
-            goToNextSegment(ctx)
-          }
-          break
-        }
+        const eraDate = dv.toValue(placeholderValue).set({ era, year: 2, month: 1, day: 1 }).toDate("UTC")
+        return eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value ?? ""
+      })
+
+      const match = matchLabel({ labels, typed: enteredKeys, input })
+      if (!match) break
+
+      if (enteredKeys === "") ctx.refs.set("eraBeforeTyping", dv.era)
+      next = dv.set("era", eras[match.index], placeholderValue)
+      setDisplayValue(ctx, index, next)
+
+      setEnteredKeys(ctx, match.done ? "" : match.typed)
+      if (!match.done) break
+
+      if (next.calendar.identifier === "gregory" && next.era === "AD") {
+        // AD has no era segment
+        setActiveSegment(ctx, index, "year")
+      } else {
+        goToNextSegment(ctx)
       }
       break
     }
@@ -127,12 +126,12 @@ export function updateSegmentValue(
         segment.maxValue !== undefined &&
         (Number(numberValue + "0") > segment.maxValue || newValue.length >= String(segment.maxValue).length)
       ) {
-        context.set("enteredKeys", "")
+        setEnteredKeys(ctx, "")
         if (shouldSetValue) {
           goToNextSegment(ctx)
         }
       } else {
-        context.set("enteredKeys", newValue)
+        setEnteredKeys(ctx, newValue)
       }
       break
     }

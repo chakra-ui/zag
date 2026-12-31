@@ -219,6 +219,10 @@ interface PrivateContext {
    */
   activeSegmentIndex: number
   /**
+   * The type of the active segment.
+   */
+  activeSegmentType: SegmentType | null
+  /**
    * The selected date(s).
    */
   value: DateValue[]
@@ -259,9 +263,12 @@ type ComputedContext = Readonly<{
 
 type Refs = {
   announcer: LiveRegion | null
-  /** Segment index to announce (for SEGMENT.INPUT with auto-advance). Set before advance, used after. */
-  segmentToAnnounceIndex: number | null
+  /** Segment to announce (for SEGMENT.INPUT with auto-advance). Set before advance, used after. */
+  segmentToAnnounce: { index: number; type: SegmentType } | null
   focusSegmentFrame: AnimationFrame
+  eraBeforeTyping: string | null
+  /** The composed text already sent, since browsers and React can report it more than once */
+  composedText: string
 }
 
 export interface DateInputSchema {
