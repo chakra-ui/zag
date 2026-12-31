@@ -45,5 +45,6 @@ export const isSafari = () => isApple() && vn(APPLE_VENDOR_REGEX)
 export const isFirefox = () => ua(FIREFOX_REGEX)
 export const isChrome = () => ua(CHROME_REGEX)
 export const isWebKit = () => ua(WEBKIT_REGEX) && !isChrome()
-export const isAndroid = () => ua(ANDROID_REGEX)
+// Chrome names Android as the platform, not in the brands
+export const isAndroid = () => pt(ANDROID_REGEX) || ua(ANDROID_REGEX)
 export const isLinux = () => pt(LINUX_PLATFORM_REGEX) && !isAndroid()
