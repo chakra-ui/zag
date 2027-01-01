@@ -30,9 +30,12 @@ test.describe("dialog / reactive props", () => {
     await page.getByRole("button", { name: "Minimize" }).last().click()
     await expect(page.getByRole("button", { name: "modal: false" })).toBeVisible()
 
-    await closeTrigger.focus()
-    await I.pressKey("Tab")
-    await I.dontSeeFocusInside()
+    // The focus trap is released a moment after the page re-renders
+    await expect(async () => {
+      await closeTrigger.focus()
+      await I.pressKey("Tab")
+      await I.dontSeeFocusInside()
+    }).toPass()
   })
 
   test("[modal] a press outside closes it only once it's modal again", async ({ page }) => {

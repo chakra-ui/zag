@@ -13,6 +13,11 @@
 
 - **Dialog, Drawer, Popover**: Fix the missing focus ring on the trigger after closing with the keyboard.
 
+- **Dialog, Drawer, Popover**: Fix focus going to the modal underneath, not the trigger, when a nested modal closes
+  right after it opens.
+
+- **Dialog, Drawer, Menu, Popover**: Fix focus being lost when a modal popup stays open after a press outside.
+
 - **Dialog, Drawer, Menu, Popover**: Fix focus being lost on close when the trigger was hidden or disabled while open.
   It moves to the nearest control.
 

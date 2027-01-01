@@ -167,9 +167,17 @@ export interface DeactivateOptions extends Pick<
   FocusTrapOptions,
   "onDeactivate" | "onPostDeactivate" | "checkCanReturnFocus"
 > {
+  /** Pass `false` when you move focus yourself. The trap under this one then doesn't move it either */
   returnFocus?: boolean | undefined
 }
 
 export type ActivateOptions = Pick<FocusTrapOptions, "onActivate" | "onPostActivate" | "checkCanFocusTrap">
 export type PauseOptions = Pick<FocusTrapOptions, "onPause" | "onPostPause">
-export type UnpauseOptions = Pick<FocusTrapOptions, "onUnpause" | "onPostUnpause">
+
+export interface UnpauseOptions extends Pick<FocusTrapOptions, "onUnpause" | "onPostUnpause"> {
+  /**
+   * Whether the trap moves focus to its initial element when focus is outside it
+   * @default true
+   */
+  moveFocus?: boolean | undefined
+}

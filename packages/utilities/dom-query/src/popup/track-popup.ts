@@ -7,7 +7,7 @@ import { addGlobalEvent } from "../event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
 import { getInitialFocus } from "../tabbable/initial-focus"
-import { getNearestTabbable } from "../tabbable/tabbable"
+import { getNearestTabbable, isComposedPathFocusable } from "../tabbable/tabbable"
 import { contains, getDocument, getWindow, isElementHidden, isHTMLElement, isShadowRoot } from "../node"
 import { getActiveElement, isFocusOutside } from "../focus"
 import { AnimationFrame, raf } from "../raf"
@@ -110,16 +110,13 @@ export function trackPopup(
     return [...owned, ...persistent]
   }
 
-  const inert = effects.inert
-    ? inertOutside(
-        () => [
-          getLayerEl(),
-          ...(read().persistentElements ?? []).map((getEl) => getEl() as HTMLElement | null),
-          ...getLiveEls(),
-        ],
-        { defer: true, win },
-      )
-    : undefined
+  const getUsableEls = () => [
+    getLayerEl(),
+    ...(read().persistentElements ?? []).map((getEl) => getEl() as HTMLElement | null),
+    ...getLiveEls(),
+  ]
+
+  const inert = effects.inert ? inertOutside(getUsableEls, { defer: true, win }) : undefined
   if (inert) cleanups.push(inert)
 
   const trap = effects.trapFocus
@@ -151,6 +148,10 @@ export function trackPopup(
       const el = resolveInitialFocus()
       if (el) el.focus({ preventScroll: true })
     }, win)
+  }
+
+  if (effects.blockPointer) {
+    cleanups.push(addGlobalEvent<MouseEvent>(getDoc(), "mousedown", keepFocusOnOutsidePress, { capture: true }))
   }
 
   if (effects.lockScroll) {
@@ -191,6 +192,17 @@ export function trackPopup(
   function getFocusedEl() {
     // a shadow root reports nothing once focus leaves it
     return getActiveElement(getFocusRoot()) ?? getActiveElement(getDoc())
+  }
+
+  // The browser drops focus to the body when a press lands on something that can't take it
+  function keepFocusOnOutsidePress(event: MouseEvent) {
+    const layerEl = getLayerEl()
+    if (!layerEl || layerStack.isBelowPointerBlockingLayer(layerEl)) return
+
+    const path = event.composedPath()
+    if (isComposedPathFocusable(path) || getUsableEls().some((el) => el && path.includes(el))) return
+
+    event.preventDefault()
   }
 
   function onTabExit(originalEvent: FocusEvent, target: HTMLElement) {

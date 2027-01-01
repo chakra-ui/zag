@@ -17,6 +17,10 @@ clicks back in. Focus recovery puts focus back in the popup.
 - Focus fell to the body but the element is still there: a deliberate `blur()`, or a click on empty page next to a
   non-modal popup.
 
+A popup that blocks the page doesn't lose focus to such a click in the first place: `trackPopup` cancels the `mousedown`
+when it lands outside on something that can't take focus. So an alert dialog that refuses an outside press keeps focus
+where it was.
+
 ## What the browser does
 
 | Change                               | Chromium                                                          |

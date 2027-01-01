@@ -47,14 +47,14 @@ const activeFocusTraps = {
     }
   },
 
-  deactivateTrap(trapStack: FocusTrap[], trap: FocusTrap) {
+  deactivateTrap(trapStack: FocusTrap[], trap: FocusTrap, unpauseOptions: UnpauseOptions) {
     const trapIndex = trapStack.indexOf(trap)
     if (trapIndex !== -1) {
       trapStack.splice(trapIndex, 1)
     }
 
     if (trapStack.length > 0) {
-      trapStack[trapStack.length - 1].unpause()
+      trapStack[trapStack.length - 1].unpause(unpauseOptions)
     }
   },
 }
@@ -587,7 +587,7 @@ export class FocusTrap {
     this.state.paused = false
     this.updateObservedNodes()
 
-    activeFocusTraps.deactivateTrap(this.trapStack, this)
+    activeFocusTraps.deactivateTrap(this.trapStack, this, { moveFocus: deactivateOptions?.returnFocus !== false })
 
     this.portalContainers.clear()
 
@@ -657,9 +657,11 @@ export class FocusTrap {
 
     this.attachListeners()
 
-    try {
-      this.commitInitialFocus()
-    } catch {}
+    if (unpauseOptions?.moveFocus !== false) {
+      try {
+        this.commitInitialFocus()
+      } catch {}
+    }
 
     this.updateObservedNodes()
 

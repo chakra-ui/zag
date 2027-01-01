@@ -6,7 +6,7 @@ import { isContextMenuEvent } from "../pointer"
 import { contains, getDocument, getWindow, isHTMLElement, isShadowRoot } from "../node"
 import { isTouchDevice } from "../platform"
 import { AnimationFrame } from "../raf"
-import { isFocusable } from "../tabbable/tabbable"
+import { isComposedPathFocusable, isFocusable } from "../tabbable/tabbable"
 import { getNearestOverflowAncestor } from "../scroll"
 import { getParentWindow, getWindowFrames } from "./frame-utils"
 
@@ -61,13 +61,6 @@ type InteractInput =
   | { type: "OPENED" }
   | { type: "CLICK"; pressEvent: PointerEvent; pressTarget: EventTarget | null; event: MouseEvent }
   | { type: "FOCUS_IN"; event: FocusEvent }
-
-function isComposedPathFocusable(composedPath: EventTarget[]) {
-  for (const node of composedPath) {
-    if (isHTMLElement(node) && isFocusable(node)) return true
-  }
-  return false
-}
 
 const isPointerEvent = (event: Event): event is PointerEvent => "clientY" in event
 

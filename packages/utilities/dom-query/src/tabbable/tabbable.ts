@@ -304,6 +304,14 @@ export function getNearestTabbable(
   return null
 }
 
+/** Whether an event's target, or an ancestor of it, takes focus */
+export function isComposedPathFocusable(composedPath: EventTarget[]) {
+  for (const node of composedPath) {
+    if (isHTMLElement(node) && isFocusable(node)) return true
+  }
+  return false
+}
+
 export function getTabIndex(node: HTMLElement | SVGElement) {
   if (node.tabIndex < 0) {
     if ((NATURALLY_TABBABLE_REGEX.test(node.localName) || isEditableElement(node)) && !hasTabIndex(node)) {

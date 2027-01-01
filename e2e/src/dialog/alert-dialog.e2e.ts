@@ -19,6 +19,14 @@ test.describe("dialog / alert dialog", () => {
     await I.seeCloseTriggerIsFocused()
   })
 
+  test("keeps focus where it was on a press outside", async () => {
+    await I.seeCloseTriggerIsFocused()
+
+    await I.clickOutside()
+    await I.seeContent()
+    await I.seeCloseTriggerIsFocused()
+  })
+
   test("stays open on a press outside, and closes with Escape", async () => {
     await I.clickOutside()
     await I.seeContent()

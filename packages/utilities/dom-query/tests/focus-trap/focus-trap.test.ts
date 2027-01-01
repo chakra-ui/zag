@@ -614,6 +614,27 @@ describe("FocusTrap", () => {
       expect(trapA.active).toBe(true)
     })
 
+    it("leaves focus alone when the trap above it closes with returnFocus: false", () => {
+      const stack: FocusTrap[] = []
+      const containerA = createContainer()
+      const containerB = createContainer()
+      const buttonA = createButton("A")
+      containerA.append(buttonA)
+      containerB.append(createButton("B"))
+
+      const options = { document, delayInitialFocus: false, trapStack: stack }
+      const trapA = track(new FocusTrap(containerA, { ...options, initialFocus: buttonA }))
+      const trapB = track(new FocusTrap(containerB, { ...options, fallbackFocus: containerB }))
+      trapA.activate()
+      trapB.activate()
+
+      const focus = vi.spyOn(buttonA, "focus")
+      trapB.deactivate({ returnFocus: false })
+
+      expect(trapA.paused).toBe(false)
+      expect(focus).not.toHaveBeenCalled()
+    })
+
     it("supports manual pause and unpause", () => {
       const container = createContainer()
       container.append(createButton("Inside"))
