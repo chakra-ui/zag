@@ -48,18 +48,25 @@
   | Slider                     | `grabPointAtPercent(50)`            | `grabPoint({ percent: 50 })`                                             |
   | Toolbar                    | `dontSeeItemIsTabStop()`            | `dontSeeItemIsTabbable()`                                                |
 
+- **Breaking:** Make `trigger` and `content` methods in the dialog and drawer models that take a trigger `value`, like
+  in the popover model. In the drawer model, `backdrop`, `grabber` and `closeTrigger` are now getters. This only affects
+  models that extend them.
+
 - **Breaking:** Remove `typeInInput()` from the combobox, date picker, editable and number input models. Focus the
   input, then call `type()`.
 
 - **Breaking:** Remove `CascadeSelectModel`, since `@zag-js/cascade-select` is removed.
 
 - **Breaking:** Custom drivers need to implement `commitComposition()`, `flick()`, `movePointerTo()`, `paste()`,
-  `pressPointer()`, `resetForm()`, `selectOption()` and `setComposition()`.
+  `pressPointer()`, `resetForm()`, `selectOption()` and `setComposition()`, and to find `sameId` and `firstOf` targets.
 
 - Add `CheckboxModel` and `CollapsibleModel`.
 
 - Add methods to every model: `paste()`, `resetForm()`, `releasePointer()`, and `setComposition()` and
   `commitComposition()` to test typing with an input method (IME).
+
+- Add a trigger `value` option to the dialog and drawer models, for several triggers that share one popup:
+  `clickTrigger({ value: "2" })`.
 
 - Add `ControlOrMeta` to the click `modifiers`, like in `pressKey`.
 
@@ -89,6 +96,10 @@
 
   - **Date picker**: `selectMonth()`, `selectYear()`, `clickInput()`, `clickViewTrigger()`, `clickPreviousTrigger()`,
     `clickOutsideDayCell()`, and checks for days, the table name and the triggers.
+
+  - **Dialog**: `pressContent()`, `movePointerOutside()`, `seeInContent()`, `seeContentRole()`, `seeContentIsFocused()`,
+    `seeContentIsLabelled()`, `seeTriggerIsExpanded()`, `seeTriggerIsCurrent()`, and support for dialogs without a
+    trigger.
 
   - **Drag and drop**: `pressDragHandle()`, `movePointerTo()` with an `offset`, `seeDropDepth()`,
     `seeDragHandleIsFocused()` and the `on` placement.

@@ -11,7 +11,7 @@
 </script>
 
 <main>
-  <button {...api.getTriggerProps()}> Click me</button>
+  <button {...api.getTriggerProps()}>Click me</button>
   {#if api.open}
     <Portal>
       <div {...api.getBackdropProps()}></div>
@@ -23,7 +23,7 @@
             <input placeholder="Enter name..." />
             <button>Save</button>
           </div>
-          <button {...api.getCloseTriggerProps()}>
+          <button {...api.getCloseTriggerProps()} aria-label="Close">
             <XIcon />
           </button>
         </div>

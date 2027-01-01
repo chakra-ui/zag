@@ -650,6 +650,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Dialog",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "alert-dialog", title: "Alert Dialog" },
       { slug: "checkbox-focus-visible", title: "Checkbox Focus Visible" },
       { slug: "cloudinary", title: "Cloudinary" },
       { slug: "controlled", title: "Controlled" },

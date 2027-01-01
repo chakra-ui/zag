@@ -68,6 +68,16 @@ export const hideElement = (el: Locator) =>
     ;(node as HTMLElement).style.display = "none"
   })
 
+/** Disables a rendered button or field, as an app does once its action no longer applies */
+export const disableElement = (el: Locator) =>
+  el.evaluate((node: HTMLButtonElement) => {
+    node.disabled = true
+    // Svelte clears attributes it didn't set when it renders
+    new MutationObserver(() => {
+      if (!node.disabled) node.disabled = true
+    }).observe(node, { attributeFilter: ["disabled"] })
+  })
+
 /** Takes the focused element away: removed, hidden with `display: none`, or made inert */
 export const dropFocusedElement = (page: Page, how: "remove" | "hide" | "inert") =>
   page.evaluate((how) => {

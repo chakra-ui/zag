@@ -98,6 +98,14 @@ export class PlaywrightDriver implements Driver {
     const { locate } = target
     if (locate.kind === "root") return this.getRoot()
 
+    if (locate.kind === "firstOf") {
+      for (const candidate of locate.targets) {
+        const match = await this.locate(candidate)
+        if ((await match.count()) > 0) return match
+      }
+      return (await this.page()).locator("zag-testing-no-match")
+    }
+
     const from = await this.locate(locate.from)
     const page = from.page()
     let locator: Locator
@@ -108,6 +116,15 @@ export class PlaywrightDriver implements Driver {
     }
 
     if (locate.kind === "document") return page.locator(locate.css)
+
+    if (locate.kind === "sameId") {
+      const [id] = await from.evaluateAll(
+        (els, attr) => els.slice(0, 1).map((el) => el.getAttribute(attr)),
+        locate.fromAttr,
+      )
+      if (id == null) return page.locator("zag-testing-no-match")
+      return page.locator(`[${locate.attr}="${id.replace(/["\\]/g, "\\$&")}"]`)
+    }
 
     if (locate.kind === "controlled") {
       const [ids] = await from.evaluateAll((els) => els.slice(0, 1).map((el) => el.getAttribute("aria-controls") ?? ""))

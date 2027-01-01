@@ -197,6 +197,7 @@ export const routes: RouteDefinition[] = [
   { path: "/date-picker/year-inline", component: lazy(() => import("./pages/date-picker/year-inline")) },
   { path: "/date-picker/year-range", component: lazy(() => import("./pages/date-picker/year-range")) },
   { path: "/date-picker/controlled-refused", component: lazy(() => import("./pages/date-picker/controlled-refused")) },
+  { path: "/dialog/alert-dialog", component: lazy(() => import("./pages/dialog/alert-dialog")) },
   { path: "/dialog/autofocus-attr", component: lazy(() => import("./pages/dialog/autofocus-attr")) },
   { path: "/dialog/basic", component: lazy(() => import("./pages/dialog/basic")) },
   { path: "/dialog/popup-window", component: lazy(() => import("./pages/dialog/popup-window")) },

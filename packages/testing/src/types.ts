@@ -206,6 +206,10 @@ export type Locate =
   | { kind: "closest"; from: Target; css: string }
   /** Anywhere in `from`'s document or shadow root, for portalled parts nothing links to */
   | { kind: "document"; from: Target; css: string }
+  /** Anywhere in `from`'s document, with the machine id in `attr` that `from` has in `fromAttr` */
+  | { kind: "sameId"; from: Target; fromAttr: string; attr: string }
+  /** The first of these targets that is in the page */
+  | { kind: "firstOf"; targets: Target[] }
 
 export interface Target {
   readonly name: string

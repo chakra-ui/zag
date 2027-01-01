@@ -25,7 +25,7 @@ export default function Dialog() {
                 <input placeholder="Enter name..." />
                 <button>Save</button>
               </div>
-              <button {...api.getCloseTriggerProps()}>
+              <button {...api.getCloseTriggerProps()} aria-label="Close">
                 <XIcon />
               </button>
             </div>

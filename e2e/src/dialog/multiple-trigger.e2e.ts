@@ -1,106 +1,63 @@
-import { expect, test } from "../../_test"
+import { DialogModel } from "@zag-js/testing/playwright"
+import { test } from "../../_test"
 
-const trigger = (id: number) => `[data-dialog-trigger][data-value="${id}"]`
-const content = "[data-dialog-content]"
-const closeTrigger = "[data-dialog-close-trigger]"
+const alice = { value: "1" }
+const bob = { value: "2" }
+
+let I: DialogModel
 
 test.describe("dialog / multiple triggers", () => {
   test.beforeEach(async ({ page }) => {
+    I = new DialogModel({ locator: page.getByRole("table") })
     await page.goto("/dialog/multiple-trigger")
   })
 
-  test("should open dialog from different triggers", async ({ page }) => {
-    // Open from first trigger
-    await page.click(trigger(1))
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Alice Johnson")
+  test("shows the content of the trigger that opened it", async () => {
+    await I.clickTrigger(alice)
+    await I.seeInContent("Alice Johnson")
 
-    // Close dialog
-    await page.keyboard.press("Escape")
-    await expect(page.locator(content)).toBeHidden()
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
 
-    // Open from different trigger - should show different user
-    await page.click(trigger(3))
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Carol Davis")
+    await I.clickTrigger(bob)
+    await I.seeInContent("Bob Smith")
   })
 
-  test("should close dialog on close trigger click", async ({ page }) => {
-    await page.click(trigger(2))
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Bob Smith")
+  test("returns focus to the trigger that opened it", async () => {
+    await I.clickTrigger(bob)
+    await I.seeFocusInside()
 
-    await page.click(closeTrigger)
-    await expect(page.locator(content)).toBeHidden()
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused(bob)
   })
 
-  test("should close dialog on escape", async ({ page }) => {
-    await page.click(trigger(1))
-    await expect(page.locator(content)).toBeVisible()
-
-    await page.keyboard.press("Escape")
-    await expect(page.locator(content)).toBeHidden()
+  test("opens with Space", async () => {
+    await I.focusTrigger(alice)
+    await I.pressKey(" ")
+    await I.seeInContent("Alice Johnson")
   })
 
-  test("should focus trigger on close", async ({ page }) => {
-    await page.click(trigger(4))
-    await expect(page.locator(content)).toBeVisible()
+  test("opens with Enter after tabbing to another trigger", async () => {
+    await I.focusTrigger(alice)
+    await I.pressKey("Tab")
+    await I.seeTriggerIsFocused(bob)
 
-    await page.keyboard.press("Escape")
-    await expect(page.locator(content)).toBeHidden()
-    await expect(page.locator(trigger(4))).toBeFocused()
+    await I.pressKey("Enter")
+    await I.seeInContent("Bob Smith")
+
+    await I.clickCloseTrigger()
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused(bob)
   })
 
-  test("should focus the first input on open", async ({ page }) => {
-    await page.click(trigger(1))
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(`${content} input`).first()).toBeFocused()
-  })
+  test("marks only the trigger that opened it as expanded and current", async () => {
+    await I.clickTrigger(bob)
 
-  test("should open dialog with Enter key", async ({ page }) => {
-    await page.locator(trigger(2)).focus()
-    await page.keyboard.press("Enter")
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Bob Smith")
-  })
+    await I.seeTriggerIsExpanded(bob)
+    await I.seeTriggerIsCurrent(bob)
 
-  test("should open dialog with Space key", async ({ page }) => {
-    await page.locator(trigger(3)).focus()
-    await page.keyboard.press(" ")
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Carol Davis")
-  })
-
-  test("should return focus to correct trigger after keyboard navigation", async ({ page }) => {
-    // Focus first trigger, tab to second, open with Enter
-    await page.locator(trigger(1)).focus()
-    await page.keyboard.press("Tab")
-    await expect(page.locator(trigger(2))).toBeFocused()
-
-    await page.keyboard.press("Enter")
-    await expect(page.locator(content)).toBeVisible()
-    await expect(page.locator(content)).toContainText("Bob Smith")
-
-    // Close and verify focus returns to trigger 2
-    await page.keyboard.press("Escape")
-    await expect(page.locator(content)).toBeHidden()
-    await expect(page.locator(trigger(2))).toBeFocused()
-  })
-
-  test("should scope aria-expanded to the active trigger", async ({ page }) => {
-    await page.click(trigger(2))
-    await expect(page.locator(content)).toBeVisible()
-
-    await expect(page.locator(trigger(2))).toHaveAttribute("aria-expanded", "true")
-    await expect(page.locator(trigger(1))).toHaveAttribute("aria-expanded", "false")
-    await expect(page.locator(trigger(3))).toHaveAttribute("aria-expanded", "false")
-  })
-
-  test("should set data-current only on the active trigger", async ({ page }) => {
-    await page.click(trigger(2))
-    await expect(page.locator(content)).toBeVisible()
-
-    await expect(page.locator(trigger(2))).toHaveAttribute("data-current", "")
-    await expect(page.locator(trigger(1))).not.toHaveAttribute("data-current")
+    await I.dontSeeTriggerIsExpanded(alice)
+    await I.dontSeeTriggerIsCurrent(alice)
   })
 })

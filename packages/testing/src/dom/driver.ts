@@ -82,6 +82,14 @@ export class DomDriver implements Driver {
       return root ? [root] : []
     }
 
+    if (locate.kind === "firstOf") {
+      for (const candidate of locate.targets) {
+        const matches = this.resolve(candidate)
+        if (matches.length > 0) return matches
+      }
+      return []
+    }
+
     const [from] = this.resolve(locate.from)
     if (!from) return []
 
@@ -93,6 +101,11 @@ export class DomDriver implements Driver {
     if (locate.kind === "document") {
       const scope = from.getRootNode() as Document | ShadowRoot
       return Array.from(scope.querySelectorAll(locate.css))
+    }
+    if (locate.kind === "sameId") {
+      const id = from.getAttribute(locate.fromAttr)
+      const scope = from.getRootNode() as Document | ShadowRoot
+      return Array.from(scope.querySelectorAll(`[${locate.attr}]`)).filter((el) => el.getAttribute(locate.attr) === id)
     }
     if (locate.kind === "controlled") {
       const ids = (from.getAttribute("aria-controls") ?? "").split(/\s+/).filter(Boolean)

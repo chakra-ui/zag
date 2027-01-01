@@ -5,6 +5,7 @@ import {
   ComboboxModel,
   configure,
   DialogModel,
+  DrawerModel,
   DomDriver,
   installDomShims,
   resetConfig,
@@ -71,6 +72,44 @@ describe("model / failures", () => {
     const error = await I.clickTrigger().catch((error: Error) => error)
 
     expect(String(error)).toContain("Dialog › clickTrigger() failed: trigger not found after 40ms")
+  })
+})
+
+const sharedDrawer = `
+  <div>
+    <button data-drawer-trigger="a" data-value="1" aria-controls="content">One</button>
+    <button data-drawer-trigger="a" data-value="2" aria-controls="content">Two</button>
+    <div id="content" data-drawer-content="a">Shared</div>
+  </div>`
+
+const swipeDrawers = `
+  <div>
+    <div data-drawer-swipe-area="a"></div>
+    <div data-drawer-content="b" hidden>Other</div>
+    <div data-drawer-content="a">Mine</div>
+  </div>`
+
+describe("model / finding popup parts", () => {
+  test("a trigger is picked by its value when several share a popup", async () => {
+    const I = new DrawerModel({ element: render(sharedDrawer) })
+
+    await I.focusTrigger({ value: "2" })
+
+    await I.seeTriggerIsFocused({ value: "2" })
+    await I.seeContent({ value: "2" })
+    expect(document.activeElement?.textContent).toBe("Two")
+  })
+
+  test("a dialog without a trigger is its own root", async () => {
+    const I = new DialogModel({ element: render(`<div data-dialog-content>Hello</div>`) })
+
+    await I.seeInContent("Hello")
+  })
+
+  test("a drawer without a trigger is found by its swipe area's id", async () => {
+    const I = new DrawerModel({ element: render(swipeDrawers) })
+
+    await I.seeContent()
   })
 })
 

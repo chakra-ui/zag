@@ -144,9 +144,10 @@ interface Driver {
 ```
 
 A `Target` is a description, resolved again on every use: the root, a part at or inside another target
-(`[data-<scope>-<part>]`, optionally by text), or a part among the ids another target's `aria-controls` names. Both
-drivers resolve it the same way, and `snapshot` runs the same serializer in jsdom and in the page through `evaluateAll`,
-so assertions see identical data in every runner.
+(`[data-<scope>-<part>]`, optionally by text), a part among the ids another target's `aria-controls` names, a part with
+the same machine id, or the first of several targets that is in the page. Both drivers resolve it the same way, and
+`snapshot` runs the same serializer in jsdom and in the page through `evaluateAll`, so assertions see identical data in
+every runner.
 
 `Driver` is public, so users can extend models with their own parts.
 

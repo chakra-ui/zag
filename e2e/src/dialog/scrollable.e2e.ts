@@ -1,13 +1,18 @@
+import { DialogModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
 
 const closeButton = (page: Page) => page.getByRole("button", { name: "Close" })
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true })
 
+let I: DialogModel
+
 test.describe("dialog / scrollable", () => {
   test.beforeEach(async ({ page }) => {
+    I = new DialogModel({ page })
     await page.goto("/dialog/scrollable")
-    await page.getByRole("button", { name: "Edit profile" }).click()
-    await expect(closeButton(page)).toBeFocused()
+
+    await I.clickTrigger()
+    await I.seeCloseTriggerIsFocused()
   })
 
   test("stays at the top when it opens", async ({ page }) => {
@@ -16,7 +21,7 @@ test.describe("dialog / scrollable", () => {
   })
 
   test("scrolls to the last field when Shift+Tab wraps", async ({ page }) => {
-    await page.keyboard.press("Shift+Tab")
+    await I.pressKey("Shift+Tab")
     await expect(field(page, "Field 20")).toBeFocused()
     await expect(field(page, "Field 20")).toBeInViewport()
   })
@@ -25,8 +30,8 @@ test.describe("dialog / scrollable", () => {
     await field(page, "Field 20").focus()
     await expect(closeButton(page)).not.toBeInViewport()
 
-    await page.keyboard.press("Tab")
-    await expect(closeButton(page)).toBeFocused()
+    await I.pressKey("Tab")
+    await I.seeCloseTriggerIsFocused()
     await expect(closeButton(page)).toBeInViewport()
   })
 })

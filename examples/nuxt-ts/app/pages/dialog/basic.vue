@@ -21,7 +21,7 @@ const api = computed(() => dialog.connect(service, normalizeProps))
             <input placeholder="Enter name..." />
             <button>Save</button>
           </div>
-          <button v-bind="api.getCloseTriggerProps()">
+          <button v-bind="api.getCloseTriggerProps()" aria-label="Close">
             <XIcon />
           </button>
         </div>

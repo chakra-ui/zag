@@ -13,6 +13,22 @@ import type {
   TextMatchOptions,
 } from "./types"
 
+export interface SameIdOptions {
+  from: Target
+  /** The attribute of `from` that holds the machine id */
+  fromAttr: string
+  /** The part's name in step logs and errors */
+  name: string
+  /** The attribute of the part that holds the same id */
+  attr: string
+}
+
+export interface FirstOfOptions {
+  /** The part's name in step logs and errors */
+  name: string
+  targets: Target[]
+}
+
 export interface FindOptions extends TextMatchOptions {
   from: Target
   /** The part's name in step logs and errors */
@@ -89,6 +105,16 @@ export abstract class Model {
   /** The nearest ancestor of `from` matching `css`, like the positioner around a popup's content */
   protected closest({ from, name, css }: Pick<FindOptions, "from" | "name" | "css">): Target {
     return { name, locate: { kind: "closest", from, css } }
+  }
+
+  /** A part of the same machine as `from`, for portalled parts that carry its id, like `data-drawer-content` */
+  protected sameId({ from, fromAttr, name, attr }: SameIdOptions): Target {
+    return { name, locate: { kind: "sameId", from, fromAttr, attr } }
+  }
+
+  /** The first of these targets that is in the page, for a part that can be found in more than one way */
+  protected firstOf({ name, targets }: FirstOfOptions): Target {
+    return { name, locate: { kind: "firstOf", targets } }
   }
 
   protected interactionType(options?: CallOptions): InteractionType {

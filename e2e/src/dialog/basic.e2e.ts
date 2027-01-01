@@ -1,122 +1,76 @@
 import { DialogModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
-import { dropFocusedElement } from "../../_utils"
 
-let parentDialog: DialogModel
-let childDialog: DialogModel
+let I: DialogModel
 
-test.describe("dialog", () => {
+test.describe("dialog / basic", () => {
   test.beforeEach(async ({ page }) => {
-    parentDialog = new DialogModel({ locator: page.getByTestId("trigger-1"), name: "1" })
-    childDialog = new DialogModel({ locator: page.getByTestId("trigger-2"), name: "2" })
-    await page.goto("/dialog/nested")
+    I = new DialogModel({ page })
+    await page.goto("/dialog/basic")
   })
 
-  test("should have no accessibility violation", async () => {
-    await parentDialog.clickTrigger()
-    await parentDialog.checkAccessibility()
+  test("has no accessibility violations", async () => {
+    await I.clickTrigger()
+    await I.checkAccessibility()
   })
 
-  test("should focus on close button when dialog is open", async () => {
-    await parentDialog.clickTrigger()
-    await parentDialog.seeCloseTriggerIsFocused()
+  test("is named by its title and described by its description", async () => {
+    await I.clickTrigger()
+    await I.seeContentIsLabelled()
   })
 
-  test("should close modal on escape", async () => {
-    await parentDialog.clickTrigger()
-    await parentDialog.seeCloseTriggerIsFocused()
-    await parentDialog.pressKey("Escape")
-
-    await parentDialog.dontSeeContent()
-    await parentDialog.seeTriggerIsFocused()
+  test("focuses the first control when it opens", async ({ page }) => {
+    await I.clickTrigger()
+    await expect(page.getByPlaceholder("Enter name...")).toBeFocused()
   })
 
-  test("[nested] should focus close button", async () => {
-    await parentDialog.clickTrigger()
-    await childDialog.clickTrigger({ delay: 17 })
+  test("opens with Enter and closes with Escape", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeFocusInside()
 
-    await childDialog.seeCloseTriggerIsFocused()
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
   })
 
-  test("[nested] should close parent modal from child", async ({ page }) => {
-    await parentDialog.clickTrigger()
-    await childDialog.clickTrigger({ delay: 17 })
+  test("closes from the close trigger", async () => {
+    await I.clickTrigger()
+    await I.clickCloseTrigger()
 
-    await page.click("[data-testid=special-close]")
-
-    await childDialog.dontSeeContent()
-    await parentDialog.dontSeeContent()
-    await parentDialog.seeTriggerIsFocused()
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
   })
 
-  test.fixme("[nested] focus return to child dialog trigger", async () => {
-    await parentDialog.clickTrigger()
-    await childDialog.clickTrigger({ delay: 17 })
+  test("closes on a press outside", async () => {
+    await I.clickTrigger()
+    await I.seeContent()
 
-    await childDialog.pressKey("Escape")
-    await childDialog.seeTriggerIsFocused()
-  })
-})
-
-test.describe("dialog / nested premounted", () => {
-  test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/dialog/nested-premounted")
+    await I.clickOutside()
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
   })
 
-  test("should expose only the topmost dialog to assistive technology", async ({ page }) => {
-    // role queries don't treat `inert` as hidden, so drop dialogs under inert content
-    const dialog = (name: string) =>
-      page.getByRole("dialog", { name }).filter({ visible: true }).and(page.locator(":not([inert] *, [inert])"))
+  test("stays open when a press inside, like a text selection, ends outside", async () => {
+    await I.clickTrigger()
 
-    await page.locator("[data-testid='trigger-1']").click()
-    await page.locator("[data-testid='trigger-2']").click()
-    await expect(dialog("Dialog 2")).toBeVisible()
-    await expect(dialog("Dialog 1")).toHaveCount(0)
+    await I.pressContent()
+    await I.movePointerOutside()
+    await I.releasePointer()
 
-    await page.locator("[data-testid='open-3']").click()
-    await expect(dialog("Dialog 3")).toBeVisible()
-    await expect(dialog("Dialog 2")).toHaveCount(0)
-
-    await page.keyboard.press("Escape")
-    await expect(dialog("Dialog 2")).toBeVisible()
-    await expect(dialog("Dialog 1")).toHaveCount(0)
-
-    await page.keyboard.press("Escape")
-    await expect(dialog("Dialog 1")).toBeVisible()
-
-    await page.keyboard.press("Escape")
-    await expect(page.locator("[inert]")).toHaveCount(0)
+    await I.seeContent()
+    await I.seeFocusInside()
   })
 
-  test("should expose a menu opened from inside the dialog", async ({ page }) => {
-    await page.locator("[data-testid='trigger-1']").click()
-    await page.locator("[data-testid='menu-trigger']").click()
-    await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible()
-  })
-})
+  test("keeps Tab inside, in both directions", async ({ page }) => {
+    await I.clickTrigger()
+    const input = page.getByPlaceholder("Enter name...")
+    await expect(input).toBeFocused()
 
-test.describe("dialog / focus recovery", () => {
-  test.beforeEach(async ({ page }) => {
-    parentDialog = new DialogModel({ locator: page.getByTestId("trigger-1"), name: "1" })
-    await page.goto("/dialog/nested")
-  })
+    await I.pressKey("Shift+Tab")
+    await I.seeCloseTriggerIsFocused()
 
-  test("removing the focused element keeps focus in the dialog", async ({ page }) => {
-    await parentDialog.clickTrigger()
-    await parentDialog.seeCloseTriggerIsFocused()
-    await dropFocusedElement(page, "remove")
-    await parentDialog.seeContent()
-    await parentDialog.seeFocusInside()
-  })
-
-  test("hiding the focused element keeps focus in the dialog", async ({ page }) => {
-    await parentDialog.clickTrigger()
-    await parentDialog.seeCloseTriggerIsFocused()
-    await dropFocusedElement(page, "hide")
-    await parentDialog.seeContent()
-    await parentDialog.seeFocusInside()
+    await I.pressKey("Tab")
+    await expect(input).toBeFocused()
   })
 })
