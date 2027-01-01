@@ -24,6 +24,7 @@ export type {
   ElementIds,
   FocusChangeDetails,
   HiddenInputProps,
+  InputError,
   InputErrorProps,
   InputProps,
   InputState,
