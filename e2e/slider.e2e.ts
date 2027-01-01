@@ -405,6 +405,30 @@ test.describe("slider / disabled", () => {
   })
 })
 
+test.describe("slider / disabled while focused", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel(page)
+    await I.goto()
+    await I.focusThumb()
+    await I.seeFocusState()
+    await I.toggleDisabled()
+  })
+
+  test("should not look focused", async () => {
+    await I.seeThumbIsDisabled()
+    await I.dontSeeFocusState()
+  })
+
+  test("should work again once enabled", async () => {
+    await I.toggleDisabled()
+    await I.dontSeeFocusState()
+    await I.focusThumb()
+    await I.pressKey("ArrowRight")
+    await I.seeFocusState()
+    await I.seeValueText("1")
+  })
+})
+
 test.describe("slider / range", () => {
   test.beforeEach(async ({ page }) => {
     I = new SliderModel(page)

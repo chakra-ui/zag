@@ -91,13 +91,16 @@ export const machine = createMachine<TagsInputSchema>({
     count: ({ context }) => context.get("value").length,
     valueAsString: ({ context }) => context.hash("value"),
     sanitizedInputValue: ({ context, prop }) => prop("sanitizeValue")(context.get("inputValue")),
-    isDisabled: ({ prop }) => !!prop("disabled"),
-    isInteractive: ({ prop }) => !(prop("readOnly") || !!prop("disabled")),
+    isDisabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
+    isInteractive: ({ prop, computed }) => !(prop("readOnly") || computed("isDisabled")),
     isAtMax: ({ context, prop }) => context.get("value").length === prop("max"),
     isOverflowing: ({ context, prop }) => context.get("value").length > prop("max"),
   },
 
-  watch({ track, context, action, computed, refs }) {
+  watch({ track, context, action, computed, refs, send }) {
+    track([() => computed("isDisabled")], () => {
+      send({ type: "DISABLED.CHANGE" })
+    })
     track([() => computed("valueAsString")], () => {
       action(["dispatchChangeEvent"])
     })
@@ -123,6 +126,17 @@ export const machine = createMachine<TagsInputSchema>({
   exit: ["clearLog", "cancelFrames"],
 
   on: {
+    "DISABLED.CHANGE": [
+      {
+        // Enabled again before the browser moved focus
+        guard: and(not("isDisabled"), "isInputFocused"),
+        target: "focused.input",
+      },
+      {
+        target: "idle",
+        actions: ["clearHighlightedId", "clearEditedId", "clearEditedTagValue"],
+      },
+    ],
     DOUBLE_CLICK_TAG: {
       // internal: true,
       guard: "isTagEditable",
@@ -359,6 +373,8 @@ export const machine = createMachine<TagsInputSchema>({
 
   implementations: {
     guards: {
+      isDisabled: ({ computed }) => computed("isDisabled"),
+      isInputFocused: ({ scope }) => dom.isInputFocused(scope),
       isInputRelatedTarget: ({ scope, event }) => event.relatedTarget === dom.getInputEl(scope),
       isAtMax: ({ computed }) => computed("isAtMax"),
       hasHighlightedTag: ({ context }) => context.get("highlightedTagId") != null,

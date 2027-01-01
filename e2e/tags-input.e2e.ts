@@ -347,6 +347,31 @@ test.describe("tags-input", () => {
   })
 })
 
+test.describe("tags-input / disabled while focused", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new TagsInputModel(page)
+    await I.goto()
+    await I.focusInput()
+    await I.type("Svelte")
+    await I.seeLabelHasAttribute("data-focus")
+    await I.toggleDisabled()
+  })
+
+  test("should not look focused and should keep the typed text", async () => {
+    await I.seeInputHasAttribute("data-disabled")
+    await I.dontSeeLabelHasAttribute("data-focus")
+    await I.seeInputHasValue("Svelte")
+  })
+
+  test("should work again once enabled", async () => {
+    await I.toggleDisabled()
+    await I.focusInput()
+    await I.seeLabelHasAttribute("data-focus")
+    await I.pressKey("Enter")
+    await I.seeTag("Svelte")
+  })
+})
+
 test.describe("tags-input / form", () => {
   test.beforeEach(async ({ page }) => {
     I = new TagsInputModel(page)

@@ -18,6 +18,11 @@ export class Model {
     return controls(this.page)
   }
 
+  /** Clicks the control from script, so focus stays on the component as when an app disables it */
+  toggleDisabled() {
+    return this.page.locator("[data-testid=disabled]").evaluate((el: HTMLElement) => el.click())
+  }
+
   liveRegion(level: "polite" | "assertive" = "polite") {
     return this.page.locator(`[data-live-announcer][aria-live=${level}]`)
   }
