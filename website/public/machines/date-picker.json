@@ -145,6 +145,18 @@
     {
       "from": "focused",
       "to": null,
+      "event": "INPUT.ARROW_DOWN",
+      "guard": "isOpenControlled"
+    },
+    {
+      "from": "focused",
+      "to": "open",
+      "event": "INPUT.ARROW_DOWN",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
       "event": "OPEN",
       "guard": "isOpenControlled"
     },
@@ -170,6 +182,18 @@
       "from": "idle",
       "to": "open",
       "event": "CONTROLLED.OPEN",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": null,
+      "event": "INPUT.ARROW_DOWN",
+      "guard": "isOpenControlled"
+    },
+    {
+      "from": "idle",
+      "to": "open",
+      "event": "INPUT.ARROW_DOWN",
       "guard": null
     },
     {
@@ -302,6 +326,12 @@
       "from": "open",
       "to": "idle",
       "event": "CONTROLLED.CLOSE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.ARROW_DOWN",
       "guard": null
     },
     {
@@ -602,23 +632,23 @@
   "layouts": {
     "right": {
       "width": 601,
-      "height": 384,
+      "height": 416,
       "states": {
         "idle": {
           "x": 71,
-          "y": 83,
+          "y": 99,
           "w": 78,
           "h": 44
         },
         "focused": {
           "x": 48,
-          "y": 240,
+          "y": 272,
           "w": 101,
           "h": 44
         },
         "open": {
           "x": 491,
-          "y": 94,
+          "y": 110,
           "w": 78,
           "h": 44
         }
@@ -627,39 +657,49 @@
         {
           "from": "focused",
           "to": "open",
-          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
-          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
+          "events": [
+            "CONTROLLED.OPEN",
+            "INPUT.ARROW_DOWN",
+            "OPEN",
+            "TRIGGER.CLICK"
+          ],
+          "lines": ["CONTROLLED.OPEN", "INPUT.ARROW_DOWN", "OPEN", "+1 more"],
           "points": [
-            [149, 255],
-            [407, 255],
-            [407, 120],
-            [491, 120]
+            [149, 287],
+            [407, 287],
+            [407, 136],
+            [491, 136]
           ],
           "label": {
-            "x": 263,
-            "y": 192,
-            "w": 115,
-            "h": 56
+            "x": 259,
+            "y": 208,
+            "w": 122,
+            "h": 72
           }
         },
         {
           "from": "idle",
           "to": "open",
-          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
-          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
+          "events": [
+            "CONTROLLED.OPEN",
+            "INPUT.ARROW_DOWN",
+            "OPEN",
+            "TRIGGER.CLICK"
+          ],
+          "lines": ["CONTROLLED.OPEN", "INPUT.ARROW_DOWN", "OPEN", "+1 more"],
           "points": [
-            [149, 98],
-            [175, 98],
-            [175, 95],
-            [407, 95],
-            [407, 103],
-            [491, 103]
+            [149, 114],
+            [175, 114],
+            [175, 111],
+            [407, 111],
+            [407, 119],
+            [491, 119]
           ],
           "label": {
-            "x": 263,
+            "x": 259,
             "y": 32,
-            "w": 115,
-            "h": 56
+            "w": 122,
+            "h": 72
           }
         },
         {
@@ -681,16 +721,16 @@
             "+4 more"
           ],
           "points": [
-            [491, 129],
-            [417, 129],
-            [417, 272],
-            [175, 272],
-            [175, 269],
-            [149, 269]
+            [491, 145],
+            [417, 145],
+            [417, 304],
+            [175, 304],
+            [175, 301],
+            [149, 301]
           ],
           "label": {
             "x": 259,
-            "y": 279,
+            "y": 311,
             "w": 122,
             "h": 72
           }
@@ -701,12 +741,12 @@
           "events": ["CLOSE", "CONTROLLED.CLOSE", "INTERACT_OUTSIDE"],
           "lines": ["CLOSE", "CONTROLLED.CLOSE", "INTERACT_OUTSIDE"],
           "points": [
-            [491, 112],
-            [149, 112]
+            [491, 128],
+            [149, 128]
           ],
           "label": {
             "x": 259,
-            "y": 119,
+            "y": 135,
             "w": 122,
             "h": 56
           }
@@ -714,23 +754,23 @@
       ]
     },
     "down": {
-      "width": 630,
+      "width": 644,
       "height": 444,
       "states": {
         "idle": {
-          "x": 143,
+          "x": 150,
           "y": 32,
           "w": 78,
           "h": 44
         },
         "focused": {
-          "x": 402,
+          "x": 416,
           "y": 32,
           "w": 101,
           "h": 44
         },
         "open": {
-          "x": 155,
+          "x": 162,
           "y": 368,
           "w": 78,
           "h": 44
@@ -740,39 +780,49 @@
         {
           "from": "focused",
           "to": "open",
-          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
-          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
+          "events": [
+            "CONTROLLED.OPEN",
+            "INPUT.ARROW_DOWN",
+            "OPEN",
+            "TRIGGER.CLICK"
+          ],
+          "lines": ["CONTROLLED.OPEN", "INPUT.ARROW_DOWN", "OPEN", "+1 more"],
           "points": [
-            [436, 76],
-            [436, 102],
-            [452, 102],
-            [452, 284],
-            [202, 284],
-            [202, 368]
+            [450, 76],
+            [450, 102],
+            [466, 102],
+            [466, 284],
+            [209, 284],
+            [209, 368]
           ],
           "label": {
-            "x": 331,
-            "y": 194,
-            "w": 115,
-            "h": 56
+            "x": 338,
+            "y": 186,
+            "w": 122,
+            "h": 72
           }
         },
         {
           "from": "idle",
           "to": "open",
-          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
-          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER.CLICK"],
+          "events": [
+            "CONTROLLED.OPEN",
+            "INPUT.ARROW_DOWN",
+            "OPEN",
+            "TRIGGER.CLICK"
+          ],
+          "lines": ["CONTROLLED.OPEN", "INPUT.ARROW_DOWN", "OPEN", "+1 more"],
           "points": [
-            [169, 76],
-            [169, 284],
-            [171, 284],
-            [171, 368]
+            [176, 76],
+            [176, 284],
+            [178, 284],
+            [178, 368]
           ],
           "label": {
             "x": 48,
-            "y": 194,
-            "w": 115,
-            "h": 56
+            "y": 186,
+            "w": 122,
+            "h": 72
           }
         },
         {
@@ -794,13 +844,13 @@
             "+4 more"
           ],
           "points": [
-            [217, 368],
-            [217, 294],
-            [469, 294],
-            [469, 76]
+            [224, 368],
+            [224, 294],
+            [483, 294],
+            [483, 76]
           ],
           "label": {
-            "x": 476,
+            "x": 490,
             "y": 186,
             "w": 122,
             "h": 72
@@ -812,13 +862,13 @@
           "events": ["CLOSE", "CONTROLLED.CLOSE", "INTERACT_OUTSIDE"],
           "lines": ["CLOSE", "CONTROLLED.CLOSE", "INTERACT_OUTSIDE"],
           "points": [
-            [186, 368],
-            [186, 102],
-            [195, 102],
-            [195, 76]
+            [193, 368],
+            [193, 102],
+            [202, 102],
+            [202, 76]
           ],
           "label": {
-            "x": 193,
+            "x": 200,
             "y": 194,
             "w": 122,
             "h": 56

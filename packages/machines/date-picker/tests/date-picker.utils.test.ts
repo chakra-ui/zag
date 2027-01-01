@@ -244,7 +244,7 @@ describe("DatePicker Utils", () => {
 
   describe("getVisibleRangeText", () => {
     const startValue = parseDate("2026-06-01")
-    const endValue = parseDate("2026-06-30")
+    const endValue = parseDate("2026-07-31")
 
     test("should not reuse memoized result across selection modes", () => {
       // same view/range/locale/timeZone, only selectionMode differs
@@ -256,7 +256,7 @@ describe("DatePicker Utils", () => {
         timeZone: "UTC",
         selectionMode: "range",
       })
-      expect(range.formatted).toBe("June 2026 - June 2026")
+      expect(range.formatted).toBe("June 2026 - July 2026")
 
       const single = getVisibleRangeText({
         view: "day",
@@ -267,6 +267,30 @@ describe("DatePicker Utils", () => {
         selectionMode: "single",
       })
       expect(single.formatted).toBe("June 2026")
+    })
+
+    test("a range calendar with one month names it once", () => {
+      const month = getVisibleRangeText({
+        view: "day",
+        startValue,
+        endValue: parseDate("2026-06-30"),
+        locale: "en",
+        timeZone: "UTC",
+        selectionMode: "range",
+      })
+      expect(month.formatted).toBe("June 2026")
+    })
+
+    test("a range month picker names its year once", () => {
+      const year = getVisibleRangeText({
+        view: "month",
+        startValue,
+        endValue: parseDate("2026-06-30"),
+        locale: "en",
+        timeZone: "UTC",
+        selectionMode: "range",
+      })
+      expect(year.formatted).toBe("2026")
     })
   })
 })

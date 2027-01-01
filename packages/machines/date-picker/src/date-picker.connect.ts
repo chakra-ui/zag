@@ -64,6 +64,7 @@ import {
   isDateWithinRange,
   isMonthOutsideRange,
   isSelectionAvailable,
+  isValidDate,
 } from "./date-picker.utils"
 
 export function connect<T extends PropTypes>(
@@ -110,6 +111,17 @@ export function connect<T extends PropTypes>(
       range: isRangePicker,
       allowUnavailableInRange: prop("allowUnavailableInRange"),
     })
+  }
+
+  /** Whether Enter keeps the typed date as it is, instead of correcting or refusing it */
+  function canCommitText(text: string, index: number) {
+    const date = prop("parse")(text, { locale, timeZone })
+    if (!date || !isValidDate(date)) return false
+    if (!isEqualDay(date, constrainValue(date, min, max))) return false
+
+    const values = Array.from(selectedValue)
+    values[index] = date
+    return isAvailable(adjustStartAndEndDate(values))
   }
 
   // A value from props can still hold a date the rules refuse
@@ -1058,18 +1070,23 @@ export function connect<T extends PropTypes>(
           if (!interactive) return
           const keyMap: EventKeyMap<HTMLInputElement> = {
             Enter(event) {
-              // TODO: consider form submission (with enter key)
               if (isComposingEvent(event)) return
-              if (event.currentTarget.value.trim() === "") return
-              send({ type: "INPUT.ENTER", value: event.currentTarget.value, index, src: "enter-key" })
+              const { value } = event.currentTarget
+              if (value.trim() === "") return
+
+              // The browser submits the form, unless the user should see the corrected date first
+              if (!canCommitText(value, index)) event.preventDefault()
+
+              send({ type: "INPUT.ENTER", value, index, src: "enter-key" })
+            },
+            ArrowDown(event) {
+              if (!event.altKey) return
+              event.preventDefault()
+              send({ type: "INPUT.ARROW_DOWN", value: event.currentTarget.value.trim(), index, src: "arrow-key" })
             },
           }
 
-          const exec = keyMap[event.key]
-          if (exec) {
-            exec(event)
-            event.preventDefault()
-          }
+          keyMap[event.key]?.(event)
         },
         onInput(event) {
           if (isInternalChangeEvent(getNativeEvent(event))) return

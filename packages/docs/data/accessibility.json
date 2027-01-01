@@ -742,6 +742,14 @@
         "description": "Selects the focused date and closes the date picker."
       },
       {
+        "keys": ["Enter"],
+        "description": "In the input, selects the typed date and submits the form."
+      },
+      {
+        "keys": ["Alt + ArrowDown"],
+        "description": "In the input, opens the date picker and moves focus to the selected date."
+      },
+      {
         "keys": ["Esc"],
         "description": "Closes the date picker without selecting any date."
       }

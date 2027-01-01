@@ -27,6 +27,7 @@ export type DateView = "day" | "month" | "year"
  * - `input-change`: the input was emptied
  * - `enter-key`: Enter in the input selected the typed date
  * - `input-blur`: leaving the input selected the typed date
+ * - `arrow-key`: Alt + ArrowDown in the input selected the typed date and opened the calendar
  * - `clear-trigger`: the clear trigger was pressed
  * - `script`: `setValue`, `selectToday`, `setTime` or `clearValue` was called
  * - `form-reset`: the parent form was reset
@@ -36,6 +37,7 @@ export type ValueChangeReason =
   | "input-change"
   | "enter-key"
   | "input-blur"
+  | "arrow-key"
   | "clear-trigger"
   | "script"
   | "form-reset"
@@ -65,6 +67,7 @@ export interface VisibleRangeChangeDetails {
  * What opened or closed the date picker:
  * - `trigger-click`: the trigger was pressed
  * - `input-click`: the input was clicked (with `openOnClick`)
+ * - `arrow-key`: Alt + ArrowDown was pressed in the input
  * - `item-select`: a date or preset was selected
  * - `escape-key`: Escape was pressed
  * - `interact-outside`: the pointer was pressed outside
@@ -75,6 +78,7 @@ export interface VisibleRangeChangeDetails {
 export type OpenChangeReason =
   | "trigger-click"
   | "input-click"
+  | "arrow-key"
   | "item-select"
   | "escape-key"
   | "close-watcher"

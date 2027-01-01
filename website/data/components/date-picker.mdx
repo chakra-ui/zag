@@ -83,6 +83,7 @@ the first ones. `details.reason` says what changed the value.
 | `input-change`  | The input is emptied                   |
 | `enter-key`     | Enter commits the typed date           |
 | `input-blur`    | Leaving the input commits it           |
+| `arrow-key`     | Alt + ArrowDown commits it and opens   |
 | `clear-trigger` | The clear trigger is pressed           |
 | `form-reset`    | The parent form resets                 |
 | `script`        | An API method changes it               |
@@ -512,6 +513,9 @@ const service = useMachine(datePicker.machine, {
 
 Set `name` to submit the input's text. The picker goes back to `defaultValue`
 when the form resets, and is disabled inside a disabled `fieldset`.
+
+Enter in the input submits the form. If the typed date is invalid or not
+allowed, Enter corrects the input and waits for another press.
 
 <Example id="DatePickerForm">
 

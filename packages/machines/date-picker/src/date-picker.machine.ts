@@ -406,6 +406,16 @@ export const machine = createMachine<DatePickerSchema>({
             actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
+        "INPUT.ARROW_DOWN": [
+          {
+            guard: "isOpenControlled",
+            actions: ["selectParsedDate", "invokeOnOpen"],
+          },
+          {
+            target: "open",
+            actions: ["selectParsedDate", "resetView", "focusInputDate", "setInitialFocus", "invokeOnOpen"],
+          },
+        ],
       },
     },
 
@@ -436,6 +446,16 @@ export const machine = createMachine<DatePickerSchema>({
             actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
+        "INPUT.ARROW_DOWN": [
+          {
+            guard: "isOpenControlled",
+            actions: ["selectParsedDate", "invokeOnOpen"],
+          },
+          {
+            target: "open",
+            actions: ["selectParsedDate", "resetView", "focusInputDate", "setInitialFocus", "invokeOnOpen"],
+          },
+        ],
       },
     },
 
@@ -445,6 +465,9 @@ export const machine = createMachine<DatePickerSchema>({
       effects: ["trackCloseRequest", "trackPopup", "trackPositioning"],
       exit: ["clearHoveredDate"],
       on: {
+        "INPUT.ARROW_DOWN": {
+          actions: ["selectParsedDate", "setInitialFocus"],
+        },
         "CONTROLLED.CLOSE": [
           {
             guard: and("shouldRestoreFocus", "isInteractOutsideEvent"),
@@ -1399,6 +1422,12 @@ export const machine = createMachine<DatePickerSchema>({
 
       focusParsedDate(params) {
         setFocusedValue(params, parseInputText(params))
+      },
+
+      // The typed date, which a controlled value may not hold yet, or else the selected one
+      focusInputDate(params) {
+        const { context } = params
+        setFocusedValue(params, parseInputText(params) ?? context.get("value")[0])
       },
 
       selectParsedDate(params) {
