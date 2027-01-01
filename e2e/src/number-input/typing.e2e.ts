@@ -114,4 +114,13 @@ test.describe("number input / typing", () => {
     await I.blurInput()
     await I.seeInputValue("1,5")
   })
+
+  test("should read a point as the decimal in French", async ({ controls }) => {
+    await controls.select("locale", "fr-FR")
+    await I.fillInput("")
+    await I.type("1.5")
+    await I.seeFormValue("1.5")
+    await I.blurInput()
+    await I.seeInputValue("1,5")
+  })
 })

@@ -195,8 +195,8 @@ function createProfile(options: Intl.ResolvedNumberFormatOptions, punctuation?: 
   const exponentMinus = findPart(exponentParts, "exponentMinusSign")
   const { words, replacements } = collectAffixes(options, probeOptions, [negative, positive, exponentParts])
 
-  // ASCII punctuation must also pass through the locale's separator rules.
-  replacements.set(".", "\0")
+  // A point that doesn't group can only be a decimal. A comma follows the locale's rules.
+  replacements.set(".", ".")
   replacements.set(",", "\0")
   if (decimal) replacements.set(decimal, ".")
   if (group && !SPACE.test(group)) replacements.set(group, ",")

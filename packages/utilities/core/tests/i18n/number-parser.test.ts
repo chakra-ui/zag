@@ -276,13 +276,13 @@ test("reads decimal numbers and validates partial edits", () => {
   checkExamples("ar", {}, [["1,234.5", 1234.5]])
 
   checkExamples("fr-FR", {}, [
-    ["1.000", false],
-    ["1.000", NaN],
+    ["1.000", true],
+    ["1.000", 1],
   ])
 
   checkExamples("fa-IR", {}, [
-    ["۱.۲۳۴", false],
-    ["۱.۲۳۴", NaN],
+    ["۱.۲۳۴", true],
+    ["۱.۲۳۴", 1.234],
   ])
 
   checkExamples("en-US", { signDisplay: "always", style: "decimal" }, [
@@ -380,7 +380,6 @@ test("rejects non-native and mixed separators in Arabic numeral input", () => {
     ["sd", ","],
     ["sd", "،"],
     ["pa-u-nu-arab", "،"],
-    ["ur-u-nu-arab", "."],
   ]
   const formats: Intl.NumberFormatOptions[] = [
     {},
@@ -442,8 +441,8 @@ test("allows incomplete localized fractions during editing", () => {
 
 test("reads unit labels and their plural forms", () => {
   checkExamples("pl-PL", { style: "unit", unit: "year", unitDisplay: "long" }, [
-    ["1.1 roku", false],
-    ["1.1 roku", NaN],
+    ["1.1 roku", true],
+    ["1.1 roku", 1.1],
     ["0 rok", 0],
     ["1 lat", 1],
     ["2 lata", 2],
@@ -1498,4 +1497,26 @@ test("rejects spaces mixed with another group mark instead of dropping them", ()
     ["1 234", 1234],
     ["1 234,5", NaN],
   ])
+})
+
+test("reads a point as the decimal when the locale doesn't group with it", () => {
+  const swedish = createNumberParser("sv-SE")
+  expect(swedish.isValidPartialNumber("10.")).toBe(true)
+  expect(swedish.parse("10.5")).toBe(10.5)
+  expect(swedish.parse("-10.5")).toBe(-10.5)
+  expect(createNumberParser("fr-FR").parse("10.5")).toBe(10.5)
+  expect(createNumberParser("ur-u-nu-arab").parse("١.٥")).toBe(1.5)
+  expect(createNumberParser("sv-SE", { style: "currency", currency: "SEK" }).parse("10.5")).toBe(10.5)
+})
+
+test("keeps a point as the group in locales that group with it", () => {
+  const german = createNumberParser("de-DE")
+  expect(german.parse("1.234")).toBe(1234)
+  expect(german.parse("1.234,5")).toBe(1234.5)
+})
+
+test("rejects a point and a decimal comma together when neither groups", () => {
+  const swedish = createNumberParser("sv-SE")
+  expect(swedish.isValidPartialNumber("1,234.5")).toBe(false)
+  expect(swedish.isValidPartialNumber("1.234,5")).toBe(false)
 })

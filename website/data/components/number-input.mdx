@@ -361,6 +361,9 @@ const service = useMachine(numberInput.machine, {
 `locale` sets the separators and currency placement. `formatOptions` also takes
 percents and units. A percent value is a fraction, so `0.15` shows as `15%`.
 
+A point also works as the decimal, unless the locale groups with it: `10.5` is
+10.5 in `sv-SE`, but `1.234` is 1234 in `de-DE`.
+
 <Example id="NumberInputLocale">
 
 ```tsx {2-3,7,11}

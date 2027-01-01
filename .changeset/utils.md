@@ -10,6 +10,8 @@
 - Add support for month names, ISO dates, other separators and years with an era to `parseDateString`, and a `calendar`
   argument.
 
+- Fix `createNumberParser` refusing a decimal point in locales that don't group with it, like `sv-SE` and `fr-FR`.
+
 - Improve the speed of `getMonthNames` and `getDateRangePreset`.
 
 - Fix `formatDate` using `timeZone` only for the zone name, and ignoring the locale's calendar and digits in numbers.
