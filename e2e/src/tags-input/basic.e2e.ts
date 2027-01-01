@@ -1,5 +1,5 @@
 import { TagsInputModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../../_test"
+import { test } from "../../_test"
 import { hideElement } from "../../_utils"
 
 /** Adds a tag through the input, which then clears and keeps focus */
@@ -8,10 +8,6 @@ async function addTag(value: string) {
   await I.seeInputValue("")
   await I.seeInputIsFocused()
 }
-
-const label = (page: Page) => page.locator("[data-tags-input-label]")
-
-const input = (page: Page) => page.locator("[data-tags-input-input]")
 
 let I: TagsInputModel
 
@@ -26,18 +22,29 @@ test.describe("tags-input", () => {
     await I.seeInputIsFocused()
   })
 
-  test("the label gets `data-focus` while the input is focused", async ({ page }) => {
-    await expect(label(page)).not.toHaveAttribute("data-focus")
+  test("the label gets `data-focus` while the input is focused", async () => {
+    await I.dontSeeLabelIsFocused()
     await I.focusInput()
-    await expect(label(page)).toHaveAttribute("data-focus", "")
+    await I.seeLabelIsFocused()
     await I.clickOutside()
-    await expect(label(page)).not.toHaveAttribute("data-focus")
+    await I.dontSeeLabelIsFocused()
   })
 
-  test("the input gets `data-disabled` when disabled", async ({ page, controls }) => {
-    await expect(input(page)).not.toHaveAttribute("data-disabled")
+  test("the input gets `data-disabled` when disabled", async ({ controls }) => {
+    await I.dontSeeInputIsDisabled()
     await controls.bool("disabled")
-    await expect(input(page)).toHaveAttribute("data-disabled", "")
+    await I.seeInputIsDisabled()
+  })
+
+  test("disabled while focused: stops looking focused and keeps the typed text", async ({ controls }) => {
+    await I.focusInput()
+    await I.pressKey("S")
+    await I.seeLabelIsFocused()
+
+    await controls.bool("disabled")
+    await I.seeInputIsDisabled()
+    await I.dontSeeLabelIsFocused()
+    await I.seeInputValue("S")
   })
 
   test("should add new tag value", async () => {

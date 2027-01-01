@@ -16,6 +16,10 @@ export const getThumbEl = (ctx: Scope, index: number) =>
 export const getThumbEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.thumb))
 export const isThumbDisabled = (el: Element | null | undefined) => !!el?.hasAttribute("data-disabled")
 export const getFirstEnabledThumbEl = (ctx: Scope) => getThumbEls(ctx).find((el) => !isThumbDisabled(el))
+export const getFocusedThumbIndex = (ctx: Scope) => {
+  const thumbEl = getThumbEls(ctx).find((el) => ctx.isActiveElement(el))
+  return thumbEl ? Number(thumbEl.getAttribute("data-index")) : -1
+}
 export const getDisabledThumbIndices = (ctx: Scope) => {
   const indices = new Set<number>()
   for (const el of getThumbEls(ctx)) {

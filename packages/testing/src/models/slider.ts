@@ -291,6 +291,27 @@ export class SliderModel extends Model {
     })
   }
 
+  /** The slider is marked `data-focus`, as it is while a thumb has focus */
+  seeIsFocused() {
+    return this.see({
+      name: "seeIsFocused",
+      check: async () => {
+        const el = await this.first(this.rootPart)
+        return { pass: el?.attrs["data-focus"] != null, actual: "slider has no data-focus" }
+      },
+    })
+  }
+
+  dontSeeIsFocused() {
+    return this.see({
+      name: "dontSeeIsFocused",
+      check: async () => {
+        const el = await this.first(this.rootPart)
+        return { pass: !!el && el.attrs["data-focus"] == null, actual: "slider has data-focus" }
+      },
+    })
+  }
+
   seeThumbIsFocused(index = 0) {
     return this.see({
       name: "seeThumbIsFocused",

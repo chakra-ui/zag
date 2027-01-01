@@ -108,9 +108,12 @@
     `seeDragHandleIsFocused()` and the `on` placement.
 
   - **Slider**: `clickLabel()`, `rightClickControl()`, `pressPointerAt()`, `movePointerTo()`, `steps` for `dragThumb()`,
-    and checks for the thumb's range, focus ring and states.
+    and checks for the slider's focus and the thumb's range, focus ring and states.
 
   - **Switch**: `seeIsReadOnly()`, `seeIsRequired()` and `force` for `click()`.
+
+  - **Tags input**: `seeLabelIsFocused()`, `dontSeeLabelIsFocused()`, `seeInputIsDisabled()` and
+    `dontSeeInputIsDisabled()`.
 
   - **Tree view**: `seeNodes()`, `seeNodeLevel()`, and loading, checkbox and expand trigger methods.
 

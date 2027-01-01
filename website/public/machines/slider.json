@@ -36,6 +36,18 @@
     },
     {
       "from": "*",
+      "to": "focus",
+      "event": "DISABLED.CHANGE",
+      "guard": "!isDisabled && isThumbFocused"
+    },
+    {
+      "from": "*",
+      "to": "idle",
+      "event": "DISABLED.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "*",
       "to": null,
       "event": "INCREMENT",
       "guard": null
@@ -50,12 +62,6 @@
       "from": "*",
       "to": null,
       "event": "SET_VALUE",
-      "guard": null
-    },
-    {
-      "from": "dragging",
-      "to": "idle",
-      "event": "POINTER_CANCEL",
       "guard": null
     },
     {
@@ -134,23 +140,23 @@
   "layouts": {
     "right": {
       "width": 1026,
-      "height": 276,
+      "height": 232,
       "states": {
         "idle": {
           "x": 48,
-          "y": 105,
+          "y": 61,
           "w": 78,
           "h": 44
         },
         "focus": {
           "x": 420,
-          "y": 48,
+          "y": 51,
           "w": 86,
           "h": 44
         },
         "dragging": {
           "x": 885,
-          "y": 89,
+          "y": 58,
           "w": 109,
           "h": 44
         }
@@ -158,34 +164,16 @@
       "edges": [
         {
           "from": "dragging",
-          "to": "idle",
-          "events": ["POINTER_CANCEL"],
-          "lines": ["POINTER_CANCEL"],
-          "points": [
-            [885, 115],
-            [801, 115],
-            [801, 179],
-            [162, 179],
-            [162, 131],
-            [126, 131]
-          ],
-          "label": {
-            "x": 409,
-            "y": 148,
-            "w": 108,
-            "h": 24
-          }
-        },
-        {
-          "from": "dragging",
           "to": "focus",
           "events": ["POINTER_UP"],
           "lines": ["POINTER_UP"],
           "points": [
-            [885, 98],
-            [801, 98],
+            [885, 69],
+            [801, 69],
             [801, 63],
-            [506, 63]
+            [556, 63],
+            [556, 66],
+            [506, 66]
           ],
           "label": {
             "x": 667,
@@ -200,14 +188,14 @@
           "events": ["BLUR"],
           "lines": ["BLUR"],
           "points": [
-            [420, 63],
-            [152, 63],
-            [152, 114],
-            [126, 114]
+            [420, 66],
+            [152, 66],
+            [152, 72],
+            [126, 72]
           ],
           "label": {
             "x": 240,
-            "y": 32,
+            "y": 35,
             "w": 42,
             "h": 24
           }
@@ -218,14 +206,12 @@
           "events": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "lines": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "points": [
-            [506, 77],
-            [556, 77],
-            [556, 107],
-            [885, 107]
+            [506, 80],
+            [885, 80]
           ],
           "label": {
             "x": 640,
-            "y": 114,
+            "y": 87,
             "w": 135,
             "h": 40
           }
@@ -236,14 +222,14 @@
           "events": ["FOCUS"],
           "lines": ["FOCUS"],
           "points": [
-            [126, 123],
-            [311, 123],
-            [311, 77],
-            [420, 77]
+            [126, 83],
+            [311, 83],
+            [311, 80],
+            [420, 80]
           ],
           "label": {
             "x": 236,
-            "y": 130,
+            "y": 90,
             "w": 49,
             "h": 24
           }
@@ -254,16 +240,16 @@
           "events": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "lines": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "points": [
-            [126, 140],
-            [152, 140],
-            [152, 196],
-            [811, 196],
-            [811, 124],
-            [885, 124]
+            [126, 94],
+            [152, 94],
+            [152, 152],
+            [801, 152],
+            [801, 91],
+            [885, 91]
           ],
           "label": {
             "x": 395,
-            "y": 203,
+            "y": 159,
             "w": 135,
             "h": 40
           }
@@ -271,11 +257,11 @@
       ]
     },
     "down": {
-      "width": 554,
+      "width": 493,
       "height": 700,
       "states": {
         "idle": {
-          "x": 133,
+          "x": 125,
           "y": 32,
           "w": 78,
           "h": 44
@@ -287,7 +273,7 @@
           "h": 44
         },
         "dragging": {
-          "x": 125,
+          "x": 109,
           "y": 624,
           "w": 109,
           "h": 44
@@ -296,33 +282,11 @@
       "edges": [
         {
           "from": "dragging",
-          "to": "idle",
-          "events": ["POINTER_CANCEL"],
-          "lines": ["POINTER_CANCEL"],
-          "points": [
-            [190, 624],
-            [190, 540],
-            [363, 540],
-            [363, 112],
-            [180, 112],
-            [180, 76]
-          ],
-          "label": {
-            "x": 249,
-            "y": 330,
-            "w": 108,
-            "h": 24
-          }
-        },
-        {
-          "from": "dragging",
           "to": "focus",
           "events": ["POINTER_UP"],
           "lines": ["POINTER_UP"],
           "points": [
-            [147, 624],
-            [147, 540],
-            [136, 540],
+            [136, 624],
             [136, 364]
           ],
           "label": {
@@ -340,8 +304,8 @@
           "points": [
             [136, 320],
             [136, 102],
-            [149, 102],
-            [149, 76]
+            [145, 102],
+            [145, 76]
           ],
           "label": {
             "x": 88,
@@ -357,12 +321,14 @@
           "lines": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "points": [
             [164, 364],
+            [164, 390],
+            [153, 390],
+            [153, 540],
             [164, 540],
-            [169, 540],
-            [169, 624]
+            [164, 624]
           ],
           "label": {
-            "x": 171,
+            "x": 160,
             "y": 474,
             "w": 135,
             "h": 40
@@ -390,15 +356,15 @@
           "events": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "lines": ["POINTER_DOWN", "THUMB_POINTER_DOWN"],
           "points": [
-            [195, 76],
-            [195, 102],
-            [380, 102],
-            [380, 550],
-            [212, 550],
-            [212, 624]
+            [184, 76],
+            [184, 102],
+            [319, 102],
+            [319, 540],
+            [191, 540],
+            [191, 624]
           ],
           "label": {
-            "x": 387,
+            "x": 326,
             "y": 322,
             "w": 135,
             "h": 40

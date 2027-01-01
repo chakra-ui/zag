@@ -112,7 +112,10 @@ export const machine = createMachine<TagsInputSchema>({
       dom.getValueOfItemId(scope, context.get("value"), context.get("highlightedTagId")),
   },
 
-  watch({ track, context, action, computed, refs }) {
+  watch({ track, context, action, computed, refs, send }) {
+    track([() => computed("isDisabled")], () => {
+      send({ type: "DISABLED.CHANGE", src: "script" })
+    })
     track([() => computed("valueAsString")], () => {
       action(["dispatchChangeEvent", "checkHiddenInputs"])
     })
@@ -138,6 +141,17 @@ export const machine = createMachine<TagsInputSchema>({
   exit: ["clearLog", "cancelFrames"],
 
   on: {
+    "DISABLED.CHANGE": [
+      {
+        // Enabled again before the browser moved focus
+        guard: and(not("isDisabled"), "isInputFocused"),
+        target: "focused.input",
+      },
+      {
+        target: "idle",
+        actions: ["clearHighlightedTag", "clearEditedTag", "clearEditedTagValue"],
+      },
+    ],
     "ITEM.DOUBLE_CLICK": {
       // internal: true,
       guard: "isTagEditable",
@@ -376,6 +390,8 @@ export const machine = createMachine<TagsInputSchema>({
 
   implementations: {
     guards: {
+      isDisabled: ({ computed }) => computed("isDisabled"),
+      isInputFocused: ({ scope }) => dom.isInputFocused(scope),
       isInputRelatedTarget: ({ scope, event }) => event.relatedTarget === dom.getInputEl(scope),
       isAtMax: ({ computed }) => computed("isAtMax"),
       hasHighlightedTag: ({ context }) => context.get("highlightedTagId") != null,

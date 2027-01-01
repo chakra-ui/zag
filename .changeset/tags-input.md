@@ -8,3 +8,5 @@
   extra spaces.
 
 - Fix the input text and caret changing when a controlled `inputValue` refuses an edit.
+
+- Fix the tags input still looking focused after it's disabled while focused.

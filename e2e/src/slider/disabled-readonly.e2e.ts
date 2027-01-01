@@ -17,6 +17,20 @@ test.describe("slider / disabled and read-only", () => {
     await I.dontSeeThumbIsTabbable(0)
   })
 
+  test("disabled while focused: stops looking focused, and works again once enabled", async ({ controls }) => {
+    await I.focusThumb(0)
+    await I.seeIsFocused()
+
+    await controls.bool("disabled")
+    await I.seeThumbIsDisabled(0)
+    await I.dontSeeIsFocused()
+
+    await controls.bool("disabled", false)
+    await I.focusThumb(0)
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("21 – 60")
+  })
+
   test("read-only: can be focused but not changed", async ({ controls }) => {
     await controls.bool("readOnly")
     await I.focusThumb(0)

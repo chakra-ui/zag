@@ -1,4 +1,4 @@
-import { createMachine, memo } from "@zag-js/core"
+import { createGuards, createMachine, memo } from "@zag-js/core"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
@@ -21,6 +21,8 @@ import {
   stepThumb,
   toThumbSize,
 } from "./slider.utils"
+
+const { and, not } = createGuards<SliderSchema>()
 
 export const machine = createMachine<SliderSchema>({
   props({ props }) {
@@ -118,9 +120,7 @@ export const machine = createMachine<SliderSchema>({
     })
 
     track([() => computed("isDisabled")], () => {
-      if (computed("isDisabled")) {
-        send({ type: "POINTER_CANCEL" })
-      }
+      send({ type: "DISABLED.CHANGE", src: "script" })
     })
   },
 
@@ -129,6 +129,18 @@ export const machine = createMachine<SliderSchema>({
   exit: ["cancelFocusFrame"],
 
   on: {
+    "DISABLED.CHANGE": [
+      {
+        // Enabled again before the browser moved focus
+        guard: and(not("isDisabled"), "isThumbFocused"),
+        target: "focus",
+        actions: ["syncFocusedIndex", "clearDragState"],
+      },
+      {
+        target: "idle",
+        actions: ["clearFocusedIndex", "clearDragState"],
+      },
+    ],
     "BOUNDS.CHANGE": {
       actions: ["constrainValueToBounds"],
     },
@@ -207,10 +219,6 @@ export const machine = createMachine<SliderSchema>({
         POINTER_MOVE: {
           actions: ["setPointerValue"],
         },
-        POINTER_CANCEL: {
-          target: "idle",
-          actions: ["clearFocusedIndex", "clearDragState"],
-        },
       },
     },
   },
@@ -218,6 +226,8 @@ export const machine = createMachine<SliderSchema>({
   implementations: {
     guards: {
       hasIndex: ({ event }) => event.index != null,
+      isDisabled: ({ computed }) => computed("isDisabled"),
+      isThumbFocused: ({ scope }) => dom.getFocusedThumbIndex(scope) !== -1,
     },
 
     effects: {
@@ -310,6 +320,9 @@ export const machine = createMachine<SliderSchema>({
         const { context, event } = params
         const movableIndex = selectMovableThumb(params, event.index, dom.getDisabledThumbIndices(params.scope))
         context.set("focusedIndex", movableIndex)
+      },
+      syncFocusedIndex({ context, scope }) {
+        context.set("focusedIndex", dom.getFocusedThumbIndex(scope))
       },
       clearFocusedIndex({ context }) {
         context.set("focusedIndex", -1)

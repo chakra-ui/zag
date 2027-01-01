@@ -340,6 +340,47 @@ export class TagsInputModel extends Model {
     })
   }
 
+  /** The label is marked `data-focus`, as it is while the input has focus */
+  seeLabelIsFocused() {
+    return this.see({
+      name: "seeLabelIsFocused",
+      check: async () => {
+        const el = await this.first(this.label)
+        return { pass: el?.attrs["data-focus"] != null, actual: "label has no data-focus" }
+      },
+    })
+  }
+
+  dontSeeLabelIsFocused() {
+    return this.see({
+      name: "dontSeeLabelIsFocused",
+      check: async () => {
+        const el = await this.first(this.label)
+        return { pass: !!el && el.attrs["data-focus"] == null, actual: "label has data-focus" }
+      },
+    })
+  }
+
+  seeInputIsDisabled() {
+    return this.see({
+      name: "seeInputIsDisabled",
+      check: async () => {
+        const el = await this.first(this.input)
+        return { pass: el?.attrs["data-disabled"] != null, actual: "input is not disabled" }
+      },
+    })
+  }
+
+  dontSeeInputIsDisabled() {
+    return this.see({
+      name: "dontSeeInputIsDisabled",
+      check: async () => {
+        const el = await this.first(this.input)
+        return { pass: !!el && el.attrs["data-disabled"] == null, actual: "input is disabled" }
+      },
+    })
+  }
+
   seeInputIsFocused() {
     return this.see({
       name: "seeInputIsFocused",

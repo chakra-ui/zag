@@ -36,6 +36,18 @@
   "transitions": [
     {
       "from": "*",
+      "to": "focused.input",
+      "event": "DISABLED.CHANGE",
+      "guard": "!isDisabled && isInputFocused"
+    },
+    {
+      "from": "*",
+      "to": "idle",
+      "event": "DISABLED.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "*",
       "to": null,
       "event": "INPUT.BLUR",
       "guard": "addOnBlur"

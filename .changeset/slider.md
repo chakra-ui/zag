@@ -14,3 +14,5 @@
 
 - Fix `onValueChangeEnd` not firing in React when a controlled slider changes from a timeout or promise. It reports the
   last value sent to `onValueChange`, even if the parent ignores or adjusts it.
+
+- Fix the slider still looking focused after it's disabled while focused.
