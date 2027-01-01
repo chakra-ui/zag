@@ -119,4 +119,62 @@
     line-height: 1.375rem;
     text-align: center;
   }
+
+  .SheetPositioner {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--layer-index, 0) + 50);
+    display: grid;
+    place-items: center;
+    padding: 2rem 1rem;
+    overflow: auto;
+    background: var(--demo-backdrop);
+
+    &[hidden] {
+      display: none;
+    }
+
+    /* The first sheet already dims the page */
+    &:has([data-nested]) {
+      background: transparent;
+    }
+  }
+
+  .Sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 24rem;
+    min-height: 14rem;
+    padding: 1.25rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
+    transition:
+      scale var(--demo-duration-popup),
+      translate var(--demo-duration-popup);
+
+    &:focus {
+      outline: 0;
+    }
+
+    &[data-has-nested] {
+      scale: calc(1 - var(--nested-layer-count) * 0.05);
+      translate: 0 calc(var(--nested-layer-count) * -1rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .SheetTitle {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--demo-fg);
+  }
 }

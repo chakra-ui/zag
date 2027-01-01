@@ -157,39 +157,108 @@ const cleanup = trackPersistentLayer(() => document.getElementById("toaster"))
 
 ## Layer styles
 
-`onLayerChange` receives a `LayerSnapshot` when the layer's stack position
-changes.
+Every open layer knows its place in the stack. Use that to draw later layers on
+top, push a sheet back when another opens over it, or let a tall dialog scroll.
 
-```ts
-interface LayerSnapshot {
-  active: boolean
-  type: LayerType
-  index: number
-  nested: boolean
-  hasNested: boolean
-  nestedCount: number
-  blocked: boolean
+Open all three sheets, then press Escape to close them one at a time.
+
+<Example id="DismissableStacked">
+
+<CodeSnippet id="dismissable/layer-styles.mdx" />
+
+</Example>
+
+`onLayerChange` runs when a layer's place changes, and once more when it closes.
+Keep the snapshot in state and pass it to the helpers:
+
+| Helper                          | Put it on                      | Sets                                     |
+| ------------------------------- | ------------------------------ | ---------------------------------------- |
+| `getDismissableLayerAttrs`      | The layer                      | `data-nested`, `data-has-nested`         |
+| `getDismissableLayerStyle`      | The layer                      | `--layer-index`, `--nested-layer-count`  |
+| `getDismissablePositionerStyle` | A wrapper that covers the page | The same variables, and `pointer-events` |
+
+Dialog, popover, menu and the other overlay machines already set these on their
+parts, so with a machine you only write the CSS below. If you build a modal
+yourself, [trap focus](/utilities/focus-trap) in it too. These sheets leave that
+out.
+
+### Draw later layers on top
+
+`--layer-index` is `0` for the first open layer and goes up by one for each
+layer above it. Add it to your base `z-index`:
+
+```css
+.positioner {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-index, 0) + 50);
 }
 ```
 
-`nested` and `hasNested` count only same-type layers: a menu in a dialog isn't
-nested. Spread the helpers on your element:
+The value stays after the layer closes, so it keeps its place during an exit
+animation.
 
-```ts
-import {
-  getDismissableLayerAttrs,
-  getDismissableLayerStyle,
-} from "@zag-js/dom-query/dismissable"
+### Push a sheet back
 
-const attrs = getDismissableLayerAttrs(layer)
-// { "data-nested": "menu", "data-has-nested": undefined }
+`data-has-nested` is on a layer while another of the same type is open inside
+it. `--nested-layer-count` says how many:
 
-const style = getDismissableLayerStyle(layer, { pointerEvents: true })
-// { "--layer-index": "2", "--nested-layer-count": "0", pointerEvents: "auto" }
+```css
+.sheet {
+  transition:
+    scale 200ms,
+    translate 200ms;
+
+  &[data-has-nested] {
+    scale: calc(1 - var(--nested-layer-count) * 0.05);
+    translate: 0 calc(var(--nested-layer-count) * -1rem);
+  }
+}
 ```
 
-`--layer-index` persists after close for exit animations. `pointerEvents: true`
-blocks pointer events under a modal layer.
+Only the same `type` counts, so a menu opened in a dialog doesn't push the
+dialog back. To style one type, match its value: `[data-has-nested="dialog"]`.
+
+### Scroll a tall dialog
+
+Make the positioner the scroll container. `getDismissablePositionerStyle` lets
+it take the wheel and scrollbar while its own modal layer is open. Under another
+modal, or around a layer that isn't modal, clicks pass through it.
+
+```css
+.positioner {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+
+  &[hidden] {
+    display: none;
+  }
+}
+```
+
+### Turn off clicks under a modal
+
+With `pointerBlocking` layers, pass `pointerEvents: true` to
+`getDismissableLayerStyle`. The top layer gets `pointer-events: auto` and the
+ones under it get `none`:
+
+```ts
+getDismissableLayerStyle(layer, { pointerEvents: true })
+```
+
+### What the snapshot holds
+
+| Field         | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| `active`      | Whether the layer is open. `false` in the last snapshot, when it closes |
+| `type`        | The `type` you passed                                                   |
+| `index`       | Its place among all open layers, from `0` at the bottom                 |
+| `nested`      | Whether it's inside a layer of the same type                            |
+| `hasNested`   | Whether a layer of the same type is open inside it                      |
+| `nestedCount` | How many layers of the same type are open inside it                     |
+| `blocking`    | Whether it blocks clicks on the page, as a modal does                   |
+| `blocked`     | Whether a modal layer above it blocks its clicks                        |
 
 ## Machine usage
 
@@ -242,5 +311,13 @@ function getDismissableLayerAttrs(layer: LayerSnapshot | null | undefined): {
 function getDismissableLayerStyle(
   layer: LayerSnapshot | null | undefined,
   options?: DismissableLayerStyleOptions,
+): DismissableLayerStyle
+```
+
+### getDismissablePositionerStyle
+
+```ts
+function getDismissablePositionerStyle(
+  layer: LayerSnapshot | null | undefined,
 ): DismissableLayerStyle
 ```

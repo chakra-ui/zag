@@ -1,6 +1,10 @@
 import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissablePositionerStyle,
   trackDismissableElement,
   type DismissReason,
+  type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
 import { inertOutside } from "@zag-js/dom-query/inert"
 import {
@@ -320,5 +324,100 @@ export function DismissableNested() {
         </Layer>
       </Layer>
     </Stack>
+  )
+}
+
+interface SheetProps {
+  title: string
+  description: string
+  children?: React.ReactNode
+}
+
+function Sheet(props: SheetProps) {
+  const { title, description, children } = props
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [layer, setLayer] = useState<LayerSnapshot | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const content = contentRef.current
+
+    const stopLayer = trackDismissableElement(content, {
+      type: "dialog",
+      pointerBlocking: true,
+      exclude: [triggerRef.current],
+      onLayerChange: setLayer,
+      onDismiss({ reason }) {
+        setOpen(false)
+        if (reason === "escape-key") triggerRef.current?.focus()
+      },
+    })
+
+    content?.focus({ preventScroll: true })
+    return () => stopLayer()
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.LayerTrigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        {title}
+      </button>
+      <Portal>
+        <div
+          className={styles.SheetPositioner}
+          style={getDismissablePositionerStyle(layer)}
+          hidden={!open}
+        >
+          <div
+            ref={contentRef}
+            className={styles.Sheet}
+            role="dialog"
+            aria-label={title}
+            tabIndex={-1}
+            {...getDismissableLayerAttrs(layer)}
+            style={getDismissableLayerStyle(layer, { pointerEvents: true })}
+          >
+            <h3 className={styles.SheetTitle}>{title}</h3>
+            <p className={styles.Text}>{description}</p>
+            {children}
+            <Logs>
+              <Log label="--layer-index" value={layer?.index ?? "—"} />
+              <Log
+                label="--nested-layer-count"
+                value={layer?.nestedCount ?? "—"}
+              />
+            </Logs>
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function DismissableStacked() {
+  return (
+    <Sheet
+      title="Project settings"
+      description="Open Members and watch this sheet step back."
+    >
+      <Sheet
+        title="Members"
+        description="Open one more, and both sheets step back."
+      >
+        <Sheet
+          title="Invite"
+          description="Press Escape or click outside to close the top sheet."
+        />
+      </Sheet>
+    </Sheet>
   )
 }

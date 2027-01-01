@@ -1,0 +1,83 @@
+```tsx
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissablePositionerStyle,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
+import { normalizeProps } from "@zag-js/solid"
+import { Portal, type JSX } from "@solidjs/web"
+import { createEffect, createSignal } from "solid-js"
+import "./sheet.css"
+
+function Sheet(props: { title: string; children?: JSX.Element }) {
+  let triggerRef: HTMLButtonElement | undefined
+  let contentRef: HTMLDivElement | undefined
+  const [open, setOpen] = createSignal(false)
+  const [layer, setLayer] = createSignal<LayerSnapshot | null>(null)
+
+  // normalizeProps turns the style object into Solid's style names
+  const positionerProps = () =>
+    normalizeProps.element({ style: getDismissablePositionerStyle(layer()) })
+
+  const contentProps = () =>
+    normalizeProps.element({
+      ...getDismissableLayerAttrs(layer()),
+      style: getDismissableLayerStyle(layer(), { pointerEvents: true }),
+    })
+
+  createEffect(open, (open) => {
+    if (!open) return
+    const trigger = triggerRef!
+    const content = contentRef!
+
+    const stopLayer = trackDismissableElement(content, {
+      type: "dialog",
+      pointerBlocking: true,
+      exclude: [trigger],
+      onLayerChange: (layer) => setLayer(layer),
+      onDismiss({ reason }) {
+        setOpen(false)
+        if (reason === "escape-key") trigger.focus()
+      },
+    })
+
+    content.focus({ preventScroll: true })
+    return () => stopLayer()
+  })
+
+  return (
+    <>
+      <button ref={triggerRef} onClick={() => setOpen(true)}>
+        {props.title}
+      </button>
+      <Portal>
+        <div {...positionerProps()} class="positioner" hidden={!open()}>
+          <div
+            {...contentProps()}
+            ref={contentRef}
+            class="sheet"
+            role="dialog"
+            aria-label={props.title}
+            tabindex={-1}
+          >
+            <h2>{props.title}</h2>
+            {props.children}
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function Settings() {
+  return (
+    <Sheet title="Project settings">
+      <Sheet title="Members">
+        <Sheet title="Invite" />
+      </Sheet>
+    </Sheet>
+  )
+}
+```

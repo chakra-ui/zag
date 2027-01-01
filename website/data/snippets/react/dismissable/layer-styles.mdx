@@ -1,0 +1,77 @@
+```tsx
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissablePositionerStyle,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
+import { Portal } from "@zag-js/react"
+import { useEffect, useRef, useState } from "react"
+import "./sheet.css"
+
+function Sheet(props: { title: string; children?: React.ReactNode }) {
+  const { title, children } = props
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [layer, setLayer] = useState<LayerSnapshot | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const content = contentRef.current!
+
+    const stopLayer = trackDismissableElement(content, {
+      type: "dialog",
+      pointerBlocking: true,
+      exclude: [triggerRef.current],
+      onLayerChange: setLayer,
+      onDismiss({ reason }) {
+        setOpen(false)
+        if (reason === "escape-key") triggerRef.current?.focus()
+      },
+    })
+
+    content.focus({ preventScroll: true })
+    return () => stopLayer()
+  }, [open])
+
+  return (
+    <>
+      <button ref={triggerRef} onClick={() => setOpen(true)}>
+        {title}
+      </button>
+      <Portal>
+        <div
+          className="positioner"
+          style={getDismissablePositionerStyle(layer)}
+          hidden={!open}
+        >
+          <div
+            ref={contentRef}
+            className="sheet"
+            role="dialog"
+            aria-label={title}
+            tabIndex={-1}
+            {...getDismissableLayerAttrs(layer)}
+            style={getDismissableLayerStyle(layer, { pointerEvents: true })}
+          >
+            <h2>{title}</h2>
+            {children}
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+export function Settings() {
+  return (
+    <Sheet title="Project settings">
+      <Sheet title="Members">
+        <Sheet title="Invite" />
+      </Sheet>
+    </Sheet>
+  )
+}
+```

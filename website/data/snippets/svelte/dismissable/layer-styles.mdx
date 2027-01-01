@@ -1,0 +1,72 @@
+```svelte
+<!-- Sheet.svelte -->
+<script lang="ts">
+  import {
+    getDismissableLayerAttrs,
+    getDismissableLayerStyle,
+    getDismissablePositionerStyle,
+    trackDismissableElement,
+    type LayerSnapshot,
+  } from "@zag-js/dom-query/dismissable"
+  import { normalizeProps, portal } from "@zag-js/svelte"
+  import type { Snippet } from "svelte"
+  import "./sheet.css"
+
+  let { title, children }: { title: string; children?: Snippet } = $props()
+
+  let triggerEl: HTMLButtonElement
+  let contentEl: HTMLDivElement
+  let open = $state(false)
+  let layer = $state.raw<LayerSnapshot | null>(null)
+
+  // normalizeProps turns the style object into Svelte style props
+  const positionerProps = $derived(normalizeProps.element({ style: getDismissablePositionerStyle(layer) }))
+  const contentProps = $derived(
+    normalizeProps.element({
+      ...getDismissableLayerAttrs(layer),
+      style: getDismissableLayerStyle(layer, { pointerEvents: true }),
+    }),
+  )
+
+  $effect(() => {
+    if (!open) return
+
+    const stopLayer = trackDismissableElement(contentEl, {
+      type: "dialog",
+      pointerBlocking: true,
+      exclude: [triggerEl],
+      onLayerChange(snapshot) {
+        layer = snapshot
+      },
+      onDismiss({ reason }) {
+        open = false
+        if (reason === "escape-key") triggerEl.focus()
+      },
+    })
+
+    contentEl.focus({ preventScroll: true })
+    return () => stopLayer()
+  })
+</script>
+
+<button bind:this={triggerEl} onclick={() => (open = true)}>{title}</button>
+<div use:portal {...positionerProps} class="positioner" hidden={!open}>
+  <div {...contentProps} bind:this={contentEl} class="sheet" role="dialog" aria-label={title} tabindex="-1">
+    <h2>{title}</h2>
+    {@render children?.()}
+  </div>
+</div>
+```
+
+```svelte
+<!-- Settings.svelte -->
+<script lang="ts">
+  import Sheet from "./Sheet.svelte"
+</script>
+
+<Sheet title="Project settings">
+  <Sheet title="Members">
+    <Sheet title="Invite" />
+  </Sheet>
+</Sheet>
+```

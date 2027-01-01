@@ -1,0 +1,85 @@
+```html
+<!-- Sheet.vue -->
+<script setup lang="ts">
+  import {
+    getDismissableLayerAttrs,
+    getDismissableLayerStyle,
+    getDismissablePositionerStyle,
+    trackDismissableElement,
+    type LayerSnapshot,
+  } from "@zag-js/dom-query/dismissable"
+  import { ref, shallowRef, watch } from "vue"
+  import "./sheet.css"
+
+  defineProps<{ title: string }>()
+
+  const triggerRef = ref<HTMLButtonElement | null>(null)
+  const contentRef = ref<HTMLDivElement | null>(null)
+  const open = ref(false)
+  const layer = shallowRef<LayerSnapshot | null>(null)
+
+  watch(
+    open,
+    (isOpen, _, onCleanup) => {
+      if (!isOpen) return
+      const content = contentRef.value!
+
+      const stopLayer = trackDismissableElement(content, {
+        type: "dialog",
+        pointerBlocking: true,
+        exclude: [triggerRef.value],
+        onLayerChange(snapshot) {
+          layer.value = snapshot
+        },
+        onDismiss({ reason }) {
+          open.value = false
+          if (reason === "escape-key") triggerRef.value?.focus()
+        },
+      })
+
+      content.focus({ preventScroll: true })
+      onCleanup(() => stopLayer())
+    },
+    { flush: "post" },
+  )
+</script>
+
+<template>
+  <button ref="triggerRef" @click="open = true">{{ title }}</button>
+  <Teleport to="body">
+    <div
+      class="positioner"
+      :style="getDismissablePositionerStyle(layer)"
+      :hidden="!open"
+    >
+      <div
+        ref="contentRef"
+        class="sheet"
+        role="dialog"
+        :aria-label="title"
+        tabindex="-1"
+        v-bind="getDismissableLayerAttrs(layer)"
+        :style="getDismissableLayerStyle(layer, { pointerEvents: true })"
+      >
+        <h2>{{ title }}</h2>
+        <slot />
+      </div>
+    </div>
+  </Teleport>
+</template>
+```
+
+```html
+<!-- Settings.vue -->
+<script setup lang="ts">
+  import Sheet from "./Sheet.vue"
+</script>
+
+<template>
+  <Sheet title="Project settings">
+    <Sheet title="Members">
+      <Sheet title="Invite" />
+    </Sheet>
+  </Sheet>
+</template>
+```
