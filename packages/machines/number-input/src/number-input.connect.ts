@@ -17,6 +17,7 @@ import { parts } from "./number-input.anatomy"
 import * as dom from "./number-input.dom"
 import { defaultTranslations } from "./number-input.translations"
 import type { NumberInputApi, NumberInputService } from "./number-input.types"
+import { isPartialNumber } from "./number-input.utils"
 
 export function connect<T extends PropTypes>(
   service: NumberInputService,
@@ -168,7 +169,7 @@ export function connect<T extends PropTypes>(
             const { selectionStart, selectionEnd, value } = event.currentTarget
 
             const nextValue = value.slice(0, selectionStart!) + ((event as any).data ?? "") + value.slice(selectionEnd!)
-            const isValid = computed("parser").isValidPartialNumber(nextValue)
+            const isValid = isPartialNumber(nextValue, { prop, computed })
 
             if (!isValid) {
               event.preventDefault()

@@ -213,6 +213,7 @@ export const routes: RouteDefinition[] = [
   { path: "/context-menu/lazy-mount", component: lazy(() => import("./pages/context-menu/lazy-mount")) },
   { path: "/context-menu/multiple-trigger", component: lazy(() => import("./pages/context-menu/multiple-trigger")) },
   { path: "/number-input/basic", component: lazy(() => import("./pages/number-input/basic")) },
+  { path: "/number-input/locale", component: lazy(() => import("./pages/number-input/locale")) },
   { path: "/number-input/wrapped", component: lazy(() => import("./pages/number-input/wrapped")) },
   { path: "/pagination/basic", component: lazy(() => import("./pages/pagination/basic")) },
   { path: "/pin-input/basic", component: lazy(() => import("./pages/pin-input/basic")) },

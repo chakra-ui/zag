@@ -89,12 +89,16 @@ export interface NumberInputProps extends LocaleProperties, CommonProperties {
    */
   pattern?: string | undefined
   /**
-   * The controlled value of the input
+   * The controlled value of the input.
+   * Without `formatOptions`, write it with a point in every locale, like `"10.5"`.
+   * With `formatOptions`, write it the way the `locale` does.
    */
   value?: string | undefined
   /**
    * The initial value of the input when rendered.
    * Use when you don't need to control the value of the input.
+   * Without `formatOptions`, write it with a point in every locale, like `"10.5"`.
+   * With `formatOptions`, write it the way the `locale` does.
    */
   defaultValue?: string | undefined
   /**

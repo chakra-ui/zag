@@ -11,8 +11,8 @@ export class NumberInputModel extends Model {
     return a11y(this.page)
   }
 
-  goto() {
-    return this.page.goto("/number-input/basic")
+  goto(url = "/number-input/basic") {
+    return this.page.goto(url)
   }
 
   private get input() {
@@ -46,6 +46,10 @@ export class NumberInputModel extends Model {
 
   async seeInputHasValue(value: string) {
     await expect(this.input).toHaveValue(value)
+  }
+
+  async seeValueAsNumber(value: number) {
+    await expect(this.input).toHaveAttribute("aria-valuenow", String(value))
   }
 
   async seeInputValueIsApprox(expectedValue: number, tolerance = 1) {

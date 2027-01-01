@@ -10,13 +10,24 @@ export const createParser = (locale: string, options: Intl.NumberFormatOptions =
   return new NumberParser(locale, options)
 }
 
+// Without `formatOptions`, the value is written like a JS number in every locale
+const PLAIN_NUMBER = /^-?\d*\.?\d*(e[+-]?\d+)?$/i
+
 type Ctx = Pick<Params<NumberInputSchema>, "prop" | "computed">
 
 export const parseValue = (value: string, params: Ctx) => {
   const { prop, computed } = params
-  if (!prop("formatOptions")) return parseFloat(value)
+  const isPlain = !prop("formatOptions")
+  if (isPlain && PLAIN_NUMBER.test(value)) return parseFloat(value)
   if (value === "") return Number.NaN
-  return computed("parser").parse(value)
+  const parsed = computed("parser").parse(value)
+  return isPlain && Number.isNaN(parsed) ? parseFloat(value) : parsed
+}
+
+export const isPartialNumber = (value: string, params: Ctx) => {
+  const { prop, computed } = params
+  if (!prop("formatOptions") && PLAIN_NUMBER.test(value)) return true
+  return computed("parser").isValidPartialNumber(value)
 }
 
 export const formatValue = (value: number, params: Ctx): string => {

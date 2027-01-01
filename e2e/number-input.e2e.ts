@@ -618,3 +618,41 @@ test.describe("number input", () => {
     })
   })
 })
+
+test.describe("number input / locale", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new NumberInputModel(page)
+    await I.goto("/number-input/locale")
+  })
+
+  test("reads the locale's decimal separator", async () => {
+    await I.type("10,5", { delay: 20 })
+    await I.seeInputHasValue("10,5")
+    await I.seeValueAsNumber(10.5)
+    await I.clickOutside()
+    await I.seeInputHasValue("10.5")
+    await I.seeValueAsNumber(10.5)
+  })
+
+  test("accepts a decimal point", async () => {
+    await I.type("10.5", { delay: 20 })
+    await I.seeInputHasValue("10.5")
+    await I.seeValueAsNumber(10.5)
+  })
+
+  test("steps from a typed decimal comma", async () => {
+    await I.type("10,5", { delay: 20 })
+    await I.pressKey("ArrowUp")
+    await I.seeInputHasValue("11.5")
+  })
+
+  test("keeps editing the value after blur", async () => {
+    await I.type("10,5", { delay: 20 })
+    await I.clickOutside()
+    await I.focusInput()
+    await I.pressKey("ArrowRight", 5)
+    await I.typeSequentially("5")
+    await I.seeInputHasValue("10.55")
+    await I.seeValueAsNumber(10.55)
+  })
+})

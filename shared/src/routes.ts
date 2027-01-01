@@ -423,6 +423,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Number Input",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "locale", title: "Locale" },
       { slug: "wrapped", title: "Wrapped" },
     ],
   },
