@@ -827,6 +827,7 @@ export function DialogDeleteItem() {
 
   return (
     <Stack>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- shows what has focus */}
       <table
         ref={listRef}
         className={styles.Table}
