@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { ensureValidCharacters, getDateInputSeparators, parseDateString } from "../../src/date"
+import { ensureValidCharacters, getDateInputSeparators, parseDateParts, parseDateString } from "../../src/date"
 
 describe("parse date", () => {
   test("reads both Swiss Italian date formats", () => {
@@ -169,5 +169,22 @@ describe("parse date / impossible dates", () => {
   test("rejects zero months and days", () => {
     expect(parseDateString("00/10/2023", "en-US", "UTC")).toBeUndefined()
     expect(parseDateString("10/00/2023", "en-US", "UTC")).toBeUndefined()
+  })
+})
+
+describe("parse date / parts of a full date", () => {
+  const parts = (text: string, locale: string) => parseDateParts({ text, locale, timeZone: "UTC" })
+
+  test("reads the locale's order, separators and digits", () => {
+    expect(parts("12/25/2024", "en-US")).toEqual({ year: 2024, month: 12, day: 25 })
+    expect(parts("25/12/2024", "en-GB")).toEqual({ year: 2024, month: 12, day: 25 })
+    expect(parts("2024. 12. 25.", "ko-KR")).toEqual({ year: 2024, month: 12, day: 25 })
+    expect(parts("۱۴۰۴/۵/۱۲", "fa-IR")).toEqual({ year: 1404, month: 5, day: 12 })
+  })
+
+  test("ignores partial dates and other text", () => {
+    expect(parts("12/25", "en-US")).toBeUndefined()
+    expect(parts("12/25/24", "en-US")).toBeUndefined()
+    expect(parts("Room 12", "en-US")).toBeUndefined()
   })
 })

@@ -10,6 +10,16 @@ function getLocaleDigits(locale: string) {
   return digits
 }
 
+/** Full-width digits and the locale's own numerals become ASCII digits */
+export function toAsciiDigits(text: string, locale: string) {
+  // Starts with the ASCII digits, then the locale's, from 1 to 0
+  const localeDigits = Array.from(getLocaleDigits(locale)).slice(10)
+  return Array.from(text.normalize("NFKC"), (char) => {
+    const index = localeDigits.indexOf(char)
+    return index === -1 ? char : String((index + 1) % 10)
+  }).join("")
+}
+
 const isDigit = (char: string, locale: string | undefined) => {
   return locale ? getLocaleDigits(locale).includes(char) : /\d/.test(char)
 }
