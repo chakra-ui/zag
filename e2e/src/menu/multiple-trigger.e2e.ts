@@ -29,19 +29,15 @@ test.describe("menu / multiple triggers", () => {
   })
 
   test("should reposition menu when switching triggers", async ({ page }) => {
-    // Open from last trigger
+    const menuY = async () => (await rect(page.locator(positioner))).y
+    const triggerBottom = async (id: number) => (await rect(page.locator(trigger(id)))).maxY
+
     await page.click(trigger(5))
-    const menuRect1 = await rect(page.locator(positioner))
+    await expect.poll(menuY).toBeGreaterThan(await triggerBottom(5))
 
-    // Click first trigger - menu should reposition up
     await page.click(trigger(1))
-    await expect(page.locator(menu)).toBeVisible()
-
-    // Y position should be different (trigger 1 is above trigger 5)
-    await expect(async () => {
-      const menuRect2 = await rect(page.locator(positioner))
-      expect(menuRect2.y).toBeLessThan(menuRect1.y)
-    }).toPass()
+    await expect.poll(menuY).toBeLessThan(await triggerBottom(5))
+    expect(await menuY()).toBeGreaterThan(await triggerBottom(1))
   })
 
   test("should close menu on escape and focus active trigger", async ({ page }) => {
