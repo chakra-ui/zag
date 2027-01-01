@@ -48,6 +48,9 @@ Segment uses `api.getSegmentProps()` and is styled with
 
 `dateInput.parse` turns an ISO 8601 string into a date value.
 
+Paste a full date to fill every segment, either as `2024-12-25` or the way the
+locale writes it.
+
 ### Controlled value
 
 Use `value` and `onValueChange` to control the date, or `defaultValue` to set
@@ -170,6 +173,24 @@ const service = useMachine(dateInput.machine, {
 
 </Example>
 
+### Other calendars
+
+Pass `createCalendar` to enter dates in the locale's own calendar, like Persian
+or Buddhist. Digits can be typed in the locale's numerals or as `0` to `9`.
+
+<Example id="DateInputCalendar">
+
+```tsx
+import { PersianCalendar } from "@internationalized/date"
+
+const service = useMachine(dateInput.machine, {
+  locale: "fa-IR",
+  createCalendar: () => new PersianCalendar(),
+})
+```
+
+</Example>
+
 ### Placeholder date
 
 Empty segments start from `placeholderValue` when stepped with the arrow keys.
@@ -226,7 +247,8 @@ const service = useMachine(dateInput.machine, {
 
 Set `name` and render `api.getHiddenInputProps()` to submit the formatted date.
 The input goes back to its `defaultValue` when the form resets, and is disabled
-inside a disabled `fieldset`.
+inside a disabled `fieldset`. A partly filled date blocks the submit, like a
+native date input, and focus moves to the empty segment.
 
 <Example id="DateInputForm">
 

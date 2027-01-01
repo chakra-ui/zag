@@ -1,4 +1,8 @@
-import { getLocalTimeZone, today } from "@internationalized/date"
+import {
+  getLocalTimeZone,
+  PersianCalendar,
+  today,
+} from "@internationalized/date"
 import * as dateInput from "@zag-js/date-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
@@ -120,7 +124,7 @@ export function DateInputUnavailable() {
 }
 
 export function DateInputDateTime() {
-  const api = useDateInput({ granularity: "minute" })
+  const api = useDateInput({ granularity: "minute", hourCycle: 24 })
   return (
     <Stack align="center">
       <Field api={api} label="Starts at" />
@@ -166,6 +170,26 @@ export function DateInputLocale() {
       <Field api={uk} label="en-GB" />
       <Field api={de} label="de-DE" />
     </div>
+  )
+}
+
+export function DateInputCalendar() {
+  const api = useDateInput({
+    locale: "fa-IR",
+    createCalendar: () => new PersianCalendar(),
+    defaultValue: [dateInput.parse("2026-03-21")],
+  })
+  return (
+    <Stack align="center">
+      <Field api={api} label="تاریخ" />
+      <Logs>
+        <Log label="calendar" value="persian" />
+        <Log
+          label="value"
+          value={api.valueAsDate[0]?.toLocaleDateString("en-US") ?? "—"}
+        />
+      </Logs>
+    </Stack>
   )
 }
 
