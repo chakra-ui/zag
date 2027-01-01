@@ -1,19 +1,25 @@
+import { Timeout } from "@zag-js/dom-query"
 import * as drawer from "@zag-js/drawer"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { XIcon } from "lucide-preact"
-import { useId, useState } from "preact/hooks"
+import { useEffect, useId, useState } from "preact/hooks"
 import { Presence } from "../../components/presence"
 import styles from "@styles/drawer.module.css"
 
+const DELAY = 300
+
 export default function Page() {
   const [open, setOpen] = useState(true)
+  const [timeout] = useState(() => new Timeout())
+
+  useEffect(() => timeout.cancel, [timeout])
 
   const service = useMachine(drawer.machine, {
     id: useId(),
     open,
     onOpenChange({ open }) {
       // Simulate an async setter (history API, transitions, etc.)
-      setTimeout(() => setOpen(open), 1000)
+      timeout.start(DELAY, () => setOpen(open))
     },
   })
 
@@ -23,7 +29,7 @@ export default function Page() {
     <main style={{ padding: 20 }}>
       <h3>Controlled (async/delayed setter)</h3>
       <p style={{ fontSize: 14, color: "#6b7280" }}>
-        The <code>open</code> setter is delayed by 80ms to mimic an async source of truth.
+        The <code>open</code> setter is delayed by {DELAY}ms to mimic an async source of truth.
       </p>
       <button className={styles.trigger} {...api.getTriggerProps()}>
         Toggle Drawer
