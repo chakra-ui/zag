@@ -252,6 +252,21 @@ api.setTriggerValue("2")
 api.setOpen(true)
 ```
 
+### Delete an item
+
+Deleting a row also removes the trigger inside it. Focus then goes to the first
+trigger left, which can be far from where the user was, or is lost when the list
+is empty. Use `finalFocusEl` to send it to the list instead. Return `null` on
+cancel, so it goes back to the trigger.
+
+<Example id="DialogDeleteItem">
+
+<CodeSnippet id="dialog/delete-item.mdx" />
+
+</Example>
+
+The list needs `tabindex="-1"` to take focus.
+
 ### Disabled trigger
 
 Pass `disabled` to `getTriggerProps` to stop a trigger from opening the dialog.

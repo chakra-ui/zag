@@ -1,0 +1,33 @@
+```html {7,16,23}
+<script setup lang="ts">
+  const listRef = ref<HTMLUListElement | null>(null)
+  let deleted = false
+
+  const service = useMachine(dialog.machine, {
+    role: "alertdialog",
+    finalFocusEl: () => (deleted ? listRef.value : null),
+    onOpenChange({ open }) {
+      if (open) deleted = false
+    },
+  })
+
+  const api = computed(() => dialog.connect(service, normalizeProps))
+
+  const confirmDelete = () => {
+    deleted = true
+    removeFile(api.value.triggerValue)
+    api.value.setOpen(false)
+  }
+</script>
+
+<template>
+  <ul ref="listRef" tabindex="-1" aria-label="Files">
+    <li v-for="file in files" :key="file.id">
+      {{ file.name }}
+      <button v-bind="api.getTriggerProps({ value: file.id })">Delete</button>
+    </li>
+  </ul>
+  <!-- In the content -->
+  <button @click="confirmDelete">Delete</button>
+</template>
+```

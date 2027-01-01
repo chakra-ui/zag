@@ -85,10 +85,12 @@ const service = useMachine(popover.machine, {
 | `trigger-click`    | The trigger was pressed              |
 | `close-trigger`    | The close trigger was pressed        |
 | `escape-key`       | The user pressed `Esc`               |
+| `close-watcher`    | The user pressed Back on Android     |
 | `interact-outside` | The user pressed outside the popover |
 | `focus-outside`    | Focus moved outside                  |
 | `parent-close`     | The parent popover closed            |
 | `script`           | `setOpen` was called                 |
+| `agent`            | An AI agent changed it               |
 
 ### Focus management
 

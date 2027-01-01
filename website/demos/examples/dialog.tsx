@@ -795,6 +795,110 @@ export function DialogMultipleTriggers() {
   )
 }
 
+const initialFiles = [
+  { id: "1", name: "Budget.xlsx", size: "84 KB" },
+  { id: "2", name: "Roadmap.pdf", size: "1.2 MB" },
+  { id: "3", name: "Team photo.jpg", size: "3.6 MB" },
+]
+
+export function DialogDeleteItem() {
+  const [files, setFiles] = useState(initialFiles)
+  const [focused, setFocused] = useState("—")
+  const listRef = useRef<HTMLTableElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const deletedRef = useRef(false)
+
+  const api = useDialog({
+    role: "alertdialog",
+    initialFocusEl: () => cancelRef.current,
+    // The deleted row took its trigger with it
+    finalFocusEl: () => (deletedRef.current ? listRef.current : null),
+    onOpenChange({ open }) {
+      if (open) deletedRef.current = false
+    },
+  })
+  const file = files.find((file) => file.id === api.triggerValue)
+
+  const confirm = () => {
+    deletedRef.current = true
+    setFiles((prev) => prev.filter((item) => item.id !== file?.id))
+    api.setOpen(false)
+  }
+
+  return (
+    <Stack>
+      <table
+        ref={listRef}
+        className={styles.Table}
+        aria-label="Files"
+        tabIndex={-1}
+        onFocus={(event) =>
+          setFocused(
+            event.target === event.currentTarget
+              ? "the list"
+              : (event.target.ariaLabel ?? "—"),
+          )
+        }
+      >
+        <tbody>
+          {files.map((item) => (
+            <tr key={item.id}>
+              <td>
+                {item.name}
+                <small>{item.size}</small>
+              </td>
+              <td>
+                <button
+                  className={styles.Button}
+                  data-size="sm"
+                  aria-label={`Delete ${item.name}`}
+                  {...api.getTriggerProps({ value: item.id })}
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+          {files.length === 0 && (
+            <tr>
+              <td>No files left</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <Row>
+        <Ghost onClick={() => setFiles(initialFiles)}>Restore files</Ghost>
+      </Row>
+      <Content
+        api={api}
+        title={`Delete ${file?.name ?? "file"}?`}
+        description="You can't undo this."
+      >
+        <Footer>
+          <button
+            ref={cancelRef}
+            className={styles.Button}
+            onClick={() => api.setOpen(false)}
+          >
+            Cancel
+          </button>
+          <button
+            className={styles.Button}
+            data-variant="danger"
+            onClick={confirm}
+          >
+            Delete
+          </button>
+        </Footer>
+      </Content>
+      <Logs>
+        <Log label="finalFocusEl" value="the list, after a delete" />
+        <Log label="focused" value={focused} />
+      </Logs>
+    </Stack>
+  )
+}
+
 export function DialogFromMenu() {
   const [open, setOpen] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)

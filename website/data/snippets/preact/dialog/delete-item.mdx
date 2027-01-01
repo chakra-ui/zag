@@ -1,0 +1,35 @@
+```tsx {6,15,22}
+const listRef = useRef<HTMLUListElement>(null)
+const deletedRef = useRef(false)
+
+const service = useMachine(dialog.machine, {
+  role: "alertdialog",
+  finalFocusEl: () => (deletedRef.current ? listRef.current : null),
+  onOpenChange({ open }) {
+    if (open) deletedRef.current = false
+  },
+})
+
+const api = dialog.connect(service, normalizeProps)
+
+const confirmDelete = () => {
+  deletedRef.current = true
+  removeFile(api.triggerValue)
+  api.setOpen(false)
+}
+
+return (
+  <>
+    <ul ref={listRef} tabIndex={-1} aria-label="Files">
+      {files.map((file) => (
+        <li key={file.id}>
+          {file.name}
+          <button {...api.getTriggerProps({ value: file.id })}>Delete</button>
+        </li>
+      ))}
+    </ul>
+    {/* In the content */}
+    <button onClick={confirmDelete}>Delete</button>
+  </>
+)
+```

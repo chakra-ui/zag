@@ -1,0 +1,33 @@
+```svelte {7,16,22}
+<script lang="ts">
+  let listEl = $state<HTMLUListElement | null>(null)
+  let deleted = false
+
+  const service = useMachine(dialog.machine, {
+    role: "alertdialog",
+    finalFocusEl: () => (deleted ? listEl : null),
+    onOpenChange({ open }) {
+      if (open) deleted = false
+    },
+  })
+
+  const api = $derived(dialog.connect(service, normalizeProps))
+
+  const confirmDelete = () => {
+    deleted = true
+    removeFile(api.triggerValue)
+    api.setOpen(false)
+  }
+</script>
+
+<ul bind:this={listEl} tabindex="-1" aria-label="Files">
+  {#each files as file (file.id)}
+    <li>
+      {file.name}
+      <button {...api.getTriggerProps({ value: file.id })}>Delete</button>
+    </li>
+  {/each}
+</ul>
+<!-- In the content -->
+<button onclick={confirmDelete}>Delete</button>
+```

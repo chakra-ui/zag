@@ -30,6 +30,7 @@ export type InstantType = "click" | "dismiss" | "focus" | "trigger-change" | nul
  * - `trigger-click`: the trigger was pressed
  * - `close-trigger`: the close trigger was pressed
  * - `escape-key`: Escape was pressed
+ * - `close-watcher`: Back was pressed on Android
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
  * - `parent-close`: the parent popover closed

@@ -1,0 +1,39 @@
+```tsx {6,15,22}
+let listEl: HTMLUListElement | undefined
+let deleted = false
+
+const service = useMachine(dialog.machine, {
+  role: "alertdialog",
+  finalFocusEl: () => (deleted ? (listEl ?? null) : null),
+  onOpenChange({ open }) {
+    if (open) deleted = false
+  },
+})
+
+const api = createMemo(() => dialog.connect(service, normalizeProps))
+
+const confirmDelete = () => {
+  deleted = true
+  removeFile(api().triggerValue)
+  api().setOpen(false)
+}
+
+return (
+  <>
+    <ul ref={listEl} tabIndex={-1} aria-label="Files">
+      <For each={files()}>
+        {(file) => (
+          <li>
+            {file.name}
+            <button {...api().getTriggerProps({ value: file.id })}>
+              Delete
+            </button>
+          </li>
+        )}
+      </For>
+    </ul>
+    {/* In the content */}
+    <button onClick={confirmDelete}>Delete</button>
+  </>
+)
+```
