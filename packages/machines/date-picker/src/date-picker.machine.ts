@@ -325,7 +325,7 @@ export const machine = createMachine<DatePickerSchema>({
       },
     ],
     "INPUT.ENTER": {
-      actions: ["focusParsedDate", "selectFocusedDate"],
+      actions: ["focusParsedDate", "selectParsedDate"],
     },
     "INPUT.FOCUS": {
       actions: ["setActiveIndex"],
@@ -1398,39 +1398,22 @@ export const machine = createMachine<DatePickerSchema>({
       },
 
       focusParsedDate(params) {
-        const { event, prop } = params
-
-        if (event.index == null) return
-        const parse = prop("parse")
-
-        const date = parse(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
-        if (!date || !isValidDate(date)) return
-
-        setFocusedValue(params, date)
+        setFocusedValue(params, parseInputText(params))
       },
 
       selectParsedDate(params) {
         const { context, event, prop } = params
         if (event.index == null) return
 
-        const parse = prop("parse")
-        let date = parse(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
+        const parsedDate = parseInputText(params)
 
-        // reset to last valid date
-        if (!date || !isValidDate(date)) {
-          if (event.value) {
-            date = context.get("focusedValue").copy()
-          }
-        }
-
-        if (!date) {
-          // Emptied, but a controlled value can refuse the clear
+        // Not a date, or emptied while a controlled value refused the clear: show the value again
+        if (!parsedDate) {
           syncInputText(params, event.index)
           return
         }
 
-        // constrain date to min/max range
-        date = constrainValue(date, prop("min"), prop("max"))
+        const date = normalizeValue(params, parsedDate)
 
         const values = Array.from(context.get("value"))
         values[event.index] = preserveTime(values[event.index], date)
@@ -1558,6 +1541,12 @@ function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | 
 
   context.set("startValue", adjustedValue.startDate)
   context.set("focusedValue", adjustedValue.focusedDate)
+}
+
+function parseInputText({ event, prop }: Params<DatePickerSchema>): DateValue | undefined {
+  if (event.index == null) return
+  const date = prop("parse")(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
+  return date && isValidDate(date) ? date : undefined
 }
 
 /** Shows the date the value holds, since a controlled value can refuse the typed one */
