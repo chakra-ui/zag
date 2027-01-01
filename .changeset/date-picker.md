@@ -24,6 +24,8 @@
 
 - Fix a range calendar with one month showing it twice, like "June 2024 - June 2024".
 
+- Fix the title and accessible name leaving out the second month when a single date calendar shows two.
+
 - Fix the week number being one behind when the week starts on Sunday, Saturday or Friday, as in `en-US`.
 
 - Fix focus moving to the wrong place after a click outside when something else happens before a controlled `open`

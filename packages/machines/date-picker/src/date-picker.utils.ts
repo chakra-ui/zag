@@ -226,7 +226,7 @@ export const getVisibleRangeText = memo(
     })
     const start = formatter.format(startValue.toDate(timeZone))
     const end = formatter.format(endValue.toDate(timeZone))
-    const formatted = selectionMode === "range" && start !== end ? `${start} - ${end}` : start
+    const formatted = start !== end ? `${start} - ${end}` : start
     return { start, end, formatted }
   },
 )
