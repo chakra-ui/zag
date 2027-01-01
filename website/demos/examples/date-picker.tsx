@@ -122,6 +122,29 @@ function Header(props: { api: datePicker.Api; view: datePicker.DateView }) {
   )
 }
 
+/** Jumps to a month or year without leaving the day view */
+function MonthYearSelects(props: { api: datePicker.Api }) {
+  const { api } = props
+  return (
+    <>
+      <select className={styles.Select} {...api.getMonthSelectProps()}>
+        {api.getMonths().map((month, i) => (
+          <option key={i} value={month.value}>
+            {month.label}
+          </option>
+        ))}
+      </select>
+      <select className={styles.Select} {...api.getYearSelectProps()}>
+        {api.getYears().map((year, i) => (
+          <option key={i} value={year.value} disabled={year.disabled}>
+            {year.label}
+          </option>
+        ))}
+      </select>
+    </>
+  )
+}
+
 function DayGrid(props: {
   api: datePicker.Api
   offset?: datePicker.DateValueOffset
@@ -585,20 +608,7 @@ export function DatePickerSelects() {
     <Inline api={api}>
       <div {...api.getViewProps({ view: "day" })}>
         <div className={styles.Selects}>
-          <select className={styles.Select} {...api.getMonthSelectProps()}>
-            {api.getMonths().map((month, i) => (
-              <option key={i} value={month.value}>
-                {month.label}
-              </option>
-            ))}
-          </select>
-          <select className={styles.Select} {...api.getYearSelectProps()}>
-            {api.getYears().map((year, i) => (
-              <option key={i} value={year.value} disabled={year.disabled}>
-                {year.label}
-              </option>
-            ))}
-          </select>
+          <MonthYearSelects api={api} />
         </div>
         <DayGrid api={api} />
       </div>
@@ -781,7 +791,24 @@ function AnimatedDayView(props: { api: datePicker.Api }) {
 
   return (
     <div {...api.getViewProps({ view: "day" })}>
-      <Header api={api} view="day" />
+      <div
+        className={styles.ViewControl}
+        {...api.getViewControlProps({ view: "day" })}
+      >
+        <button
+          className={styles.PrevTrigger}
+          {...api.getPreviousTriggerProps({ view: "day" })}
+        >
+          <LuChevronLeft />
+        </button>
+        <MonthYearSelects api={api} />
+        <button
+          className={styles.NextTrigger}
+          {...api.getNextTriggerProps({ view: "day" })}
+        >
+          <LuChevronRight />
+        </button>
+      </div>
       <div className={styles.Slides}>
         <DayGrid api={api} bodyRef={enteringRef} />
         {leavingMonth && (
@@ -796,16 +823,18 @@ export function DatePickerAnimated() {
   const api = useDatePicker({
     inline: true,
     fixedWeeks: true,
+    maxView: "day",
     defaultValue: [datePicker.parse("2024-07-04")],
   })
   return (
     <Stack align="center">
       <Inline api={api}>
         <AnimatedDayView api={api} />
-        <MonthView api={api} />
-        <YearView api={api} />
       </Inline>
-      <Log label="fixedWeeks" value="true" />
+      <Logs>
+        <Log label="fixedWeeks" value="true" />
+        <Log label="maxView" value="day" />
+      </Logs>
     </Stack>
   )
 }
