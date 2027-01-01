@@ -35,6 +35,8 @@ export const test = base.extend<Fixtures>({
       const status = response?.status() ?? 200
       if (status >= 500) throw new Error(`${url} returned ${status}: the example server failed, likely a compile error`)
       await expect(page.locator("html[data-ready]"), "the example never became ready").toBeAttached()
+      // Nuxt's devtools button covers the bottom center of the page, where it takes presses meant for the example
+      await page.addStyleTag({ content: "nuxt-devtools-frame { display: none !important }" })
       return response
     }
     await use(page)

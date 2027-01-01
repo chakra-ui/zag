@@ -67,6 +67,19 @@ function mouse(el: Element, type: string, init: MouseEventInit = {}) {
   )
 }
 
+// jsdom has no `Touch`, so the lists are plain arrays on a UI event
+function touch(el: Element, type: "touchstart" | "touchmove" | "touchend", point: PointerPosition["point"]) {
+  const event = new (win(el).UIEvent)(type, { bubbles: true, cancelable: true, composed: true })
+  const changed = [{ identifier: 0, target: el, pageX: point.clientX, pageY: point.clientY, ...point }]
+  const touches = type === "touchend" ? [] : changed
+  Object.defineProperties(event, {
+    touches: { value: touches },
+    targetTouches: { value: touches },
+    changedTouches: { value: changed },
+  })
+  return el.dispatchEvent(event)
+}
+
 function activeElement(doc: Document) {
   let active = doc.activeElement
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
@@ -228,6 +241,25 @@ export async function drag(el: Element, { from, to, steps = 1, release = true, w
   }
   if (!release) return { el, point }
   releasePointer({ el, point })
+}
+
+/** Press, moves and release with a finger. Touch events keep their first target */
+export async function touchDrag(el: Element, { from, to, steps = 1, wait }: Omit<DragInit, "release">) {
+  const start = at(el, from)
+  const dx = (to.x - from.x) / steps
+  const dy = (to.y - from.y) / steps
+  pointer(el, "pointerdown", { pointerType: "touch", buttons: 1, ...start })
+  touch(el, "touchstart", start)
+  await wait(16)
+  let point = start
+  for (let i = 1; i <= steps; i++) {
+    point = { clientX: start.clientX + dx * i, clientY: start.clientY + dy * i }
+    pointer(el, "pointermove", { pointerType: "touch", buttons: 1, ...point })
+    touch(el, "touchmove", point)
+    await wait(16)
+  }
+  pointer(el, "pointerup", { pointerType: "touch", ...point })
+  touch(el, "touchend", point)
 }
 
 interface MovePointerInit {

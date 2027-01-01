@@ -129,6 +129,15 @@ export interface DragOptions {
   release?: boolean | undefined
 }
 
+export interface TouchDragOptions {
+  /** Where to press, in px from the element's top-left corner */
+  from: Point
+  /** Where to release, in px from the element's top-left corner when the drag starts */
+  to: Point
+  /** Finger moves between press and release. @default 1 */
+  steps?: number | undefined
+}
+
 export interface FlickOptions {
   /** Where to press, in px from the element's top-left corner */
   from: Point
@@ -253,6 +262,8 @@ export interface Driver {
   box(target: Target): Promise<Box | null>
   /** Presses a pointer on the target, moves it and releases it */
   drag(target: Target, options: DragOptions): Promise<void>
+  /** Drags the target with a finger. In Playwright, Chromium only */
+  touchDrag(target: Target, options: TouchDragOptions): Promise<void>
   /** Presses a pointer on the target, moves it and releases it while it's still moving fast. In Playwright, Chromium only */
   flick(target: Target, options: FlickOptions): Promise<void>
   /**
@@ -268,6 +279,8 @@ export interface Driver {
   releasePointer(): Promise<void>
   /** Turns the mouse wheel with the pointer over the target's center */
   wheel(target: Target, options: WheelOptions): Promise<void>
+  /** Waits until every animation on the target and inside it has finished */
+  waitForAnimations(target: Target): Promise<void>
   /** Waits `ms`, advancing fake timers when configured */
   wait(ms: number): Promise<void>
   /** Lets deferred work run after an action */

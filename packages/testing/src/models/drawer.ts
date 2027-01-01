@@ -1,5 +1,5 @@
 import { Model, partSelector } from "../model"
-import type { ClickOptions, Point } from "../types"
+import type { ClickOptions, Point, Target } from "../types"
 
 const trigger = partSelector("drawer", "trigger")
 const swipeArea = partSelector("drawer", "swipe-area")
@@ -17,9 +17,17 @@ const partName = (name: string, { value }: TriggerOptions) => (value == null ? n
 
 const valueArgs = ({ value }: TriggerOptions) => (value == null ? [] : [{ value }])
 
-export interface DragGrabberOptions extends Partial<Point> {
+export interface DragOffsetOptions extends Partial<Point> {
   /** Pointer moves between press and release. @default 50 */
   steps?: number | undefined
+}
+
+interface DragFromOptions extends DragOffsetOptions {
+  target: Target
+  /** Where to press, in px from the target's top-left corner */
+  from: Point | "center"
+  /** Use a finger instead of the mouse */
+  touch?: boolean | undefined
 }
 
 /**
@@ -142,17 +150,61 @@ export class DrawerModel extends Model {
   }
 
   /** Drags the grabber from its center by `x` / `y` px with a mouse, then releases */
-  dragGrabber({ x = 0, y = 0, steps = 50 }: DragGrabberOptions) {
+  dragGrabber(options: DragOffsetOptions) {
     return this.act({
       name: "dragGrabber",
-      args: [{ x, y }],
+      args: [{ x: options.x ?? 0, y: options.y ?? 0 }],
+      run: () => this.dragFrom({ target: this.grabber, from: "center", ...options }),
+    })
+  }
+
+  /** Drags from the center of the swipe area by `x` / `y` px with a mouse, then releases, which can open the drawer */
+  dragSwipeArea(options: DragOffsetOptions) {
+    return this.act({
+      name: "dragSwipeArea",
+      args: [{ x: options.x ?? 0, y: options.y ?? 0 }],
+      run: () => this.dragFrom({ target: this.swipeArea, from: "center", ...options }),
+    })
+  }
+
+  /** Drags from the center of the swipe area by `x` / `y` px with a finger. In Playwright, Chromium only */
+  touchSwipeSwipeArea(options: DragOffsetOptions) {
+    return this.act({
+      name: "touchSwipeSwipeArea",
+      args: [{ x: options.x ?? 0, y: options.y ?? 0 }],
+      run: () => this.dragFrom({ target: this.swipeArea, from: "center", touch: true, ...options }),
+    })
+  }
+
+  /** Presses the swipe area and lifts without moving. Pass `delay` to hold it */
+  clickSwipeArea(options: ClickOptions = {}) {
+    return this.act({
+      name: "clickSwipeArea",
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.swipeArea, interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
+  private async dragFrom({ target, from, touch, x = 0, y = 0, steps = 50 }: DragFromOptions) {
+    await this.waitFor(target)
+    const box = await this.driver.box(target)
+    if (!box) throw new Error(`${target.name} has no box`)
+
+    const start = from === "center" ? { x: box.width / 2, y: box.height / 2 } : from
+    const path = { from: start, to: { x: start.x + x, y: start.y + y }, steps }
+    if (touch) await this.driver.touchDrag(target, path)
+    else await this.driver.drag(target, path)
+  }
+
+  /** Waits until the content and everything inside it stop animating, like after it opens */
+  waitForContentAnimations(options: TriggerOptions = {}) {
+    return this.act({
+      name: "waitForContentAnimations",
+      args: valueArgs(options),
       run: async () => {
-        const target = this.grabber
-        await this.waitFor(target)
-        const box = await this.driver.box(target)
-        if (!box) throw new Error(`${target.name} has no box`)
-        const from = { x: box.width / 2, y: box.height / 2 }
-        await this.driver.drag(target, { from, to: { x: from.x + x, y: from.y + y }, steps })
+        await this.waitFor(this.content(options))
+        await this.driver.waitForAnimations(this.content(options))
       },
     })
   }
@@ -216,6 +268,17 @@ export class DrawerModel extends Model {
       check: async () => {
         const el = await this.first(this.content(options))
         return { pass: !!el?.focused, actual: el ? "content is not focused" : "content is not rendered" }
+      },
+    })
+  }
+
+  /** Focus is on the content or an element inside it */
+  seeFocusInside() {
+    return this.see({
+      name: "seeFocusInside",
+      check: async () => {
+        const el = await this.first(this.content())
+        return { pass: !!el?.focusWithin, actual: "focus is outside the content" }
       },
     })
   }

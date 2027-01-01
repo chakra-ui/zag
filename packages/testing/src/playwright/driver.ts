@@ -1,6 +1,6 @@
 import { test, type CDPSession, type Locator, type Page } from "@playwright/test"
 import { resolveOptions } from "../config"
-import { runInPage, type InPageQuery } from "../in-page"
+import { finishAnimations, runInPage, type InPageQuery } from "../in-page"
 import { axeRunOptions, loadAxe, toViolations } from "../axe"
 import { AmbiguousMatchError, formatRootFilter, serializeRootFilter } from "../text"
 import type {
@@ -17,6 +17,7 @@ import type {
   RightClickOptions,
   RootFilter,
   Target,
+  TouchDragOptions,
   TestingOptions,
   WheelOptions,
 } from "../types"
@@ -200,6 +201,24 @@ export class PlaywrightDriver implements Driver {
     if (release) await mouse.up()
   }
 
+  async touchDrag(target: Target, { from, to, steps = 1 }: TouchDragOptions) {
+    const box = await this.box(target)
+    if (!box) throw new Error(`${target.name} has no box`)
+
+    const cdp = await this.cdpSession()
+    const start = { x: box.x + from.x, y: box.y + from.y }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] })
+
+    for (let i = 1; i <= steps; i++) {
+      await this.wait(16)
+      const x = start.x + ((to.x - from.x) * i) / steps
+      const y = start.y + ((to.y - from.y) * i) / steps
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] })
+    }
+
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  }
+
   // Sets the time of each event: `page.mouse` can't, and on a busy page its delays read as resting before release
   async flick(target: Target, { from, to }: FlickOptions) {
     const box = await this.box(target)
@@ -217,6 +236,11 @@ export class PlaywrightDriver implements Driver {
     const next = { ...end, button, timestamp: timestamp + FLICK_MOVE_DURATION / 1000 } as const
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...next, buttons: 1 })
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...next, clickCount: 1 })
+  }
+
+  async waitForAnimations(target: Target) {
+    const locator = (await this.locate(target)).first()
+    await locator.evaluate(finishAnimations, undefined, { timeout: this.options.timeout })
   }
 
   async dragOnto(target: Target, destination: Target, { steps = 1, release = true }: DragOntoOptions = {}) {

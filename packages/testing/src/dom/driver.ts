@@ -1,5 +1,5 @@
 import { resolveOptions } from "../config"
-import { matchRoots, pickByText, serializeElements } from "../in-page"
+import { finishAnimations, matchRoots, pickByText, serializeElements } from "../in-page"
 import { axeRunOptions, loadAxe, toViolations } from "../axe"
 import { AmbiguousMatchError, formatRootFilter, serializeRootFilter } from "../text"
 import type {
@@ -16,6 +16,7 @@ import type {
   RightClickOptions,
   RootFilter,
   Target,
+  TouchDragOptions,
   TestingOptions,
   WheelOptions,
 } from "../types"
@@ -180,8 +181,16 @@ export class DomDriver implements Driver {
     this.held = await input.drag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
   }
 
+  async touchDrag(target: Target, options: TouchDragOptions) {
+    await input.touchDrag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
+  }
+
   async flick(target: Target, options: FlickOptions) {
     await this.drag(target, { ...options, steps: 2 })
+  }
+
+  async waitForAnimations(target: Target) {
+    await finishAnimations(this.one(target))
   }
 
   async dragOnto(target: Target, destination: Target, options: DragOntoOptions = {}) {

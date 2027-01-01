@@ -101,6 +101,9 @@
     `seeContentIsLabelled()`, `seeTriggerIsExpanded()`, `seeTriggerIsCurrent()`, and support for dialogs without a
     trigger.
 
+  - **Drawer**: `dragSwipeArea()`, `touchSwipeSwipeArea()`, `clickSwipeArea()`, `waitForContentAnimations()` and
+    `seeFocusInside()`.
+
   - **Drag and drop**: `pressDragHandle()`, `movePointerTo()` with an `offset`, `seeDropDepth()`,
     `seeDragHandleIsFocused()` and the `on` placement.
 

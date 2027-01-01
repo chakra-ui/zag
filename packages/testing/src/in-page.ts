@@ -492,3 +492,9 @@ export function matchRoots(elements: Element[], filter: SerializedRootFilter) {
 }
 
 export type { RootFilter }
+
+/** Waits for the animations on the element and inside it. jsdom has none */
+export async function finishAnimations(el: Element) {
+  const animations = el.getAnimations?.({ subtree: true }) ?? []
+  await Promise.allSettled(animations.map((animation) => animation.finished))
+}
