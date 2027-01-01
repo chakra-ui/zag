@@ -301,3 +301,27 @@ describe("parse date / other calendars", () => {
     expect(read("民國113/01/15", "zh-TW-u-ca-roc")).toBe("2024-01-15")
   })
 })
+
+describe("parse date / time after the date", () => {
+  test("ignores the time", () => {
+    expect(parseDateString("12/25/2024 10:00", "en-US", "UTC")?.toString()).toBe("2024-12-25")
+    expect(parseDateString("12/25/2024, 10:00:00 AM", "en-US", "UTC")?.toString()).toBe("2024-12-25")
+    expect(parseDateString("25.12.2024, 10:00", "de-DE", "UTC")?.toString()).toBe("2024-12-25")
+    expect(parseDateString("Dec 25, 2024 10:00", "en-US", "UTC")?.toString()).toBe("2024-12-25")
+  })
+
+  test("still reads the offset of an ISO date", () => {
+    expect(parseDateString("2024-01-15 02:00Z", "en-US", "America/New_York")?.toString()).toBe("2024-01-14")
+  })
+})
+
+describe("parse date / Gregorian years in Thai", () => {
+  test("keeps a year that can't be a Buddhist one", () => {
+    expect(parseDateString("15/01/2024", "th-TH", "UTC")?.toString()).toBe("2024-01-15")
+    expect(parseDateString("Jan 15, 2024", "th-TH", "UTC")?.toString()).toBe("2024-01-15")
+  })
+
+  test("still reads Buddhist years", () => {
+    expect(parseDateString("15/01/2567", "th-TH", "UTC")?.toString()).toBe("2024-01-15")
+  })
+})

@@ -19,6 +19,7 @@ interface CreateDateOptions {
 const isoPattern = /^(\d{4})(?:-(\d\d)(?:-(\d\d)(?:[T ]\d\d:\d\d[\d:.]*(Z|[+-]\d\d:\d\d)?)?)?)?$/i
 const numbersPattern = /^(\d{1,4})[\s./\-年년]+(\d{1,2})[\s./\-月월]+(\d{1,4})[\s.日일]*$/
 const eightDigits = /^\d{8}$/
+const timeSuffix = /[\s,]+\d{1,2}:\d\d.*$/
 const shortNumber = /^\d{1,4}$/
 const gregorianMonths = /^(gregory|iso8601|buddhist|roc|japanese)$/
 const eraPattern = /^(?:令和|平成|昭和|大正|明治|民[國国])|(?:be|พ\.ศ\.)$/i
@@ -46,7 +47,8 @@ const yearFirst: DateField[] = ["year", "month", "day"]
 
 function toGregorianYear(year: string, calendarId: string) {
   const fullYear = year.length === 4
-  if (calendarId === "buddhist") return fullYear ? +year - 543 : 0
+  // 2024 is a Gregorian year typed in a Thai input: as a Buddhist one it would be 1481
+  if (calendarId === "buddhist") return !fullYear ? 0 : +year < 2300 ? +year : +year - 543
   if (fullYear) return +year
   // Short years count from the era, like 113 in Taiwan. Japan's need the era's name.
   if (calendarId === "roc") return +year + 1911
@@ -133,6 +135,8 @@ export function parseDateString(
   calendar?: Calendar,
 ): DateValue | undefined {
   let text = toAsciiDigits(stripDirectionMarks(date), locale).trim()
+  if (text.includes(":") && !isoPattern.test(text)) text = text.replace(timeSuffix, "")
+
   const format = getDateInputFormat(locale, timeZone)
   const calendarId = calendar?.identifier ?? format.calendar
 
