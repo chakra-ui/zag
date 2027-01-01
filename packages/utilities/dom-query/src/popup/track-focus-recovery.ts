@@ -1,7 +1,7 @@
 import { noop } from "@zag-js/utils/functions"
 import { addDomEvent } from "../event"
 import { getActiveElement } from "../focus"
-import { contains, getDocument, isElementHidden, isShadowRoot } from "../node"
+import { contains, getDocument, getWindow, isElementHidden, isShadowRoot } from "../node"
 import { createSharedMutationObserver } from "../observe/mutation-observer"
 import { AnimationFrame } from "../raf"
 import { whenNode } from "../when-node"
@@ -27,6 +27,8 @@ export interface FocusRecoveryOptions {
    * @default the nearest items
    */
   getFallbackEls?: ((lost: LostItem) => Array<HTMLElement | null | undefined>) | undefined
+  /** The root the content is queried from, observed until it mounts */
+  getRootNode?: (() => Node) | undefined
 }
 
 /**
@@ -38,7 +40,9 @@ export function trackFocusRecovery(
   content: HTMLElement | null | (() => HTMLElement | null),
   options: FocusRecoveryOptions = {},
 ) {
-  if (typeof content === "function") return whenNode(content, (node) => attach(node, options), { defer: true })
+  if (typeof content === "function") {
+    return whenNode(content, (node) => attach(node, options), { defer: true, getRootNode: options.getRootNode })
+  }
   return content ? attach(content, options) : noop
 }
 
@@ -95,7 +99,7 @@ function attach(content: HTMLElement, options: FocusRecoveryOptions): VoidFuncti
   function check() {
     // Once the current update is done, so the fallback reads its result
     queueMicrotask(recover)
-    frame.request(recover)
+    frame.request(recover, getWindow(content))
   }
 
   function isGone(el: HTMLElement) {

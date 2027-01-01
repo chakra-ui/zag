@@ -90,7 +90,8 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
       state.phase = next
 
       if (prev === "traversing") timer.cancel()
-      if (next === "traversing" && travelTimeout != null) timer.start(travelTimeout, () => send({ type: "TIMEOUT" }))
+      if (next === "traversing" && travelTimeout != null)
+        timer.start(travelTimeout, () => send({ type: "TIMEOUT" }), win)
 
       if (next === "departed") onLeave?.()
       else if (prev === "departed") onEnter?.()
@@ -133,7 +134,7 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
           pending = { point: { x: event.clientX, y: event.clientY }, target: getEventTarget(event) }
           frame.request(() => {
             if (pending) send({ type: "MOVE", ...pending })
-          })
+          }, win)
         },
         { passive: true },
       ),
@@ -143,7 +144,7 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
     )
   }
 
-  cleanups.push(defer ? raf(setup) : (setup(), undefined))
+  cleanups.push(defer ? raf(setup, getWindow(getTriggerEl())) : (setup(), undefined))
 
   return () => {
     cleanups.forEach((fn) => fn?.())

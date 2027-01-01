@@ -175,7 +175,7 @@ export const machine = createMachine<DialogSchema>({
             title: !!dom.getTitleEl(scope),
             description: !!dom.getDescriptionEl(scope),
           })
-        })
+        }, scope.getWin())
       },
 
       // The next open, maybe from a controlled prop, starts unknown

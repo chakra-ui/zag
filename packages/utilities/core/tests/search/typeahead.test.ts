@@ -82,3 +82,13 @@ test("reset cancels the timer and forgets the keys", () => {
   expect(typeahead.typing()).toBe(false)
   expect(vi.getTimerCount()).toBe(0)
 })
+
+test("a key clears the last timer in the window it came from", () => {
+  const first = { setTimeout: vi.fn(() => 1), clearTimeout: vi.fn() }
+  const second = { setTimeout: vi.fn(() => 2), clearTimeout: vi.fn() }
+  const typeahead = createTypeahead()
+  typeahead.type("c", first)
+  typeahead.type("o", second)
+  expect(first.clearTimeout).toHaveBeenLastCalledWith(1)
+  expect(second.clearTimeout).not.toHaveBeenCalled()
+})

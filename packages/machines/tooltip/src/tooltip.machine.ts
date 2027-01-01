@@ -6,6 +6,7 @@ import {
   isComposingEvent,
   waitForAnimationEnd,
   raf,
+  startTimeout,
 } from "@zag-js/dom-query"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { getOverflowAncestors } from "@zag-js/dom-query/scroll"
@@ -564,9 +565,9 @@ export const machine = createMachine<TooltipSchema>({
 
             return resizeObserverBorderBox.observe(contentEl, (entry) => {
               const [{ inlineSize, blockSize }] = entry.borderBoxSize
-              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }))
+              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }), scope.getWin())
             })
-          })
+          }, scope.getWin())
           return () => {
             stopObserving()
             frame.cancel()
@@ -651,18 +652,20 @@ export const machine = createMachine<TooltipSchema>({
         return addDomEvent(scope.getWin(), "keydown", onKeyDown, true)
       },
 
-      waitForOpenDelay: ({ send, prop, event }) => {
-        const id = setTimeout(() => {
-          send({ type: "OPEN_DELAY", previousEvent: event })
-        }, prop("openDelay"))
-        return () => clearTimeout(id)
+      waitForOpenDelay: ({ send, prop, event, scope }) => {
+        return startTimeout({
+          delay: prop("openDelay"),
+          fn: () => send({ type: "OPEN_DELAY", previousEvent: event }),
+          win: scope.getWin(),
+        })
       },
 
-      waitForCloseDelay: ({ send, prop, event }) => {
-        const id = setTimeout(() => {
-          send({ type: "CLOSE_DELAY", previousEvent: event })
-        }, prop("closeDelay"))
-        return () => clearTimeout(id)
+      waitForCloseDelay: ({ send, prop, event, scope }) => {
+        return startTimeout({
+          delay: prop("closeDelay"),
+          fn: () => send({ type: "CLOSE_DELAY", previousEvent: event }),
+          win: scope.getWin(),
+        })
       },
     },
   },

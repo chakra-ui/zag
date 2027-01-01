@@ -19,6 +19,7 @@ import {
   raf,
   waitForAnimationEnd,
   whenNode,
+  startTimeout,
 } from "@zag-js/dom-query"
 import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
@@ -813,7 +814,7 @@ export const machine = createMachine<MenuSchema>({
           const listEl = dom.getListEl(scope, dom.getContentEl(scope, context.get("triggerValue")))
           if (!listEl || !dom.getInputEl(scope)) return
           stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.MUTATE" }))
-        })
+        }, scope.getWin())
         return () => {
           frame()
           stopObserving?.()
@@ -835,17 +836,19 @@ export const machine = createMachine<MenuSchema>({
           })
         })
       },
-      waitForOpenDelay({ send }) {
-        const timer = setTimeout(() => {
-          send({ type: "DELAY.OPEN", src: "trigger-hover" })
-        }, 200)
-        return () => clearTimeout(timer)
+      waitForOpenDelay({ send, scope }) {
+        return startTimeout({
+          delay: 200,
+          fn: () => send({ type: "DELAY.OPEN", src: "trigger-hover" }),
+          win: scope.getWin(),
+        })
       },
-      waitForCloseDelay({ send }) {
-        const timer = setTimeout(() => {
-          send({ type: "DELAY.CLOSE", src: "trigger-hover" })
-        }, 100)
-        return () => clearTimeout(timer)
+      waitForCloseDelay({ send, scope }) {
+        return startTimeout({
+          delay: 100,
+          fn: () => send({ type: "DELAY.CLOSE", src: "trigger-hover" }),
+          win: scope.getWin(),
+        })
       },
       trackLongPress({ scope, context, refs, send }) {
         const press = refs.get("longPress")
@@ -911,9 +914,9 @@ export const machine = createMachine<MenuSchema>({
 
             return resizeObserverBorderBox.observe(contentEl, (entry) => {
               const [{ inlineSize, blockSize }] = entry.borderBoxSize
-              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }))
+              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }), scope.getWin())
             })
-          })
+          }, scope.getWin())
           return () => {
             stopObserving()
             frame.cancel()
@@ -1034,14 +1037,14 @@ export const machine = createMachine<MenuSchema>({
         const rafCleanup = raf(() => {
           setInteractionModality("virtual")
           exec()
-        })
+        }, scope.getWin())
 
         const contentEl = () => dom.getContentEl(scope, context.get("triggerValue"))
         const observe = (el: HTMLElement) => activeDescendantObserver.observe(el, exec)
         // A filter input holds the active descendant in dialog mode
         const cleanups = [
-          whenNode(contentEl, observe, { defer: true }),
-          whenNode(() => dom.getInputEl(scope), observe, { defer: true }),
+          whenNode(contentEl, observe, { defer: true, getRootNode: scope.getRootNode }),
+          whenNode(() => dom.getInputEl(scope), observe, { defer: true, getRootNode: scope.getRootNode }),
         ]
 
         return () => {
@@ -1246,14 +1249,14 @@ export const machine = createMachine<MenuSchema>({
           if (!dom.getInputEl(scope) || context.get("highlightedValue") != null) return
           const first = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "first")
           if (first != null) context.set("highlightedValue", first)
-        })
+        }, scope.getWin())
       },
       warnIfFilterInputNotDialog({ prop, scope }) {
         if (process.env.NODE_ENV === "production" || prop("popupType") === "dialog") return
         raf(() => {
           if (!dom.getInputEl(scope)) return
           console.warn("[@zag-js/menu] A menu with a filter input needs `popupType` set to `dialog`.")
-        })
+        }, scope.getWin())
       },
       warnIfListMissing({ scope, context }) {
         if (process.env.NODE_ENV === "production") return
@@ -1261,7 +1264,7 @@ export const machine = createMachine<MenuSchema>({
           const contentEl = dom.getContentEl(scope, context.get("triggerValue"))
           if (!contentEl || dom.getListEl(scope, contentEl)) return
           console.warn("[@zag-js/menu] Render the items inside `getListProps()`; the list holds and scrolls them.")
-        })
+        }, scope.getWin())
       },
       // A submenu removed while it held focus (its trigger was filtered out) hands focus back to its parent.
       // Some frameworks blur the focused element as they remove it, so check where focus ended up.
@@ -1318,7 +1321,7 @@ export const machine = createMachine<MenuSchema>({
             return
           }
           if (current != null && !isRendered) context.set("highlightedValue", null)
-        })
+        }, scope.getWin())
       },
       closeTreeAndTab({ refs, send, scope, context, event }) {
         const positioners = [dom.getPositionerEl(scope)]
@@ -1373,7 +1376,7 @@ export const machine = createMachine<MenuSchema>({
             if (source === "pointer" && dom.isFocusHeldBySubmenuOf(target, children)) return
           }
           initialFocusEl.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusMenu({ refs }) {
         refs.get("focusMenuFrame").cancel()
@@ -1408,7 +1411,7 @@ export const machine = createMachine<MenuSchema>({
         // Virtualized item not mounted yet
         refs.get("focusItemFrame").request(() => {
           focusWithoutScroll(getItemEl() ?? contentEl)
-        })
+        }, scope.getWin())
       },
       cancelFocusItem({ refs }) {
         refs.get("focusItemFrame").cancel()
@@ -1495,7 +1498,7 @@ export const machine = createMachine<MenuSchema>({
             if (activeEl !== focusedEl && isFocusOutside(activeEl, [contentEl])) return
             const el = getFinalFocusEl() || returnFocusEl
             el?.focus({ preventScroll: true })
-          })
+          }, scope.getWin())
           return
         }
 
@@ -1512,7 +1515,7 @@ export const machine = createMachine<MenuSchema>({
       highlightMatchedItem({ scope, context, event, refs, prop }) {
         const collection = prop("collection")
         if (collection) {
-          const value = collection.findByText(refs.get("typeaheadState").type(event.key), {
+          const value = collection.findByText(refs.get("typeaheadState").type(event.key, scope.getWin()), {
             activeValue: context.get("highlightedValue"),
           })
           if (value != null) context.set("highlightedValue", value)

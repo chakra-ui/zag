@@ -1,4 +1,4 @@
-import { getDocument, isElementVisible } from "../node"
+import { getDocument, getWindow, isElementVisible } from "../node"
 import { raf } from "../raf"
 import { whenNode } from "../when-node"
 import { FocusTrap } from "./focus-trap"
@@ -70,7 +70,7 @@ export function trapFocus(el: ElementsOrGetter, options: TrapFocusOptions = {}) 
   }
 
   // Registered first, so the trap still activates before effects that run on the same frame
-  const cancelFrame = raf(activate)
+  const cancelFrame = raf(activate, getWindow(getRootNode?.() ?? resolve(elements[0])))
 
   // Activate early when the content is already visible, so focus happens within the user gesture (iOS keyboard)
   const cancelEarly = whenNode(

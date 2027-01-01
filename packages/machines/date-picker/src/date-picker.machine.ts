@@ -978,7 +978,7 @@ export const machine = createMachine<DatePickerSchema>({
           inputEls.forEach((inputEl, index) => {
             dispatchInputValueEvent(inputEl, { value: computed("valueAsString")[index] || "" })
           })
-        })
+        }, scope.getWin())
       },
 
       setFocusedDate(params) {
@@ -1288,7 +1288,7 @@ export const machine = createMachine<DatePickerSchema>({
           if (initialEl === false) return
           const element = initialEl ?? dom.getFocusedCell(scope, context.get("view"))
           element?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       focusActiveCell({ scope, context, event, refs }) {
@@ -1296,7 +1296,7 @@ export const machine = createMachine<DatePickerSchema>({
         refs.get("cellFocusFrame").request(() => {
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       focusActiveCellIfNeeded({ scope, context, event, refs }) {
@@ -1308,7 +1308,7 @@ export const machine = createMachine<DatePickerSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       // While a range end is picked, the focused day previews it, unless it can't end the range
@@ -1329,7 +1329,7 @@ export const machine = createMachine<DatePickerSchema>({
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
-        })
+        }, scope.getWin())
       },
 
       focusFirstInputElement({ scope, event, refs }) {
@@ -1343,7 +1343,7 @@ export const machine = createMachine<DatePickerSchema>({
           // if no input elements exist (trigger-only mode), focus the trigger instead
           const elementToFocus = inputEl ?? dom.getTriggerEl(scope)
           elementToFocus?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       focusInputElement({ scope, refs }) {
@@ -1353,7 +1353,7 @@ export const machine = createMachine<DatePickerSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
 
       cancelFrames({ refs }) {
@@ -1372,7 +1372,7 @@ export const machine = createMachine<DatePickerSchema>({
           const element = finalFocusEl?.()
           if (element) element.focus({ preventScroll: true })
           else dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
 
       syncMonthSelectElement({ scope, context }) {

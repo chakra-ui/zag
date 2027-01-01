@@ -1,4 +1,4 @@
-import { raf } from "../raf"
+import { raf, type FrameWindow } from "../raf"
 import { walkTreeOutside, type WalkTreeOutsideCleanup } from "./walk-tree-outside"
 
 type MaybeElement = HTMLElement | null
@@ -11,6 +11,7 @@ export interface InertOutsideOptions {
    * @default true
    */
   defer?: boolean | undefined
+  win?: FrameWindow | undefined
 }
 
 const supportsInert = () => typeof HTMLElement !== "undefined" && "inert" in HTMLElement.prototype
@@ -23,7 +24,7 @@ export interface InertOutsideCleanup {
 
 /** Makes everything outside `targets` inert (`aria-hidden` without support). Returns the cleanup */
 export function inertOutside(targetsOrFn: TargetsOrFn, options: InertOutsideOptions = {}): InertOutsideCleanup {
-  const { defer = true } = options
+  const { defer = true, win } = options
   const readElements = () => {
     const targets = typeof targetsOrFn === "function" ? targetsOrFn() : targetsOrFn
     return targets.filter(Boolean) as HTMLElement[]
@@ -39,7 +40,7 @@ export function inertOutside(targetsOrFn: TargetsOrFn, options: InertOutsideOpti
     })
   }
 
-  const cancel = defer ? raf(start) : (start(), undefined)
+  const cancel = defer ? raf(start, win) : (start(), undefined)
   return Object.assign(
     () => {
       cancel?.()

@@ -1,14 +1,23 @@
+import type { FrameWindow } from "./raf"
+
+export type TimeoutWindow = Pick<Window, "setTimeout" | "clearTimeout">
+
+/** Each window has its own clock */
+type FrameTimerWindow = FrameWindow & Pick<Window, "performance">
+
 /** A `setTimeout` with one pending call. Starting again replaces the pending call. */
 export class Timeout {
   static create() {
     return new Timeout()
   }
 
-  private id: ReturnType<typeof setTimeout> | null = null
+  private id: number | null = null
+  private win: TimeoutWindow = globalThis
 
-  start(delay: number, fn: VoidFunction) {
+  start(delay: number, fn: VoidFunction, win: TimeoutWindow = globalThis) {
     this.cancel()
-    this.id = setTimeout(() => {
+    this.win = win
+    this.id = win.setTimeout(() => {
       this.id = null
       fn()
     }, delay)
@@ -20,9 +29,22 @@ export class Timeout {
 
   cancel = () => {
     if (this.id === null) return
-    clearTimeout(this.id)
+    this.win.clearTimeout(this.id)
     this.id = null
   }
+}
+
+interface StartTimeoutOptions {
+  delay: number
+  fn: VoidFunction
+  win?: TimeoutWindow | undefined
+}
+
+/** Runs `fn` after `delay`. Returns a function that cancels it */
+export function startTimeout({ delay, fn, win }: StartTimeoutOptions) {
+  const timeout = Timeout.create()
+  timeout.start(delay, fn, win)
+  return timeout.cancel
 }
 
 /**
@@ -35,19 +57,21 @@ export class AnimationFrameTimeout {
   }
 
   private id: number | null = null
+  private win: FrameTimerWindow = globalThis
 
-  start(delay: number, fn: VoidFunction) {
+  start(delay: number, fn: VoidFunction, win: FrameTimerWindow = globalThis) {
     this.cancel()
-    const startMs = performance.now()
+    this.win = win
+    const startMs = win.performance.now()
     const tick = (now: number) => {
       if (now - startMs < delay) {
-        this.id = globalThis.requestAnimationFrame(tick)
+        this.id = win.requestAnimationFrame(tick)
         return
       }
       this.id = null
       fn()
     }
-    this.id = globalThis.requestAnimationFrame(tick)
+    this.id = win.requestAnimationFrame(tick)
   }
 
   isActive() {
@@ -56,7 +80,7 @@ export class AnimationFrameTimeout {
 
   cancel = () => {
     if (this.id === null) return
-    globalThis.cancelAnimationFrame(this.id)
+    this.win.cancelAnimationFrame(this.id)
     this.id = null
   }
 }
@@ -68,21 +92,23 @@ export class AnimationFrameInterval {
   }
 
   private id: number | null = null
+  private win: FrameTimerWindow = globalThis
 
   /** Calls `fn` with the time since the previous call */
-  start(interval: number, fn: (deltaMs: number) => void) {
+  start(interval: number, fn: (deltaMs: number) => void, win: FrameTimerWindow = globalThis) {
     this.cancel()
-    let startMs = performance.now()
+    this.win = win
+    let startMs = win.performance.now()
     const tick = (now: number) => {
       // Schedule first, so `fn` can cancel
-      this.id = globalThis.requestAnimationFrame(tick)
+      this.id = win.requestAnimationFrame(tick)
       const deltaMs = now - startMs
       if (deltaMs < interval) return
       // Keep the remainder so the ticks don't drift
       startMs = interval > 0 ? now - (deltaMs % interval) : now
       fn(deltaMs)
     }
-    this.id = globalThis.requestAnimationFrame(tick)
+    this.id = win.requestAnimationFrame(tick)
   }
 
   isActive() {
@@ -91,7 +117,7 @@ export class AnimationFrameInterval {
 
   cancel = () => {
     if (this.id === null) return
-    globalThis.cancelAnimationFrame(this.id)
+    this.win.cancelAnimationFrame(this.id)
     this.id = null
   }
 }

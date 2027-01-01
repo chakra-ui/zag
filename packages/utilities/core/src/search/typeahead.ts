@@ -14,9 +14,11 @@ export interface TypeaheadOptions {
   timeout?: number | undefined
 }
 
+type TypeaheadWindow = Pick<Window, "setTimeout" | "clearTimeout">
+
 export interface Typeahead {
   /** Adds a typed key and restarts the timer. Returns the text typed so far, or `""` when the key is ignored */
-  type: (key: string) => string
+  type: (key: string, win?: TypeaheadWindow) => string
   /** Whether the user is in the middle of typing, so a space continues the word */
   typing: () => boolean
   /** Forgets the typed keys and cancels the timer */
@@ -26,20 +28,22 @@ export interface Typeahead {
 export function createTypeahead(options: TypeaheadOptions = {}): Typeahead {
   const { timeout = 350 } = options
   let query = ""
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: number | undefined
+  let timerWin: TypeaheadWindow = globalThis
 
   function reset() {
     query = ""
-    clearTimeout(timer)
+    timerWin.clearTimeout(timer)
     timer = undefined
   }
 
   return {
-    type(key) {
+    type(key, win = globalThis) {
       // a space only counts inside a word; on its own it selects
       if (key.length !== 1 || (key === " " && !query)) return ""
-      clearTimeout(timer)
-      timer = setTimeout(reset, timeout)
+      timerWin.clearTimeout(timer)
+      timerWin = win
+      timer = win.setTimeout(reset, timeout)
       query += key
       return query
     },

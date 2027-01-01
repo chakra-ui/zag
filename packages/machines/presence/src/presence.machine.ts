@@ -164,13 +164,13 @@ export const machine = createMachine<PresenceSchema>({
 
         // `immediate` checks now, so a part with no exit animation hides in the same frame the next one shows
         if (prop("immediate")) checkUnmount()
-        else refs.get("unmountFrame").request(checkUnmount)
+        else refs.get("unmountFrame").request(checkUnmount, getWindow(refs.get("node")))
       },
 
       setPrevAnimationName: ({ context, refs, prop }) => {
         const setName = () => context.set("prevAnimationName", getAnimationName(refs.get("styles")))
         if (prop("immediate")) setName()
-        else refs.get("prevAnimationFrame").request(setName)
+        else refs.get("prevAnimationFrame").request(setName, getWindow(refs.get("node")))
       },
 
       clearPrevAnimationName: ({ context }) => {
@@ -186,7 +186,7 @@ export const machine = createMachine<PresenceSchema>({
         let cancel: VoidFunction | undefined
 
         const track = () => {
-          cancel = raf(() => {
+          const checkEnter = () => {
             const node = refs.get("node")
 
             // node may not be registered yet; retry next frame
@@ -219,7 +219,8 @@ export const machine = createMachine<PresenceSchema>({
             node.addEventListener("animationend", onSettle)
             node.addEventListener("animationcancel", onSettle)
             return cleanup
-          })
+          }
+          cancel = raf(checkEnter, getWindow(refs.get("node")))
         }
 
         track()
@@ -276,7 +277,8 @@ export const machine = createMachine<PresenceSchema>({
         // `animationend` can be missed (detached node, a style swap), so unmount once the exit should be over
         const exitTimeout = Timeout.create()
         const duration = getExitDuration(refs.get("styles"))
-        if (duration != null) exitTimeout.start(duration, () => send({ type: "UNMOUNT", src: "timeout" }))
+        if (duration != null)
+          exitTimeout.start(duration, () => send({ type: "UNMOUNT", src: "timeout" }), getWindow(node))
 
         return () => {
           exitTimeout.cancel()
@@ -284,7 +286,7 @@ export const machine = createMachine<PresenceSchema>({
           node.removeEventListener("animationstart", onStart)
           node.removeEventListener("animationcancel", onCancel)
           node.removeEventListener("animationend", onEnd)
-          nextTick(() => cleanupStyles())
+          nextTick(() => cleanupStyles(), getWindow(node))
         }
       },
     },

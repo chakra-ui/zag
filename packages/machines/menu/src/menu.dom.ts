@@ -119,7 +119,7 @@ export const getElemByKey = (
   opts: { key: string; value: string | null; typeahead: Typeahead; triggerValue?: string | null },
 ) => {
   const items = getElements(ctx, opts.triggerValue)
-  return findByText(items, opts.typeahead.type(opts.key), {
+  return findByText(items, opts.typeahead.type(opts.key, ctx.getWin()), {
     activeIndex: items.findIndex((el) => isMatch(el, opts.value)),
     itemToString: getElementText,
   })

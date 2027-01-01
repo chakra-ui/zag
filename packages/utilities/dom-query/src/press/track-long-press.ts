@@ -72,7 +72,7 @@ export function trackLongPress(doc: Document, options: TrackLongPressOptions): V
         if (state.phase !== "paused") return
         state.phase = "pressed"
         hold()
-        if ((state.phase as LongPressPhase) !== "ended") timer.start(delay, () => send({ type: "TIMER" }))
+        if ((state.phase as LongPressPhase) !== "ended") timer.start(delay, () => send({ type: "TIMER" }), win)
         return
 
       case "RELEASE":
@@ -97,7 +97,7 @@ export function trackLongPress(doc: Document, options: TrackLongPressOptions): V
     if (!repeats || state.stopped || state.phase !== "held") return
 
     const wait = typeof interval === "function" ? interval(state.count) : interval
-    timer.start(wait, () => send({ type: "TIMER" }))
+    timer.start(wait, () => send({ type: "TIMER" }), win)
   }
 
   function end(event: Event | undefined, cancelled: boolean) {
@@ -168,7 +168,7 @@ export function trackLongPress(doc: Document, options: TrackLongPressOptions): V
     )
   }
 
-  timer.start(delay, () => send({ type: "TIMER" }))
+  timer.start(delay, () => send({ type: "TIMER" }), win)
 
   return stop
 }

@@ -819,7 +819,7 @@ export const machine = createMachine<SelectSchema>({
             addDomEvent(listEl, "scroll", exec, { passive: true }),
             addDomEvent(win, "resize", exec),
           )
-        })
+        }, scope.getWin())
 
         return () => {
           cancelFrame()
@@ -871,9 +871,7 @@ export const machine = createMachine<SelectSchema>({
         return whenNode(
           listEl,
           (el) => activeDescendantObserver.observe(el, () => scrollToHighlighted(params, false)),
-          {
-            defer: true,
-          },
+          { defer: true, getRootNode: scope.getRootNode },
         )
       },
     },
@@ -959,7 +957,7 @@ export const machine = createMachine<SelectSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       focusTriggerEl({ event, scope, refs, prop }) {
@@ -973,7 +971,7 @@ export const machine = createMachine<SelectSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
-        })
+        }, scope.getWin())
       },
 
       setPressOrigin({ refs, event }) {
@@ -1078,7 +1076,7 @@ export const machine = createMachine<SelectSchema>({
         // Virtualized item not mounted yet
         refs.get("focusFrame").request(() => {
           focusWithoutScroll(dom.getItemEl(scope, value) ?? listEl)
-        })
+        }, scope.getWin())
       },
 
       unhighlightItem(params) {
@@ -1086,8 +1084,8 @@ export const machine = createMachine<SelectSchema>({
       },
 
       highlightMatchingItem(params) {
-        const { context, prop, event, refs } = params
-        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+        const { context, prop, event, refs, scope } = params
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key, scope.getWin()), {
           activeValue: context.get("highlightedValue"),
         })
 
@@ -1158,8 +1156,8 @@ export const machine = createMachine<SelectSchema>({
         if (value) context.set("value", [value])
       },
 
-      selectMatchingItem({ context, prop, event, refs }) {
-        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+      selectMatchingItem({ context, prop, event, refs, scope }) {
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key, scope.getWin()), {
           activeValue: context.get("value")[0],
         })
         if (value == null) return
@@ -1228,8 +1226,8 @@ export const machine = createMachine<SelectSchema>({
       },
 
       // A controlled value can refuse a native pick
-      restoreSelectElement({ action, refs }) {
-        refs.get("selectFrame").request(() => action(["syncSelectElement"]))
+      restoreSelectElement({ action, refs, scope }) {
+        refs.get("selectFrame").request(() => action(["syncSelectElement"]), scope.getWin())
       },
 
       syncCollection({ context, prop }) {

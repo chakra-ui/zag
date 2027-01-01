@@ -1,5 +1,5 @@
 import { globalStore } from "../global-store"
-import { contains } from "../node"
+import { contains, getWindow } from "../node"
 import { nextTick } from "../raf"
 import { isEqual } from "@zag-js/utils/object"
 import type { DismissDetails, LayerDismissDetails } from "./dismiss-reason"
@@ -266,7 +266,7 @@ export const layerStack = {
       shared.cancelClosingAncestors = nextTick(() => {
         shared.cancelClosingAncestors = undefined
         this.closingAncestors.clear()
-      })
+      }, getWindow(node))
 
       this.dismissing.delete(node)
 

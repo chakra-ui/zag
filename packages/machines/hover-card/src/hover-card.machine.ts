@@ -12,6 +12,7 @@ import {
   raf,
   waitForAnimationEnd,
   whenNode,
+  startTimeout,
 } from "@zag-js/dom-query"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
@@ -317,21 +318,23 @@ export const machine = createMachine<HoverCardSchema>({
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
 
-      waitForOpenDelay({ send, prop, event }) {
-        const id = setTimeout(() => {
-          // Forward the event that started the warmup, so `onOpenChange` reports what caused it.
-          send({ type: "OPEN_DELAY", previousEvent: event })
-        }, prop("openDelay"))
-
-        return () => clearTimeout(id)
+      waitForOpenDelay({ send, prop, event, scope }) {
+        return startTimeout({
+          delay: prop("openDelay"),
+          fn: () => {
+            // Forward the event that started the warmup, so `onOpenChange` reports what caused it.
+            send({ type: "OPEN_DELAY", previousEvent: event })
+          },
+          win: scope.getWin(),
+        })
       },
 
-      waitForCloseDelay({ send, prop, event }) {
-        const id = setTimeout(() => {
-          send({ type: "CLOSE_DELAY", previousEvent: event })
-        }, prop("closeDelay"))
-
-        return () => clearTimeout(id)
+      waitForCloseDelay({ send, prop, event, scope }) {
+        return startTimeout({
+          delay: prop("closeDelay"),
+          fn: () => send({ type: "CLOSE_DELAY", previousEvent: event }),
+          win: scope.getWin(),
+        })
       },
 
       trackSafeArea({ send, scope, context }) {
@@ -360,7 +363,7 @@ export const machine = createMachine<HoverCardSchema>({
         return whenNode(
           () => (getTriggerEl() ? node : null),
           (el) => treeObserver.observe(el, onChange),
-          { defer: true },
+          { defer: true, getRootNode: scope.getRootNode },
         )
       },
 
@@ -402,9 +405,9 @@ export const machine = createMachine<HoverCardSchema>({
 
             return resizeObserverBorderBox.observe(contentEl, (entry) => {
               const [{ inlineSize, blockSize }] = entry.borderBoxSize
-              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }))
+              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }), scope.getWin())
             })
-          })
+          }, scope.getWin())
           return () => {
             stopObserving()
             frame.cancel()

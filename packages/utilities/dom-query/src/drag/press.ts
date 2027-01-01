@@ -1,4 +1,5 @@
 import { addGlobalEvent } from "../event"
+import { getWindow } from "../node"
 import { Timeout } from "../timeout"
 
 const isSecondaryPointer = (event: PointerEvent) =>
@@ -51,7 +52,7 @@ export function suppressNextClick(doc: Document, options: SuppressClickOptions =
   ]
 
   // a mouse clicks in the release's task, but a touch's click comes a few milliseconds later
-  const afterRelease = () => timeout.start(CLICK_AFTER_RELEASE, cleanup)
+  const afterRelease = () => timeout.start(CLICK_AFTER_RELEASE, cleanup, getWindow(doc))
 
   if (untilRelease) {
     const onRelease = (event: Event) => isOurs(event) && afterRelease()

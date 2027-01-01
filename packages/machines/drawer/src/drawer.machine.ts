@@ -524,7 +524,7 @@ export const machine = createMachine<DrawerSchema>({
             title: !!dom.getTitleEl(scope),
             description: !!dom.getDescriptionEl(scope),
           })
-        })
+        }, scope.getWin())
       },
 
       deferClearDragOffset({ context, refs, scope }) {
@@ -541,7 +541,7 @@ export const machine = createMachine<DrawerSchema>({
 
         refs.get("dragOffsetFrame").request(() => {
           context.set("dragOffset", null)
-        })
+        }, scope.getWin())
       },
 
       suppressBackdropAnimation({ scope }) {
@@ -647,13 +647,13 @@ export const machine = createMachine<DrawerSchema>({
         context.set("swipeStrength", 1)
       },
 
-      scheduleSnapBack({ refs, send, prop }) {
+      scheduleSnapBack({ refs, send, prop, scope }) {
         // Skip when an `onOpenChange` handler can drive the close; wait for `CONTROLLED.CLOSE`
         // instead so an async `open` setter doesn't get flicker from a racing snap-back.
         if (prop("onOpenChange") != null) return
         refs.get("snapBackFrame").request(() => {
           send({ type: "SNAP_BACK" })
-        })
+        }, scope.getWin())
       },
 
       // The next open, maybe from a controlled prop, starts unknown
@@ -856,7 +856,7 @@ export const machine = createMachine<DrawerSchema>({
 
             const waitFor = (status: NestedDrawerMetrics["status"], done: VoidFunction) => {
               // `auto` can't transition, so the content needs a frame at its own height first
-              if (status === "covering") return nextTick(done)
+              if (status === "covering") return nextTick(done, scope.getWin())
               if (status === "settling") return waitForAnimationEnd(contentEl, done)
             }
 

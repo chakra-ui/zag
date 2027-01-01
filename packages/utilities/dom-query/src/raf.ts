@@ -1,14 +1,19 @@
+/** A popup needs its own window's frames, since a hidden page's are paused */
+export type FrameWindow = Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame">
+
 export class AnimationFrame {
   static create() {
     return new AnimationFrame()
   }
 
   private id: number | null = null
+  private win: FrameWindow = globalThis
   private cleanupFn: VoidFunction | undefined | void
 
-  request(fn?: VoidFunction | (() => VoidFunction)) {
+  request(fn?: VoidFunction | (() => VoidFunction), win: FrameWindow = globalThis) {
     this.cancel()
-    this.id = globalThis.requestAnimationFrame(() => {
+    this.win = win
+    this.id = win.requestAnimationFrame(() => {
       this.id = null
       this.cleanupFn = fn?.()
     })
@@ -16,7 +21,7 @@ export class AnimationFrame {
 
   cancel = () => {
     if (this.id !== null) {
-      globalThis.cancelAnimationFrame(this.id)
+      this.win.cancelAnimationFrame(this.id)
       this.id = null
     }
     this.cleanupFn?.()
@@ -32,18 +37,18 @@ export class AnimationFrame {
   }
 }
 
-export function raf(fn: VoidFunction | (() => VoidFunction)) {
+export function raf(fn: VoidFunction | (() => VoidFunction), win?: FrameWindow) {
   const frame = AnimationFrame.create()
-  frame.request(fn)
+  frame.request(fn, win)
   return frame.cleanup
 }
 
 /** Calls `fn` two frames from now, after the next paint */
-export function nextTick(fn: VoidFunction) {
+export function nextTick(fn: VoidFunction, win: FrameWindow = globalThis) {
   const cancels = new Set<VoidFunction>()
   const request = (callback: VoidFunction) => {
-    const id = globalThis.requestAnimationFrame(callback)
-    cancels.add(() => globalThis.cancelAnimationFrame(id))
+    const id = win.requestAnimationFrame(callback)
+    cancels.add(() => win.cancelAnimationFrame(id))
   }
   request(() => request(fn))
   return function cleanup() {

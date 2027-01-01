@@ -529,7 +529,7 @@ export const machine = createMachine<ColorPickerSchema>({
             if (channel === draftChannel) return
             setElementValue(inputEl, getChannelValue({ value, areaColor, format, channel }))
           })
-        })
+        }, scope.getWin())
       },
       invokeOnChangeEnd({ context, prop, refs, event }) {
         const value = refs.get("nextValue") ?? context.get("value")
@@ -592,7 +592,7 @@ export const machine = createMachine<ColorPickerSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const el = id === "area" ? dom.getAreaThumbEl(scope) : dom.getChannelSliderThumbEl(scope, id as ColorChannel)
           el?.focus({ preventScroll: true, focusVisible: false })
-        })
+        }, scope.getWin())
       },
       setInitialFocus({ prop, scope, refs }) {
         refs.get("focusFrame").request(() => {
@@ -602,7 +602,7 @@ export const machine = createMachine<ColorPickerSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       setReturnFocus({ scope, event, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")
@@ -614,12 +614,12 @@ export const machine = createMachine<ColorPickerSchema>({
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
-        })
+        }, scope.getWin())
       },
       syncFormatSelectElement({ context, scope, refs }) {
         const selectEl = dom.getFormatSelectEl(scope)
         if (!selectEl) return
-        refs.get("formatSyncFrame").request(() => setElementValue(selectEl, context.get("format")))
+        refs.get("formatSyncFrame").request(() => setElementValue(selectEl, context.get("format")), scope.getWin())
       },
       cancelFrames({ refs }) {
         refs.get("focusFrame").cancel()

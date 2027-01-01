@@ -467,14 +467,14 @@ export const machine = createMachine({
             raf(() => {
               if (immediate) scrollIntoView(itemEl, { rootEl: listEl, block: "center" })
               else scrollToNearest(itemEl, { rootEl: listEl })
-            }),
+            }, scope.getWin()),
           )
         }
         cleanups.push(
           raf(() => {
             setInteractionModality("virtual")
             exec(true)
-          }),
+          }, scope.getWin()),
         )
         cleanups.push(
           activeDescendantObserver.observe(scope.getRootNode(), (records) => {
@@ -511,7 +511,7 @@ export const machine = createMachine({
       },
       // The browser resets the input after the event, to whatever its `value` attribute holds by then
       syncInputAfterReset({ context, refs, scope }) {
-        refs.get("resetFrame").request(() => dom.setInputText(scope, context.get("value")))
+        refs.get("resetFrame").request(() => dom.setInputText(scope, context.get("value")), scope.getWin())
       },
       clearValue({ context }) {
         context.set("value", "")
@@ -528,7 +528,7 @@ export const machine = createMachine({
           const value = context.get("value")
           if (value === event.value) return
           dom.setInputText(scope, value, event.selection)
-        })
+        }, scope.getWin())
       },
       syncInputText({ context, scope, event }) {
         context.set("composingText", null)
@@ -594,10 +594,10 @@ export const machine = createMachine({
         refs.get("highlightFrame").cancel()
       },
       // The list may not be rendered yet, or may change in the same tick as the text
-      highlightFirstItem({ context, prop, refs }) {
+      highlightFirstItem({ context, prop, refs, scope }) {
         refs.get("highlightFrame").request(() => {
           context.set("highlightedValue", prop("collection").firstValue)
-        })
+        }, scope.getWin())
       },
       highlightSuggestion({ context, prop, refs, scope }) {
         refs.get("highlightFrame").request(() => {
@@ -620,12 +620,12 @@ export const machine = createMachine({
           // With no text, Enter submits the empty field instead of choosing
           const hasText = !!(context.get("composingText") ?? value)
           context.set("highlightedValue", prop("autoHighlight") && hasText ? collection.firstValue : null)
-        })
+        }, scope.getWin())
       },
-      highlightLastItem({ context, prop, refs }) {
+      highlightLastItem({ context, prop, refs, scope }) {
         refs.get("highlightFrame").request(() => {
           context.set("highlightedValue", prop("collection").lastValue)
-        })
+        }, scope.getWin())
       },
       highlightNextItem({ context, prop, refs }) {
         const collection = prop("collection")
@@ -679,7 +679,7 @@ export const machine = createMachine({
           if (activeEl === dom.getInputEl(scope)) return
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       setFinalFocus({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -688,7 +688,7 @@ export const machine = createMachine({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       submitOnSelect({ prop, scope }) {
         if (!prop("submitOnSelect")) return

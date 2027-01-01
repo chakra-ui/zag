@@ -266,7 +266,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     // read now: a deferred check would see an empty path
     const composedPath = evt?.composedPath?.() ?? [evt?.target]
     const target = isInShadowRoot ? composedPath[0] : pressTarget
-    const schedule = defer && !isTouchDevice() ? (fn: VoidFunction) => pointerFrame.request(fn) : run
+    const schedule = defer && !isTouchDevice() ? (fn: VoidFunction) => pointerFrame.request(fn, win) : run
     const pressExcluded = state.pressExcluded
 
     schedule(() => {
@@ -282,7 +282,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     // a newer focusin replaces the pending check
     const composedPath = event?.composedPath?.() ?? [event?.target]
     const target = isInShadowRoot ? composedPath[0] : getEventTarget(event)
-    const schedule = defer ? (fn: VoidFunction) => focusFrame.request(fn) : run
+    const schedule = defer ? (fn: VoidFunction) => focusFrame.request(fn, win) : run
 
     schedule(() => {
       if (!isEventOutside(event, target)) return
@@ -330,7 +330,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
       frames.addEventListener("keydown", onKey, true),
       frames.addEventListener("keyup", onKey, true),
     ]
-    openingFrame.request(() => send({ type: "OPENED" }))
+    openingFrame.request(() => send({ type: "OPENED" }), win)
   }
 
   if (!isTouchDevice()) {
@@ -383,7 +383,10 @@ export function trackInteractOutside(nodeOrFn: NodeOrFn, options: InteractOutsid
   if (typeof nodeOrFn === "function" && options.defer) {
     const nodeFrame = AnimationFrame.create()
     // cancelling the frame also runs the cleanup it returned
-    nodeFrame.request(() => trackInteractOutsideImpl(nodeOrFn(), options, { startedAt, opening: false }))
+    nodeFrame.request(
+      () => trackInteractOutsideImpl(nodeOrFn(), options, { startedAt, opening: false }),
+      getWindow(nodeOrFn()),
+    )
     return nodeFrame.cleanup
   }
 

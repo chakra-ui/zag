@@ -913,7 +913,7 @@ export const machine = createMachine({
         const frame = AnimationFrame.create()
         frame.request(() => {
           dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"), !!prop("multiple"))
-        })
+        }, scope.getWin())
         return () => frame.cancel()
       },
       trackFormControlState({ context, scope, send }) {
@@ -998,7 +998,7 @@ export const machine = createMachine({
           const raf_cleanup = raf(() => {
             if (immediate) scrollIntoView(itemEl, { rootEl: listEl, block: "center" })
             else scrollToNearest(itemEl, { rootEl: listEl })
-          })
+          }, scope.getWin())
           cleanups.push(raf_cleanup)
         }
 
@@ -1007,7 +1007,7 @@ export const machine = createMachine({
           scrollListToTop({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
-        })
+        }, scope.getWin())
         cleanups.push(rafCleanup)
 
         // the input may mount after the machine starts (inline combobox in a dialog)
@@ -1102,7 +1102,7 @@ export const machine = createMachine({
           }
 
           scrollToNearest(itemEl, { rootEl: listEl })
-        })
+        }, scope.getWin())
       },
       selectItem(params) {
         const { context, event, flush, prop, refs } = params
@@ -1153,7 +1153,7 @@ export const machine = createMachine({
         refs.get("chipFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (!activeEl || activeEl === scope.getDoc().body) focus()
-        })
+        }, scope.getWin())
       },
       clearItem(params) {
         const { context, event, flush, prop, refs } = params
@@ -1184,7 +1184,7 @@ export const machine = createMachine({
           if (activeEl === dom.getInputEl(scope)) return
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       setFinalFocus({ scope, refs, event }) {
         if (event.type === "VALUE.CLEAR") return focusInputOrTrigger(scope)
@@ -1194,7 +1194,7 @@ export const machine = createMachine({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           focusInputOrTrigger(scope)
-        })
+        }, scope.getWin())
       },
       cancelFinalFocus({ refs }) {
         refs.get("finalFocusFrame").cancel()
@@ -1202,7 +1202,7 @@ export const machine = createMachine({
       checkHiddenInputs({ context, prop, scope, refs }) {
         refs.get("warnFrame").request(() => {
           dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"), !!prop("multiple"))
-        })
+        }, scope.getWin())
       },
       cancelFrames({ refs }) {
         refs.get("warnFrame").cancel()
@@ -1347,7 +1347,7 @@ export const machine = createMachine({
         }
         // wait a frame if the options are not mounted yet
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
-        else refs.get("highlightFrame").request(fn)
+        else refs.get("highlightFrame").request(fn, scope.getWin())
       },
       // runs after the collection changes; an explicit highlight before it runs cancels it
       autoHighlightFirstItem(params) {
@@ -1360,7 +1360,7 @@ export const machine = createMachine({
           if (value) context.set("highlightedValue", value)
         }
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
-        else refs.get("highlightFrame").request(fn)
+        else refs.get("highlightFrame").request(fn, scope.getWin())
       },
       cancelAutoHighlight({ refs }) {
         refs.set("autoHighlightPending", false)
@@ -1377,7 +1377,7 @@ export const machine = createMachine({
         }
         // wait a frame if the options are not mounted yet
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
-        else refs.get("highlightFrame").request(fn)
+        else refs.get("highlightFrame").request(fn, scope.getWin())
       },
       highlightNextItem(params) {
         const { context, prop } = params
@@ -1704,11 +1704,11 @@ function focusInputOrTrigger(scope: Scope) {
 }
 
 /** A controlled value can refuse the change: put the text back to what the owner kept */
-function syncRefusedValue({ context, computed, prop, refs }: Params<ComboboxSchema>, nextValue: string[]) {
+function syncRefusedValue({ context, computed, prop, refs, scope }: Params<ComboboxSchema>, nextValue: string[]) {
   if (prop("selectionBehavior") !== "replace") return
   refs.get("reconcileFrame").request(() => {
     const value = context.get("value")
     if (isEqual(value, nextValue)) return
     context.set("inputValue", computed("valueAsString"))
-  })
+  }, scope.getWin())
 }

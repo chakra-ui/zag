@@ -202,9 +202,9 @@ export const machine = createMachine<PopoverSchema>({
 
             return resizeObserverBorderBox.observe(contentEl, (entry) => {
               const [{ inlineSize, blockSize }] = entry.borderBoxSize
-              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }))
+              frame.request(() => setViewportSize(params, { width: inlineSize, height: blockSize }), scope.getWin())
             })
-          })
+          }, scope.getWin())
           return () => {
             stopObserving()
             frame.cancel()
@@ -313,7 +313,7 @@ export const machine = createMachine<PopoverSchema>({
             description: !!dom.getDescriptionEl(scope),
             viewport: !!dom.getViewportEl(scope),
           })
-        })
+        }, scope.getWin())
       },
 
       invokeOnOpen({ prop, flush, event }) {

@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, getRelativeDirection, isElementHidden } from "@zag-js/dom-query"
+import { AnimationFrame, escapeSelectorValue, getRelativeDirection, isElementHidden } from "@zag-js/dom-query"
 import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import type { ActivationDirection, Orientation } from "@zag-js/types"
@@ -113,18 +113,21 @@ export const getNavigableEls = (ctx: Scope) => {
   return els.filter((el) => !isElementHidden(el))
 }
 
-export function trackElementsResize(elements: Array<HTMLElement | null>, onResize: () => void) {
+interface TrackElementsResizeOptions {
+  elements: Array<HTMLElement | null>
+  onResize: VoidFunction
+  win: Window
+}
+
+export function trackElementsResize({ elements, onResize, win }: TrackElementsResizeOptions) {
   if (!elements.length) return
-  let frame = 0
-  const schedule = () => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(onResize)
-  }
+  const frame = AnimationFrame.create()
+  const schedule = () => frame.request(onResize, win)
 
   const stopObserving = elements.map((el) => (el ? resizeObserverContentBox.observe(el, schedule) : undefined))
 
   return () => {
-    cancelAnimationFrame(frame)
+    frame.cancel()
     stopObserving.forEach((stop) => stop?.())
   }
 }

@@ -7,7 +7,7 @@ import { addGlobalEvent } from "../event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
 import { getInitialFocus } from "../tabbable/initial-focus"
-import { contains, getDocument, isHTMLElement, isShadowRoot } from "../node"
+import { contains, getDocument, getWindow, isHTMLElement, isShadowRoot } from "../node"
 import { getActiveElement, isFocusOutside } from "../focus"
 import { AnimationFrame, raf } from "../raf"
 import { lockScroll } from "../scroll-lock"
@@ -52,6 +52,7 @@ export function trackPopup(
   const effects = getModalEffects(options.modal ?? true, manageFocus)
   const getLayerEl = () => (read().getLayerEl ?? getContentEl)()
   const getDoc = () => getDocument(options.getRootNode?.() ?? getContentEl() ?? document)
+  const win = getWindow(getDoc())
   const getFocusRoot = () => {
     const root = options.getRootNode?.()
     return isShadowRoot(root) ? root : getDoc()
@@ -74,7 +75,7 @@ export function trackPopup(
   const focusedAtOpen = restart ? restart.focusedAtOpen : opensFresh ? getFocusedOutsideContent() : null
 
   // next frame: a closing opener, like a menu, restores its focus first
-  if (opensFresh) captureFrame.request(captureFocusedBeforeOpen)
+  if (opensFresh) captureFrame.request(captureFocusedBeforeOpen, win)
 
   cleanups.push(
     trackDismissableElement(getLayerEl, {
@@ -114,7 +115,7 @@ export function trackPopup(
           ...(read().persistentElements ?? []).map((getEl) => getEl() as HTMLElement | null),
           ...getLiveEls(),
         ],
-        { defer: true },
+        { defer: true, win },
       )
     : undefined
   if (inert) cleanups.push(inert)
@@ -147,14 +148,19 @@ export function trackPopup(
     focusFrame.request(() => {
       const el = resolveInitialFocus()
       if (el) el.focus({ preventScroll: true })
-    })
+    }, win)
   }
 
   if (effects.lockScroll) {
     cleanups.push(lockScroll(getDoc()))
   }
 
-  cleanups.push(trackFocusRecovery(getContentEl, { getFallbackEls: () => read().getFocusFallbackEls?.() ?? [] }))
+  cleanups.push(
+    trackFocusRecovery(getContentEl, {
+      getFallbackEls: () => read().getFocusFallbackEls?.() ?? [],
+      getRootNode: options.getRootNode,
+    }),
+  )
 
   if (preserveTabOrder) {
     cleanups.push(
@@ -172,7 +178,7 @@ export function trackPopup(
           stopTabOrder()
           stopTabExit()
         }
-      }),
+      }, win),
     )
   }
 
@@ -268,6 +274,7 @@ export function trackPopup(
 
 function trackTabExit(content: HTMLElement, onExit: (event: FocusEvent, target: HTMLElement) => void) {
   const doc = content.ownerDocument
+  const win = getWindow(doc)
   const timer = Timeout.create()
   const frame = AnimationFrame.create()
   let tabKey: KeyboardEvent | undefined
@@ -275,9 +282,13 @@ function trackTabExit(content: HTMLElement, onExit: (event: FocusEvent, target: 
   const stopKeyDown = addGlobalEvent<KeyboardEvent>(content, "keydown", (event) => {
     if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return
     tabKey = event
-    timer.start(0, () => {
-      tabKey = undefined
-    })
+    timer.start(
+      0,
+      () => {
+        tabKey = undefined
+      },
+      win,
+    )
   })
 
   const stopFocusOut = addGlobalEvent<FocusEvent>(content, "focusout", (event) => {
@@ -286,7 +297,7 @@ function trackTabExit(content: HTMLElement, onExit: (event: FocusEvent, target: 
     // Tabbing into browser chrome produces no focusin in this document.
     frame.request(() => {
       if (getActiveElement(doc) === doc.body) onExit(event, doc.body)
-    })
+    }, win)
   })
 
   return () => {
@@ -334,7 +345,7 @@ function scheduleReturnFocus(doc: Document, targets: MaybeElement[], attempt: ()
   const cancel = raf(() => {
     pendingReturnFocus.delete(doc)
     attempts.some((tryFocus) => tryFocus())
-  })
+  }, getWindow(doc))
   pendingReturnFocus.set(doc, { cancel, attempts, targets: [...targets, ...(previous?.targets ?? [])] })
 }
 

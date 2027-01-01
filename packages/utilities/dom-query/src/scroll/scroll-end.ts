@@ -27,7 +27,8 @@ type ScrollEndInput =
  */
 export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: ScrollEndOptions = {}): VoidFunction {
   const { delay = 150, immediate = false, capture = false, timeout = Timeout.create() } = options
-  const native = "onscrollend" in getWindow(target as Node)
+  const win = getWindow(target as Node)
+  const native = "onscrollend" in win
 
   /* -----------------------------------------------------------------------------
    * State
@@ -79,9 +80,13 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
 
       case "WHEEL":
         state.wheeling = true
-        wheelTimeout.start(delay, () => {
-          state.wheeling = false
-        })
+        wheelTimeout.start(
+          delay,
+          () => {
+            state.wheeling = false
+          },
+          win,
+        )
         break
 
       case "TOUCH":
@@ -107,7 +112,7 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
   }
 
   function wait() {
-    timeout.start(delay, () => send({ type: "TIMER_END" }))
+    timeout.start(delay, () => send({ type: "TIMER_END" }), win)
   }
 
   function hold() {
@@ -122,7 +127,7 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
 
   // a native end goes through the timer, so cancelling it also drops an end that's about to be reported
   function report() {
-    timeout.start(0, end)
+    timeout.start(0, end, win)
   }
 
   /* -----------------------------------------------------------------------------

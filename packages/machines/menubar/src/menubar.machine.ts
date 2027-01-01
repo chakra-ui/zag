@@ -130,7 +130,7 @@ export const machine = createMachine<MenubarSchema>({
         const rootEl = dom.getRootEl(scope)
         if (!rootEl) return
         const reconcile = () => reconcileActiveId(context, scope)
-        const cancelFrame = raf(reconcile)
+        const cancelFrame = raf(reconcile, scope.getWin())
         const stopObserver = triggerListObserver.observe(rootEl, reconcile)
         return () => {
           cancelFrame()
@@ -199,26 +199,26 @@ export const machine = createMachine<MenubarSchema>({
         const nextEl = activeId
           ? dom.getNextTriggerEl(scope, activeId, prop("loopFocus"))
           : dom.getFirstTriggerEl(scope)
-        focusTrigger(context, refs, nextEl)
+        focusTrigger({ context, refs, scope }, nextEl)
       },
       focusPrevTrigger({ context, scope, prop, refs }) {
         const activeId = context.get("activeId")
         const prevEl = activeId ? dom.getPrevTriggerEl(scope, activeId, prop("loopFocus")) : dom.getLastTriggerEl(scope)
-        focusTrigger(context, refs, prevEl)
+        focusTrigger({ context, refs, scope }, prevEl)
       },
       focusMatchingTrigger({ context, scope, event, refs }) {
         const triggers = dom.getTriggerEls(scope)
-        const matched = findByText(triggers, refs.get("typeaheadState").type(event.key), {
+        const matched = findByText(triggers, refs.get("typeaheadState").type(event.key, scope.getWin()), {
           activeIndex: triggers.findIndex((el) => el.id === context.get("activeId")),
           itemToString: getElementText,
         })
-        focusTrigger(context, refs, matched)
+        focusTrigger({ context, refs, scope }, matched)
       },
       focusFirstTrigger({ context, scope, refs }) {
-        focusTrigger(context, refs, dom.getFirstTriggerEl(scope))
+        focusTrigger({ context, refs, scope }, dom.getFirstTriggerEl(scope))
       },
       focusLastTrigger({ context, scope, refs }) {
-        focusTrigger(context, refs, dom.getLastTriggerEl(scope))
+        focusTrigger({ context, refs, scope }, dom.getLastTriggerEl(scope))
       },
       switchToNextMenu({ context, scope, prop }) {
         const activeId = context.get("activeId")
@@ -251,11 +251,10 @@ function setActiveTrigger(context: Params<MenubarSchema>["context"], id: string)
 }
 
 function focusTrigger(
-  context: Params<MenubarSchema>["context"],
-  refs: Params<MenubarSchema>["refs"],
+  { context, refs, scope }: Pick<Params<MenubarSchema>, "context" | "refs" | "scope">,
   el: HTMLElement | null | undefined,
 ) {
   if (!el) return
   setActiveTrigger(context, el.id)
-  refs.get("focusFrame").request(() => el.focus())
+  refs.get("focusFrame").request(() => el.focus(), scope.getWin())
 }

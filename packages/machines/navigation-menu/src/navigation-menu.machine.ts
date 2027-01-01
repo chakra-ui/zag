@@ -366,7 +366,7 @@ export const machine = createMachine({
         const { event, prop, refs, scope } = params
         const isReopening = dom.isPanelExiting(scope) || performance.now() - refs.get("closedAt") < REOPEN_WINDOW
         const delay = isReopening ? 0 : prop("openDelay")
-        refs.get("openTimeout").start(delay, () => openByHover(params, event.value))
+        refs.get("openTimeout").start(delay, () => openByHover(params, event.value), scope.getWin())
       },
 
       switchNow(params) {
@@ -376,8 +376,8 @@ export const machine = createMachine({
       },
 
       switchOnRest(params) {
-        const { event, refs } = params
-        refs.get("openTimeout").start(SWITCH_REST_DELAY, () => openByHover(params, event.value))
+        const { event, refs, scope } = params
+        refs.get("openTimeout").start(SWITCH_REST_DELAY, () => openByHover(params, event.value), scope.getWin())
       },
 
       cancelPendingOpen({ refs }) {
@@ -434,7 +434,7 @@ export const machine = createMachine({
         if (!context.get("value")) {
           refs.get("exitFrame").request(() => {
             if (!context.get("value") && !dom.isPanelExiting(scope)) context.set("previousValue", "")
-          })
+          }, scope.getWin())
         }
       },
 
@@ -471,7 +471,11 @@ export const machine = createMachine({
         }
 
         const listEl = dom.getListEl(scope)
-        const triggerResizeObserver = dom.trackElementsResize([node, listEl], exec)
+        const triggerResizeObserver = dom.trackElementsResize({
+          elements: [node, listEl],
+          onResize: exec,
+          win: scope.getWin(),
+        })
         refs.set("triggerRectCleanup", triggerResizeObserver)
       },
 
@@ -487,7 +491,7 @@ export const machine = createMachine({
           refs.set("pendingFocus", focus)
           return
         }
-        refs.get("focusFrame").request(focus)
+        refs.get("focusFrame").request(focus, scope.getWin())
       },
 
       focusNextLink({ event, scope }) {
@@ -515,8 +519,8 @@ export const machine = createMachine({
         context.set("isViewportPlaced", false)
       },
 
-      flushPendingFocus({ refs }) {
-        flushPendingFocus(refs)
+      flushPendingFocus(params) {
+        flushPendingFocus(params)
       },
 
       restoreTabOrder({ refs }) {
@@ -588,9 +592,9 @@ function trackViewport(params: Params<NavigationMenuSchema>) {
 
   // effects run after the commit, so a switch usually places in the same frame
   sync()
-  if (!placed) frame.request(() => sync())
+  if (!placed) frame.request(() => sync(), scope.getWin())
 
-  const stopObserving = observePanels(scope, () => frame.request(() => sync()))
+  const stopObserving = observePanels(scope, () => frame.request(() => sync(), scope.getWin()))
 
   return () => {
     frame.cancel()
@@ -662,11 +666,11 @@ function setViewportSize(context: Params<NavigationMenuSchema>["context"], size:
   return true
 }
 
-function flushPendingFocus(refs: Params<NavigationMenuSchema>["refs"]) {
+function flushPendingFocus({ refs, scope }: Params<NavigationMenuSchema>) {
   const focus = refs.get("pendingFocus")
   if (!focus) return
   refs.set("pendingFocus", undefined)
-  refs.get("focusFrame").request(focus)
+  refs.get("focusFrame").request(focus, scope.getWin())
 }
 
 /** Dismisses the open panel on Escape, an outside press or focus leaving the menu */
@@ -748,12 +752,16 @@ function stopBridge(refs: Params<NavigationMenuSchema>["refs"]) {
 
 function scheduleClose(params: Params<NavigationMenuSchema>) {
   const { refs, context, prop, scope } = params
-  refs.get("closeTimeout").start(prop("closeDelay"), () => {
-    // closing would take the focus of someone working inside the panel
-    const panelEl = dom.getViewportEl(scope) ?? dom.getContentEl(scope, context.get("value"))
-    if (contains(panelEl, scope.getActiveElement())) return
-    closeMenu(params, "trigger-hover")
-  })
+  refs.get("closeTimeout").start(
+    prop("closeDelay"),
+    () => {
+      // closing would take the focus of someone working inside the panel
+      const panelEl = dom.getViewportEl(scope) ?? dom.getContentEl(scope, context.get("value"))
+      if (contains(panelEl, scope.getActiveElement())) return
+      closeMenu(params, "trigger-hover")
+    },
+    scope.getWin(),
+  )
 }
 
 /** The one way the menu closes, by hover or by dismissal */
