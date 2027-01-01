@@ -410,3 +410,31 @@ export async function retry<T>(
 
   throw lastError!
 }
+
+/** Opens an example's popup window */
+export async function openPopupWindow(page: Page) {
+  const [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("button", { name: "Open popup" }).click(),
+  ])
+  await expect(popup.locator("main")).toBeVisible()
+  return popup
+}
+
+/** Stops the page's frames and timers, like a browser does to a hidden page */
+export async function pausePage(page: Page) {
+  await page.evaluate(() => {
+    window.requestAnimationFrame = () => 0
+    window.setTimeout = (() => 0) as unknown as typeof window.setTimeout
+  })
+}
+
+export async function seeBelow(content: Locator, trigger: Locator) {
+  await expect(async () => {
+    const contentBox = (await content.boundingBox())!
+    const triggerBox = (await trigger.boundingBox())!
+    const gap = contentBox.y - (triggerBox.y + triggerBox.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(20)
+  }).toPass({ timeout: 2000 })
+}

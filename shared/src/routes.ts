@@ -312,6 +312,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "virtualized", title: "Virtualized" },
       { slug: "grouped", title: "Grouped" },
       { slug: "disabled-item", title: "Disabled Item" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -375,6 +376,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "presence", title: "Presence" },
       { slug: "scroll-outside", title: "Scroll Outside" },
       { slug: "scrollable", title: "Scrollable" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -403,6 +405,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "multiple-nested", title: "Multiple Nested" },
       { slug: "nested-controlled", title: "Nested Controlled" },
       { slug: "multiple-trigger", title: "Multiple Trigger" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -556,6 +559,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "multiple-trigger", title: "Multiple Trigger" },
       { slug: "aria-label", title: "Aria Label" },
       { slug: "disabled", title: "Disabled" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
