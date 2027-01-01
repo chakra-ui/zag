@@ -85,7 +85,7 @@ test.describe("date-picker / range with unavailable dates", () => {
     await I.type("06/10/2025")
     await blurInputs(page)
     await seeSelectedValue(page, "06/02/2025")
-    await I.seeInputValue("", { index: 1 })
+    await I.seeInputValue("06/10/2025", { index: 1 })
   })
 
   test("emptying the end input keeps the start", async ({ page }) => {

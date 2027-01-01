@@ -1,6 +1,7 @@
 import type { EventObject, Machine, Params, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, FieldContext, PropTypes } from "@zag-js/types"
+import type { FieldControlElement } from "./field.dom"
 
 /* -----------------------------------------------------------------------------
  * Validity
@@ -174,6 +175,10 @@ export interface FieldSchema {
      * so a pristine empty required field is not flagged before interaction or submit.
      */
     markedDirty: boolean
+    /**
+     * The custom validity the field set, so it only clears its own.
+     */
+    customError: { controlEl: FieldControlElement; message: string } | null
     /**
      * The controls' values at first tracking, the baseline for `dirty`.
      */

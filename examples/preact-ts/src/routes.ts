@@ -176,6 +176,7 @@ export const routes: RouteDefinition[] = [
   { path: "/date-picker/inline", component: lazy(() => import("./pages/date-picker/inline")) },
   { path: "/date-picker/controlled-inline", component: lazy(() => import("./pages/date-picker/controlled-inline")) },
   { path: "/date-picker/form", component: lazy(() => import("./pages/date-picker/form")) },
+  { path: "/date-picker/typed-dates", component: lazy(() => import("./pages/date-picker/typed-dates")) },
   { path: "/date-picker/min-max", component: lazy(() => import("./pages/date-picker/min-max")) },
   { path: "/date-picker/month", component: lazy(() => import("./pages/date-picker/month")) },
   { path: "/date-picker/month-inline", component: lazy(() => import("./pages/date-picker/month-inline")) },

@@ -1,6 +1,6 @@
 import { setup } from "@zag-js/core"
 import { AnimationFrame, addDomEvent, addGlobalEvent, getEventTarget, whenNode } from "@zag-js/dom-query"
-import { trackFormControl } from "@zag-js/dom-query/form"
+import { clearCustomValidity, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { getFirstTabbable, isTabbable } from "@zag-js/dom-query/tabbable"
 import { isEqual } from "@zag-js/utils/object"
@@ -73,6 +73,7 @@ export const machine = createMachine({
       initialKey: null,
       valueKey: null,
       seq: 0,
+      customError: null,
       resetFrame: AnimationFrame.create(),
     }
   },
@@ -382,7 +383,7 @@ function commitValidation(params: FieldParams) {
 
   const els = getControlEls(params)
   // clear the previous custom error so the native snapshot is untainted
-  els.forEach((el) => el.setCustomValidity(""))
+  clearCustomError(params)
 
   const controlEl = getValidationTarget(params)
   if (!controlEl) return
@@ -430,7 +431,7 @@ function applyValidation(params: FieldParams, options: ApplyOptions) {
 
   // mirror custom errors so native `:invalid` and submit gating agree
   if (options.customErrors.length > 0) {
-    getValidationTarget(params)?.setCustomValidity(options.customErrors.join(" "))
+    setCustomError(params, getValidationTarget(params), options.customErrors)
   }
 
   const changed = context.get("validity")?.valid !== validity.valid || !isEqual(context.get("errors"), errors)
@@ -455,7 +456,7 @@ function silentValidate(params: FieldParams) {
   if (!validate) return
 
   const els = getControlEls(params)
-  els.forEach((el) => el.setCustomValidity(""))
+  clearCustomError(params)
 
   const controlEl = getValidationTarget(params)
   if (!controlEl) return
@@ -468,7 +469,7 @@ function silentValidate(params: FieldParams) {
 
   const apply = (result: ValidateResult) => {
     if (refs.get("seq") !== seq) return
-    controlEl.setCustomValidity(toErrorArray(result).join(" "))
+    setCustomError(params, controlEl, toErrorArray(result))
   }
 
   const result = validate({ value, validity, formValues: getFormValues(controlEl) })
@@ -486,7 +487,23 @@ function clearValidation(params: FieldParams) {
   context.set("validating", false)
   context.set("errors", [])
   context.set("validity", null)
-  getControlEls(params).forEach((el) => el.setCustomValidity(""))
+  clearCustomError(params)
+}
+
+function setCustomError(params: FieldParams, controlEl: dom.FieldControlElement | null, errors: string[]) {
+  clearCustomError(params)
+  if (!controlEl || errors.length === 0) return
+  const message = errors.join(" ")
+  controlEl.setCustomValidity(message)
+  params.refs.set("customError", { controlEl, message })
+}
+
+// The control can have an error of its own, like a date picker's for text that isn't a date
+function clearCustomError({ refs }: FieldParams) {
+  const customError = refs.get("customError")
+  if (!customError) return
+  clearCustomValidity(customError.controlEl, customError.message)
+  refs.set("customError", null)
 }
 
 function getControlEls(params: Pick<FieldParams, "scope" | "prop">) {

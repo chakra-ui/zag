@@ -39,6 +39,7 @@ export default function Page() {
             <div {...api.getControlProps()}>
               <input {...api.getInputProps()} />
             </div>
+            <input {...api.getHiddenInputProps()} />
             <div {...api.getContentProps()}>
               <div>
                 <div {...api.getViewControlProps()}>

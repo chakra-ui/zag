@@ -31,18 +31,30 @@ import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/di
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { addDomEvent, AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { disableTextSelection, restoreTextSelection } from "@zag-js/dom-query/drag"
-import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
+import { clearCustomValidity, dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
+import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./date-picker.dom"
-import type { DatePickerSchema, DateValue, DateView, OpenChangeReason, ValueChangeReason } from "./date-picker.types"
+import type {
+  DatePickerSchema,
+  DateValue,
+  DateView,
+  OpenChangeReason,
+  ValueChangeReason,
+  InputError,
+  ValueInvalidReason,
+} from "./date-picker.types"
 import {
   adjustStartAndEndDate,
   clampView,
   eachView,
+  getInvalidMessage,
+  getLimitError,
   getNextView,
   getPreviousView,
   getTimeZone,
+  getValueAsString,
   getVisibleRangeText,
   isDateArrayEqual,
   isAboveMinView,
@@ -64,7 +76,7 @@ export const machine = createMachine<DatePickerSchema>({
     // Resolve calendar from locale when createCalendar is provided
     let calendar: Calendar | undefined
     if (props.createCalendar) {
-      const resolved = new Intl.DateTimeFormat(locale).resolvedOptions()
+      const resolved = new DateFormatter(locale).resolvedOptions()
       const calendarId = resolved.calendar as CalendarIdentifier
       if (calendarId !== "gregory" && calendarId !== "iso8601") {
         calendar = props.createCalendar(calendarId)
@@ -78,13 +90,8 @@ export const machine = createMachine<DatePickerSchema>({
       return toCalendar(date, calendar)
     }
 
-    // sort and constrain dates
-    const defaultValue = props.defaultValue
-      ? sortDates(props.defaultValue).map((date) => constrainValue(toTargetCalendar(date), props.min, props.max))
-      : undefined
-    const value = props.value
-      ? sortDates(props.value).map((date) => constrainValue(toTargetCalendar(date), props.min, props.max))
-      : undefined
+    const defaultValue = props.defaultValue ? sortDates(props.defaultValue).map(toTargetCalendar) : undefined
+    const value = props.value ? sortDates(props.value).map(toTargetCalendar) : undefined
 
     // get initial focused value
     let focusedValue =
@@ -120,7 +127,7 @@ export const machine = createMachine<DatePickerSchema>({
         return formatter.format(date.toDate(timeZone))
       },
       parse(value, { locale, timeZone }) {
-        return parseDateString(value, locale, timeZone)
+        return parseDateString(value, locale, timeZone, calendar)
       },
       ...props,
       disabled: props.disabled || props.field?.disabled,
@@ -149,6 +156,7 @@ export const machine = createMachine<DatePickerSchema>({
       closeRequest: undefined,
       requestedValue: undefined,
       announcer: undefined,
+      validityMessages: [],
       syncFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
       cellFocusFrame: AnimationFrame.create(),
@@ -194,6 +202,10 @@ export const machine = createMachine<DatePickerSchema>({
         defaultValue: { index: 0, value: "" },
         isEqual: (a, b) => a.index === b?.index && a.value === b?.value,
         hash: (a) => `${a.index}:${a.value}`,
+      })),
+      inputErrors: bindable<DatePickerSchema["context"]["inputErrors"]>(() => ({
+        defaultValue: [],
+        isEqual,
       })),
       activeIndex: bindable(() => ({
         defaultValue: 0,
@@ -277,7 +289,7 @@ export const machine = createMachine<DatePickerSchema>({
     })
 
     track([() => context.hash("value")], () => {
-      action(["syncInputElement", "focusOwnerValue"])
+      action(["clearOwnerInputErrors", "syncInputElement", "focusOwnerValue"])
     })
 
     track([() => computed("valueAsString").toString()], () => {
@@ -318,10 +330,10 @@ export const machine = createMachine<DatePickerSchema>({
     "INPUT.CHANGE": [
       {
         guard: "isInputValueEmpty",
-        actions: ["setInputValue", "clearDateValue", "clearFocusedDate"],
+        actions: ["setInputValue", "checkInputText", "clearDateValue", "clearFocusedDate"],
       },
       {
-        actions: ["setInputValue", "focusParsedDate"],
+        actions: ["setInputValue", "checkInputText", "focusParsedDate"],
       },
     ],
     "INPUT.ENTER": {
@@ -982,23 +994,29 @@ export const machine = createMachine<DatePickerSchema>({
       // A value the owner set, rather than one the user picked
       focusOwnerValue(params) {
         const { context, refs } = params
-        const value = context.get("value")
-
-        const requestedValue = refs.get("requestedValue")
+        const ownerValue = isOwnerValue(params)
         refs.set("requestedValue", undefined)
-        if (requestedValue && isDateArrayEqual(value, requestedValue)) return
-
-        setFocusedValue(params, value.find(Boolean))
+        if (ownerValue) setFocusedValue(params, context.get("value").find(Boolean))
       },
 
       setInitialFocusedDate(params) {
         setFocusedValue(params, params.context.initial("focusedValue"))
       },
 
-      syncInputElement({ scope, computed, refs }) {
+      clearOwnerInputErrors(params) {
+        if (isOwnerValue(params)) params.context.set("inputErrors", [])
+      },
+
+      syncInputElement(params) {
+        const { scope, context, computed, refs } = params
+        const inputHash = context.hash("inputValue")
         refs.get("syncFrame").request(() => {
+          const typedIndex = context.hash("inputValue") === inputHash ? -1 : context.get("inputValue").index
           const inputEls = dom.getInputEls(scope)
           inputEls.forEach((inputEl, index) => {
+            // Text typed since, or marked invalid, stays
+            if (index === typedIndex || context.get("inputErrors")[index]) return
+            setInputValidity(params, index, undefined)
             dispatchInputValueEvent(inputEl, { value: computed("valueAsString")[index] || "" })
           })
         }, scope.getWin())
@@ -1025,14 +1043,16 @@ export const machine = createMachine<DatePickerSchema>({
         setFocusedValue(params, context.get("focusedValue").subtract({ months: 1 }))
       },
 
-      setDateValue({ context, event, prop }) {
+      setDateValue(params) {
+        const { event, prop } = params
         if (!Array.isArray(event.value)) return
         const value = event.value.map((date: DateValue) => constrainValue(date, prop("min"), prop("max")))
         if (!isAvailable(value, prop)) return
-        context.set("value", value)
+        setPickedValue(params, value)
       },
 
-      clearDateValue({ context, event, prop }) {
+      clearDateValue(params) {
+        const { context, event, prop } = params
         // Emptying one input of a range keeps the other end
         if (prop("selectionMode") === "range" && event.index != null) {
           const values = Array.from(context.get("value"))
@@ -1040,11 +1060,11 @@ export const machine = createMachine<DatePickerSchema>({
           context.set("value", values.some(Boolean) ? values : [])
           return
         }
-        context.set("value", [])
+        setPickedValue(params, [])
       },
 
-      setInitialValue({ context }) {
-        context.set("value", context.initial("value") ?? [])
+      setInitialValue(params) {
+        setPickedValue(params, params.context.initial("value") ?? [])
       },
 
       setSelectedDate(params) {
@@ -1054,14 +1074,14 @@ export const machine = createMachine<DatePickerSchema>({
         const existingValue = values[activeIndex]
         const newValue = normalizeValue(params, event.value ?? context.get("focusedValue"))
         values[activeIndex] = preserveTime(existingValue, newValue)
-        context.set("value", adjustStartAndEndDate(values))
+        setPickedValue(params, adjustStartAndEndDate(values))
       },
 
       resetSelection(params) {
         const { context, event } = params
         const existingValue = context.get("value")[0]
         const newValue = normalizeValue(params, event.value ?? context.get("focusedValue"))
-        context.set("value", [preserveTime(existingValue, newValue)])
+        setPickedValue(params, [preserveTime(existingValue, newValue)])
       },
 
       toggleSelectedDate(params) {
@@ -1073,11 +1093,11 @@ export const machine = createMachine<DatePickerSchema>({
         if (index === -1) {
           // Adding a new date - each date in multi-select is independent (no time inheritance)
           const values = [...existingValues, currentValue]
-          context.set("value", sortDates(values))
+          setPickedValue(params, sortDates(values))
         } else {
           const values = Array.from(existingValues)
           values.splice(index, 1)
-          context.set("value", sortDates(values))
+          setPickedValue(params, sortDates(values))
         }
       },
 
@@ -1102,7 +1122,7 @@ export const machine = createMachine<DatePickerSchema>({
         const newValue = context.get("focusedValue").copy()
         values[activeIndex] = preserveTime(existingValue, newValue)
         const nextValues = adjustStartAndEndDate(values)
-        if (isAvailable(nextValues, prop)) context.set("value", nextValues)
+        if (isAvailable(nextValues, prop)) setPickedValue(params, nextValues)
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
@@ -1420,6 +1440,15 @@ export const machine = createMachine<DatePickerSchema>({
         })
       },
 
+      // The browser knows about the error while typing. The user sees it once the text is committed.
+      checkInputText(params) {
+        const { context, event } = params
+        const { index, value: text } = event
+        const reason = text.trim() ? readTypedValue(params).reason : undefined
+        setInputValidity(params, index, reason)
+        if (context.get("inputErrors")[index]) setInputError(params, index, reason && { text, reason })
+      },
+
       focusParsedDate(params) {
         setFocusedValue(params, parseInputText(params))
       },
@@ -1432,29 +1461,27 @@ export const machine = createMachine<DatePickerSchema>({
 
       selectParsedDate(params) {
         const { context, event, prop } = params
-        if (event.index == null) return
+        const { index } = event
+        if (index == null) return
 
-        const parsedDate = parseInputText(params)
+        const text = event.value.trim()
+        // Nothing new was typed, or a controlled value refused the clear
+        const unchanged = text === "" || text === getValueAsString(context.get("value"), prop)[index]
+        const typed = unchanged ? undefined : readTypedValue(params)
 
-        // Not a date, or emptied while a controlled value refused the clear: show the value again
-        if (!parsedDate) {
-          syncInputText(params, event.index)
+        setInputValidity(params, index, typed?.reason)
+        setInputError(params, index, typed?.reason && { text: event.value, reason: typed.reason })
+
+        if (typed?.reason) {
+          prop("onValueInvalid")?.({ index, text, reason: typed.reason })
           return
         }
 
-        const date = normalizeValue(params, parsedDate)
-
-        const values = Array.from(context.get("value"))
-        values[event.index] = preserveTime(values[event.index], date)
-        const adjustedValues = adjustStartAndEndDate(values)
-
-        // An unavailable date keeps the last value, and the input shows it again
-        const nextValues = isAvailable(adjustedValues, prop) ? adjustedValues : context.get("value")
-        context.set("value", nextValues)
+        if (typed) context.set("value", typed.value)
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
-        syncInputText(params, event.index)
+        syncInputText(params, index)
       },
 
       resetView({ context }) {
@@ -1578,6 +1605,60 @@ function parseInputText({ event, prop }: Params<DatePickerSchema>): DateValue | 
   return date && isValidDate(date) ? date : undefined
 }
 
+type TypedValue = { value: DateValue[]; reason?: undefined } | { reason: ValueInvalidReason }
+
+/** The value with the typed date in it, or why the date can't be selected */
+function readTypedValue(params: Params<DatePickerSchema>): TypedValue {
+  const { context, event, prop } = params
+  const parsedDate = parseInputText(params)
+  if (!parsedDate) return { reason: "bad-input" }
+
+  const reason = getLimitError(parsedDate, { min: prop("min"), max: prop("max"), minView: prop("minView") })
+  if (reason) return { reason }
+
+  const values = Array.from(context.get("value"))
+  values[event.index] = preserveTime(values[event.index], normalizeValue(params, parsedDate))
+  const value = adjustStartAndEndDate(values)
+  return isAvailable(value, prop) ? { value } : { reason: "unavailable" }
+}
+
+function setInputError({ context }: Params<DatePickerSchema>, index: number, error: InputError | undefined) {
+  const inputErrors = Array.from(context.get("inputErrors"))
+  inputErrors[index] = error
+  context.set("inputErrors", inputErrors)
+}
+
+/** Lets the browser block the submit, and say why */
+function setInputValidity(params: Params<DatePickerSchema>, index: number, reason: ValueInvalidReason | undefined) {
+  const { scope, refs } = params
+  const inputEl = dom.getInputEls(scope)[index]
+  if (!inputEl) return
+
+  const messages = refs.get("validityMessages")
+  if (reason) {
+    messages[index] = getInvalidMessage(params.prop, reason)
+    inputEl.setCustomValidity(messages[index])
+  } else if (messages[index]) {
+    clearCustomValidity(inputEl, messages[index])
+    messages[index] = ""
+  }
+}
+
+/** Sets a value that didn't come from the typed text, and drops text that couldn't be selected */
+function setPickedValue({ context, event, action }: Params<DatePickerSchema>, value: DateValue[]) {
+  context.set("value", value)
+  // Emptying an input says nothing about the other one
+  if (event.type === "INPUT.CHANGE" || !context.get("inputErrors").some(Boolean)) return
+  context.set("inputErrors", [])
+  action(["syncInputElement"])
+}
+
+/** Whether the owner set the value, rather than the picker asking for it */
+function isOwnerValue({ context, refs }: Params<DatePickerSchema>) {
+  const requestedValue = refs.get("requestedValue")
+  return !requestedValue || !isDateArrayEqual(context.get("value"), requestedValue)
+}
+
 /** Shows the date the value holds, since a controlled value can refuse the typed one */
 function syncInputText({ context, prop }: Params<DatePickerSchema>, index: number) {
   const valueAsString = getValueAsString(context.get("value"), prop)
@@ -1605,12 +1686,5 @@ function isAvailable(values: Array<DateValue | null | undefined>, prop: PropFn<D
     locale: prop("locale"),
     range: prop("selectionMode") === "range",
     allowUnavailableInRange: prop("allowUnavailableInRange"),
-  })
-}
-
-function getValueAsString(value: DateValue[], prop: PropFn<DatePickerSchema>) {
-  return value.map((date) => {
-    if (date == null) return ""
-    return prop("format")(date, { locale: prop("locale"), timeZone: getTimeZone(prop) })
   })
 }

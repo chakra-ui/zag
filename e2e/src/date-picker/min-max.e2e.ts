@@ -16,7 +16,7 @@ test.describe("date-picker / min-max", () => {
     await page.goto("/date-picker/min-max")
   })
 
-  test("constrains date to max value on blur when out-of-range date entered", async ({ page }) => {
+  test("keeps and refuses a date after max on blur", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date after max (2025-10-15)
     await I.focusInput()
@@ -24,11 +24,12 @@ test.describe("date-picker / min-max", () => {
     await I.seeInputValue("10/15/2025") // Verify typed value is there
     await blurInputs(page) // Use more reliable blur method
     await I.dontSeeInputIsFocused() // Verify blur completed
-    await I.seeInputValue("09/30/2025") // Should be constrained to max
-    await seeSelectedValue(page, "09/30/2025")
+    await I.seeInputValue("10/15/2025")
+    await I.seeInputIsInvalid()
+    await seeSelectedValue(page, "")
   })
 
-  test("constrains date to min value on blur when out-of-range date entered", async ({ page }) => {
+  test("keeps and refuses a date before min on blur", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date before min (2025-05-15)
     await I.focusInput()
@@ -36,30 +37,33 @@ test.describe("date-picker / min-max", () => {
     await I.seeInputValue("05/15/2025") // Verify typed value is there
     await blurInputs(page) // Use more reliable blur method
     await I.dontSeeInputIsFocused() // Verify blur completed
-    await I.seeInputValue("07/01/2025") // Should be constrained to min
-    await seeSelectedValue(page, "07/01/2025")
+    await I.seeInputValue("05/15/2025")
+    await I.seeInputIsInvalid()
+    await seeSelectedValue(page, "")
   })
 
-  test("constrains date to max value on Enter when out-of-range date entered", async ({ page }) => {
+  test("keeps and refuses a date after max on Enter", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date after max (2025-11-20)
     await I.focusInput()
     await I.type("11/20/2025")
     await I.seeInputValue("11/20/2025") // Verify typed value is there
     await I.pressKey("Enter")
-    await I.seeInputValue("09/30/2025") // Should be constrained to max
-    await seeSelectedValue(page, "09/30/2025")
+    await I.seeInputValue("11/20/2025")
+    await I.seeInputIsInvalid()
+    await seeSelectedValue(page, "")
   })
 
-  test("constrains date to min value on Enter when out-of-range date entered", async ({ page }) => {
+  test("keeps and refuses a date before min on Enter", async ({ page }) => {
     // Min: 2025-07-01, Max: 2025-09-30
     // Enter a date before min (2025-04-10)
     await I.focusInput()
     await I.type("04/10/2025")
     await I.seeInputValue("04/10/2025") // Verify typed value is there
     await I.pressKey("Enter")
-    await I.seeInputValue("07/01/2025") // Should be constrained to min
-    await seeSelectedValue(page, "07/01/2025")
+    await I.seeInputValue("04/10/2025")
+    await I.seeInputIsInvalid()
+    await seeSelectedValue(page, "")
   })
 
   test("allows valid dates within range", async ({ page }) => {

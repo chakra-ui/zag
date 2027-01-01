@@ -114,3 +114,5 @@
 - Make the carousel model's `dragViewport()` rest before it releases, so it never counts as a flick.
 
 - Fix the drag and drop model's `dragItemTo` and `pressDragHandle` for items without a drag handle.
+
+- Add `seeInputIsInvalid` and `dontSeeInputIsInvalid` to the date picker model.

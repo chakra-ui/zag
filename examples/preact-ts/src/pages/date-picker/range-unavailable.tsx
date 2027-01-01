@@ -11,7 +11,6 @@ export default function Page() {
   const controls = useControls(datePickerRangeUnavailableControls)
   const service = useMachine(datePicker.machine, {
     id: useId(),
-    name: "date[]",
     locale: "en",
     numOfMonths: 2,
     selectionMode: "range",

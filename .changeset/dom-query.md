@@ -33,3 +33,5 @@
 - Fix `autoResizeInput` cutting off text with `word-spacing` or `font-variation-settings`.
 
 - Fix `autoResizeInput` copying a password into the page as hidden text. It now measures dots.
+
+- Add `clearCustomValidity` to `@zag-js/dom-query/form`.

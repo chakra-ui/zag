@@ -41,6 +41,7 @@
       <div {...api.getControlProps()}>
         <input {...api.getInputProps()} />
       </div>
+      <input {...api.getHiddenInputProps()} />
       <div {...api.getContentProps()}>
         <div {...api.getViewControlProps()}>
           <button type="button" {...api.getPreviousTriggerProps()}>Prev</button>

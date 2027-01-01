@@ -468,6 +468,29 @@ export class DatePickerModel extends Model {
     })
   }
 
+  /** The input's text was committed but can't be selected, or the picker is invalid */
+  seeInputIsInvalid(options: InputOptions = {}) {
+    return this.see({
+      name: "seeInputIsInvalid",
+      args: indexArgs(options),
+      check: async () => ({
+        pass: (await this.first(this.input(options)))?.attrs["aria-invalid"] === "true",
+        actual: "input isn't invalid",
+      }),
+    })
+  }
+
+  dontSeeInputIsInvalid(options: InputOptions = {}) {
+    return this.see({
+      name: "dontSeeInputIsInvalid",
+      args: indexArgs(options),
+      check: async () => {
+        const input = await this.first(this.input(options))
+        return { pass: input != null && input.attrs["aria-invalid"] !== "true", actual: "input is invalid" }
+      },
+    })
+  }
+
   /** There's nothing to step back to before `min` */
   seePreviousTriggerIsDisabled({ view = "day" }: ViewOptions = {}) {
     return this.see({

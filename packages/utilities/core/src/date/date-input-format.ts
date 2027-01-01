@@ -1,10 +1,13 @@
 import { DateFormatter } from "@internationalized/date"
 
-type DateField = "day" | "month" | "year"
+export type DateField = "day" | "month" | "year"
 
 interface DateInputFormat {
   patterns: RegExp[]
-  separators: string
+  /** The order the locale writes the fields in */
+  order: DateField[]
+  /** The calendar the locale writes dates in */
+  calendar: string
 }
 
 const sampleDate = new Date(Date.UTC(2000, 10, 23, 12))
@@ -12,10 +15,16 @@ const sampleDate = new Date(Date.UTC(2000, 10, 23, 12))
 const widths = ["numeric", "2-digit"] as const
 const formats = new Map<string, DateInputFormat>()
 
+const directionMarks = /[\u200e\u200f\u061c]/g
+const specialCharacters = /[.*+?^${}()|[\]\\]/g
+const spaces = /\s+/g
+
+export const stripDirectionMarks = (text: string) => text.replace(directionMarks, "")
+
 function literalPattern(literal: string) {
   if (!literal) return ""
   if (!literal.trim()) return "\\s+"
-  return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*")
+  return literal.replace(specialCharacters, "\\$&").replace(spaces, "\\s*")
 }
 
 function fieldPattern(field: DateField) {
@@ -23,25 +32,26 @@ function fieldPattern(field: DateField) {
   return `(?<${field}>\\d{1,${digits}})`
 }
 
-function createPattern(parts: Intl.DateTimeFormatPart[], separators: Set<string>) {
+function readFields(parts: Intl.DateTimeFormatPart[]) {
   const fields: { type: DateField; before: string }[] = []
   let literal = ""
 
   for (const { type, value } of parts) {
     if (type === "literal") {
-      literal += value
+      literal += stripDirectionMarks(value)
     } else if (type === "day" || type === "month" || type === "year") {
       fields.push({ type, before: literal })
       literal = ""
     }
   }
 
-  if (fields.length !== 3) return
+  return { fields, after: literal }
+}
 
+function createPattern({ fields, after }: ReturnType<typeof readFields>) {
   // Allow partial dates and a trailing separator while typing. Locale suffixes are optional.
-  let tail = literal ? `(?:${literalPattern(literal)})?` : ""
+  let tail = after ? `(?:${literalPattern(after)})?` : ""
   for (const { type, before } of fields.slice(1).reverse()) {
-    for (const char of before) separators.add(char)
     tail = `(?:${literalPattern(before)}${fieldPattern(type)}?${tail})?`
   }
 
@@ -54,23 +64,19 @@ export function getDateInputFormat(locale: string, timeZone: string): DateInputF
   const cached = formats.get(key)
   if (cached) return cached
 
-  const separators = new Set<string>()
   const patterns = new Set<string>()
+  let order: DateField[] = []
+  let calendar = ""
 
   for (const width of widths) {
     const formatter = new DateFormatter(locale, { day: width, month: width, year: "numeric", timeZone })
-    const pattern = createPattern(formatter.formatToParts(sampleDate), separators)
-    if (pattern) patterns.add(pattern)
+    const format = readFields(formatter.formatToParts(sampleDate))
+    if (format.fields.length === 3) patterns.add(createPattern(format))
+    order = format.fields.map((field) => field.type)
+    calendar = formatter.resolvedOptions().calendar
   }
 
-  const format = {
-    patterns: Array.from(patterns, (pattern) => new RegExp(pattern)),
-    separators: [...separators].join(""),
-  }
+  const format = { patterns: Array.from(patterns, (pattern) => new RegExp(pattern)), order, calendar }
   formats.set(key, format)
   return format
-}
-
-export function getDateInputSeparators(locale: string, timeZone: string): string {
-  return getDateInputFormat(locale, timeZone).separators
 }

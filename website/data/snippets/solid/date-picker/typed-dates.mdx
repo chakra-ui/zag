@@ -1,0 +1,8 @@
+```tsx
+<label {...api().getLabelProps()}>Date</label>
+<div {...api().getControlProps()}>
+  <input {...api().getInputProps()} aria-describedby="hint error" />
+</div>
+<p id="hint">{api().getFormatHint()}</p>
+<p id="error">{api().getInputError()}</p>
+```

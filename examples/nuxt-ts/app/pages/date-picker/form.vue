@@ -36,6 +36,7 @@ const onSubmit = (event: Event) => {
         <div v-bind="api.getControlProps()">
           <input v-bind="api.getInputProps()" />
         </div>
+        <input v-bind="api.getHiddenInputProps()" />
         <div v-bind="api.getContentProps()">
           <div v-bind="api.getViewControlProps()">
             <button type="button" v-bind="api.getPreviousTriggerProps()">Prev</button>

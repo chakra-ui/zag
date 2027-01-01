@@ -78,3 +78,9 @@ export function dispatchInputCheckedEvent(el: HTMLInputElement | null, options: 
   const event = new win.Event("click", { bubbles })
   el.dispatchEvent(markAsInternalChangeEvent(event))
 }
+
+/** Clears a custom validity message, unless something else has set its own since */
+export function clearCustomValidity(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, message: string) {
+  // A disabled control reports no message
+  if (!el.validationMessage || el.validationMessage === message) el.setCustomValidity("")
+}

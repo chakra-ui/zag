@@ -10,9 +10,7 @@ import {
 } from "@internationalized/date"
 import {
   constrainValue,
-  ensureValidCharacters,
   getDateRangePreset,
-  getDateInputSeparators,
   getDayFormatter,
   getDaysInWeek,
   getDecadeRange,
@@ -20,14 +18,12 @@ import {
   getMonthFormatter,
   getMonthNames,
   getTodayDate,
-  getUnitDuration,
   getWeekDays,
   getDefaultYearRange,
   getYearsRange,
   isDateOutsideRange,
   isDateUnavailable,
   matchesDate,
-  isValidCharacter,
 } from "@zag-js/utils/date"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { isInternalChangeEvent } from "@zag-js/dom-query/form"
@@ -58,14 +54,17 @@ import {
   adjustStartAndEndDate,
   defaultTranslations,
   getInputPlaceholder,
+  getInvalidMessage,
+  getLimitError,
   getNextView,
   getWeekNumber,
   getTimeZone,
   isDateWithinRange,
   isMonthOutsideRange,
   isSelectionAvailable,
-  isValidDate,
 } from "./date-picker.utils"
+
+const getMonthEnd = (start: DateValue) => start.add({ months: 1 }).subtract({ days: 1 })
 
 export function connect<T extends PropTypes>(
   service: DatePickerService,
@@ -113,19 +112,15 @@ export function connect<T extends PropTypes>(
     })
   }
 
-  /** Whether Enter keeps the typed date as it is, instead of correcting or refusing it */
-  function canCommitText(text: string, index: number) {
-    const date = prop("parse")(text, { locale, timeZone })
-    if (!date || !isValidDate(date)) return false
-    if (!isEqualDay(date, constrainValue(date, min, max))) return false
-
-    const values = Array.from(selectedValue)
-    values[index] = date
-    return isAvailable(adjustStartAndEndDate(values))
+  function isPastLimit(date: DateValue | null | undefined) {
+    return date != null && getLimitError(date, { min, max, minView: prop("minView") }) != null
   }
 
   // A value from props can still hold a date the rules refuse
-  const invalid = prop("invalid") ?? !isAvailable(selectedValue)
+  const inputErrors = context.get("inputErrors")
+  const valueAvailable = isAvailable(selectedValue)
+  const valueInvalid = prop("invalid") ?? (!valueAvailable || selectedValue.some(isPastLimit))
+  const invalid = valueInvalid || inputErrors.some(Boolean)
   const rangeStart = isRangePicker && context.get("activeIndex") === 1 ? selectedValue[0] : undefined
   const isMaxSelected = isMultiPicker && maxSelectedDates != null && selectedValue.length >= maxSelectedDates
 
@@ -137,6 +132,16 @@ export function connect<T extends PropTypes>(
   })
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
+
+  function getFormatHint() {
+    return prop("placeholder") || getInputPlaceholder(locale, translations.placeholder(locale))
+  }
+
+  // Every cell needs these, so they're worked out once per render
+  const dayFormatter = getDayFormatter(locale, timeZone, focusedValue)
+  const monthFormatter = getMonthFormatter(locale, timeZone, focusedValue)
+  const firstMonthEnd = getMonthEnd(startValue)
+  const allowOutsideDaySelection = prop("allowOutsideDaySelection")
 
   function getMonthWeeks(from = startValue) {
     const numOfWeeks = prop("fixedWeeks") ? 6 : undefined
@@ -226,7 +231,6 @@ export function connect<T extends PropTypes>(
   function getMonthTableCellState(props: TableCellProps): TableCellState {
     const { value, disabled } = props
     const dateValue = focusedValue.set({ month: value })
-    const formatter = getMonthFormatter(locale, timeZone, focusedValue)
 
     const isInSelectedRange = isRangePicker && isDateWithinRange(dateValue, selectedValue)
     const isFirstInSelectedRange = isRangePicker && selectedValue[0] && isEqualMonth(dateValue, selectedValue[0])
@@ -243,7 +247,7 @@ export function connect<T extends PropTypes>(
       focused: focusedValue.month === props.value,
       selectable: !isMonthOutsideRange(dateValue, min, max),
       selected: !!selectedValue.find((date) => date && date.month === value && date.year === focusedValue.year),
-      valueText: formatter.format(dateValue.toDate(timeZone)),
+      valueText: monthFormatter.format(dateValue.toDate(timeZone)),
       inRange: isInSelectedRange || isInHoveredRange,
       firstInRange: !!isFirstInSelectedRange,
       lastInRange: !!isLastInSelectedRange,
@@ -261,21 +265,19 @@ export function connect<T extends PropTypes>(
 
   // A day cell and its trigger both read its state, so compute each day once per render
   const dayCellStates = new Map<string, DayTableCellState>()
-  const dayFormatter = getDayFormatter(locale, timeZone, focusedValue)
   const todayValue = context.get("today")
 
   function getDayTableCellState(props: DayTableCellProps): DayTableCellState {
-    const { value, disabled, visibleRange = computed("visibleRange") } = props
+    const { value, disabled } = props
+    const start = props.visibleRange?.start ?? startValue
 
-    const key = `${value.calendar.identifier}|${value}|${visibleRange.start}|${!!disabled}`
+    const key = `${value.calendar.identifier}|${value}|${start}|${!!disabled}`
     const cached = dayCellStates.get(key)
     if (cached) return cached
 
-    const unitDuration = getUnitDuration(computed("visibleDuration"))
-    const allowOutsideDaySelection = prop("allowOutsideDaySelection")
-
-    const end = visibleRange.start.add(unitDuration).subtract({ days: 1 })
-    const isOutsideRange = isDateOutsideRange(value, visibleRange.start, end)
+    const end = start === startValue ? firstMonthEnd : getMonthEnd(start)
+    const isOutsideRange = isDateOutsideRange(value, start, end)
+    const isOutsideLimits = isDateOutsideRange(value, min, max)
 
     // Calculate range states
     const isInSelectedRange = isRangePicker && isDateWithinRange(value, selectedValue)
@@ -292,11 +294,11 @@ export function connect<T extends PropTypes>(
     const isSelected = selectedValue.some((date) => date != null && isSameDay(value, date))
 
     const cellState = {
-      invalid: isDateOutsideRange(value, min, max),
+      invalid: isOutsideLimits,
       disabled:
         disabled ||
         (!allowOutsideDaySelection && isOutsideRange) ||
-        isDateOutsideRange(value, min, max) ||
+        isOutsideLimits ||
         // Disable unselected dates when max is reached in multiple selection mode
         (isMaxSelected && !isSelected),
       selected: isSelected,
@@ -372,7 +374,12 @@ export function connect<T extends PropTypes>(
 
   function getInputState(props: InputProps = {}): InputState {
     const { index = 0 } = props
-    return { ...getRootState(), placeholderShown: selectedValue[index] == null }
+    const refused = prop("invalid") ?? (!valueAvailable || isPastLimit(selectedValue[index]))
+    return {
+      ...getRootState(),
+      invalid: refused || inputErrors[index] != null,
+      placeholderShown: selectedValue[index] == null,
+    }
   }
 
   // -----------------------------------------------------------------------------
@@ -404,13 +411,12 @@ export function connect<T extends PropTypes>(
     getOffset(duration) {
       const from = startValue.add(duration)
       const end = endValue.add(duration)
-      const formatter = getMonthFormatter(locale, timeZone, focusedValue)
       return {
         visibleRange: { start: from, end },
         weeks: getMonthWeeks(from),
         visibleRangeText: {
-          start: formatter.format(from.toDate(timeZone)),
-          end: formatter.format(end.toDate(timeZone)),
+          start: monthFormatter.format(from.toDate(timeZone)),
+          end: monthFormatter.format(end.toDate(timeZone)),
         },
       }
     },
@@ -422,6 +428,11 @@ export function connect<T extends PropTypes>(
     value: selectedValue,
     valueAsDate: selectedValue.filter((date) => date != null).map((date) => date.toDate(timeZone)),
     valueAsString: computed("valueAsString"),
+    getFormatHint,
+    getInputError(props = {}) {
+      const error = inputErrors[props.index ?? 0]
+      return error && getInvalidMessage(prop, error.reason)
+    },
     focusedValue,
     focusedValueAsDate: focusedValue?.toDate(timeZone),
     focusedValueAsString: prop("format")(focusedValue, { locale, timeZone }),
@@ -1023,7 +1034,6 @@ export function connect<T extends PropTypes>(
     getInputState,
     getInputProps(props = {}) {
       const { index = 0, fixOnBlur = true } = props
-      const separator = getDateInputSeparators(locale, timeZone)
       const inputState = getInputState({ index })
 
       return normalize.input({
@@ -1035,7 +1045,6 @@ export function connect<T extends PropTypes>(
         autoCorrect: "off",
         spellCheck: "false",
         dir: prop("dir"),
-        name: prop("name"),
         "data-index": index,
         "data-state": inputState.open ? "open" : "closed",
         "data-placeholder-shown": dataAttr(inputState.placeholderShown),
@@ -1044,14 +1053,8 @@ export function connect<T extends PropTypes>(
         required: prop("required"),
         "aria-invalid": ariaAttr(inputState.invalid),
         "data-invalid": dataAttr(inputState.invalid),
-        placeholder: prop("placeholder") || getInputPlaceholder(locale, translations.placeholder(locale)),
-        defaultValue: computed("valueAsString")[index] ?? "",
-        onBeforeInput(event) {
-          const { data } = getNativeEvent(event)
-          if (!isValidCharacter(data, separator, locale)) {
-            event.preventDefault()
-          }
-        },
+        placeholder: getFormatHint(),
+        defaultValue: inputErrors[index]?.text ?? computed("valueAsString")[index] ?? "",
         onClick(event) {
           if (event.defaultPrevented) return
           if (!prop("openOnClick")) return
@@ -1074,9 +1077,6 @@ export function connect<T extends PropTypes>(
               const { value } = event.currentTarget
               if (value.trim() === "") return
 
-              // The browser submits the form, unless the user should see the corrected date first
-              if (!canCommitText(value, index)) event.preventDefault()
-
               send({ type: "INPUT.ENTER", value, index, src: "enter-key" })
             },
             ArrowDown(event) {
@@ -1090,14 +1090,19 @@ export function connect<T extends PropTypes>(
         },
         onInput(event) {
           if (isInternalChangeEvent(getNativeEvent(event))) return
-          const value = event.currentTarget.value
-          send({
-            type: "INPUT.CHANGE",
-            value: ensureValidCharacters(value, separator, locale),
-            index,
-            src: "input-change",
-          })
+          send({ type: "INPUT.CHANGE", value: event.currentTarget.value, index, src: "input-change" })
         },
+      })
+    },
+
+    getHiddenInputProps(props = {}) {
+      const { index = 0, name = prop("name") } = props
+      return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
+        type: "hidden",
+        name,
+        disabled,
+        defaultValue: selectedValue[index]?.toString() ?? "",
       })
     },
 

@@ -1,14 +1,37 @@
 ---
-"@zag-js/date-picker": patch
+"@zag-js/date-picker": minor
 ---
 
-- Make Enter in the input submit the form. If the typed date is invalid or not allowed, Enter corrects the input first.
+- **Breaking:** Move `name` to a hidden input that submits the date as ISO, like `2026-12-25`.
+
+  ```diff
+    <input {...api.getInputProps()} />
+  + <input {...api.getHiddenInputProps()} />
+  ```
+
+- **Breaking:** Keep typed text that can't be selected, mark the input invalid and block the submit, instead of moving
+  the date to `min` or `max` or going back to the last one.
+
+- **Breaking:** Keep a `value` or `defaultValue` outside `min` and `max`, and mark the picker invalid.
+
+- Add `api.getInputError()` for the message, `onValueInvalid` for the reason, and `translations.invalidDate` for the
+  text.
+
+- Add `api.getFormatHint()`, like `mm/dd/yyyy`.
+
+- Add support for typing dates with month names, other separators, and years with an era.
+
+- Fix pasting or typing an ISO date like `2024-01-15` not selecting that day.
+
+- Fix letters being blocked in the input when a custom `parse` accepts them.
+
+- Improve rendering speed by working out the visible month and the date formatters once per render.
+
+- Make Enter in the input submit the form.
 
 - Add Alt + ArrowDown in the input to open the calendar on the typed date, with `arrow-key` as the change `reason`.
 
 - Make Page Up and Page Down move a year in the month view and a decade in the year view.
-
-- Fix text that isn't a date selecting the focused day. The input goes back to the selected date, or to empty.
 
 - Fix the input keeping a typed date or a clear that a controlled `value` refuses, and showing "undefined" after Enter.
 

@@ -1,3 +1,6 @@
+// eslint-disable-next-line no-control-regex
+const asciiOnly = /^[\x00-\x7f]*$/
+
 const digitsCache = new Map<string, string>()
 
 // ASCII digits plus the locale's native numerals (e.g. Arabic-Indic ٠-٩, Devanagari ०-९)
@@ -12,6 +15,7 @@ function getLocaleDigits(locale: string) {
 
 /** Full-width digits and the locale's own numerals become ASCII digits */
 export function toAsciiDigits(text: string, locale: string) {
+  if (asciiOnly.test(text)) return text
   // Starts with the ASCII digits, then the locale's, from 1 to 0
   const localeDigits = Array.from(getLocaleDigits(locale)).slice(10)
   return Array.from(text.normalize("NFKC"), (char) => {

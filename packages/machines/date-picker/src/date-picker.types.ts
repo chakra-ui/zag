@@ -49,6 +49,23 @@ export interface ValueChangeDetails {
   reason?: ValueChangeReason | undefined
 }
 
+/**
+ * Why a typed date can't be selected:
+ * - `bad-input`: the text isn't a date
+ * - `range-underflow`: the date is before `min`
+ * - `range-overflow`: the date is after `max`
+ * - `unavailable`: `unavailable` refuses the date, or the range it would make
+ */
+export type ValueInvalidReason = "bad-input" | "range-underflow" | "range-overflow" | "unavailable"
+
+export interface ValueInvalidDetails {
+  /** The index of the input */
+  index: number
+  /** The text as typed */
+  text: string
+  reason: ValueInvalidReason
+}
+
 export interface FocusChangeDetails extends Omit<ValueChangeDetails, "reason"> {
   focusedValue: DateValue
   view: DateView
@@ -115,7 +132,19 @@ export interface LocaleDetails {
 
 export type SelectionMode = "single" | "multiple" | "range"
 
+export interface InvalidDateDetails {
+  reason: ValueInvalidReason
+  /** A date in the input's format */
+  example: string
+  /** `min` in the input's format */
+  min: string
+  /** `max` in the input's format */
+  max: string
+}
+
 export interface IntlTranslations {
+  /** The browser's message for a typed date that can't be selected. Shown by `Field` too */
+  invalidDate?: ((details: InvalidDateDetails) => string) | undefined
   dayCell?: ((state: DayTableCellState) => string) | undefined
   nextTrigger?: ((view: DateView) => string) | undefined
   monthSelect?: string | undefined
@@ -182,7 +211,7 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Fi
    */
   ids?: ElementIds | undefined
   /**
-   * The `name` attribute of the input element.
+   * The name the selected date is submitted with, as an ISO date like `2026-12-25`. Needs the hidden input.
    */
   name?: string | undefined
   /**
@@ -205,7 +234,7 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Fi
   required?: boolean | undefined
   /**
    * Whether the date picker is invalid. Defaults to whether the value holds a date
-   * that `unavailable` refuses.
+   * that `min`, `max` or `unavailable` refuses.
    */
   invalid?: boolean | undefined
   /**
@@ -278,6 +307,10 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Fi
    * Function called when the value changes.
    */
   onValueChange?: ((details: ValueChangeDetails) => void) | undefined
+  /**
+   * Function called when the typed text is committed, by Enter or leaving the input, but can't be selected.
+   */
+  onValueInvalid?: ((details: ValueInvalidDetails) => void) | undefined
   /**
    * Function called when the focused date changes.
    */
@@ -404,6 +437,11 @@ interface InputValue {
   value: string
 }
 
+export interface InputError {
+  text: string
+  reason: ValueInvalidReason
+}
+
 interface PrivateContext {
   /**
    * Whether a parent fieldset is disabled.
@@ -417,6 +455,10 @@ interface PrivateContext {
    * The text to sync into the input at `index`
    */
   inputValue: InputValue
+  /**
+   * The committed text that can't be selected, by input index
+   */
+  inputErrors: Array<InputError | undefined>
   /**
    * The start date of the current visible duration.
    */
@@ -502,6 +544,8 @@ type Refs = {
   requestedValue: DateValue[] | undefined
   /** The live region to announce changes */
   announcer?: LiveRegion | undefined
+  /** The custom validity message set on each input */
+  validityMessages: string[]
   syncFrame: AnimationFrame
   focusFrame: AnimationFrame
   cellFocusFrame: AnimationFrame
@@ -608,6 +652,26 @@ export interface InputProps {
    * @default true
    */
   fixOnBlur?: boolean | undefined
+}
+
+export interface InputErrorProps {
+  /**
+   * The index of the input.
+   * @default 0
+   */
+  index?: number | undefined
+}
+
+export interface HiddenInputProps {
+  /**
+   * The index of the date to submit.
+   * @default 0
+   */
+  index?: number | undefined
+  /**
+   * The name to submit this date with, instead of the picker's `name`.
+   */
+  name?: string | undefined
 }
 
 export interface LabelProps {
@@ -826,6 +890,14 @@ export interface DatePickerApi<T extends PropTypes = PropTypes> {
    */
   valueAsString: string[]
   /**
+   * How to write a date, like `mm/dd/yyyy`.
+   */
+  getFormatHint: () => string
+  /**
+   * The message for an input whose text can't be selected, once Enter is pressed or the input is left.
+   */
+  getInputError: (props?: InputErrorProps) => string | undefined
+  /**
    * The focused date.
    */
   focusedValue: DateValue
@@ -973,6 +1045,10 @@ export interface DatePickerApi<T extends PropTypes = PropTypes> {
    */
   getInputState: (props?: InputProps) => InputState
   getInputProps: (props?: InputProps) => T["input"]
+  /**
+   * Props for the input that submits a date as ISO. Render one per date.
+   */
+  getHiddenInputProps: (props?: HiddenInputProps) => T["input"]
   getMonthSelectProps: () => T["select"]
   getYearSelectProps: () => T["select"]
 }

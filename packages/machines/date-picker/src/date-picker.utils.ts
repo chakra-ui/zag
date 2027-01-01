@@ -1,11 +1,27 @@
-import { DateFormatter, endOfMonth, getLocalTimeZone, startOfMonth } from "@internationalized/date"
+import {
+  CalendarDate,
+  DateFormatter,
+  endOfMonth,
+  getLocalTimeZone,
+  isSameDay,
+  isSameMonth,
+  isSameYear,
+  startOfMonth,
+} from "@internationalized/date"
 import { memo, type PropFn } from "@zag-js/core"
 import type { DateMatchers, DateValue } from "@zag-js/utils/date"
-import { getDecadeRange, getWeekOfYear, isDateEqual, matchesDate } from "@zag-js/utils/date"
+import { constrainValue, getDecadeRange, getWeekOfYear, isDateEqual, matchesDate } from "@zag-js/utils/date"
 import type { Required } from "@zag-js/types"
 import { match } from "@zag-js/utils/functions"
 import { clampValue } from "@zag-js/utils/number"
-import type { DatePickerSchema, DateView, IntlTranslations, SelectionMode, VisibleRangeText } from "./date-picker.types"
+import type {
+  DatePickerSchema,
+  DateView,
+  IntlTranslations,
+  SelectionMode,
+  ValueInvalidReason,
+  VisibleRangeText,
+} from "./date-picker.types"
 
 export function adjustStartAndEndDate(value: Array<DateValue | null | undefined>): DateValue[] {
   const [startDate, endDate] = value
@@ -39,6 +55,22 @@ export function isDateArrayEqual(a: DateValue[], b: DateValue[] | undefined) {
 /** No day of the month is between `min` and `max` */
 export function isMonthOutsideRange(date: DateValue, min: DateValue | undefined, max: DateValue | undefined) {
   return (min != null && endOfMonth(date).compare(min) < 0) || (max != null && startOfMonth(date).compare(max) > 0)
+}
+
+const isSameUnit = { day: isSameDay, month: isSameMonth, year: isSameYear }
+
+interface LimitOptions {
+  min: DateValue | undefined
+  max: DateValue | undefined
+  minView: DateView
+}
+
+/** Which limit the date is past. Month and year pickers compare whole months and years. */
+export function getLimitError(date: DateValue, options: LimitOptions): ValueInvalidReason | undefined {
+  const { min, max, minView } = options
+  const allowedDate = constrainValue(date, min, max)
+  if (isSameUnit[minView](date, allowedDate)) return
+  return date.compare(allowedDate) < 0 ? "range-underflow" : "range-overflow"
 }
 
 interface AvailabilityOptions {
@@ -122,6 +154,14 @@ export const defaultTranslations: Required<IntlTranslations> = {
   // TODO: Revisit this
   placeholder() {
     return { day: "dd", month: "mm", year: "yyyy" }
+  },
+  invalidDate({ reason, example, min, max }) {
+    return match(reason, {
+      "bad-input": `Enter a valid date, like ${example}`,
+      "range-underflow": `Enter ${min} or a later date`,
+      "range-overflow": `Enter ${max} or an earlier date`,
+      unavailable: "This date isn't available",
+    })
   },
   content: "calendar",
   monthSelect: "Select month",
@@ -234,4 +274,19 @@ export const getVisibleRangeText = memo(
 // Without an explicit zone, the browser's, which the server can't know
 export function getTimeZone(prop: PropFn<DatePickerSchema>) {
   return prop("timeZone") ?? getLocalTimeZone()
+}
+
+export function getValueAsString(value: Array<DateValue | undefined>, prop: PropFn<DatePickerSchema>) {
+  return value.map((date) => {
+    if (date == null) return ""
+    return prop("format")(date, { locale: prop("locale"), timeZone: getTimeZone(prop) })
+  })
+}
+
+/** Tells the user how to fix a typed date that can't be selected */
+export function getInvalidMessage(prop: PropFn<DatePickerSchema>, reason: ValueInvalidReason) {
+  const invalidDate = prop("translations")?.invalidDate ?? defaultTranslations.invalidDate
+  const exampleDate = new CalendarDate(new Date().getFullYear(), 12, 31)
+  const [example, min, max] = getValueAsString([exampleDate, prop("min"), prop("max")], prop)
+  return invalidDate({ reason, example, min, max })
 }

@@ -1,6 +1,7 @@
 import { createProps } from "@zag-js/types"
 import { createSplitProps } from "@zag-js/utils/object"
 import type {
+  HiddenInputProps,
   InputProps,
   PresetTriggerProps,
   TableCellProps,
@@ -37,6 +38,7 @@ export const props = createProps<DatePickerProps>()([
   "onFocusChange",
   "onOpenChange",
   "onValueChange",
+  "onValueInvalid",
   "onViewChange",
   "onVisibleRangeChange",
   "open",
@@ -67,6 +69,9 @@ export const splitProps = createSplitProps<Partial<DatePickerProps>>(props)
 
 export const inputProps = createProps<InputProps>()(["index", "fixOnBlur"])
 export const splitInputProps = createSplitProps<InputProps>(inputProps)
+
+export const hiddenInputProps = createProps<HiddenInputProps>()(["index", "name"])
+export const splitHiddenInputProps = createSplitProps<HiddenInputProps>(hiddenInputProps)
 
 export const presetTriggerProps = createProps<PresetTriggerProps>()(["value"])
 export const splitPresetTriggerProps = createSplitProps<PresetTriggerProps>(presetTriggerProps)

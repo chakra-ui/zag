@@ -47,26 +47,27 @@ test.describe("date-picker / unavailable", () => {
     await seeSelectedValue(page, "06/10/2025")
   })
 
-  test("typing an unavailable date and pressing Enter restores the last value", async ({ page }) => {
+  test("typing an unavailable date and pressing Enter keeps the last value", async ({ page }) => {
     await I.enterDate("06/10/2025")
     await I.fillInput("06/07/2025")
     await I.pressKey("Enter")
-    await I.seeInputValue("06/10/2025")
+    await I.seeInputValue("06/07/2025")
     await seeSelectedValue(page, "06/10/2025")
   })
 
-  test("typing an unavailable date and blurring restores the last value", async ({ page }) => {
+  test("typing an unavailable date and blurring keeps the last value", async ({ page }) => {
     await I.enterDate("06/10/2025")
     await I.fillInput("06/22/2025")
     await blurInputs(page)
-    await I.seeInputValue("06/10/2025")
+    await I.seeInputValue("06/22/2025")
     await seeSelectedValue(page, "06/10/2025")
   })
 
-  test("typing an unavailable date with no value clears the input on blur", async ({ page }) => {
+  test("typing an unavailable date with no value selects nothing on blur", async ({ page }) => {
     await I.focusInput()
     await I.type("06/07/2025")
     await blurInputs(page)
-    await I.seeInputValue("")
+    await I.seeInputValue("06/07/2025")
+    await seeSelectedValue(page, "")
   })
 })

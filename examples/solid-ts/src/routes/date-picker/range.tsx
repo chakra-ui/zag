@@ -13,7 +13,6 @@ export default function Page() {
     datePicker.machine,
     controls.mergeProps<datePicker.Props>({
       id: createUniqueId(),
-      name: "date[]",
       locale: "en",
       numOfMonths: 2,
       selectionMode: "range",

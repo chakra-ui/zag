@@ -83,16 +83,12 @@ export function getMonthNames(
   format: Intl.DateTimeFormatOptions["month"] = "long",
   referenceDate?: DateValue,
 ) {
-  if (
-    !referenceDate ||
-    referenceDate.calendar.identifier === "gregory" ||
-    referenceDate.calendar.identifier === "iso8601"
-  ) {
-    const date = new Date(2021, 0, 1)
+  const identifier = referenceDate?.calendar.identifier
+  if (!referenceDate || identifier === "gregory" || identifier === "iso8601") {
+    const formatter = new DateFormatter(locale, { month: format, timeZone: "UTC" })
     const monthNames: string[] = []
-    for (let i = 0; i < 12; i++) {
-      monthNames.push(date.toLocaleString(locale, { month: format }))
-      date.setMonth(date.getMonth() + 1)
+    for (let month = 0; month < 12; month++) {
+      monthNames.push(formatter.format(new Date(Date.UTC(2021, month))))
     }
     return monthNames
   }

@@ -785,6 +785,11 @@ These compile without changes but behave differently.
 - **Date picker:** days outside `min` and `max` no longer get
   `data-unavailable`, and unavailable days no longer get `data-disabled`. A
   range can't span an unavailable day unless `allowUnavailableInRange` is set.
+  Typed text that can't be selected stays and blocks the form, instead of
+  changing to another date.
+- **Date picker forms:** `name` is on the hidden input now. Render
+  `api.getHiddenInputProps()` to submit the date, as ISO like `2024-07-04`
+  instead of the displayed text.
 - **Forms:** a read-only radio group or file upload submits its value, and a
   disabled slider doesn't. An unrated rating group submits an empty value
   instead of `-1`. Combobox, date picker, date input and angle slider fire an

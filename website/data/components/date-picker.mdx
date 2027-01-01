@@ -33,6 +33,7 @@ Root
 │   ├── Input
 │   ├── Trigger
 │   └── Clear Trigger
+├── Hidden Input
 └── Positioner
     └── Content
         ├── Preset Trigger
@@ -232,6 +233,47 @@ const service = useMachine(datePicker.machine, {
 ```
 
 </Example>
+
+### Typed dates
+
+The input reads dates written the locale's way. In `en-US`, all of these select
+January 15, 2024:
+
+- `01/15/2024`, `01-15-2024` and `01152024`
+- `2024-01-15`
+- `Jan 15, 2024` and `15 January 2024`
+
+Numbers follow the locale's order, so `03/04/2024` is March 4 in `en-US` and
+April 3 in `en-GB`.
+
+After Enter or leaving the input, a date that can't be selected stays as typed.
+The value doesn't change, the input is marked invalid, and the browser blocks
+the form. Show `api.getInputError()` to say why. In a range, pass the input's
+`index`.
+
+<Example id="DatePickerTyped">
+
+<CodeSnippet id="date-picker/typed-dates.mdx" />
+
+</Example>
+
+Inside a [field](/components/field), pass its API as `field` and the field shows
+the message itself. Use `translations.invalidDate` to change the text, and
+`onValueInvalid` to react to it.
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  translations: {
+    invalidDate({ reason, max }) {
+      if (reason === "range-overflow") return `Bookings close on ${max}`
+      return "Enter a date we're open"
+    },
+  },
+  onValueInvalid({ index, text, reason }) {
+    // reason => "bad-input" | "range-underflow" | "range-overflow" | "unavailable"
+  },
+})
+```
 
 ### Range selection
 
@@ -511,11 +553,9 @@ const service = useMachine(datePicker.machine, {
 
 ### Form
 
-Set `name` to submit the input's text. The picker goes back to `defaultValue`
-when the form resets, and is disabled inside a disabled `fieldset`.
-
-Enter in the input submits the form. If the typed date is invalid or not
-allowed, Enter corrects the input and waits for another press.
+Set `name` and render the hidden input to submit the date as ISO, like
+`2024-07-04`, whatever the locale. For a range, render one for each end:
+`api.getHiddenInputProps({ index: 1, name: "checkOut" })`.
 
 <Example id="DatePickerForm">
 
@@ -526,7 +566,13 @@ const service = useMachine(datePicker.machine, {
 })
 ```
 
+<CodeSnippet id="date-picker/form.mdx" />
+
 </Example>
+
+The picker goes back to `defaultValue` when the form resets, and is disabled
+inside a disabled `fieldset`. Enter in the input submits the form, unless the
+typed date can't be selected.
 
 ## Styling
 

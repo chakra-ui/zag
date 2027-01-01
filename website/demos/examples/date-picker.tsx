@@ -27,7 +27,11 @@ function useDatePicker(props: Partial<datePicker.Props> = {}) {
   return datePicker.connect(service, normalizeProps)
 }
 
-export function Field(props: { api: datePicker.Api; label?: string }) {
+export function Field(props: {
+  api: datePicker.Api
+  label?: string
+  inputProps?: React.ComponentProps<"input">
+}) {
   const { api } = props
   const range = api.selectionMode === "range"
   return (
@@ -36,7 +40,11 @@ export function Field(props: { api: datePicker.Api; label?: string }) {
         {props.label ?? "Date"}
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
-        <input className={styles.Input} {...api.getInputProps({ index: 0 })} />
+        <input
+          className={styles.Input}
+          {...api.getInputProps({ index: 0 })}
+          {...props.inputProps}
+        />
         {range && (
           <>
             <span className={styles.RangeSeparator}>–</span>
@@ -869,6 +877,25 @@ export function DatePickerFormat() {
   )
 }
 
+export function DatePickerTyped() {
+  const id = useId()
+  const api = useDatePicker({
+    min: now().subtract({ days: 30 }),
+    max: now().add({ days: 30 }),
+  })
+  const describedBy = `${id}-hint ${id}-error`
+  return (
+    <Stack align="center">
+      <Field api={api} inputProps={{ "aria-describedby": describedBy }} />
+      <Logs>
+        <span id={`${id}-hint`}>{api.getFormatHint()}</span>
+        <span id={`${id}-error`}>{api.getInputError()}</span>
+      </Logs>
+      <Popover api={api} />
+    </Stack>
+  )
+}
+
 export function DatePickerStates() {
   const value = [now()]
   const disabled = useDatePicker({ disabled: true, defaultValue: value })
@@ -902,6 +929,7 @@ export function DatePickerForm() {
     >
       <Stack align="center">
         <Field api={api} label="Due date" />
+        <input {...api.getHiddenInputProps()} />
         <Popover api={api} />
         <Row>
           <Ghost type="reset">Reset</Ghost>

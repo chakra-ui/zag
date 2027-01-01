@@ -7,6 +7,11 @@
 - Add `toAsciiDigits` to convert a locale's numerals to ASCII digits, and `parseDateParts` to read a full date written
   the way a locale writes it.
 
+- Add support for month names, ISO dates, other separators and years with an era to `parseDateString`, and a `calendar`
+  argument.
+
+- Improve the speed of `getMonthNames` and `getDateRangePreset`.
+
 - Fix `formatDate` using `timeZone` only for the zone name, and ignoring the locale's calendar and digits in numbers.
 
 - Fix reading typed dates with the separators shown in `it-CH` and `te`, and without the year suffix in `bg` and `mk`.

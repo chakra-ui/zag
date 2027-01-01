@@ -10,7 +10,6 @@ const service = useMachine(
   datePicker.machine,
   controls.mergeProps<datePicker.Props>({
     id: useId(),
-    name: "date[]",
     locale: "en",
     numOfMonths: 2,
     selectionMode: "range",

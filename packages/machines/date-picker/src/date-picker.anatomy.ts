@@ -4,6 +4,7 @@ export const anatomy = createAnatomy("date-picker").parts(
   "clearTrigger",
   "content",
   "control",
+  "hiddenInput",
   "input",
   "label",
   "monthSelect",

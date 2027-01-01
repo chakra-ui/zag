@@ -10,6 +10,8 @@ import {
 import { getStartOfWeek } from "./date-month"
 import type { DateRangePreset } from "./types"
 
+const getStartOfQuarter = (date: DateValue) => startOfMonth(date.add({ months: -((date.month - 1) % 3) }))
+
 export function getDateRangePreset(
   preset: DateRangePreset,
   locale: string,
@@ -19,32 +21,33 @@ export function getDateRangePreset(
   // A CalendarDate has no time, so preset ranges compare cleanly with picked dates
   const today = toCalendarDate(now(timeZone))
 
-  const weekStart = getStartOfWeek(today, locale, startOfWeek)
-  const lastWeekStart = weekStart.add({ weeks: -1 })
-
-  const lastMonth = today.add({ months: -1 })
-  const lastYear = today.add({ years: -1 })
-
-  const quarterStart = startOfMonth(today.add({ months: -((today.month - 1) % 3) }))
-  const lastQuarterStart = quarterStart.add({ months: -3 })
-
   switch (preset) {
-    case "thisWeek":
-      return [weekStart, weekStart.add({ days: 6 })]
-    case "lastWeek":
-      return [lastWeekStart, lastWeekStart.add({ days: 6 })]
+    case "thisWeek": {
+      const start = getStartOfWeek(today, locale, startOfWeek)
+      return [start, start.add({ days: 6 })]
+    }
+    case "lastWeek": {
+      const start = getStartOfWeek(today, locale, startOfWeek).add({ weeks: -1 })
+      return [start, start.add({ days: 6 })]
+    }
     case "thisMonth":
       return [startOfMonth(today), today]
-    case "lastMonth":
-      return [startOfMonth(lastMonth), endOfMonth(lastMonth)]
+    case "lastMonth": {
+      const date = today.add({ months: -1 })
+      return [startOfMonth(date), endOfMonth(date)]
+    }
     case "thisQuarter":
-      return [quarterStart, today]
-    case "lastQuarter":
-      return [lastQuarterStart, quarterStart.add({ days: -1 })]
+      return [getStartOfQuarter(today), today]
+    case "lastQuarter": {
+      const start = getStartOfQuarter(today)
+      return [start.add({ months: -3 }), start.add({ days: -1 })]
+    }
     case "thisYear":
       return [startOfYear(today), today]
-    case "lastYear":
-      return [startOfYear(lastYear), endOfYear(lastYear)]
+    case "lastYear": {
+      const date = today.add({ years: -1 })
+      return [startOfYear(date), endOfYear(date)]
+    }
     case "last3Days":
       return [today.add({ days: -2 }), today]
     case "last7Days":

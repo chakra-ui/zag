@@ -191,6 +191,7 @@ test.describe("date-picker / basic", () => {
     await I.focusInput()
     await I.type("93495849")
     await I.pressKey("Enter")
-    await I.seeInputValue("")
+    await I.seeInputValue("93495849")
+    await I.seeInputIsInvalid()
   })
 })

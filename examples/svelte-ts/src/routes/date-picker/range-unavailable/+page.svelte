@@ -13,7 +13,6 @@
     datePicker.machine,
     controls.mergeProps<datePicker.Props>({
       id,
-      name: "date[]",
       locale: "en",
       numOfMonths: 2,
       selectionMode: "range",

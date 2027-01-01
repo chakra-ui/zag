@@ -16,7 +16,7 @@ test.describe("date-picker / form", () => {
 
   test("submits the default date", async ({ page }) => {
     await submit(page)
-    await seeSubmitted(page, `{"arrival":"11/02/2026"}`)
+    await seeSubmitted(page, `{"arrival":"2026-11-02"}`)
   })
 
   test("submits a picked date", async ({ page }) => {
@@ -24,13 +24,13 @@ test.describe("date-picker / form", () => {
     await I.seeInputValue("11/12/2026")
 
     await submit(page)
-    await seeSubmitted(page, `{"arrival":"11/12/2026"}`)
+    await seeSubmitted(page, `{"arrival":"2026-11-12"}`)
   })
 
   test("submits a typed date without pressing Enter first", async ({ page }) => {
     await I.fillInput("12/24/2026")
     await submit(page)
-    await seeSubmitted(page, `{"arrival":"12/24/2026"}`)
+    await seeSubmitted(page, `{"arrival":"2026-12-24"}`)
   })
 
   test("Enter submits the typed date", async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe("date-picker / form", () => {
     await I.pressKey("Enter")
 
     await I.seeInputValue("12/04/2026")
-    await seeSubmitted(page, `{"arrival":"12/04/2026"}`)
+    await seeSubmitted(page, `{"arrival":"2026-12-04"}`)
   })
 
   test("Enter submits an emptied input", async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe("date-picker / form", () => {
     await I.fillInput("99/99")
     await I.pressKey("Enter")
 
-    await I.seeInputValue("11/02/2026")
+    await I.seeInputValue("99/99")
     await seeSubmitted(page, "-")
   })
 
