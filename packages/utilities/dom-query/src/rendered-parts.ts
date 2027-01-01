@@ -1,4 +1,5 @@
 import { createSharedMutationObserver } from "./mutation-observer"
+import { getWindow } from "./node"
 import { raf } from "./raf"
 
 const childListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
@@ -46,13 +47,16 @@ export function trackRenderedParts<K extends string>(options: TrackRenderedParts
     return true
   }
 
-  const cancelFrame = raf(() => {
-    if (observeContainer()) return
-    sync()
-    // Late-mounted container: wait for it, then narrow to its subtree
-    const rootNode = getRootNode?.()
-    if (rootNode) stopObserving = childListObserver.observe(rootNode, observeContainer)
-  })
+  const cancelFrame = raf(
+    () => {
+      if (observeContainer()) return
+      sync()
+      // Late-mounted container: wait for it, then narrow to its subtree
+      const rootNode = getRootNode?.()
+      if (rootNode) stopObserving = childListObserver.observe(rootNode, observeContainer)
+    },
+    getWindow(getRootNode?.() ?? getContainerEl()),
+  )
 
   return () => {
     cancelFrame()

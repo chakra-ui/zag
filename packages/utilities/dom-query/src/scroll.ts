@@ -1,6 +1,6 @@
 import { getComputedStyle } from "./computed-style"
 import { addDomEvent } from "./event"
-import { getWindow, isHTMLElement } from "./node"
+import { getWindow, isHTMLElement, isNode } from "./node"
 import { isScrollable } from "./overflow"
 import { Timeout } from "./timeout"
 
@@ -150,7 +150,7 @@ export interface ScrollEndOptions {
 /** Calls `fn` once scroll events on `target` pause for `delay` */
 export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: ScrollEndOptions = {}): VoidFunction {
   const { delay = 150, immediate = false, capture = false, timeout = Timeout.create() } = options
-  const restart = () => timeout.start(delay, fn)
+  const restart = () => timeout.start(delay, fn, isNode(target) ? getWindow(target) : undefined)
   if (immediate) restart()
   const cleanup = addDomEvent(target, "scroll", restart, { capture, passive: true })
   return () => {

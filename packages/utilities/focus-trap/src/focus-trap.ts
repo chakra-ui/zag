@@ -7,6 +7,7 @@ import {
   getActiveElement,
   getControlledElements,
   getDocument,
+  getWindow,
   getEventTarget,
   getFocusables,
   getTabbables,
@@ -276,7 +277,7 @@ export class FocusTrap {
     this.state.delayInitialFocusTimer = this.config.delayInitialFocus
       ? delay(() => {
           this.tryFocus(this.getInitialFocusNode())
-        })
+        }, this.doc)
       : this.tryFocus(this.getInitialFocusNode())
 
     return this
@@ -683,7 +684,7 @@ export class FocusTrap {
           this.tryFocus(returnFocusNode, focusOptions, true)
         }
         onPostDeactivate?.()
-      })
+      }, this.doc)
     }
 
     if (returnFocus && checkCanReturnFocus) {
@@ -930,7 +931,7 @@ const valueOrHandler = (value: any, ...params: any[]) => (typeof value === "func
 
 const isEscapeEvent = (event: KeyboardEvent) => !event.isComposing && event.key === "Escape"
 
-const delay = (fn: () => void) => setTimeout(fn, 0)
+const delay = (fn: () => void, doc: Document) => getWindow(doc).setTimeout(fn, 0)
 
 const isSelectableInput = (node: HTMLElement): node is HTMLInputElement =>
   node.localName === "input" && "select" in node && typeof node.select === "function"

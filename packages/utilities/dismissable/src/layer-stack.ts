@@ -1,4 +1,4 @@
-import { contains, nextTick, getComputedStyle } from "@zag-js/dom-query"
+import { contains, nextTick, getComputedStyle, getWindow } from "@zag-js/dom-query"
 
 export type LayerType = "dialog" | "popover" | "menu" | "listbox" | (string & {})
 
@@ -133,7 +133,7 @@ export const layerStack = {
 
     // Schedule cleanup after two frames to ensure it outlasts any deferred
     // focusin handlers (which also use requestAnimationFrame)
-    nextTick(() => this.recentlyRemoved.delete(node))
+    nextTick(() => this.recentlyRemoved.delete(node), getWindow(node))
 
     // dismiss nested layers
     if (index < this.count() - 1) {

@@ -1,6 +1,6 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { trackDismissableBranch } from "@zag-js/dismissable"
-import { AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside, isHTMLElement, startTimeout } from "@zag-js/dom-query"
 import { trapFocus } from "@zag-js/focus-trap"
 import { trackInteractOutside } from "@zag-js/interact-outside"
 import { getPlacement } from "@zag-js/popper"
@@ -395,7 +395,7 @@ export const machine = createMachine<TourSchema>({
           if (isFocusOutside(scope.getActiveElement(), [dom.getContentEl(scope)])) return
           if (!restoreFocusEl.isConnected) return
           restoreFocusEl.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
@@ -422,20 +422,14 @@ export const machine = createMachine<TourSchema>({
     },
 
     effects: {
-      waitForScrollEnd({ send }) {
-        const id = setTimeout(() => {
-          send({ type: "SCROLL.END" })
-        }, 100)
-        return () => clearTimeout(id)
+      waitForScrollEnd({ send, scope }) {
+        return startTimeout({ delay: 100, fn: () => send({ type: "SCROLL.END" }), win: scope.getWin() })
       },
 
-      waitForTargetTimeout({ send, prop }) {
+      waitForTargetTimeout({ send, prop, scope }) {
         const timeout = prop("targetTimeout")
         if (!Number.isFinite(timeout)) return
-        const id = setTimeout(() => {
-          send({ type: "TARGET.NOT_FOUND" })
-        }, timeout)
-        return () => clearTimeout(id)
+        return startTimeout({ delay: timeout, fn: () => send({ type: "TARGET.NOT_FOUND" }), win: scope.getWin() })
       },
 
       waitForTarget({ scope, computed, send }) {

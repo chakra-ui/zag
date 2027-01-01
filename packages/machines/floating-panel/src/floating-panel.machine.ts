@@ -338,7 +338,7 @@ export const machine = createMachine<FloatingPanelSchema>({
         }
 
         const boundaryEl = prop("getBoundaryEl")?.()
-        const cleanups = [raf(syncOffsetOrigin)]
+        const cleanups = [raf(syncOffsetOrigin, scope.getWin())]
 
         if (isHTMLElement(boundaryEl)) {
           cleanups.push(resizeObserverBorderBox.observe(boundaryEl, sync))
@@ -453,7 +453,7 @@ export const machine = createMachine<FloatingPanelSchema>({
         const apply = () => context.set("offsetOrigin", dom.getOffsetOrigin(scope, prop("strategy")))
         // on a strategy change the element still carries the old `position`, so offsetParent is unresolved
         const unresolved = prop("strategy") === "absolute" && !dom.getPositionerEl(scope)?.offsetParent
-        if (unresolved) raf(apply)
+        if (unresolved) raf(apply, scope.getWin())
         else apply()
       },
 
@@ -656,7 +656,7 @@ export const machine = createMachine<FloatingPanelSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = prop("finalFocusEl")?.() ?? dom.getTriggerEl(scope)
           element?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       setInitialFocus({ scope, prop, refs }) {
@@ -665,7 +665,7 @@ export const machine = createMachine<FloatingPanelSchema>({
           if (initialEl === false) return
           const element = initialEl ?? dom.getContentEl(scope)
           element?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()

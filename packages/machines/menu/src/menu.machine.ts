@@ -19,6 +19,7 @@ import {
   raf,
   returnFocusTo,
   scrollToNearest,
+  startTimeout,
 } from "@zag-js/dom-query"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
 import { getPlacement, getPlacementSide, type Placement } from "@zag-js/popper"
@@ -579,23 +580,14 @@ export const machine = createMachine<MenuSchema>({
     },
 
     effects: {
-      waitForOpenDelay({ send }) {
-        const timer = setTimeout(() => {
-          send({ type: "DELAY.OPEN" })
-        }, 200)
-        return () => clearTimeout(timer)
+      waitForOpenDelay({ send, scope }) {
+        return startTimeout({ delay: 200, fn: () => send({ type: "DELAY.OPEN" }), win: scope.getWin() })
       },
-      waitForCloseDelay({ send }) {
-        const timer = setTimeout(() => {
-          send({ type: "DELAY.CLOSE" })
-        }, 100)
-        return () => clearTimeout(timer)
+      waitForCloseDelay({ send, scope }) {
+        return startTimeout({ delay: 100, fn: () => send({ type: "DELAY.CLOSE" }), win: scope.getWin() })
       },
-      waitForLongPress({ send }) {
-        const timer = setTimeout(() => {
-          send({ type: "LONG_PRESS.OPEN" })
-        }, 700)
-        return () => clearTimeout(timer)
+      waitForLongPress({ send, scope }) {
+        return startTimeout({ delay: 700, fn: () => send({ type: "LONG_PRESS.OPEN" }), win: scope.getWin() })
       },
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
@@ -705,7 +697,7 @@ export const machine = createMachine<MenuSchema>({
         const rafCleanup = raf(() => {
           setInteractionModality("virtual")
           exec()
-        })
+        }, scope.getWin())
 
         const contentEl = () => dom.getContentEl(scope)
         const observerCleanup = observeAttributes(contentEl, {
@@ -754,6 +746,7 @@ export const machine = createMachine<MenuSchema>({
         getPlacement(getTriggerEl, getPositionerEl, {
           ...positioning,
           defer: true,
+          win: scope.getWin(),
           getAnchorRect,
           ...(event.options ?? {}),
           listeners: false,
@@ -850,28 +843,30 @@ export const machine = createMachine<MenuSchema>({
           })
           if (!initialFocusEl) return
           initialFocusEl.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusMenu({ refs }) {
         refs.get("focusMenuFrame").cancel()
       },
       highlightFirstItem({ context, scope }) {
         // use raf in event content is lazy mounted
-        const fn = dom.getContentEl(scope) ? queueMicrotask : raf
-        fn(() => {
+        const highlight = () => {
           const first = dom.getFirstEl(scope)
           if (!first) return
           context.set("highlightedValue", dom.getItemValue(first))
-        })
+        }
+        if (dom.getContentEl(scope)) queueMicrotask(highlight)
+        else raf(highlight, scope.getWin())
       },
       highlightLastItem({ context, scope }) {
         // use raf in event content is lazy mounted
-        const fn = dom.getContentEl(scope) ? queueMicrotask : raf
-        fn(() => {
+        const highlight = () => {
           const last = dom.getLastEl(scope)
           if (!last) return
           context.set("highlightedValue", dom.getItemValue(last))
-        })
+        }
+        if (dom.getContentEl(scope)) queueMicrotask(highlight)
+        else raf(highlight, scope.getWin())
       },
       highlightNextItem({ context, scope, event, prop }) {
         const next = dom.getNextEl(scope, {
@@ -913,7 +908,7 @@ export const machine = createMachine<MenuSchema>({
             const activeEl = scope.getActiveElement()
             if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
             returnFocusTo(getFinalFocusEl() || returnFocusEl, { preventScroll: true })
-          })
+          }, scope.getWin())
           return
         }
 

@@ -664,7 +664,7 @@ export const machine = createMachine<CascadeSelectSchema>({
 
             const raf_cleanup = raf(() => {
               scrollToNearest(itemEl, { rootEl: listEl })
-            })
+            }, scope.getWin())
             cleanups.push(raf_cleanup)
           })
         }
@@ -675,10 +675,10 @@ export const machine = createMachine<CascadeSelectSchema>({
             scrollListsToTop({ prop, scope })
             setInteractionModality("virtual")
             exec(true)
-          }),
+          }, scope.getWin()),
         )
 
-        const rafCleanup = raf(() => exec(true))
+        const rafCleanup = raf(() => exec(true), scope.getWin())
         cleanups.push(rafCleanup)
 
         const contentEl = dom.getContentEl(scope)
@@ -934,7 +934,7 @@ export const machine = createMachine<CascadeSelectSchema>({
         refs.get("initialFocusFrame").request(() => {
           const contentEl = dom.getContentEl(scope)
           contentEl?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelInitialFocus({ refs }) {
         refs.get("initialFocusFrame").cancel()
@@ -948,7 +948,7 @@ export const machine = createMachine<CascadeSelectSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           returnFocusTo(dom.getTriggerEl(scope), focusOptions)
-        })
+        }, scope.getWin())
       },
       cancelTriggerFocus({ refs }) {
         refs.get("triggerFocusFrame").cancel()
@@ -992,9 +992,13 @@ export const machine = createMachine<CascadeSelectSchema>({
 
         context.set("graceArea", graceArea)
 
-        refs.get("graceAreaTimeout").start(300, () => {
-          context.set("graceArea", null)
-        })
+        refs.get("graceAreaTimeout").start(
+          300,
+          () => {
+            context.set("graceArea", null)
+          },
+          scope.getWin(),
+        )
       },
       clearGraceArea({ context, refs }) {
         refs.get("graceAreaTimeout").clear()

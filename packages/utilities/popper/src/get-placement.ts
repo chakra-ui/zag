@@ -409,13 +409,25 @@ function getPlacementImpl(
   }
 }
 
+function getElement(elementOrFn: MaybeFn<MaybeRectElement>) {
+  const element = typeof elementOrFn === "function" ? elementOrFn() : elementOrFn
+  return isHTMLElement(element) ? element : null
+}
+
+export interface GetPlacementOptions extends PositioningOptions {
+  defer?: boolean | undefined
+  /** The window to wait for a frame in. Defaults to the one the elements are in */
+  win?: Window | undefined
+}
+
 export function getPlacement(
   referenceOrFn: MaybeFn<MaybeRectElement>,
   floatingOrFn: MaybeFn<MaybeElement>,
-  opts: PositioningOptions & { defer?: boolean | undefined } = {},
+  opts: GetPlacementOptions = {},
 ) {
-  const { defer, ...options } = opts
-  const func = defer ? raf : (v: any) => v()
+  const { defer, win, ...options } = opts
+  const getWin = () => win ?? getWindow(getElement(floatingOrFn) ?? getElement(referenceOrFn))
+  const func = defer ? (fn: VoidFunction) => raf(fn, getWin()) : (v: any) => v()
   const cleanups: (VoidFunction | undefined)[] = []
   cleanups.push(
     func(() => {

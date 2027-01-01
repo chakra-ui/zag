@@ -485,7 +485,7 @@ export const machine = createMachine<DrawerSchema>({
     actions: {
       setReturnFocusEl({ refs, scope }) {
         // Read on the next frame, like a focus trap, so an opener that closes (e.g. a menu) has restored focus first
-        raf(() => refs.set("returnFocusEl", scope.getActiveElement()))
+        raf(() => refs.set("returnFocusEl", scope.getActiveElement()), scope.getWin())
       },
 
       setFinalFocus({ event, prop, refs, scope, context }) {
@@ -505,7 +505,7 @@ export const machine = createMachine<DrawerSchema>({
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           returnFocusTo(returnFocusEl, { preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       setInitialFocus({ prop, scope, refs }) {
@@ -518,7 +518,7 @@ export const machine = createMachine<DrawerSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
@@ -539,7 +539,7 @@ export const machine = createMachine<DrawerSchema>({
         raf(() => {
           refs.get("swipeSession").resetDragOffset()
           context.set("dragOffset", null)
-        })
+        }, scope.getWin())
       },
 
       suppressBackdropAnimation({ scope }) {
@@ -680,13 +680,13 @@ export const machine = createMachine<DrawerSchema>({
         context.set("swipeStrength", 1)
       },
 
-      scheduleSnapBack({ refs, send, prop }) {
+      scheduleSnapBack({ refs, send, prop, scope }) {
         // Skip when an `onOpenChange` handler can drive the close; wait for `CONTROLLED.CLOSE`
         // instead so an async `open` setter doesn't get flicker from a racing snap-back.
         if (prop("onOpenChange") != null) return
         refs.get("snapBackFrame").request(() => {
           send({ type: "SNAP_BACK" })
-        })
+        }, scope.getWin())
       },
 
       cancelSnapBack({ refs }) {
@@ -826,7 +826,7 @@ export const machine = createMachine<DrawerSchema>({
       hideContentBelow({ scope, prop }) {
         if (!prop("modal")) return
         const getElements = () => [dom.getContentEl(scope)]
-        return ariaHidden(getElements, { defer: true })
+        return ariaHidden(getElements, { defer: true, win: scope.getWin() })
       },
 
       trackPointerMove({ scope, send, refs }) {
@@ -893,7 +893,7 @@ export const machine = createMachine<DrawerSchema>({
 
           const waitFor = (status: NestedDrawerMetrics["status"], done: VoidFunction) => {
             // `auto` can't transition, so the content needs a frame at its own height first
-            if (status === "covering") return nextTick(done)
+            if (status === "covering") return nextTick(done, scope.getWin())
             if (status === "settling") return dom.waitForHeightTransition(contentEl, done)
           }
 

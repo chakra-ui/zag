@@ -28,7 +28,7 @@ export function syncZIndex(scope: Scope) {
       setStyleProperty(positionerEl, "--z-index", zIndex),
       setStyleProperty(positionerEl, "z-index", "var(--z-index)"),
     )
-  })
+  }, scope.getWin())
 
   return () => {
     cancel()

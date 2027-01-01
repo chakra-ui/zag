@@ -215,14 +215,14 @@ export const machine = createMachine<DialogSchema>({
       hideContentBelow({ scope, prop }) {
         if (!prop("modal")) return
         const getElements = () => [dom.getContentEl(scope)]
-        return ariaHidden(getElements, { defer: true })
+        return ariaHidden(getElements, { defer: true, win: scope.getWin() })
       },
     },
 
     actions: {
       setReturnFocusEl({ refs, scope }) {
         // Read on the next frame, like a focus trap, so an opener that closes (e.g. a menu) has restored focus first
-        raf(() => refs.set("returnFocusEl", scope.getActiveElement()))
+        raf(() => refs.set("returnFocusEl", scope.getActiveElement()), scope.getWin())
       },
 
       setFinalFocus({ event, prop, refs, scope, context }) {
@@ -242,7 +242,7 @@ export const machine = createMachine<DialogSchema>({
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           returnFocusTo(returnFocusEl, { preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       setInitialFocus({ prop, scope, refs }) {
@@ -254,7 +254,7 @@ export const machine = createMachine<DialogSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()

@@ -144,13 +144,16 @@ export const machine = createMachine<PresenceSchema>({
           } else {
             send({ type: "UNMOUNT.SUSPEND" })
           }
-        })
+        }, getWindow(node))
       },
 
       setPrevAnimationName: ({ context, refs }) => {
-        raf(() => {
-          context.set("prevAnimationName", getAnimationName(refs.get("styles")))
-        })
+        raf(
+          () => {
+            context.set("prevAnimationName", getAnimationName(refs.get("styles")))
+          },
+          getWindow(refs.get("node")),
+        )
       },
 
       clearPrevAnimationName: ({ context }) => {
@@ -166,35 +169,38 @@ export const machine = createMachine<PresenceSchema>({
         let cancel: VoidFunction | undefined
 
         const track = () => {
-          cancel = raf(() => {
-            const node = refs.get("node")
+          cancel = raf(
+            () => {
+              const node = refs.get("node")
 
-            // node may not be registered yet; retry next frame
-            if (!node || !node.isConnected) {
-              track()
-              return
-            }
+              // node may not be registered yet; retry next frame
+              if (!node || !node.isConnected) {
+                track()
+                return
+              }
 
-            const styles = getComputedStyle(node)
-            const animationName = getAnimationName(styles)
+              const styles = getComputedStyle(node)
+              const animationName = getAnimationName(styles)
 
-            if (animationName === "none" || styles.display === "none" || styles.animationDuration === "0s") {
-              prop("onEnterComplete")?.()
-              return
-            }
+              if (animationName === "none" || styles.display === "none" || styles.animationDuration === "0s") {
+                prop("onEnterComplete")?.()
+                return
+              }
 
-            const onEnd = (event: AnimationEvent) => {
-              const target = getEventTarget(event)
-              if (target !== node || !prop("present")) return
-              node.removeEventListener("animationend", onEnd)
-              prop("onEnterComplete")?.()
-            }
+              const onEnd = (event: AnimationEvent) => {
+                const target = getEventTarget(event)
+                if (target !== node || !prop("present")) return
+                node.removeEventListener("animationend", onEnd)
+                prop("onEnterComplete")?.()
+              }
 
-            node.addEventListener("animationend", onEnd)
-            return () => {
-              node.removeEventListener("animationend", onEnd)
-            }
-          })
+              node.addEventListener("animationend", onEnd)
+              return () => {
+                node.removeEventListener("animationend", onEnd)
+              }
+            },
+            getWindow(refs.get("node")),
+          )
         }
 
         track()
@@ -237,7 +243,7 @@ export const machine = createMachine<PresenceSchema>({
           node.removeEventListener("animationstart", onStart)
           node.removeEventListener("animationcancel", onCancel)
           node.removeEventListener("animationend", onEnd)
-          nextTick(() => cleanupStyles())
+          nextTick(() => cleanupStyles(), getWindow(node))
         }
       },
     },

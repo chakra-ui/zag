@@ -805,7 +805,7 @@ export const machine = createMachine({
           const itemEl = dom.getItemEl(scope, highlightedValue)
           const raf_cleanup = raf(() => {
             scrollToNearest(itemEl, { rootEl: contentEl })
-          })
+          }, scope.getWin())
           cleanups.push(raf_cleanup)
         }
 
@@ -814,7 +814,7 @@ export const machine = createMachine({
           resetContentScroll({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
-        })
+        }, scope.getWin())
         cleanups.push(rafCleanup)
 
         const observerCleanup = observeAttributes(inputEl, {
@@ -896,7 +896,7 @@ export const machine = createMachine({
           }
 
           scrollToNearest(itemEl, { rootEl: contentEl })
-        })
+        }, scope.getWin())
       },
       selectItem(params) {
         const { context, event, flush, prop } = params
@@ -939,7 +939,7 @@ export const machine = createMachine({
           if (activeEl === dom.getInputEl(scope)) return
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       cancelInitialFocus({ refs }) {
         refs.get("initialFocusFrame").cancel()
@@ -956,7 +956,7 @@ export const machine = createMachine({
           } else {
             dom.focusTriggerEl(scope)
           }
-        })
+        }, scope.getWin())
       },
       cancelFinalFocus({ refs }) {
         refs.get("finalFocusFrame").cancel()
@@ -1037,7 +1037,7 @@ export const machine = createMachine({
         }
         // wait a frame if the content is not mounted yet
         if (dom.getContentEl(scope)) queueMicrotask(fn)
-        else refs.get("highlightFrame").request(fn)
+        else refs.get("highlightFrame").request(fn, scope.getWin())
       },
       highlightFirstItemIfNeeded({ computed, action }) {
         if (!computed("autoHighlight")) return
@@ -1051,7 +1051,7 @@ export const machine = createMachine({
         }
         // wait a frame if the content is not mounted yet
         if (dom.getContentEl(scope)) queueMicrotask(fn)
-        else refs.get("highlightFrame").request(fn)
+        else refs.get("highlightFrame").request(fn, scope.getWin())
       },
       highlightNextItem({ context, prop, refs }) {
         refs.set("initialHighlight", null)
@@ -1113,7 +1113,7 @@ export const machine = createMachine({
         const valueText = collection.stringify(context.get("highlightedValue"))
         raf(() => {
           inputEl.value = valueText || context.get("inputValue")
-        })
+        }, scope.getWin())
       },
       syncSelectedItems(params) {
         queueMicrotask(() => {

@@ -597,7 +597,7 @@ export const machine = createMachine<SelectSchema>({
           scrollContentToTop({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
-        })
+        }, scope.getWin())
 
         const contentEl = () => dom.getContentEl(scope)
         const observerCleanup = observeAttributes(contentEl, {
@@ -670,7 +670,7 @@ export const machine = createMachine<SelectSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       focusTriggerEl({ event, scope, refs }) {
@@ -682,7 +682,7 @@ export const machine = createMachine<SelectSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           returnFocusTo(dom.getTriggerEl(scope), focusOptions)
-        })
+        }, scope.getWin())
       },
 
       cancelInitialFocus({ refs }) {
@@ -743,9 +743,10 @@ export const machine = createMachine<SelectSchema>({
         context.set("highlightedValue", event.value)
       },
 
-      highlightMatchingItem({ context, prop, event, refs }) {
+      highlightMatchingItem({ context, prop, event, refs, scope }) {
         const value = prop("collection").search(event.key, {
           state: refs.get("typeahead"),
+          win: scope.getWin(),
           currentValue: context.get("highlightedValue"),
         })
 
@@ -810,9 +811,10 @@ export const machine = createMachine<SelectSchema>({
         if (value) context.set("value", [value])
       },
 
-      selectMatchingItem({ context, prop, event, refs }) {
+      selectMatchingItem({ context, prop, event, refs, scope }) {
         const value = prop("collection").search(event.key, {
           state: refs.get("typeahead"),
+          win: scope.getWin(),
           currentValue: context.get("value")[0],
         })
         if (value == null) return

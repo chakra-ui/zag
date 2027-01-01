@@ -217,7 +217,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
       frame.request(() => {
         pointerFrames.delete(frame)
         check()
-      })
+      }, win)
     }
 
     if (event.pointerType === "touch") {
@@ -297,7 +297,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     const composedPath = event?.composedPath?.() ?? [event?.target]
     const target = (isInShadowRoot ? composedPath[0] : getEventTarget<HTMLElement>(event)) as HTMLElement | null
     // A newer focusin replaces the pending check
-    if (defer) focusFrame.request(() => fireFocusOutside(event, target))
+    if (defer) focusFrame.request(() => fireFocusOutside(event, target), win)
     else fireFocusOutside(event, target)
   }
 
@@ -344,7 +344,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
       keyCleanups.push(parentWin.addEventListener(type, onOpeningKey, true))
       keyCleanups.push(frames.addEventListener(type, onOpeningKey, true))
     })
-    openingFrame.request(stopOpening)
+    openingFrame.request(stopOpening, win)
   }
 
   return () => {
@@ -365,7 +365,10 @@ export function trackInteractOutside(nodeOrFn: NodeOrFn, options: InteractOutsid
   if (typeof nodeOrFn === "function" && options.defer) {
     const nodeFrame = AnimationFrame.create()
     // Cancelling the frame also runs the cleanup it returned
-    nodeFrame.request(() => trackInteractOutsideImpl(nodeOrFn(), options, { startedAt, opening: false }))
+    nodeFrame.request(
+      () => trackInteractOutsideImpl(nodeOrFn(), options, { startedAt, opening: false }),
+      getWindow(nodeOrFn()),
+    )
     return nodeFrame.cleanup
   }
 

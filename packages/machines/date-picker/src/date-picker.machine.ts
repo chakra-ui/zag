@@ -871,7 +871,7 @@ export const machine = createMachine<DatePickerSchema>({
           inputEls.forEach((inputEl, index) => {
             setElementValue(inputEl, computed("valueAsString")[index] || "")
           })
-        })
+        }, scope.getWin())
       },
       setFocusedDate(params) {
         const { event } = params
@@ -1120,7 +1120,7 @@ export const machine = createMachine<DatePickerSchema>({
         refs.get("cellFocusFrame").request(() => {
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       focusActiveCellIfNeeded({ scope, context, event, refs }) {
         if (!event.focus) return
@@ -1131,7 +1131,7 @@ export const machine = createMachine<DatePickerSchema>({
           if (activeEl !== focusedEl && isFocusOutside(activeEl, [contentEl])) return
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       cancelCellFocusFrame({ refs }) {
         refs.get("cellFocusFrame").cancel()
@@ -1150,7 +1150,7 @@ export const machine = createMachine<DatePickerSchema>({
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           returnFocusTo(dom.getTriggerEl(scope), focusOptions)
-        })
+        }, scope.getWin())
       },
       focusFirstInputElement({ scope, event, refs }) {
         if (event.focus === false) return
@@ -1163,7 +1163,7 @@ export const machine = createMachine<DatePickerSchema>({
           // if no input elements exist (trigger-only mode), focus the trigger instead
           const elementToFocus = inputEl ?? dom.getTriggerEl(scope)
           elementToFocus?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       focusInputElement({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -1172,7 +1172,7 @@ export const machine = createMachine<DatePickerSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       restoreFocusToInput({ scope, refs }) {
         const contentEl = dom.getContentEl(scope)
@@ -1180,7 +1180,7 @@ export const machine = createMachine<DatePickerSchema>({
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           dom.focusInputEl(scope)
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()

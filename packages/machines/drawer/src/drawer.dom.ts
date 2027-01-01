@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getByOwnerId, isHTMLElement, queryAll, nextTick } from "@zag-js/dom-query"
+import { getByOwnerId, getWindow, isHTMLElement, queryAll, nextTick } from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils"
 
 export const getContentId = (ctx: Scope) => ctx.ids?.content ?? `drawer:${ctx.id}:content`
@@ -102,7 +102,7 @@ export const waitForHeightTransition = (el: HTMLElement, fn: VoidFunction): Void
   }
 
   // The transition starts after the next render
-  const cancel = nextTick(check)
+  const cancel = nextTick(check, getWindow(el))
 
   return () => {
     active = false

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, expectTypeOf, test } from "vitest"
+import { beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest"
 import { ListCollection } from "../src"
 
 interface Item {
@@ -158,6 +158,16 @@ describe("list collection", () => {
   test("search finds a value based on a query", () => {
     const options = { state: { keysSoFar: "", timer: -1 }, currentValue: null, timeout: 350 }
     expect(list.search("r", options)).toMatchInlineSnapshot(`"react"`)
+  })
+
+  test("search clears the last timer in the window it came from", () => {
+    const first = { setTimeout: vi.fn(() => 1), clearTimeout: vi.fn() }
+    const second = { setTimeout: vi.fn(() => 2), clearTimeout: vi.fn() }
+    const state = { keysSoFar: "", timer: -1 }
+    list.search("r", { state, currentValue: null, win: first })
+    list.search("e", { state, currentValue: null, win: second })
+    expect(first.clearTimeout).toHaveBeenLastCalledWith(1)
+    expect(second.clearTimeout).not.toHaveBeenCalled()
   })
 
   test("insert before / valid", () => {

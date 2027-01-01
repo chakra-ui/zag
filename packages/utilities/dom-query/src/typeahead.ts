@@ -1,9 +1,12 @@
 import type { ItemToId } from "./query"
+import type { TimeoutWindow } from "./timeout"
 import { getByText, type SearchableItem } from "./searchable"
 
 export interface TypeaheadState {
   keysSoFar: string
   timer: number
+  /** The window that made `timer` */
+  win?: TimeoutWindow | undefined
 }
 
 export interface TypeaheadOptions<T> {
@@ -12,10 +15,11 @@ export interface TypeaheadOptions<T> {
   key: string
   timeout?: number | undefined
   itemToId?: ItemToId<T> | undefined
+  win?: TimeoutWindow | undefined
 }
 
 function getByTypeaheadImpl<T extends SearchableItem>(baseItems: T[], options: TypeaheadOptions<T>) {
-  const { state, activeId, key, timeout = 350, itemToId } = options
+  const { state, activeId, key, timeout = 350, itemToId, win = globalThis } = options
 
   const search = state.keysSoFar + key
   const isRepeated = search.length > 1 && Array.from(search).every((char) => char === search[0])
@@ -27,7 +31,8 @@ function getByTypeaheadImpl<T extends SearchableItem>(baseItems: T[], options: T
   const next = getByText(items, query, activeId, itemToId)
 
   function cleanup() {
-    clearTimeout(state.timer)
+    const { win = globalThis } = state
+    win.clearTimeout(state.timer)
     state.timer = -1
   }
 
@@ -36,7 +41,8 @@ function getByTypeaheadImpl<T extends SearchableItem>(baseItems: T[], options: T
     cleanup()
 
     if (value !== "") {
-      state.timer = +setTimeout(() => {
+      state.win = win
+      state.timer = win.setTimeout(() => {
         update("")
         cleanup()
       }, timeout)

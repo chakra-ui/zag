@@ -56,8 +56,8 @@ export function trackResizeObserver(element: Array<HTMLElement | null>, onResize
   let frame = 0
   const win = getWindow(element[0])
   const obs = new win.ResizeObserver(() => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(onResize)
+    win.cancelAnimationFrame(frame)
+    frame = win.requestAnimationFrame(onResize)
   })
 
   element.forEach((el) => {
@@ -65,7 +65,7 @@ export function trackResizeObserver(element: Array<HTMLElement | null>, onResize
   })
 
   return () => {
-    cancelAnimationFrame(frame)
+    win.cancelAnimationFrame(frame)
     element.forEach((el) => {
       if (el) obs.unobserve(el)
     })

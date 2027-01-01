@@ -9,20 +9,29 @@ interface TimerContext extends TimerBaseContext {
 
 export type TimerContextFn = (ctx: TimerContext) => boolean | void
 
-const currentTime = () => performance.now()
+/** Where to ask for frames. A popup needs its own window, since the frames of a hidden page are paused */
+export type TimerWindow = Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame" | "performance">
 
 export class Timer {
   private frameId: number | null = null
   private pausedAtMs: number | null = null
   private context: TimerContext
 
-  constructor(private readonly onTick: TimerContextFn) {
-    this.context = { now: 0, startMs: currentTime(), deltaMs: 0 }
+  constructor(
+    private readonly onTick: TimerContextFn,
+    private readonly win: TimerWindow = globalThis,
+  ) {
+    this.context = { now: 0, startMs: this.currentTime(), deltaMs: 0 }
+  }
+
+  // Frame timestamps use the clock of their window
+  private currentTime() {
+    return this.win.performance.now()
   }
 
   private cancelFrame = () => {
     if (this.frameId === null) return
-    cancelAnimationFrame(this.frameId)
+    this.win.cancelAnimationFrame(this.frameId)
     this.frameId = null
   }
 
@@ -34,13 +43,13 @@ export class Timer {
     if (this.pausedAtMs !== null) {
       return this.pausedAtMs - this.context.startMs
     }
-    return currentTime() - this.context.startMs
+    return this.currentTime() - this.context.startMs
   }
 
   start = () => {
     if (this.frameId !== null) return
 
-    const now = currentTime()
+    const now = this.currentTime()
     if (this.pausedAtMs !== null) {
       this.context.startMs += now - this.pausedAtMs
       this.pausedAtMs = null
@@ -48,13 +57,13 @@ export class Timer {
       this.context.startMs = now
     }
 
-    this.frameId = requestAnimationFrame(this.#tick)
+    this.frameId = this.win.requestAnimationFrame(this.#tick)
   }
 
   pause = () => {
     if (this.frameId === null) return
     this.cancelFrame()
-    this.pausedAtMs = currentTime()
+    this.pausedAtMs = this.currentTime()
   }
 
   stop = () => {
@@ -78,30 +87,30 @@ export class Timer {
       return
     }
 
-    this.frameId = requestAnimationFrame(this.#tick)
+    this.frameId = this.win.requestAnimationFrame(this.#tick)
   }
 }
 
-export function setRafInterval(fn: (ctx: TimerBaseContext) => void, intervalMs: number) {
+export function setRafInterval(fn: (ctx: TimerBaseContext) => void, intervalMs: number, win?: TimerWindow) {
   const timer = new Timer(({ now, deltaMs }) => {
     if (deltaMs >= intervalMs) {
       const startMs = intervalMs > 0 ? now - (deltaMs % intervalMs) : now
       timer.setStartMs(startMs)
       fn({ startMs, deltaMs })
     }
-  })
+  }, win)
 
   timer.start()
   return () => timer.stop()
 }
 
-export function setRafTimeout(fn: () => void, delayMs: number) {
+export function setRafTimeout(fn: () => void, delayMs: number, win?: TimerWindow) {
   const timer = new Timer(({ deltaMs }) => {
     if (deltaMs >= delayMs) {
       fn()
       return false
     }
-  })
+  }, win)
 
   timer.start()
   return () => timer.stop()

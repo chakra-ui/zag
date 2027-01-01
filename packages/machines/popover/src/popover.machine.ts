@@ -233,7 +233,7 @@ export const machine = createMachine<PopoverSchema>({
       hideContentBelow({ prop, scope, context }) {
         if (!prop("modal")) return
         const getElements = () => [dom.getContentEl(scope), dom.getActiveTriggerEl(scope, context.get("triggerValue"))]
-        return ariaHidden(getElements, { defer: true })
+        return ariaHidden(getElements, { defer: true, win: scope.getWin() })
       },
 
       preventScroll({ prop, scope }) {
@@ -301,7 +301,7 @@ export const machine = createMachine<PopoverSchema>({
             title: !!dom.getTitleEl(scope),
             description: !!dom.getDescriptionEl(scope),
           })
-        })
+        }, scope.getWin())
       },
 
       cancelRenderedElementsCheck({ refs }) {
@@ -327,7 +327,7 @@ export const machine = createMachine<PopoverSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
 
       setFinalFocus({ event, prop, scope, context, refs }) {
@@ -355,7 +355,7 @@ export const machine = createMachine<PopoverSchema>({
 
           const element = dom.getActiveTriggerEl(scope, context.get("triggerValue"))
           returnFocusTo(element, focusOptions)
-        })
+        }, scope.getWin())
       },
       invokeOnOpen({ prop, flush }) {
         flush(() => {

@@ -1,4 +1,4 @@
-import { getDocument, isElementVisible, raf, whenNode } from "@zag-js/dom-query"
+import { getDocument, getWindow, isElementVisible, raf, whenNode } from "@zag-js/dom-query"
 import { FocusTrap } from "./focus-trap"
 import type { FocusTrapOptions } from "./types"
 
@@ -43,7 +43,7 @@ export function trapFocus(el: ElementsOrGetter, options: TrapFocusOptions = {}) 
   }
 
   // Registered first, so the trap still activates before effects that run on the same frame (like aria-hidden)
-  const cancelFrame = raf(activate)
+  const cancelFrame = raf(activate, getWindow(getRootNode?.() ?? resolve(elements[0])))
 
   // Activate early when the content is already visible, so focus happens within the user gesture (iOS keyboard)
   const cancelEarly = whenNode(

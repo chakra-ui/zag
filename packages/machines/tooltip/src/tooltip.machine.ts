@@ -1,5 +1,11 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { addDomEvent, createSharedMutationObserver, getOverflowAncestors, isComposingEvent } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  createSharedMutationObserver,
+  getOverflowAncestors,
+  isComposingEvent,
+  startTimeout,
+} from "@zag-js/dom-query"
 import { trackFocusVisible } from "@zag-js/focus-visible"
 import { getPlacement } from "@zag-js/popper"
 import { ensureProps } from "@zag-js/utils"
@@ -478,18 +484,20 @@ export const machine = createMachine<TooltipSchema>({
         return addDomEvent(scope.getWin(), "keydown", onKeyDown, true)
       },
 
-      waitForOpenDelay: ({ send, prop, event }) => {
-        const id = setTimeout(() => {
-          send({ type: "after.openDelay", previousEvent: event })
-        }, prop("openDelay"))
-        return () => clearTimeout(id)
+      waitForOpenDelay: ({ scope, send, prop, event }) => {
+        return startTimeout({
+          delay: prop("openDelay"),
+          fn: () => send({ type: "after.openDelay", previousEvent: event }),
+          win: scope.getWin(),
+        })
       },
 
-      waitForCloseDelay: ({ send, prop, event }) => {
-        const id = setTimeout(() => {
-          send({ type: "after.closeDelay", previousEvent: event })
-        }, prop("closeDelay"))
-        return () => clearTimeout(id)
+      waitForCloseDelay: ({ scope, send, prop, event }) => {
+        return startTimeout({
+          delay: prop("closeDelay"),
+          fn: () => send({ type: "after.closeDelay", previousEvent: event }),
+          win: scope.getWin(),
+        })
       },
     },
   },

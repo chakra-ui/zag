@@ -1,8 +1,8 @@
 import { hideOthers } from "./aria-hidden"
 
-const raf = (fn: VoidFunction) => {
-  const frameId = requestAnimationFrame(() => fn())
-  return () => cancelAnimationFrame(frameId)
+const raf = (fn: VoidFunction, win: Window = window) => {
+  const frameId = win.requestAnimationFrame(() => fn())
+  return () => win.cancelAnimationFrame(frameId)
 }
 
 type MaybeElement = HTMLElement | null
@@ -11,11 +11,13 @@ type TargetsOrFn = Targets | (() => Targets)
 
 type Options = {
   defer?: boolean | undefined
+  /** The window the targets are in */
+  win?: Window | undefined
 }
 
 export function ariaHidden(targetsOrFn: TargetsOrFn, options: Options = {}) {
-  const { defer = true } = options
-  const func = defer ? raf : (v: any) => v()
+  const { defer = true, win } = options
+  const func = defer ? (fn: VoidFunction) => raf(fn, win) : (v: any) => v()
   const cleanups: (VoidFunction | undefined)[] = []
   cleanups.push(
     func(() => {

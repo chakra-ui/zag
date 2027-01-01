@@ -1,4 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { Timeout } from "@zag-js/dom-query"
 import type {
   CommonProperties,
   DirectionProperty,
@@ -97,8 +98,8 @@ export interface NavigationMenuSchema {
     triggerResizeObserverCleanup: VoidFunction | undefined
     contentExitCompleteCleanup: VoidFunction | undefined
 
-    closeTimeoutId: number | null
-    openTimeoutIds: Record<string, number>
+    closeTimeout: Timeout
+    openTimeouts: Map<string, Timeout>
   }
   context: {
     value: string

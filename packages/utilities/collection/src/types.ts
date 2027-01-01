@@ -2,15 +2,21 @@
 // Grid and List Collections
 // ==============================
 
+type SearchWindow = Pick<Window, "setTimeout" | "clearTimeout">
+
 export interface CollectionSearchState {
   keysSoFar: string
   timer: number
+  /** The window that made `timer` */
+  win?: SearchWindow | undefined
 }
 
 export interface CollectionSearchOptions {
   state: CollectionSearchState
   currentValue: string | null
   timeout?: number | undefined
+  /** The window whose timers to use. Defaults to the current one */
+  win?: SearchWindow | undefined
 }
 
 export type CollectionItem = any

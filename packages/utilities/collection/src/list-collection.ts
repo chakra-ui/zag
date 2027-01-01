@@ -365,7 +365,7 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
    * Search for a value based on a query
    */
   search = (queryString: string, options: CollectionSearchOptions): string | null => {
-    const { state, currentValue, timeout = 350 } = options
+    const { state, currentValue, timeout = 350, win = globalThis } = options
 
     const search = state.keysSoFar + queryString
     const isRepeated = search.length > 1 && Array.from(search).every((char) => char === search[0])
@@ -376,7 +376,8 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     const value = this.getItemValue(item)
 
     function cleanup() {
-      clearTimeout(state.timer)
+      const { win = globalThis } = state
+      win.clearTimeout(state.timer)
       state.timer = -1
     }
 
@@ -385,7 +386,8 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
       cleanup()
 
       if (value !== "") {
-        state.timer = +setTimeout(() => {
+        state.win = win
+        state.timer = win.setTimeout(() => {
           update("")
           cleanup()
         }, timeout)

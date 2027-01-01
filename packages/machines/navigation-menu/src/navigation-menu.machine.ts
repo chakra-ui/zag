@@ -1,17 +1,11 @@
 import { setup } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
-import { addDomEvent, contains, navigate, raf } from "@zag-js/dom-query"
+import { addDomEvent, contains, navigate, raf, Timeout } from "@zag-js/dom-query"
 import type { Point, Rect, Size } from "@zag-js/types"
 import { callAll, ensureProps } from "@zag-js/utils"
 import * as dom from "./navigation-menu.dom"
 import type { NavigationMenuSchema } from "./navigation-menu.types"
-import {
-  clearAllOpenTimeouts,
-  clearCloseTimeout,
-  clearOpenTimeout,
-  setCloseTimeout,
-  setOpenTimeout,
-} from "./navigation-menu.utils"
+import { clearAllOpenTimeouts, clearOpenTimeout, setCloseTimeout, setOpenTimeout } from "./navigation-menu.utils"
 
 const { createMachine } = setup<NavigationMenuSchema>()
 
@@ -87,8 +81,8 @@ export const machine = createMachine({
       contentDismissableCleanup: undefined,
       contentExitCompleteCleanup: undefined,
       triggerResizeObserverCleanup: undefined,
-      closeTimeoutId: null,
-      openTimeoutIds: {},
+      closeTimeout: Timeout.create(),
+      openTimeouts: new Map(),
     }
   },
 
@@ -173,37 +167,35 @@ export const machine = createMachine({
         context.set("value", event.value)
       },
       clearCloseTimeout({ refs }) {
-        clearCloseTimeout(refs)
+        refs.get("closeTimeout").clear()
       },
       clearAllOpenTimeouts({ refs }) {
         clearAllOpenTimeouts(refs)
       },
-      setCloseTimeout({ refs, context, prop }) {
+      setCloseTimeout({ refs, context, prop, scope }) {
         if (prop("disablePointerLeaveClose")) return
-        setCloseTimeout(refs, context, prop)
+        setCloseTimeout({ refs, context, prop, scope })
       },
       resetValueWithDelay({ event, refs }) {
         clearOpenTimeout(refs, event.value)
       },
-      setValueWithDelay({ event, prop, context, refs }) {
+      setValueWithDelay({ event, prop, context, refs, scope }) {
         // Skip delay if the menu is already open (within grace period)
         const shouldSkipDelay = context.get("value") !== ""
 
-        clearOpenTimeout(refs, event.value)
+        const openValue = () => {
+          clearOpenTimeout(refs, event.value)
+          context.set("previousValue", context.get("value"))
+          context.set("value", event.value)
+        }
 
-        const openTimeoutId = window.setTimeout(
-          () => {
-            const innerTimeoutId = window.setTimeout(() => {
-              clearOpenTimeout(refs, event.value)
-              context.set("previousValue", context.get("value"))
-              context.set("value", event.value)
-            })
-            setOpenTimeout(refs, event.value, innerTimeoutId)
-          },
-          shouldSkipDelay ? 0 : prop("openDelay"),
-        )
-
-        setOpenTimeout(refs, event.value, openTimeoutId)
+        setOpenTimeout({
+          refs,
+          value: event.value,
+          delay: shouldSkipDelay ? 0 : prop("openDelay"),
+          fn: openValue,
+          win: scope.getWin(),
+        })
       },
       selectValue: ({ context, event }) => {
         // When selecting item we trigger update immediately
@@ -329,7 +321,7 @@ export const machine = createMachine({
           const candidates = dom.getTabbableEls(scope, value)
           const elements = event.side === "start" ? candidates : candidates.reverse()
           if (elements.length) dom.focusFirst(scope, elements)
-        })
+        }, scope.getWin())
       },
 
       focusNextLink({ event, scope }) {
@@ -362,7 +354,7 @@ export const machine = createMachine({
       },
 
       clearAllTimeouts({ refs }) {
-        clearCloseTimeout(refs)
+        refs.get("closeTimeout").clear()
         clearAllOpenTimeouts(refs)
       },
       cleanupObservers({ refs }) {

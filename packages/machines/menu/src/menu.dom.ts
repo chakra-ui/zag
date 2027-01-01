@@ -93,7 +93,12 @@ export const getElemByKey = (
 ) => {
   const items = getElements(ctx)
   const item = items.find((el) => isMatch(el, opts.value))
-  return getByTypeahead(items, { state: opts.typeaheadState, key: opts.key, activeId: item?.id ?? null })
+  return getByTypeahead(items, {
+    state: opts.typeaheadState,
+    key: opts.key,
+    activeId: item?.id ?? null,
+    win: ctx.getWin(),
+  })
 }
 
 export const isTargetDisabled = (v: EventTarget | null) => {

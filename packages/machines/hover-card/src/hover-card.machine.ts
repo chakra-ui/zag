@@ -1,5 +1,6 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
+import { startTimeout } from "@zag-js/dom-query"
 import { getPlacement } from "@zag-js/popper"
 import * as dom from "./hover-card.dom"
 import type { HoverCardSchema, Placement } from "./hover-card.types"
@@ -235,20 +236,12 @@ export const machine = createMachine<HoverCardSchema>({
     },
 
     effects: {
-      waitForOpenDelay({ send, prop }) {
-        const id = setTimeout(() => {
-          send({ type: "OPEN_DELAY" })
-        }, prop("openDelay"))
-
-        return () => clearTimeout(id)
+      waitForOpenDelay({ scope, send, prop }) {
+        return startTimeout({ delay: prop("openDelay"), fn: () => send({ type: "OPEN_DELAY" }), win: scope.getWin() })
       },
 
-      waitForCloseDelay({ send, prop }) {
-        const id = setTimeout(() => {
-          send({ type: "CLOSE_DELAY" })
-        }, prop("closeDelay"))
-
-        return () => clearTimeout(id)
+      waitForCloseDelay({ scope, send, prop }) {
+        return startTimeout({ delay: prop("closeDelay"), fn: () => send({ type: "CLOSE_DELAY" }), win: scope.getWin() })
       },
 
       trackPositioning({ context, prop, scope }) {

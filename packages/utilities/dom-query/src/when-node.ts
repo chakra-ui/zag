@@ -1,5 +1,6 @@
 import type { MaybeFn } from "@zag-js/types"
 import { createSharedMutationObserver } from "./mutation-observer"
+import { getWindow } from "./node"
 import { raf } from "./raf"
 import { noop } from "./shared"
 
@@ -75,7 +76,7 @@ export function whenNode<T extends Element = HTMLElement>(
           })
         : noop
 
-      const cancelFrame = raf(() => settle(getNode()))
+      const cancelFrame = raf(() => settle(getNode()), getWindow(rootNode))
 
       cleanups.push(stopObserving, cancelFrame)
     })

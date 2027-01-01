@@ -628,7 +628,7 @@ export const machine = createMachine<ColorPickerSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getAreaThumbEl(scope)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       focusChannelThumb({ event, scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -637,7 +637,7 @@ export const machine = createMachine<ColorPickerSchema>({
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getChannelSliderThumbEl(scope, event.channel)?.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       setInitialFocus({ prop, scope, refs }) {
         if (!prop("openAutoFocus")) return
@@ -648,7 +648,7 @@ export const machine = createMachine<ColorPickerSchema>({
           })
           if (!element) return
           element.focus({ preventScroll: true })
-        })
+        }, scope.getWin())
       },
       setReturnFocus({ scope, event, refs }) {
         const contentEl = dom.getContentEl(scope)
@@ -657,7 +657,7 @@ export const machine = createMachine<ColorPickerSchema>({
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           returnFocusTo(dom.getTriggerEl(scope), focusOptions)
-        })
+        }, scope.getWin())
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
@@ -724,13 +724,13 @@ function syncChannelInputs(options: SyncChannelInputsOptions) {
       const channel = inputEl.dataset.channel as ExtendedColorChannel | null
       setElementValue(inputEl, getChannelValue({ value, color, channel, format }))
     })
-  })
+  }, scope.getWin())
 }
 
 function syncFormatSelect(scope: Scope, format: ColorFormat) {
   const selectEl = dom.getFormatSelectEl(scope)
   if (!selectEl) return
-  raf(() => setElementValue(selectEl, format))
+  raf(() => setElementValue(selectEl, format), scope.getWin())
 }
 
 // Show the focus ring when closed from the keyboard; leave it to the browser otherwise
