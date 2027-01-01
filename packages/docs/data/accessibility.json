@@ -723,11 +723,19 @@
       },
       {
         "keys": ["PageUp"],
-        "description": "Moves focus to the same day of the month in the previous month."
+        "description": "Moves focus to the previous month, or the previous year or decade in the month and year views."
       },
       {
         "keys": ["PageDown"],
-        "description": "Moves focus to the same day of the month in the next month."
+        "description": "Moves focus to the next month, or the next year or decade in the month and year views."
+      },
+      {
+        "keys": ["Shift + PageUp"],
+        "description": "Moves focus to the same day in the previous year."
+      },
+      {
+        "keys": ["Shift + PageDown"],
+        "description": "Moves focus to the same day in the next year."
       },
       {
         "keys": ["Enter"],

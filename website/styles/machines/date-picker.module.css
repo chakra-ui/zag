@@ -253,6 +253,57 @@
     }
   }
 
+  .Slides {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Lies over the days, under the weekday names */
+  .LeavingMonth {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 2px;
+
+    & td {
+      width: 2rem;
+      padding: 0;
+    }
+  }
+
+  .TimeField {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--demo-border);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    & input {
+      height: var(--demo-size-control);
+      padding-inline: 0.625rem;
+      border: 1px solid var(--demo-border-control);
+      border-radius: var(--demo-radius-control);
+      background: var(--demo-bg-surface);
+      font-variant-numeric: tabular-nums;
+      font-weight: 400;
+
+      &:focus-visible {
+        outline: 2px solid var(--demo-accent);
+        outline-offset: -1px;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+      }
+    }
+  }
+
   .TableCellTrigger {
     display: grid;
     place-items: center;

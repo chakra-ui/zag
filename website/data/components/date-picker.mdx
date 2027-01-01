@@ -284,6 +284,21 @@ const service = useMachine(datePicker.machine, {
 
 </Example>
 
+### Date and time
+
+`api.setTime()` adds a time to the selected date. Picking another day keeps the
+time.
+
+<Example id="DatePickerDateTime">
+
+```tsx
+const [value] = api.value
+
+api.setTime({ hour: 14, minute: 30 })
+```
+
+</Example>
+
 ### Month and year views
 
 Render `api.getMonthSelectProps()` and `api.getYearSelectProps()` to jump
@@ -361,6 +376,27 @@ const service = useMachine(datePicker.machine, {
 ```
 
 </Example>
+
+### Animated months
+
+To slide between months, keep the month that was showing in `previousMonth`.
+Render its days from `api.getMonthWeeks(previousMonth)` in an `inert` copy over
+the grid, then animate both. Keep the grid itself mounted, so the focused day
+keeps its focus.
+
+<Example id="DatePickerAnimated">
+
+```ts
+const forward = previousMonth.compare(api.visibleRange.start) < 0
+const timing = { duration: 280, easing: "ease-out", fill: "both" }
+
+gridBody.animate({ translate: [forward ? "100%" : "-100%", "0"] }, timing)
+copyBody.animate({ translate: ["0", forward ? "-100%" : "100%"] }, timing)
+```
+
+</Example>
+
+Skip the animation when the reader prefers reduced motion.
 
 ### Outside days
 

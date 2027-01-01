@@ -6,7 +6,7 @@ import {
 } from "@internationalized/date"
 import * as datePicker from "@zag-js/date-picker"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { useId, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { LuCalendar, LuChevronLeft, LuChevronRight, LuX } from "react-icons/lu"
 import styles from "../../styles/machines/date-picker.module.css"
 import { Button, Ghost, Log, Logs, Row, show, Stack } from "./shared"
@@ -117,8 +117,9 @@ function Header(props: { api: datePicker.Api; view: datePicker.DateView }) {
 function DayGrid(props: {
   api: datePicker.Api
   offset?: datePicker.DateValueOffset
+  bodyRef?: React.Ref<HTMLTableSectionElement>
 }) {
-  const { api, offset } = props
+  const { api, offset, bodyRef } = props
   const weeks = offset?.weeks ?? api.weeks
   const visibleRange = offset?.visibleRange
   return (
@@ -135,7 +136,7 @@ function DayGrid(props: {
           ))}
         </tr>
       </thead>
-      <tbody {...api.getTableBodyProps({ view: "day" })}>
+      <tbody ref={bodyRef} {...api.getTableBodyProps({ view: "day" })}>
         {weeks.map((week, weekIndex) => (
           <tr key={weekIndex} {...api.getTableRowProps({ view: "day" })}>
             {api.showWeekNumbers && (
@@ -500,6 +501,37 @@ export function DatePickerMultiple() {
   )
 }
 
+export function DatePickerDateTime() {
+  const api = useDatePicker({
+    inline: true,
+    defaultValue: [datePicker.parse("2024-07-04")],
+  })
+
+  const [value] = api.value
+  const time = value && "hour" in value ? value.toString().slice(11, 16) : ""
+
+  return (
+    <Stack align="center">
+      <Inline api={api}>
+        <Calendar api={api} />
+        <label className={styles.TimeField}>
+          Time
+          <input
+            type="time"
+            value={time}
+            disabled={!value}
+            onChange={(event) => {
+              const [hour, minute] = event.target.value.split(":").map(Number)
+              api.setTime({ hour: hour || 0, minute: minute || 0 })
+            }}
+          />
+        </label>
+      </Inline>
+      <Log label="value" value={show(value?.toString())} />
+    </Stack>
+  )
+}
+
 export function DatePickerPresets() {
   const api = useDatePicker({ inline: true, selectionMode: "range" })
   return (
@@ -642,6 +674,129 @@ export function DatePickerFixedWeeks() {
   return (
     <Stack align="center">
       <Inline api={api} />
+      <Log label="fixedWeeks" value="true" />
+    </Stack>
+  )
+}
+
+/** Slides the old month out as the new one comes in */
+function slideMonths(options: {
+  entering: HTMLElement
+  leaving: HTMLElement
+  forward: boolean
+}) {
+  const { entering, leaving, forward } = options
+  const right = "calc(100% + 1rem)"
+  const left = "calc(-100% - 1rem)"
+  const timing: KeyframeAnimationOptions = {
+    duration: 280,
+    easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+    fill: "both",
+  }
+
+  return [
+    entering.animate({ translate: [forward ? right : left, "0"] }, timing),
+    leaving.animate({ translate: ["0", forward ? left : right] }, timing),
+  ]
+}
+
+/** A picture of a month on its way out, with nothing to focus or click */
+function LeavingMonth(props: {
+  api: datePicker.Api
+  month: datePicker.DateValue
+  ref: React.Ref<HTMLTableSectionElement>
+}) {
+  const { api, month, ref } = props
+  const end = month.add({ months: 1 }).subtract({ days: 1 })
+  const visibleRange = { start: month, end }
+
+  return (
+    <table className={styles.LeavingMonth} aria-hidden inert>
+      <tbody ref={ref}>
+        {api.getMonthWeeks(month).map((week, weekIndex) => (
+          <tr key={weekIndex}>
+            {week.map((value, i) => {
+              const state = api.getDayTableCellState({ value, visibleRange })
+              return (
+                <td key={i}>
+                  <div
+                    className={styles.TableCellTrigger}
+                    data-selectable=""
+                    data-selected={state.selected ? "" : undefined}
+                    data-today={state.today ? "" : undefined}
+                    data-outside-range={state.outsideRange ? "" : undefined}
+                    data-disabled={state.disabled ? "" : undefined}
+                  >
+                    {value.day}
+                  </div>
+                </td>
+              )
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function AnimatedDayView(props: { api: datePicker.Api }) {
+  const { api } = props
+  const enteringRef = useRef<HTMLTableSectionElement>(null)
+  const leavingRef = useRef<HTMLTableSectionElement>(null)
+
+  const month = api.visibleRange.start
+  const [shownMonth, setShownMonth] = useState(month)
+  const [leavingMonth, setLeavingMonth] = useState<datePicker.DateValue>()
+
+  if (month.compare(shownMonth) !== 0) {
+    setLeavingMonth(shownMonth)
+    setShownMonth(month)
+  }
+
+  useLayoutEffect(() => {
+    if (!leavingMonth) return
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLeavingMonth(undefined)
+      return
+    }
+
+    const animations = slideMonths({
+      entering: enteringRef.current!,
+      leaving: leavingRef.current!,
+      forward: leavingMonth.compare(shownMonth) < 0,
+    })
+    animations[0].onfinish = () => setLeavingMonth(undefined)
+
+    return () => animations.forEach((animation) => animation.cancel())
+  }, [leavingMonth, shownMonth])
+
+  return (
+    <div {...api.getViewProps({ view: "day" })}>
+      <Header api={api} view="day" />
+      <div className={styles.Slides}>
+        <DayGrid api={api} bodyRef={enteringRef} />
+        {leavingMonth && (
+          <LeavingMonth api={api} month={leavingMonth} ref={leavingRef} />
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function DatePickerAnimated() {
+  const api = useDatePicker({
+    inline: true,
+    fixedWeeks: true,
+    defaultValue: [datePicker.parse("2024-07-04")],
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api}>
+        <AnimatedDayView api={api} />
+        <MonthView api={api} />
+        <YearView api={api} />
+      </Inline>
       <Log label="fixedWeeks" value="true" />
     </Stack>
   )
