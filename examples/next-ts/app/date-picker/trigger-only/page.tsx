@@ -16,6 +16,7 @@ export default function Page() {
     id: useId(),
     locale: "en",
     selectionMode: "single",
+    defaultValue: [datePicker.parse("2026-11-02")],
     ...controls.context,
   })
 

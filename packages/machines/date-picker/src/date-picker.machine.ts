@@ -1,10 +1,8 @@
 import {
   DateFormatter,
-  getLocalTimeZone,
   toCalendar,
   toCalendarDateTime,
   toZoned,
-  type Calendar,
   type CalendarIdentifier,
 } from "@internationalized/date"
 import { createGuards, createMachine, type Params, type PropFn } from "@zag-js/core"
@@ -69,19 +67,10 @@ const { and } = createGuards<DatePickerSchema>()
 export const machine = createMachine<DatePickerSchema>({
   props({ props }) {
     const locale = props.locale || "en-US"
-    const timeZone = props.timeZone || getLocalTimeZone()
     const selectionMode = props.selectionMode || "single"
     const numOfMonths = props.numOfMonths || 1
 
-    // Resolve calendar from locale when createCalendar is provided
-    let calendar: Calendar | undefined
-    if (props.createCalendar) {
-      const resolved = new DateFormatter(locale).resolvedOptions()
-      const calendarId = resolved.calendar as CalendarIdentifier
-      if (calendarId !== "gregory" && calendarId !== "iso8601") {
-        calendar = props.createCalendar(calendarId)
-      }
-    }
+    const calendar = resolveCalendar(locale, props.createCalendar)
 
     // Helper to convert dates to resolved calendar
     const toTargetCalendar = (date: DateValue) => {
@@ -93,14 +82,8 @@ export const machine = createMachine<DatePickerSchema>({
     const defaultValue = props.defaultValue ? sortDates(props.defaultValue).map(toTargetCalendar) : undefined
     const value = props.value ? sortDates(props.value).map(toTargetCalendar) : undefined
 
-    // get initial focused value
-    let focusedValue =
-      props.focusedValue ||
-      props.defaultFocusedValue ||
-      value?.[0] ||
-      defaultValue?.[0] ||
-      getTodayDate(timeZone, calendar)
-    focusedValue = constrainValue(toTargetCalendar(focusedValue), props.min, props.max)
+    const toFocusable = (date: DateValue | undefined) =>
+      date && constrainValue(toTargetCalendar(date), props.min, props.max)
 
     // get the initial view
     const minView: DateView = props.minView || "day"
@@ -134,8 +117,8 @@ export const machine = createMachine<DatePickerSchema>({
       invalid: props.invalid || props.field?.invalid,
       required: props.required || props.field?.required,
       readOnly: props.readOnly || props.field?.readOnly,
-      focusedValue: typeof props.focusedValue === "undefined" ? undefined : focusedValue,
-      defaultFocusedValue: focusedValue,
+      focusedValue: toFocusable(props.focusedValue),
+      defaultFocusedValue: toFocusable(props.defaultFocusedValue),
       value,
       defaultValue: defaultValue ?? [],
       defaultView,
@@ -169,7 +152,7 @@ export const machine = createMachine<DatePickerSchema>({
         defaultValue: null,
       })),
       focusedValue: bindable<DateValue>(() => ({
-        defaultValue: prop("defaultFocusedValue"),
+        defaultValue: getInitialFocusedDate(prop),
         value: prop("focusedValue"),
         isEqual: isDateEqual,
         hash: (v) => v.toString(),
@@ -228,9 +211,13 @@ export const machine = createMachine<DatePickerSchema>({
         },
       })),
       startValue: bindable(() => {
-        const focusedValue = prop("focusedValue") || prop("defaultFocusedValue")
         return {
-          defaultValue: alignDate(focusedValue, "start", { months: prop("numOfMonths") }, prop("locale")),
+          defaultValue: alignDate(
+            getInitialFocusedDate(prop),
+            "start",
+            { months: prop("numOfMonths") },
+            prop("locale"),
+          ),
           isEqual: isDateEqual,
           hash: (v) => v.toString(),
         }
@@ -396,7 +383,7 @@ export const machine = createMachine<DatePickerSchema>({
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
-          actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus"],
+          actions: ["resetView", "focusOpeningDate", "setInitialFocus"],
         },
         "TRIGGER.CLICK": [
           {
@@ -405,7 +392,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
+            actions: ["resetView", "focusOpeningDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         OPEN: [
@@ -415,7 +402,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
+            actions: ["resetView", "focusOpeningDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         "INPUT.ARROW_DOWN": [
@@ -436,7 +423,7 @@ export const machine = createMachine<DatePickerSchema>({
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
-          actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus"],
+          actions: ["resetView", "focusOpeningDate", "setInitialFocus"],
         },
         "TRIGGER.CLICK": [
           {
@@ -445,7 +432,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
+            actions: ["resetView", "focusOpeningDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         OPEN: [
@@ -455,7 +442,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
+            actions: ["resetView", "focusOpeningDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         "INPUT.ARROW_DOWN": [
@@ -991,6 +978,10 @@ export const machine = createMachine<DatePickerSchema>({
         setFocusedValue(params, context.get("value")[0])
       },
 
+      focusOpeningDate(params) {
+        setFocusedValue(params, getOpeningDate(params))
+      },
+
       // A value the owner set, rather than one the user picked
       focusOwnerValue(params) {
         const { context, refs } = params
@@ -1453,10 +1444,9 @@ export const machine = createMachine<DatePickerSchema>({
         setFocusedValue(params, parseInputText(params))
       },
 
-      // The typed date, which a controlled value may not hold yet, or else the selected one
+      // The typed date, which a controlled value may not hold yet, or else where the calendar opens
       focusInputDate(params) {
-        const { context } = params
-        setFocusedValue(params, parseInputText(params) ?? context.get("value")[0])
+        setFocusedValue(params, parseInputText(params) ?? getOpeningDate(params))
       },
 
       selectParsedDate(params) {
@@ -1582,6 +1572,33 @@ const preserveTime = (existingDate: DateValue | undefined, newDate: DateValue): 
   })
 }
 
+/** The calendar for the locale, when it isn't the Gregorian one */
+function resolveCalendar(locale: string, createCalendar: DatePickerSchema["props"]["createCalendar"]) {
+  if (!createCalendar) return undefined
+  const id = new DateFormatter(locale).resolvedOptions().calendar as CalendarIdentifier
+  return id === "gregory" || id === "iso8601" ? undefined : createCalendar(id)
+}
+
+function getInitialFocusedDate(prop: PropFn<DatePickerSchema>): DateValue {
+  const date = prop("focusedValue") ?? prop("defaultFocusedValue") ?? prop("value")?.[0] ?? prop("defaultValue")?.[0]
+  if (date) return constrainValue(date, prop("min"), prop("max"))
+
+  const calendar = resolveCalendar(prop("locale"), prop("createCalendar"))
+  return constrainValue(getTodayDate(getTimeZone(prop), calendar), prop("min"), prop("max"))
+}
+
+/** Where the calendar opens: the selected date, a typed one that can't be selected, the app's default, or today */
+function getOpeningDate({ context, prop }: Params<DatePickerSchema>): DateValue {
+  const selected = context.get("value").find(Boolean)
+  if (selected) return selected
+
+  const typed = context.get("inputErrors").find(Boolean)
+  const typedDate = typed && parseText(typed.text, prop)
+  if (typedDate) return typedDate
+
+  return prop("defaultFocusedValue") ?? getTodayDate(getTimeZone(prop), context.get("focusedValue").calendar)
+}
+
 function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | number | undefined) {
   const { context, prop, computed } = ctx
   if (!mixedValue) return
@@ -1599,10 +1616,14 @@ function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | 
   context.set("focusedValue", adjustedValue.focusedDate)
 }
 
+function parseText(text: string, prop: PropFn<DatePickerSchema>): DateValue | undefined {
+  const date = prop("parse")(text, { locale: prop("locale"), timeZone: getTimeZone(prop) })
+  return date && isValidDate(date) ? date : undefined
+}
+
 function parseInputText({ event, prop }: Params<DatePickerSchema>): DateValue | undefined {
   if (event.index == null) return
-  const date = prop("parse")(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
-  return date && isValidDate(date) ? date : undefined
+  return parseText(event.value, prop)
 }
 
 type TypedValue = { value: DateValue[]; reason?: undefined } | { reason: ValueInvalidReason }

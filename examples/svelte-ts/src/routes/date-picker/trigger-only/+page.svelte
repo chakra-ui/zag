@@ -16,6 +16,7 @@
       id,
       locale: "en",
       selectionMode: "single",
+      defaultValue: [datePicker.parse("2026-11-02")],
     }),
   )
 

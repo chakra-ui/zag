@@ -428,7 +428,6 @@ type PropsWithDefault =
   | "closeOnSelect"
   | "format"
   | "parse"
-  | "defaultFocusedValue"
   | "allowOutsideDaySelection"
   | "modal"
 

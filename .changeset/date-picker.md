@@ -43,6 +43,9 @@
 
 - Fix the calendar staying on the old month when a controlled `value` changes or the form resets.
 
+- Fix the calendar reopening on the last browsed month when no date is selected. It opens on `defaultFocusedValue` or
+  today.
+
 - Fix arrow keys after clicking a new range start or a day outside the month.
 
 - Fix a range calendar with one month showing it twice, like "June 2024 - June 2024".
