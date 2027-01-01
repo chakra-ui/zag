@@ -1,11 +1,5 @@
-import {
-  DateFormatter,
-  toCalendar,
-  toCalendarDateTime,
-  toZoned,
-  type CalendarIdentifier,
-} from "@internationalized/date"
-import { createGuards, createMachine, type Params, type PropFn } from "@zag-js/core"
+import { DateFormatter, toCalendar } from "@internationalized/date"
+import { createGuards, createMachine, type Params } from "@zag-js/core"
 import {
   alignDate,
   constrainValue,
@@ -43,24 +37,11 @@ import type {
   InputError,
   ValueInvalidReason,
 } from "./date-picker.types"
-import {
-  adjustStartAndEndDate,
-  clampView,
-  eachView,
-  getInvalidMessage,
-  getLimitError,
-  getNextView,
-  getPreviousView,
-  getTimeZone,
-  getValueAsString,
-  getVisibleRangeText,
-  isDateArrayEqual,
-  isAboveMinView,
-  isBelowMinView,
-  isSelectionAvailable,
-  isValidDate,
-  sortDates,
-} from "./date-picker.utils"
+import { adjustStartAndEndDate, isDateArrayEqual, preserveTime, resolveCalendar, sortDates } from "./utils/dates"
+import { getInitialFocusedDate, getOpeningDate } from "./utils/focus"
+import { isAvailable, normalizeValue, parseInputText, readTypedValue } from "./utils/selection"
+import { getInvalidMessage, getTimeZone, getValueAsString, getVisibleRangeText } from "./utils/text"
+import { clampView, getNextView, getPreviousView, isAboveMinView } from "./utils/view"
 
 const { and } = createGuards<DatePickerSchema>()
 
@@ -1522,83 +1503,6 @@ function getOpenChangeReason(event: Params<DatePickerSchema>["event"]) {
   return event.src as OpenChangeReason | undefined
 }
 
-const normalizeValue = (ctx: Params<DatePickerSchema>, value: number | DateValue) => {
-  const { context, prop } = ctx
-  const view = context.get("view")
-  let dateValue = typeof value === "number" ? context.get("focusedValue").set({ [view]: value }) : value
-  eachView((view) => {
-    // normalize month and day
-    if (isBelowMinView(view, prop("minView"))) {
-      dateValue = dateValue.set({ [view]: view === "day" ? 1 : 0 })
-    }
-  })
-
-  // The 1st can be before `min`, in the month that holds it
-  return constrainValue(dateValue, prop("min"), prop("max"))
-}
-
-/**
- * Preserves time components from an existing date when setting a new date.
- * - If existing date is a ZonedDateTime, preserves both time and timezone
- * - If existing date is a CalendarDateTime, preserves time only
- * - If existing date has no time, returns the new date as-is
- */
-const preserveTime = (existingDate: DateValue | undefined, newDate: DateValue): DateValue => {
-  if (!existingDate || !("hour" in existingDate)) {
-    return newDate
-  }
-
-  // Check if existing date is a ZonedDateTime (has timezone)
-  const isZoned = "timeZone" in existingDate
-
-  // Convert CalendarDate to appropriate type if needed
-  let dateWithTime: DateValue = newDate
-  if (!("hour" in newDate)) {
-    if (isZoned) {
-      // Convert to ZonedDateTime with same timezone as existing
-      dateWithTime = toZoned(toCalendarDateTime(newDate), existingDate.timeZone)
-    } else {
-      // Convert to CalendarDateTime
-      dateWithTime = toCalendarDateTime(newDate)
-    }
-  }
-
-  // Copy time components from existing date to new date
-  return dateWithTime.set({
-    hour: existingDate.hour,
-    minute: existingDate.minute,
-    second: existingDate.second,
-    millisecond: existingDate.millisecond,
-  })
-}
-
-/** The calendar for the locale, when it isn't the Gregorian one */
-function resolveCalendar(locale: string, createCalendar: DatePickerSchema["props"]["createCalendar"]) {
-  if (!createCalendar) return undefined
-  const id = new DateFormatter(locale).resolvedOptions().calendar as CalendarIdentifier
-  return id === "gregory" || id === "iso8601" ? undefined : createCalendar(id)
-}
-
-function getInitialFocusedDate(prop: PropFn<DatePickerSchema>): DateValue {
-  const date = prop("focusedValue") ?? prop("defaultFocusedValue") ?? prop("value")?.[0] ?? prop("defaultValue")?.[0]
-  if (date) return constrainValue(date, prop("min"), prop("max"))
-
-  const calendar = resolveCalendar(prop("locale"), prop("createCalendar"))
-  return constrainValue(getTodayDate(getTimeZone(prop), calendar), prop("min"), prop("max"))
-}
-
-/** Where the calendar opens: the selected date, a typed one that can't be selected, the app's default, or today */
-function getOpeningDate({ context, prop }: Params<DatePickerSchema>): DateValue {
-  const selected = context.get("value").find(Boolean)
-  if (selected) return selected
-
-  const typed = context.get("inputErrors").find(Boolean)
-  const typedDate = typed && parseText(typed.text, prop)
-  if (typedDate) return typedDate
-
-  return prop("defaultFocusedValue") ?? getTodayDate(getTimeZone(prop), context.get("focusedValue").calendar)
-}
-
 function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | number | undefined) {
   const { context, prop, computed } = ctx
   if (!mixedValue) return
@@ -1614,33 +1518,6 @@ function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | 
 
   context.set("startValue", adjustedValue.startDate)
   context.set("focusedValue", adjustedValue.focusedDate)
-}
-
-function parseText(text: string, prop: PropFn<DatePickerSchema>): DateValue | undefined {
-  const date = prop("parse")(text, { locale: prop("locale"), timeZone: getTimeZone(prop) })
-  return date && isValidDate(date) ? date : undefined
-}
-
-function parseInputText({ event, prop }: Params<DatePickerSchema>): DateValue | undefined {
-  if (event.index == null) return
-  return parseText(event.value, prop)
-}
-
-type TypedValue = { value: DateValue[]; reason?: undefined } | { reason: ValueInvalidReason }
-
-/** The value with the typed date in it, or why the date can't be selected */
-function readTypedValue(params: Params<DatePickerSchema>): TypedValue {
-  const { context, event, prop } = params
-  const parsedDate = parseInputText(params)
-  if (!parsedDate) return { reason: "bad-input" }
-
-  const reason = getLimitError(parsedDate, { min: prop("min"), max: prop("max"), minView: prop("minView") })
-  if (reason) return { reason }
-
-  const values = Array.from(context.get("value"))
-  values[event.index] = preserveTime(values[event.index], normalizeValue(params, parsedDate))
-  const value = adjustStartAndEndDate(values)
-  return isAvailable(value, prop) ? { value } : { reason: "unavailable" }
 }
 
 function setInputError({ context }: Params<DatePickerSchema>, index: number, error: InputError | undefined) {
@@ -1697,15 +1574,4 @@ function setAdjustedValue(ctx: Params<DatePickerSchema>, value: AdjustDateReturn
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
-}
-
-function isAvailable(values: Array<DateValue | null | undefined>, prop: PropFn<DatePickerSchema>) {
-  // A month or year picker stores the 1st, which says nothing about the days
-  if (prop("minView") !== "day") return true
-  return isSelectionAvailable(values, {
-    unavailable: prop("unavailable"),
-    locale: prop("locale"),
-    range: prop("selectionMode") === "range",
-    allowUnavailableInRange: prop("allowUnavailableInRange"),
-  })
 }

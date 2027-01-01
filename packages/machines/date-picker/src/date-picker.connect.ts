@@ -50,19 +50,10 @@ import type {
   TriggerState,
   WeekNumberCellProps,
 } from "./date-picker.types"
-import {
-  adjustStartAndEndDate,
-  defaultTranslations,
-  getInputPlaceholder,
-  getInvalidMessage,
-  getLimitError,
-  getNextView,
-  getWeekNumber,
-  getTimeZone,
-  isDateWithinRange,
-  isMonthOutsideRange,
-  isSelectionAvailable,
-} from "./date-picker.utils"
+import { adjustStartAndEndDate, getWeekNumber, isDateWithinRange, isMonthOutsideRange } from "./utils/dates"
+import { getLimitError, isAvailable } from "./utils/selection"
+import { defaultTranslations, getInputPlaceholder, getInvalidMessage, getTimeZone } from "./utils/text"
+import { getNextView } from "./utils/view"
 
 const getMonthEnd = (start: DateValue) => start.add({ months: 1 }).subtract({ days: 1 })
 
@@ -101,24 +92,13 @@ export function connect<T extends PropTypes>(
   const unavailable = prop("unavailable")
   const maxSelectedDates = prop("maxSelectedDates")
 
-  function isAvailable(values: Array<DateValue | null | undefined>) {
-    // A month or year picker stores the 1st, which says nothing about the days
-    if (prop("minView") !== "day") return true
-    return isSelectionAvailable(values, {
-      unavailable,
-      locale,
-      range: isRangePicker,
-      allowUnavailableInRange: prop("allowUnavailableInRange"),
-    })
-  }
-
   function isPastLimit(date: DateValue | null | undefined) {
     return date != null && getLimitError(date, { min, max, minView: prop("minView") }) != null
   }
 
   // A value from props can still hold a date the rules refuse
   const inputErrors = context.get("inputErrors")
-  const valueAvailable = isAvailable(selectedValue)
+  const valueAvailable = isAvailable(selectedValue, prop)
   const valueInvalid = prop("invalid") ?? (!valueAvailable || selectedValue.some(isPastLimit))
   const invalid = valueInvalid || inputErrors.some(Boolean)
   const rangeStart = isRangePicker && context.get("activeIndex") === 1 ? selectedValue[0] : undefined
@@ -318,7 +298,7 @@ export function connect<T extends PropTypes>(
       get selectable() {
         if (cellState.disabled || cellState.unavailable) return false
         // While the end is picked, a day past an unavailable one can't end the range
-        return !rangeStart || isAvailable([rangeStart, value])
+        return !rangeStart || isAvailable([rangeStart, value], prop)
       },
 
       // Range states
@@ -1156,7 +1136,7 @@ export function connect<T extends PropTypes>(
         calendar: focusedValue.calendar.identifier,
       })
       const valueAsString = value.filter((item) => item != null).map((item) => formatter.format(item.toDate(timeZone)))
-      const available = isAvailable(value)
+      const available = isAvailable(value, prop)
       return normalize.button({
         ...parts.presetTrigger.attrs(scope.id),
         "aria-label": translations.presetTrigger(valueAsString),

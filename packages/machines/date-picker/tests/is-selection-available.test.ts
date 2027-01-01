@@ -1,6 +1,6 @@
 import { parseDate } from "@internationalized/date"
 import { describe, expect, test } from "vitest"
-import { isSelectionAvailable } from "../src/date-picker.utils"
+import { isSelectionAvailable } from "../src/utils/selection"
 
 const weekends = { weekday: [0, 6] }
 const friday = parseDate("2026-10-16")

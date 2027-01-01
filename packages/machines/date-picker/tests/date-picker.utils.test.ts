@@ -1,15 +1,9 @@
 import { CalendarDate, parseDate } from "@internationalized/date"
 import { describe, expect, test } from "vitest"
 import type { DayTableCellState } from "../src/date-picker.types"
-import {
-  adjustStartAndEndDate,
-  defaultTranslations,
-  getNextView,
-  getVisibleRangeText,
-  getWeekNumber,
-  isDateWithinRange,
-  sortDates,
-} from "../src/date-picker.utils"
+import { adjustStartAndEndDate, getWeekNumber, isDateWithinRange, sortDates } from "../src/utils/dates"
+import { defaultTranslations, getVisibleRangeText } from "../src/utils/text"
+import { getNextView } from "../src/utils/view"
 
 function createDayCellState(overrides: Partial<DayTableCellState> = {}): DayTableCellState {
   return {
