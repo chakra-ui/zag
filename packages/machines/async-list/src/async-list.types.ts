@@ -67,7 +67,7 @@ export interface AsyncListProps<T, C> {
 }
 
 export interface AsyncListSchema<T, C> {
-  state: "idle" | "loading" | "sorting"
+  state: "idle" | "loading" | "loading.fetching" | "loading.sortQueued" | "sorting"
   props: AsyncListProps<T, C>
   context: {
     items: T[]
@@ -79,6 +79,10 @@ export interface AsyncListSchema<T, C> {
   refs: {
     abort: AbortController | null
     seq: number
+    /** Fetched items waiting to be sorted */
+    unsortedResult: { items: T[]; cursor?: C | undefined } | null
+    /** What to go back to when a pending sort is cancelled */
+    previousSort: { sortDescriptor?: SortDescriptor<T> | undefined; cursor?: C | undefined } | null
   }
   event: EventObject
   action: string
