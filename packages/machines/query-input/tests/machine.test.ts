@@ -2,7 +2,7 @@
 
 import { createGrammar, type Suggestion } from "@zag-js/utils/query"
 import { createNormalizer, type PropTypes } from "@zag-js/types"
-import { afterEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { VanillaMachine } from "@zag-js/vanilla"
 import { collection } from "../src/query-input.collection"
 import { connect } from "../src/query-input.connect"
@@ -45,15 +45,22 @@ function setup(props: Partial<QueryInputProps<Suggestion>> = {}) {
   return { api, send, type, update, requests }
 }
 
+/** Edits land on the next animation frame */
+const FRAME = 16
+
 async function act(fn: () => void) {
   fn()
-  // Edits land on the next animation frame
-  await new Promise((resolve) => setTimeout(resolve, 20))
+  await vi.advanceTimersByTimeAsync(FRAME)
 }
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
 
 afterEach(() => {
   current?.stop()
   current = undefined
+  vi.useRealTimers()
 })
 
 describe("query input / suggestions", () => {
