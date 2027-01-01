@@ -1,5 +1,4 @@
 import { type DateDuration, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "@internationalized/date"
-import { isDateOutsideRange } from "./assertion"
 import { alignEnd, alignStart, constrainStart, constrainValue } from "./constrain"
 import { getEndDate, getUnitDuration } from "./duration"
 import type { DateValue } from "./types"
@@ -22,39 +21,21 @@ export function getAdjustedDateFn(
   maxValue?: DateValue,
 ) {
   return function getDate<T extends DateValue>(options: AdjustDateParams<T>): AdjustDateReturn<T> {
-    const { startDate, focusedDate } = options
+    const { startDate } = options
     const endDate = getEndDate(startDate, visibleDuration) as T
 
-    // If the focused date was moved to an invalid value, it can't be focused, so constrain it.
-    if (isDateOutsideRange(focusedDate, minValue, maxValue)) {
-      return {
-        startDate,
-        focusedDate: constrainValue(focusedDate, minValue, maxValue),
-        endDate,
-      }
-    }
+    // A date past `minValue` or `maxValue` can't be focused, so the nearest one is, and comes into view
+    const focusedDate = constrainValue(options.focusedDate, minValue, maxValue)
 
     if (focusedDate.compare(startDate) < 0) {
-      return {
-        startDate: alignEnd(focusedDate, visibleDuration, locale, minValue, maxValue),
-        focusedDate: constrainValue(focusedDate, minValue, maxValue),
-        endDate,
-      }
+      return { startDate: alignEnd(focusedDate, visibleDuration, locale, minValue, maxValue), focusedDate, endDate }
     }
 
     if (focusedDate.compare(endDate) > 0) {
-      return {
-        startDate: alignStart(focusedDate, visibleDuration, locale, minValue, maxValue),
-        endDate,
-        focusedDate: constrainValue(focusedDate, minValue, maxValue),
-      }
+      return { startDate: alignStart(focusedDate, visibleDuration, locale, minValue, maxValue), focusedDate, endDate }
     }
 
-    return {
-      startDate,
-      endDate,
-      focusedDate: constrainValue(focusedDate, minValue, maxValue),
-    }
+    return { startDate, focusedDate, endDate }
   }
 }
 
