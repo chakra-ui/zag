@@ -1,5 +1,6 @@
 import { DateFormatter, type AnyDateTime, type Calendar, CalendarDate, ZonedDateTime } from "@internationalized/date"
 import type { DateValue } from "@internationalized/date"
+import { isDateEqual } from "@zag-js/utils/date"
 import type { SegmentType } from "../date-input.types"
 
 export type HourCycle = "h12" | "h11" | "h23" | "h24"
@@ -11,11 +12,39 @@ export function resolvedHourCycle(formatter: DateFormatter): HourCycle {
 }
 
 export function incompleteDateHash(dv: IncompleteDate): string {
-  return `${dv.year}|${dv.month}|${dv.day}|${dv.hour}|${dv.dayPeriod}|${dv.minute}|${dv.second}|${dv.era}`
+  return `${dv.year}|${dv.month}|${dv.day}|${dv.hour}|${dv.dayPeriod}|${dv.minute}|${dv.second}|${dv.era}|${dv.offset}|${dv.hourCycle}`
 }
 
 export function incompleteDateEqual(a: IncompleteDate, b: IncompleteDate): boolean {
   return incompleteDateHash(a) === incompleteDateHash(b)
+}
+
+export interface SyncDisplayValuesOptions {
+  displayValues: IncompleteDate[]
+  value: DateValue[]
+  /** The value the display values were last synced with */
+  syncedValue: DateValue[]
+  placeholderValue: DateValue
+  hourCycle: HourCycle
+  count: number
+  segmentTypes: SegmentType[]
+}
+
+/** Shows a new value, but keeps what's typed for a date that didn't change or that was typed here */
+export function syncDisplayValues(options: SyncDisplayValuesOptions): IncompleteDate[] {
+  const { displayValues, value, syncedValue, placeholderValue, hourCycle, count, segmentTypes } = options
+  const next = initDisplayValues(value, placeholderValue, hourCycle, count)
+  if (!value.length) return next
+
+  return next.map((nextDisplayValue, index) => {
+    const displayValue = displayValues[index]
+    if (!displayValue) return nextDisplayValue
+    const date = value[index]
+    if (isDateEqual(date, syncedValue[index])) return displayValue
+    const typedHere =
+      date != null && displayValue.isComplete(segmentTypes) && isDateEqual(displayValue.toValue(placeholderValue), date)
+    return typedHere ? displayValue : nextDisplayValue
+  })
 }
 
 export function initDisplayValues(

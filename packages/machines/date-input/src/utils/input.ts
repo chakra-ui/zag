@@ -1,13 +1,13 @@
 import { DateFormatter } from "@internationalized/date"
 import type { Params } from "@zag-js/core"
+import { toAsciiDigits } from "@zag-js/utils/date"
 import type { DateInputSchema, DateSegment } from "../date-input.types"
 import { IncompleteDate } from "./incomplete-date"
 import { matchLabel } from "./label-match"
 import { getActiveDisplayValue, goToNextSegment, setActiveSegment, setDisplayValue, setEnteredKeys } from "./validity"
 
-export function isNumberString(value: string) {
-  return !Number.isNaN(Number.parseInt(value))
-}
+const DIGIT_REGEX = /\d/
+const LETTER_OR_DIGIT_REGEX = /[\p{L}\p{N}]/u
 
 export function updateSegmentValue(
   ctx: Params<DateInputSchema>,
@@ -82,12 +82,21 @@ export function updateSegmentValue(
     case "second":
     case "month":
     case "year": {
-      let newValue = enteredKeys + input
+      // Such as "1/" for January, when "1" could still become "12"
+      if (!LETTER_OR_DIGIT_REGEX.test(input)) {
+        if (enteredKeys === "" || segment.isPlaceholder) return
+        setEnteredKeys(ctx, "")
+        goToNextSegment(ctx)
+        return dv
+      }
+
+      input = toAsciiDigits(input, prop("locale"))
+      if (!DIGIT_REGEX.test(input)) return
+
+      let newValue = toAsciiDigits(enteredKeys, prop("locale")) + input
       let numberValue = Number.parseInt(newValue)
       let segmentValue = numberValue
       let allowsZero = segment.minValue === 0
-
-      if (!isNumberString(input)) return
 
       if (segment.type === "hour" && formatter.resolvedOptions().hour12) {
         switch (formatter.resolvedOptions().hourCycle) {

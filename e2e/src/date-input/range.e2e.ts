@@ -7,7 +7,7 @@ const seeSelectedValue = (page: Page, value: string) => expect(output(page)).toC
 
 let I: DateInputModel
 
-test.describe("date-input [range]", () => {
+test.describe("date-input / range", () => {
   test.beforeEach(async ({ page }) => {
     I = new DateInputModel({ page })
     await page.goto("/date-input/range")
@@ -94,5 +94,42 @@ test.describe("date-input [range]", () => {
     await I.seeSegmentIsFocused("year", { index: 0 })
     await I.pressKey("ArrowRight")
     await I.seeSegmentIsFocused("month", { index: 1 })
+  })
+
+  test("clearing the start date keeps the end date", async ({ page }) => {
+    await I.clickSegment("month")
+    await I.type("0115202502202025")
+    await seeSelectedValue(page, "1/15/2025 - 2/20/2025")
+
+    await I.clickSegment("year")
+    await I.pressKey("Backspace", 4)
+    await I.clickSegment("day")
+    await I.pressKey("Backspace", 2)
+    await I.clickSegment("month")
+    await I.pressKey("Backspace")
+
+    await I.seeSegmentIsPlaceholder("month")
+    await I.seeSegmentText("month", "2", { index: 1 })
+    await seeSelectedValue(page, "- 2/20/2025")
+  })
+
+  test("the end date can be typed first", async ({ page }) => {
+    await I.clickSegment("month", { index: 1 })
+    await I.type("02202025")
+    await seeSelectedValue(page, "- 2/20/2025")
+
+    await I.clickSegment("month")
+    await I.type("01152025")
+    await seeSelectedValue(page, "1/15/2025 - 2/20/2025")
+  })
+
+  test("completing the start date keeps a partly typed end date", async ({ page }) => {
+    await I.clickSegment("month", { index: 1 })
+    await I.type("0220")
+    await I.clickSegment("month")
+    await I.type("01152025")
+    await seeSelectedValue(page, "1/15/2025")
+    await I.seeSegmentText("month", "2", { index: 1 })
+    await I.seeSegmentText("day", "20", { index: 1 })
   })
 })

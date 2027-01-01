@@ -9,7 +9,7 @@ import type {
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
 import type { DateGranularity, DateMatchers } from "@zag-js/utils/date"
-import type { AnimationFrame } from "@zag-js/dom-query"
+import type { AnimationFrame, Microtask } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { IncompleteDate } from "./utils/incomplete-date"
@@ -292,7 +292,10 @@ type Refs = {
   /** Segment to announce (for SEGMENT.INPUT with auto-advance). Set before advance, used after. */
   segmentToAnnounce: { index: number; type: SegmentType } | null
   focusSegmentFrame: AnimationFrame
+  /** The value the segments were last updated from */
+  syncedValue: DateValue[]
   syncFrame: AnimationFrame
+  submitMicrotask: Microtask
   eraBeforeTyping: string | null
   /** The composed text already sent, since browsers and React can report it more than once */
   composedText: string

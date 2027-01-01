@@ -516,7 +516,9 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "custom-calendar", title: "Custom Calendar" },
       { slug: "japanese-calendar", title: "Japanese Calendar" },
       { slug: "controlled-refused", title: "Controlled (Refused)" },
+      { slug: "unavailable", title: "Unavailable Dates" },
       { slug: "form", title: "Form" },
+      { slug: "default-value", title: "Form (Default Value)" },
     ],
   },
   {

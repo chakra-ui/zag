@@ -10,6 +10,11 @@ export interface SegmentGroupOptions {
   index?: number | undefined
 }
 
+export interface SegmentRangeOptions extends SegmentGroupOptions {
+  min: number
+  max: number
+}
+
 /** Drives a date input. Segments are found by their type, like `month` or `dayPeriod` */
 export class DateInputModel extends Model {
   static readonly anchor = root
@@ -74,6 +79,17 @@ export class DateInputModel extends Model {
     })
   }
 
+  clickLabel(options: ClickOptions = {}) {
+    return this.act({
+      name: "clickLabel",
+      options,
+      run: async (interactionType) => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType, delay: options.delay, force: options.force })
+      },
+    })
+  }
+
   // Grabbers
 
   async grabSegmentText(type: string, options: SegmentGroupOptions = {}): Promise<string | null> {
@@ -115,6 +131,71 @@ export class DateInputModel extends Model {
     })
   }
 
+  /** The number assistive technology reads, like 11 for November */
+  seeSegmentValue(type: string, value: number, options: SegmentGroupOptions = {}) {
+    return this.see({
+      name: "seeSegmentValue",
+      args: [type, value],
+      check: async () => {
+        const actual = (await this.first(this.segment(type, options)))?.attrs["aria-valuenow"]
+        return { pass: actual === String(value), actual: `segment value is ${JSON.stringify(actual)}` }
+      },
+    })
+  }
+
+  /** The text assistive technology reads in place of the number */
+  seeSegmentValueText(type: string, text: string, options: SegmentGroupOptions = {}) {
+    return this.see({
+      name: "seeSegmentValueText",
+      args: [type, text],
+      check: async () => {
+        const actual = (await this.first(this.segment(type, options)))?.attrs["aria-valuetext"]
+        return { pass: actual === text, actual: `segment value text is ${JSON.stringify(actual)}` }
+      },
+    })
+  }
+
+  seeSegmentRange(type: string, options: SegmentRangeOptions) {
+    const { min, max } = options
+    return this.see({
+      name: "seeSegmentRange",
+      args: [type, { min, max }],
+      check: async () => {
+        const attrs = (await this.first(this.segment(type, options)))?.attrs
+        const pass = attrs?.["aria-valuemin"] === String(min) && attrs?.["aria-valuemax"] === String(max)
+        return { pass, actual: `segment range is ${attrs?.["aria-valuemin"]} to ${attrs?.["aria-valuemax"]}` }
+      },
+    })
+  }
+
+  seeSegmentIsInvalid(type: string, options: SegmentGroupOptions = {}) {
+    return this.see({
+      name: "seeSegmentIsInvalid",
+      args: [type],
+      check: async () => {
+        const el = await this.first(this.segment(type, options))
+        return {
+          pass: el?.attrs["aria-invalid"] === "true",
+          actual: el ? "segment is valid" : "segment is not rendered",
+        }
+      },
+    })
+  }
+
+  dontSeeSegmentIsInvalid(type: string, options: SegmentGroupOptions = {}) {
+    return this.see({
+      name: "dontSeeSegmentIsInvalid",
+      args: [type],
+      check: async () => {
+        const el = await this.first(this.segment(type, options))
+        return {
+          pass: !!el && el.attrs["aria-invalid"] !== "true",
+          actual: el ? "segment is invalid" : "segment is not rendered",
+        }
+      },
+    })
+  }
+
   seeSegmentIsFocused(type: string, options: SegmentGroupOptions = {}) {
     return this.see({
       name: "seeSegmentIsFocused",
@@ -147,7 +228,7 @@ export class DateInputModel extends Model {
       check: async () => {
         const el = await this.first(this.segment(type, options))
         return {
-          pass: el?.attrs["data-placeholder-shown"] != null,
+          pass: el?.attrs["data-placeholder-shown"] != null && el.attrs["aria-valuenow"] == null,
           actual: el ? `segment shows ${JSON.stringify(el.text)}` : "segment is not rendered",
         }
       },

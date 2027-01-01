@@ -7,13 +7,14 @@ import {
 } from "@internationalized/date"
 import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils/object"
-import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/utils/date"
-import { AnimationFrame, contains } from "@zag-js/dom-query"
+import { constrainSegments, getTodayDate, isDateEqual, toAsciiDigits } from "@zag-js/utils/date"
+import { addDomEvent, AnimationFrame, contains, Microtask } from "@zag-js/dom-query"
 import { dispatchInputValueEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./date-input.dom"
 import type { DateInputSchema, DateSegment, DateValue, SegmentType } from "./date-input.types"
 import {
+  constrainValues,
   createFormatFn,
   getValueAsString,
   resolveHourCycleProp,
@@ -26,13 +27,15 @@ import {
   incompleteDateHash,
   initDisplayValues,
   resolvedHourCycle,
+  syncDisplayValues,
 } from "./utils/incomplete-date"
 import { updateSegmentValue } from "./utils/input"
+import { parsePastedDate } from "./utils/paste"
 import { defaultTranslations, hashTranslations } from "./utils/placeholders"
-import { parse } from "./date-input.parse"
 import {
   getFormatterOptions,
   getSegmentLabel,
+  getTypedDayText,
   shouldAddEra,
   processSegments,
   resolveAllSegments,
@@ -59,12 +62,9 @@ export const machine = createMachine<DateInputSchema>({
 
     const calendar = resolveCalendar(locale, props.createCalendar)
 
-    const defaultValue = props.defaultValue
-      ? props.defaultValue.map((date) => constrainSegments(toTargetCalendar(date, calendar), props.min, props.max))
-      : []
-    const value = props.value
-      ? props.value.map((date) => constrainSegments(toTargetCalendar(date, calendar), props.min, props.max))
-      : undefined
+    const toFieldDate = (date: DateValue) => (date ? toTargetCalendar(date, calendar) : date)
+    const defaultValue = constrainValues(props.defaultValue?.map(toFieldDate), props.min, props.max) ?? []
+    const value = constrainValues(props.value?.map(toFieldDate), props.min, props.max)
 
     const placeholderValue = resolvePlaceholderValue(props, timeZone, granularity, value, defaultValue, calendar)
 
@@ -118,20 +118,22 @@ export const machine = createMachine<DateInputSchema>({
     return "idle"
   },
 
-  refs() {
+  refs({ prop }) {
     return {
+      syncedValue: prop("value") ?? prop("defaultValue") ?? [],
       announcer: null,
       segmentToAnnounce: null,
       focusSegmentFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
+      submitMicrotask: Microtask.create(),
       eraBeforeTyping: null,
       composedText: "",
     }
   },
 
-  exit: ["cancelFocusActiveSegment", "cancelSync"],
+  exit: ["cancelFocusActiveSegment", "cancelSync", "cancelFormSubmit"],
 
-  effects: ["setupLiveRegion", "trackFormControl"],
+  effects: ["setupLiveRegion", "trackFormControl", "trackVirtualBackspace"],
 
   context({ prop, bindable }) {
     const formatter = prop("formatter")
@@ -246,6 +248,7 @@ export const machine = createMachine<DateInputSchema>({
             locale,
             translations,
             granularity,
+            typedDayText: getTypedDayText({ displayValue, displayDate, formatter: segmentFormatter }),
           })
         })
       },
@@ -294,7 +297,7 @@ export const machine = createMachine<DateInputSchema>({
       actions: ["clearDateValue", "clearDisplayValues", "clearEnteredKeys"],
     },
     "VALUE.RESET": {
-      actions: ["setInitialValue", "syncDisplayValues", "clearEnteredKeys"],
+      actions: ["setInitialValue", "resetDisplayValues", "clearEnteredKeys"],
     },
   },
 
@@ -325,10 +328,16 @@ export const machine = createMachine<DateInputSchema>({
         ],
         "SEGMENT.BLUR": {
           target: "idle",
-          actions: ["confirmPlaceholder", "clearEnteredKeys", "clearActiveSegmentType", "invokeOnBlur"],
+          actions: [
+            "confirmPlaceholder",
+            "restoreRefusedValue",
+            "clearEnteredKeys",
+            "clearActiveSegmentType",
+            "invokeOnBlur",
+          ],
         },
         "SEGMENT.ENTER": {
-          actions: ["requestFormSubmit"],
+          actions: ["confirmPlaceholder", "clearEnteredKeys", "requestFormSubmit"],
         },
         "SEGMENT.INPUT": {
           actions: ["setSegmentValue", "announceSegmentValue"],
@@ -384,6 +393,15 @@ export const machine = createMachine<DateInputSchema>({
           onFormReset() {
             send({ type: "VALUE.RESET" })
           },
+        })
+      },
+
+      // Virtual keyboards don't name the key on `keydown`, and React has no native `beforeinput`
+      trackVirtualBackspace({ scope, send }) {
+        return addDomEvent(dom.getControlEl(scope), "beforeinput", (event) => {
+          if (event.isComposing || !BACKSPACE_INPUT_TYPES.includes(event.inputType)) return
+          event.preventDefault()
+          send({ type: "SEGMENT.BACKSPACE" })
         })
       },
     },
@@ -467,9 +485,17 @@ export const machine = createMachine<DateInputSchema>({
         refs.get("syncFrame").cancel()
       },
 
-      requestFormSubmit({ scope }) {
-        dom.getHiddenInputEl(scope, 0)?.form?.requestSubmit()
+      requestFormSubmit({ scope, refs }) {
+        // The hidden inputs take the confirmed date on the next render
+        refs.get("submitMicrotask").request(() => {
+          dom.getHiddenInputEl(scope, 0)?.form?.requestSubmit()
+        })
       },
+
+      cancelFormSubmit({ refs }) {
+        refs.get("submitMicrotask").cancel()
+      },
+
       cancelFocusActiveSegment({ refs }) {
         refs.get("focusSegmentFrame").cancel()
       },
@@ -523,7 +549,8 @@ export const machine = createMachine<DateInputSchema>({
           if (cleared.isCleared(allSegmentTypes)) commitClear(params, index)
         } else {
           setEnteredKeys(params, newValue)
-          displayValue = displayValue.set(type, Number(newValue), placeholderValue)
+          const number = Number(toAsciiDigits(newValue, prop("locale")))
+          displayValue = displayValue.set(type, number, placeholderValue)
           setDisplayValue(params, index, displayValue)
         }
       },
@@ -601,8 +628,7 @@ export const machine = createMachine<DateInputSchema>({
 
       setDateValue({ context, event, prop }) {
         if (!Array.isArray(event.value)) return
-        const value = event.value.map((date: DateValue) => constrainSegments(date, prop("min"), prop("max")))
-        context.set("value", value)
+        context.set("value", constrainValues(event.value, prop("min"), prop("max"))!)
       },
 
       clearDateValue({ context }) {
@@ -613,17 +639,33 @@ export const machine = createMachine<DateInputSchema>({
         context.set("value", context.initial("value") ?? [])
       },
 
-      setPastedValue({ context, event, prop }) {
-        try {
-          const parsed = parse(event.value)
-          const constrained = constrainSegments(parsed, prop("min"), prop("max"))
-          const index = context.get("activeIndex")
-          const values = Array.from(context.get("value"))
-          values[index] = constrained
-          context.set("value", values)
-        } catch {
-          // Invalid paste text — ignore
-        }
+      setPastedValue(params) {
+        const { context, event, prop } = params
+        const date = parsePastedDate({
+          text: event.value,
+          locale: prop("locale"),
+          timeZone: prop("timeZone"),
+          calendar: context.get("placeholderValue").calendar,
+        })
+        if (!date) return
+
+        const index = context.get("activeIndex")
+        const placeholderValue = context.get("placeholderValue")
+        const { era, year, month, day } = toCalendar(
+          constrainSegments(date, prop("min"), prop("max")),
+          placeholderValue.calendar,
+        )
+
+        // The time stays as it is, filled or not
+        const displayValue = getActiveDisplayValue(params)
+          .set("year", year, placeholderValue)
+          .set("era", era, placeholderValue)
+          .set("month", month, placeholderValue)
+          .set("day", day, placeholderValue)
+        setDisplayValue(params, index, displayValue)
+
+        const allSegmentTypes = Object.keys(prop("allSegments")) as SegmentType[]
+        if (displayValue.isComplete(allSegmentTypes)) commitValue(params, index, displayValue)
       },
 
       syncHiddenInputs({ scope, computed }) {
@@ -634,7 +676,22 @@ export const machine = createMachine<DateInputSchema>({
         }
       },
 
-      syncDisplayValues({ context, prop, computed }) {
+      syncDisplayValues({ context, prop, computed, refs }) {
+        const value = context.get("value")
+        const displayValues = syncDisplayValues({
+          displayValues: context.get("displayValues"),
+          value,
+          syncedValue: refs.get("syncedValue"),
+          placeholderValue: context.get("placeholderValue"),
+          hourCycle: resolvedHourCycle(prop("formatter")),
+          count: computed("groupCount"),
+          segmentTypes: Object.keys(prop("allSegments")) as SegmentType[],
+        })
+        refs.set("syncedValue", value)
+        context.set("displayValues", displayValues)
+      },
+
+      resetDisplayValues({ context, prop, computed }) {
         const value = context.get("value")
         const hourCycle = resolvedHourCycle(prop("formatter"))
         const placeholderValue = context.get("placeholderValue")
@@ -694,17 +751,17 @@ export const machine = createMachine<DateInputSchema>({
 
       // On blur, if only dayPeriod is unfilled, auto-fill it and commit the value.
       // Also commit any complete display values that were deferred during partial typing.
-      confirmPlaceholder(params) {
-        const { action, context, prop, computed, refs } = params
+      confirmPlaceholder({ context, prop, computed }) {
         const allSegments = prop("allSegments")
         const allSegmentTypes = Object.keys(allSegments) as SegmentType[]
         const dateCount = computed("groupCount")
         const placeholderValue = context.get("placeholderValue")
         let values = Array.from(context.get("value"))
+        const displayValues = [...context.get("displayValues")]
         let shouldUpdateValue = false
 
         for (let i = 0; i < dateCount; i++) {
-          const displayValue = context.get("displayValues")[i]
+          const displayValue = displayValues[i]
           if (!displayValue) continue
 
           // If only dayPeriod is missing and all other segments are filled, auto-commit
@@ -715,7 +772,7 @@ export const machine = createMachine<DateInputSchema>({
               placeholderValue && "hour" in placeholderValue ? (placeholderValue.hour >= 12 ? 1 : 0) : 0,
               placeholderValue,
             )
-            setDisplayValue(params, i, filled)
+            displayValues[i] = filled
             values[i] = filled.toValue(placeholderValue)
             shouldUpdateValue = true
           } else if (displayValue.isComplete(allSegmentTypes)) {
@@ -728,22 +785,43 @@ export const machine = createMachine<DateInputSchema>({
         const min = prop("min")
         const max = prop("max")
         if ((min || max) && values.length > 0) {
-          values = values.map((d) => constrainSegments(d, min, max))
+          values = constrainValues(values, min, max)!
           shouldUpdateValue = true
         }
 
         if (!shouldUpdateValue) return
         context.set("value", values)
 
-        // A controlled value can refuse the date: show the one the owner kept
+        // Typing can leave a day its month doesn't have
+        const hourCycle = resolvedHourCycle(prop("formatter"))
+        context.set(
+          "displayValues",
+          displayValues.map((displayValue, index) =>
+            values[index] && displayValue.isComplete(allSegmentTypes)
+              ? new IncompleteDate(displayValue.calendar, hourCycle, values[index])
+              : displayValue,
+          ),
+        )
+      },
+
+      // A controlled value can refuse the date: show the one the owner kept
+      restoreRefusedValue({ action, context, prop, refs }) {
         refs.get("syncFrame").request(() => {
-          if (isValueEqual(context.get("value"), values)) return
-          action(["syncDisplayValues"])
+          const value = context.get("value")
+          const placeholderValue = context.get("placeholderValue")
+          const segmentTypes = Object.keys(prop("allSegments")) as SegmentType[]
+          const refused = context.get("displayValues").some((displayValue, index) => {
+            if (!displayValue.isComplete(segmentTypes)) return false
+            return !isDateEqual(displayValue.toValue(placeholderValue), value[index])
+          })
+          if (refused) action(["resetDisplayValues"])
         })
       },
     },
   },
 })
+
+const BACKSPACE_INPUT_TYPES = ["deleteContentBackward", "deleteContentForward", "deleteWordBackward"]
 
 type ActionParams = Params<DateInputSchema>
 
@@ -763,10 +841,12 @@ function commitValue(params: ActionParams, index: number, displayValue: Incomple
 
 function commitClear(params: ActionParams, index: number) {
   const { context } = params
-  const values = context.get("value")
-  if (index < values.length) {
-    context.set("value", values.slice(0, index))
-  }
+  const values = Array.from(context.get("value"))
+  if (values[index] == null) return
+  // Clearing the start date of a range leaves its place empty
+  delete values[index]
+  while (values.length > 0 && values[values.length - 1] == null) values.pop()
+  context.set("value", values)
 }
 
 function toTargetCalendar(date: DateValue, calendar: Calendar | undefined): DateValue {

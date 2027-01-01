@@ -7,7 +7,7 @@ const seeSelectedValue = (page: Page, value: string) => expect(output(page)).toC
 
 let I: DateInputModel
 
-test.describe("date-input [min/max]", () => {
+test.describe("date-input / min and max", () => {
   test.beforeEach(async ({ page }) => {
     I = new DateInputModel({ page })
     await page.goto("/date-input/min-max")

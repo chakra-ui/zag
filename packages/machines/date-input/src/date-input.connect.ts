@@ -14,6 +14,7 @@ import type {
   DateInputApi,
   DateInputService,
   DateSegment,
+  EditableSegmentType,
   FocusOptions,
   RootState,
   SegmentGroupProps,
@@ -101,6 +102,11 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
     return { ...getRootState(), focused: focused && activeIndex === index }
   }
 
+  function isPartlyFilled(index: number) {
+    const segments = (computed("segments")[index] ?? []).filter((segment) => segment.isEditable)
+    return segments.some((segment) => segment.isPlaceholder) && segments.some((segment) => !segment.isPlaceholder)
+  }
+
   // -----------------------------------------------------------------------------
   // Prop getters
   // -----------------------------------------------------------------------------
@@ -158,9 +164,11 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         "data-disabled": dataAttr(rootState.disabled),
         "data-readonly": dataAttr(rootState.readOnly),
         "data-invalid": dataAttr(rootState.invalid),
-        onClick() {
+        onClick(event) {
+          // Otherwise the browser also focuses the hidden input
+          event.preventDefault()
           if (disabled) return
-          dom.getSegmentEls(scope)[0]?.focus()
+          focus({ index })
         },
       })
     },
@@ -279,7 +287,6 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
             event.metaKey ||
             event.shiftKey ||
             event.altKey ||
-            readOnly ||
             isComposingEvent(event)
           ) {
             return
@@ -326,7 +333,10 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
             },
           }
 
-          const exec = keyMap[getEventKey(event, { dir: prop("dir") })]
+          const key = getEventKey(event, { dir: prop("dir") })
+          if (readOnly && key !== "ArrowLeft" && key !== "ArrowRight") return
+
+          const exec = keyMap[key]
 
           if (exec) {
             exec(event)
@@ -381,6 +391,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         },
         onPaste(event) {
           event.preventDefault()
+          if (readOnly) return
           const text = event.clipboardData?.getData("text/plain")?.trim()
           if (text) {
             send({ type: "SEGMENT.PASTE", value: text })
@@ -392,6 +403,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
     getHiddenInputProps(props = {}) {
       const { index = 0, name } = props
       const inputName = name || prop("name")
+      const partlyFilled = isPartlyFilled(index)
 
       return normalize.input({
         ...parts.hiddenInput.attrs(scope.id),
@@ -400,7 +412,10 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         "data-index": index,
         name: inputName,
         form: prop("form"),
-        required: prop("required"),
+        // Like a native date input, a partly filled date blocks the submit. `required` covers an empty value,
+        // `pattern` the last full date
+        required: prop("required") || partlyFilled,
+        pattern: partlyFilled ? NEVER_MATCHES : ALWAYS_MATCHES,
         disabled,
         readOnly,
         defaultValue: computed("valueAsString")[index] ?? "",
@@ -408,11 +423,16 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         tabIndex: -1,
         style: visuallyHiddenStyle,
         onFocus() {
-          focus({ index })
+          const segment = partlyFilled ? getSegments({ index }).find((segment) => segment.isPlaceholder) : undefined
+          focus({ index, segment: segment?.type as EditableSegmentType | undefined })
         },
       })
     },
   }
 }
+
+const NEVER_MATCHES = "(?!)"
+// Preact leaves `pattern=""` behind when it goes away, which matches only an empty value
+const ALWAYS_MATCHES = ".*"
 
 const ALLOWED_INPUT_TYPES = ["deleteContentBackward", "deleteContentForward", "deleteByCut", "deleteByDrag"]

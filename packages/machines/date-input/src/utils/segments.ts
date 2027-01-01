@@ -1,4 +1,4 @@
-import { DateFormatter } from "@internationalized/date"
+import { DateFormatter, type DateValue } from "@internationalized/date"
 import type { DateGranularity } from "@zag-js/utils/date"
 import type {
   DateSegment,
@@ -8,6 +8,7 @@ import type {
   Segments,
   SegmentType,
 } from "../date-input.types"
+import { toFormatterDate } from "./formatting"
 import type { IncompleteDate } from "./incomplete-date"
 
 export function isLabelSegment(segment: DateSegment): boolean {
@@ -156,6 +157,26 @@ function isEditableSegment(type: keyof Intl.DateTimeFormatPartTypesRegistry): ty
   return EDITABLE_SEGMENTS[type] === true
 }
 
+interface TypedDayTextOptions {
+  displayValue: IncompleteDate
+  displayDate: DateValue
+  formatter: DateFormatter
+}
+
+/** The typed day, when the month shown doesn't have it. The month or year may still be typed */
+export function getTypedDayText(options: TypedDayTextOptions): string | undefined {
+  const { displayValue, displayDate, formatter } = options
+  const { day } = displayValue
+  if (day == null || day === displayDate.day) return
+
+  const months = displayDate.calendar.getMonthsInYear(displayDate)
+  for (let month = 1; month <= months; month++) {
+    const date: DateValue = displayDate.set({ month, day })
+    if (date.day !== day) continue
+    return formatter.formatToParts(toFormatterDate(date, formatter)).find((part) => part.type === "day")?.value
+  }
+}
+
 interface ProcessSegmentsProps {
   dateValue: Date
   displayValue: IncompleteDate
@@ -163,6 +184,7 @@ interface ProcessSegmentsProps {
   locale: string
   translations: IntlTranslations
   granularity: DateGranularity
+  typedDayText?: string | undefined
 }
 
 /**
@@ -203,6 +225,7 @@ export function processSegments({
   locale,
   translations,
   granularity,
+  typedDayText,
 }: ProcessSegmentsProps): DateSegment[] {
   const timeValue = ["hour", "minute", "second"]
   const segments = getSafeFormatParts(formatter, dateValue, displayValue)
@@ -226,7 +249,7 @@ export function processSegments({
 
     const dateSegment = {
       type,
-      text: isPlaceholder ? placeholder : segment.value,
+      text: isPlaceholder ? placeholder : type === "day" ? (typedDayText ?? segment.value) : segment.value,
       ...(displayValue.getSegmentLimits(type) ?? {}),
       isPlaceholder,
       placeholder,

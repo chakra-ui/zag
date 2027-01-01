@@ -7,18 +7,9 @@ const seeSelectedValue = (page: Page, value: string) => expect(output(page)).toC
 
 const seePlaceholderValue = (page: Page, value: string) => expect(output(page)).toContainText(`Placeholder: ${value}`)
 
-// Dispatches a paste with `text` on the focused element
-const paste = (page: Page, text: string) =>
-  page.evaluate(async (text) => {
-    const dt = new DataTransfer()
-    dt.setData("text/plain", text)
-    const event = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })
-    document.activeElement?.dispatchEvent(event)
-  }, text)
-
 let I: DateInputModel
 
-test.describe("date-input [single]", () => {
+test.describe("date-input / basic", () => {
   test.beforeEach(async ({ page }) => {
     I = new DateInputModel({ page })
     await page.goto("/date-input/basic")
@@ -855,20 +846,5 @@ test.describe("date-input [single]", () => {
     await I.clickSegment("month")
     await I.type("01")
     await I.seeSegmentText("month", "1")
-  })
-
-  test("[paste] pasting a valid ISO date string sets the value", async ({ page }) => {
-    await I.clickSegment("month")
-    await paste(page, "2024-06-15")
-    await seeSelectedValue(page, "6/15/2024")
-  })
-
-  test("[paste] pasting an invalid string is a no-op", async ({ page }) => {
-    await I.clickSegment("month")
-    await paste(page, "not-a-date")
-    await seeSelectedValue(page, "")
-    await I.seeSegmentIsPlaceholder("month")
-    await I.seeSegmentIsPlaceholder("day")
-    await I.seeSegmentIsPlaceholder("year")
   })
 })

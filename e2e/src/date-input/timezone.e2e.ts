@@ -1,9 +1,9 @@
 import { DateInputModel } from "@zag-js/testing/playwright"
-import { test } from "../../_test"
+import { expect, test } from "../../_test"
 
 let I: DateInputModel
 
-test.describe("date-input [timezone]", () => {
+test.describe("date-input / timezone", () => {
   test.beforeEach(async ({ page }) => {
     I = new DateInputModel({ page })
     await page.goto("/date-input/timezone")
@@ -45,5 +45,20 @@ test.describe("date-input [timezone]", () => {
     await I.dontSeeSegment("timeZoneName")
     await page.getByTestId("hide-tz").uncheck()
     await I.seeSegment("timeZoneName")
+  })
+
+  test("stepping the hour goes through the repeated hour when clocks go back", async ({ page }) => {
+    await I.clickSegment("month")
+    await I.type("110220251245A")
+    await I.clickSegment("hour")
+
+    await I.pressKey("ArrowUp")
+    await expect(page.locator(".date-output")).toContainText("1:45 AM PDT")
+
+    await I.pressKey("ArrowUp")
+    await expect(page.locator(".date-output")).toContainText("1:45 AM PST")
+
+    await I.pressKey("ArrowUp")
+    await expect(page.locator(".date-output")).toContainText("2:45 AM PST")
   })
 })

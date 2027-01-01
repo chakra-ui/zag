@@ -21,7 +21,8 @@ export function getValueAsString(value: DateValue[], prop: PropFn<DateInputSchem
 }
 
 export function constrainValues(values: DateValue[] | undefined, min?: DateValue, max?: DateValue) {
-  return values?.map((date) => constrainSegments(date, min, max))
+  // A range can have its end date without a start date
+  return values?.map((date) => (date ? constrainSegments(date, min, max) : date))
 }
 
 export function resolveHourCycleProp(hourCycle?: 12 | 24): "h12" | "h23" | undefined {

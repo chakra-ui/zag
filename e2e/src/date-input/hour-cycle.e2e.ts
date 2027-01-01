@@ -3,7 +3,7 @@ import { test } from "../../_test"
 
 let I: DateInputModel
 
-test.describe("date-input [hour-cycle]", () => {
+test.describe("date-input / hour cycle", () => {
   test.beforeEach(async ({ page }) => {
     I = new DateInputModel({ page })
     await page.goto("/date-input/hour-cycle")
