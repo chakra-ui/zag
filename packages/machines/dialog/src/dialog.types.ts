@@ -17,8 +17,10 @@ import type { CommonProperties, DirectionProperty, ModalMode, PropTypes } from "
  * - `trigger-click`: the trigger was pressed
  * - `close-trigger`: the close trigger was pressed
  * - `escape-key`: Escape was pressed
+ * - `close-watcher`: Back was pressed on Android
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
+ * - `parent-close`: the popup it belongs to closed
  * - `script`: `setOpen` was called
  * - `agent`: an agent changed it on the user's behalf
  */

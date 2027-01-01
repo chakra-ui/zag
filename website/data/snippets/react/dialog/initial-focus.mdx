@@ -1,18 +1,23 @@
-```tsx {3,6,13}
+```tsx {2,3,6,7,15,18}
 export function Dialog() {
-  // initial focused element ref
-  const inputRef = useRef(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const nextRef = useRef<HTMLButtonElement>(null)
 
   const service = useMachine(dialog.machine, {
     initialFocusEl: () => inputRef.current,
+    finalFocusEl: () => nextRef.current,
   })
 
   // ...
 
   return (
-    //...
-    <input ref={inputRef} />
-    // ...
+    <>
+      {/* In the content */}
+      <input ref={inputRef} />
+
+      {/* On the page */}
+      <button ref={nextRef}>Focused on close</button>
+    </>
   )
 }
 ```

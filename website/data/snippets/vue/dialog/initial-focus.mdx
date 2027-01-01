@@ -1,16 +1,22 @@
-```html {5,8,13}
-<script setup>
+```html {4,5,8,9,16,19}
+<script setup lang="ts">
   import { ref } from "vue"
 
-  // initial focused element ref
-  const inputRef = ref(null)
+  const inputRef = ref<HTMLInputElement | null>(null)
+  const nextRef = ref<HTMLButtonElement | null>(null)
 
   const service = useMachine(dialog.machine, {
     initialFocusEl: () => inputRef.value,
+    finalFocusEl: () => nextRef.value,
   })
+  // ...
 </script>
 
 <template>
+  <!-- In the content -->
   <input ref="inputRef" />
+
+  <!-- On the page -->
+  <button ref="nextRef">Focused on close</button>
 </template>
 ```

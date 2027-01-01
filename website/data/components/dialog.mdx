@@ -60,15 +60,17 @@ const service = useMachine(dialog.machine, {
 
 </Example>
 
-| Reason             | Meaning                         |
-| ------------------ | ------------------------------- |
-| `trigger-click`    | The trigger was pressed         |
-| `close-trigger`    | The close trigger was pressed   |
-| `escape-key`       | The user pressed `Esc`          |
-| `interact-outside` | The user pressed outside        |
-| `focus-outside`    | Focus moved outside             |
-| `parent-close`     | The dialog it belongs to closed |
-| `script`           | Your code called `setOpen`      |
+| Reason             | Meaning                          |
+| ------------------ | -------------------------------- |
+| `trigger-click`    | The trigger was pressed          |
+| `close-trigger`    | The close trigger was pressed    |
+| `escape-key`       | The user pressed `Esc`           |
+| `close-watcher`    | The user pressed Back on Android |
+| `interact-outside` | The user pressed outside         |
+| `focus-outside`    | Focus moved outside              |
+| `parent-close`     | The dialog it belongs to closed  |
+| `script`           | Your code called `setOpen`       |
+| `agent`            | An AI agent changed it           |
 
 ### Controlled open
 
@@ -83,7 +85,8 @@ Pass `open` and `onOpenChange` to own the open state.
 ### Focus management
 
 On open, focus moves to the first focusable element and stays inside. Pass
-`initialFocusEl` to pick another.
+`initialFocusEl` to pick another, and `finalFocusEl` to pick where it goes on
+close.
 
 <Example id="DialogInitialFocus">
 
@@ -112,7 +115,8 @@ focusable, the content gets focus.
 > When opened by touch, the dialog focuses its content instead, unless you pass
 > `initialFocusEl`.
 
-On close, focus returns to the trigger. Pass `finalFocusEl` to send it
+On close, focus returns to the trigger, or to the nearest control if the trigger
+was hidden or disabled in the meantime. Pass `finalFocusEl` to send it
 elsewhere, or `false` to leave it where it is.
 
 ### Modal

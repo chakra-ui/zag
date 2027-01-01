@@ -1,18 +1,23 @@
-```jsx {3,6,13}
+```tsx {2,3,6,7,15,18}
 export function Dialog() {
-  // initial focused element signal
-  const [inputEl, setInputEl] = createSignal()
+  const [inputEl, setInputEl] = createSignal<HTMLInputElement | null>(null)
+  const [nextEl, setNextEl] = createSignal<HTMLButtonElement | null>(null)
 
   const service = useMachine(dialog.machine, {
-    initialFocusEl: inputEl,
+    initialFocusEl: () => inputEl(),
+    finalFocusEl: () => nextEl(),
   })
 
   // ...
 
   return (
-    //...
-    <input ref={setInputEl} />
-    // ...
+    <>
+      {/* In the content */}
+      <input ref={setInputEl} />
+
+      {/* On the page */}
+      <button ref={setNextEl}>Focused on close</button>
+    </>
   )
 }
 ```

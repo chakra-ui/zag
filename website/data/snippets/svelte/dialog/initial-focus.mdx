@@ -1,15 +1,18 @@
-```svelte {3,7,14}
+```svelte {2,3,6,7,13,16}
 <script lang="ts">
-  // initial focused element ref
-  let inputRef: HTMLInputElement | null = null
+  let inputEl = $state<HTMLInputElement | null>(null)
+  let nextEl = $state<HTMLButtonElement | null>(null)
 
   const service = useMachine(dialog.machine, {
-    initialFocusEl: () => inputRef,
+    initialFocusEl: () => inputEl,
+    finalFocusEl: () => nextEl,
   })
   // ...
 </script>
 
-<!-- ... -->
-<input bind:this={inputRef} />
-<!-- ... -->
+<!-- In the content -->
+<input bind:this={inputEl} />
+
+<!-- On the page -->
+<button bind:this={nextEl}>Focused on close</button>
 ```
