@@ -1,12 +1,7 @@
 import { DrawerModel } from "@zag-js/testing/playwright"
 import { test, type Page } from "../../_test"
-import { touchSwipe } from "../../_utils"
 
 const content = (page: Page) => page.locator("[data-drawer-content]")
-const swipeArea = (page: Page) => page.locator("[data-drawer-swipe-area]")
-
-/** Swipes up from the swipe area with touch, which opens the drawer */
-const swipeUpFromArea = (page: Page, distance: number) => touchSwipe(page, swipeArea(page), "up", distance, 500)
 
 /** How much of the content shows: its height less the swipe translation */
 async function grabVisibleHeight(page: Page) {
@@ -25,33 +20,26 @@ test.describe("drawer / swipe area", () => {
     await page.goto("/drawer/swipe-area")
   })
 
-  test("should open when swiped up from swipe area", async ({ page }) => {
-    await swipeUpFromArea(page, 300)
+  test("should open when swiped up by touch from swipe area", async () => {
+    await I.touchSwipeSwipeArea({ y: -450 })
     await I.seeContent()
     await I.seeBackdrop()
   })
 
-  test("should not open on pointer down without swipe", async ({ page, ui }) => {
-    const box = await swipeArea(page).boundingBox()
-    if (!box) throw new Error("Swipe area not found")
-
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await ui.wait(200)
-    await page.mouse.up()
-
+  test("should not open on pointer down without swipe", async () => {
+    await I.clickSwipeArea({ delay: 200 })
     await I.dontSeeContent()
   })
 
-  test("should not open on small swipe", async ({ page }) => {
-    await swipeUpFromArea(page, 3)
+  test("should not open on small swipe", async () => {
+    await I.dragSwipeArea({ y: -3 })
     await I.dontSeeContent()
   })
 
-  test("should close when clicked outside after swipe open", async ({ page, ui }) => {
-    await swipeUpFromArea(page, 300)
+  test("should close when clicked outside after swipe open", async () => {
+    await I.dragSwipeArea({ y: -450 })
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     await I.clickOutside()
 
@@ -59,20 +47,20 @@ test.describe("drawer / swipe area", () => {
     await I.dontSeeBackdrop()
   })
 
-  test("should close on escape after swipe open", async ({ page, ui }) => {
-    await swipeUpFromArea(page, 300)
+  test("should close on escape after swipe open", async () => {
+    await I.dragSwipeArea({ y: -450 })
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     await I.pressKey("Escape")
 
     await I.dontSeeContent()
   })
 
-  test("should close when swiped down after swipe open", async ({ page, ui }) => {
-    await swipeUpFromArea(page, 300)
+  test("should close when swiped down after swipe open", async ({ page }) => {
+    await I.dragSwipeArea({ y: -450 })
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     // Past the close threshold, so the result doesn't depend on release velocity
     const height = await grabVisibleHeight(page)
@@ -82,10 +70,10 @@ test.describe("drawer / swipe area", () => {
     await I.dontSeeBackdrop()
   })
 
-  test("should close via close button after swipe open", async ({ page, ui }) => {
-    await swipeUpFromArea(page, 300)
+  test("should close via close button after swipe open", async () => {
+    await I.dragSwipeArea({ y: -450 })
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     await I.clickCloseTrigger()
 

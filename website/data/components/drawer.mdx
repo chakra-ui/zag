@@ -86,6 +86,10 @@ Pass `open` and `onOpenChange` to own the open state.
 
 </Example>
 
+After a swipe, the drawer moves back if `open` hasn't changed by the next frame.
+Update `open` right away to avoid that, and use
+[`dismissable`](#close-on-escape) to refuse a swipe.
+
 ### Swipe direction
 
 `swipeDirection` sets the edge the drawer slides from and is swiped back to:
@@ -272,7 +276,13 @@ and read `api.triggerValue` to see which one opened it.
 </Example>
 
 Pressing another trigger while open switches in place, and focus returns to
-whichever trigger is active.
+whichever trigger is active. To open from code, set the trigger first, so the
+content and the return focus follow it:
+
+```tsx
+api.setTriggerValue("2")
+api.setOpen(true)
+```
 
 ### Nested drawers
 

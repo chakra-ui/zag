@@ -4,12 +4,12 @@ import { test } from "../../_test"
 let I: DrawerModel
 
 test.describe("drawer / grabber", () => {
-  test.beforeEach(async ({ page, ui }) => {
+  test.beforeEach(async ({ page }) => {
     I = new DrawerModel({ page })
     await page.goto("/drawer/snap-points")
     await I.clickTrigger()
     await I.seeContent()
-    await ui.waitForAnimations(page.locator("[data-drawer-content]"))
+    await I.waitForContentAnimations()
   })
 
   test("is a labelled button when there are snap points to step through", async () => {

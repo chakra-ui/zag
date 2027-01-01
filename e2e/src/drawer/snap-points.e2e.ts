@@ -20,10 +20,10 @@ test.describe("drawer / snap points", () => {
     await page.goto("/drawer/snap-points")
   })
 
-  test("should snap to defined positions", async ({ page, ui }) => {
+  test("should snap to defined positions", async ({ page }) => {
     await I.clickTrigger()
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     const rem20Px = await page.evaluate(() => {
       const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
@@ -34,13 +34,13 @@ test.describe("drawer / snap points", () => {
     expect(Math.abs(initialHeight - rem20Px)).toBeLessThanOrEqual(4)
 
     await I.dragGrabber({ y: -250 })
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     let currentHeight = await grabVisibleHeight(page)
     expect(currentHeight).toBeGreaterThan(initialHeight + 80)
 
     await I.dragGrabber({ y: 250 })
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     currentHeight = await grabVisibleHeight(page)
     expect(Math.abs(currentHeight - rem20Px)).toBeLessThanOrEqual(4)

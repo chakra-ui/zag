@@ -250,6 +250,7 @@ export const routes: RouteDefinition[] = [
   { path: "/drawer/basic", component: lazy(() => import("./pages/drawer/basic")) },
   { path: "/drawer/controlled", component: lazy(() => import("./pages/drawer/controlled")) },
   { path: "/drawer/controlled-async", component: lazy(() => import("./pages/drawer/controlled-async")) },
+  { path: "/drawer/controlled-refused", component: lazy(() => import("./pages/drawer/controlled-refused")) },
   { path: "/drawer/cross-axis-scroll", component: lazy(() => import("./pages/drawer/cross-axis-scroll")) },
   { path: "/drawer/draggable-false", component: lazy(() => import("./pages/drawer/draggable-false")) },
   { path: "/drawer/indent-effect", component: lazy(() => import("./pages/drawer/indent-effect")) },

@@ -21,10 +21,10 @@ test.describe("drawer / draggable false", () => {
     await page.goto("/drawer/draggable-false")
   })
 
-  test("sheet content should not be draggable", async ({ page, ui }) => {
+  test("sheet content should not be draggable", async ({ page }) => {
     await I.clickTrigger()
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     const initialHeight = await grabVisibleHeight(page)
 

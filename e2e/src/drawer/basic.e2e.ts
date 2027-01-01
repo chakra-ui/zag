@@ -1,6 +1,5 @@
 import { DrawerModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
-import type { Ui } from "../../_ui"
 import { mouseSwipe, touchPointerSwipe, touchSwipe } from "../../_utils"
 
 const content = (page: Page) => page.locator("[data-drawer-content]")
@@ -69,10 +68,10 @@ const hasSelectionInContent = (page: Page) =>
 let I: DrawerModel
 
 /** Opens the drawer and waits for its enter animation */
-async function openAndSettle(page: Page, ui: Ui) {
+async function openAndSettle() {
   await I.clickTrigger()
   await I.seeContent()
-  await ui.waitForAnimations(content(page))
+  await I.waitForContentAnimations()
 }
 
 test.describe("drawer", () => {
@@ -92,8 +91,8 @@ test.describe("drawer", () => {
     await I.seeBackdrop()
   })
 
-  test("should close when clicked outside", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should close when clicked outside", async () => {
+    await openAndSettle()
 
     await I.clickOutside()
 
@@ -109,15 +108,15 @@ test.describe("drawer", () => {
     await I.seeTriggerIsFocused()
   })
 
-  test("should close when dragged down past swipeVelocityThreshold", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should close when dragged down past swipeVelocityThreshold", async () => {
+    await openAndSettle()
 
     await I.dragGrabber({ y: 200, steps: 10 })
     await I.dontSeeContent()
   })
 
-  test("should close when dragged down past closeThreshold", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should close when dragged down past closeThreshold", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
     await I.dragGrabber({ y: Math.floor(initialHeight * 0.55) })
@@ -128,7 +127,7 @@ test.describe("drawer", () => {
     await controls.num("closeThreshold", "0.8")
     // too fast to count as a flick
     await controls.num("swipeVelocityThreshold", "100000")
-    await openAndSettle(page, ui)
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
     await I.dragGrabber({ y: Math.floor(initialHeight * 0.55) })
@@ -137,17 +136,17 @@ test.describe("drawer", () => {
     await I.seeContent()
   })
 
-  test("[swipeVelocityThreshold] should stay open after a flick slower than it", async ({ page, ui, controls }) => {
+  test("[swipeVelocityThreshold] should stay open after a flick slower than it", async ({ ui, controls }) => {
     await controls.num("swipeVelocityThreshold", "100000")
-    await openAndSettle(page, ui)
+    await openAndSettle()
 
     await I.dragGrabber({ y: 200, steps: 10 })
     await ui.waitForAnimations()
     await I.seeContent()
   })
 
-  test("should close when dragged from the grabber over a scrolled list", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should close when dragged from the grabber over a scrolled list", async ({ page }) => {
+    await openAndSettle()
 
     await scrollList(page, 200)
     const initialHeight = await grabVisibleHeight(page)
@@ -156,37 +155,37 @@ test.describe("drawer", () => {
     await I.dontSeeContent()
   })
 
-  test("should stay open when dragged down slightly", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should stay open when dragged down slightly", async () => {
+    await openAndSettle()
 
     await I.dragGrabber({ y: 100 })
     await I.seeContent()
   })
 
-  test("should stay interactive on touch drag", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should stay interactive on touch drag", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
 
     await touchSwipe(page, grabber(page), "down", 100, 500)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     expect(await grabVisibleHeight(page)).toBeGreaterThanOrEqual(initialHeight - 4)
   })
 
-  test("should stay interactive on touch pointer drag", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should stay interactive on touch pointer drag", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
 
     await touchPointerSwipe(page, grabber(page), "down", 100, 500)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     expect(await grabVisibleHeight(page)).toBeGreaterThanOrEqual(initialHeight - 4)
   })
 
-  test("should no effect when dragged up", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should no effect when dragged up", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
     await I.dragGrabber({ y: -150 })
@@ -205,13 +204,13 @@ test.describe("drawer", () => {
     expect(await grabListScrollTop(page)).not.toBe(0)
   })
 
-  test("should not allow dragging from no-drag area", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should not allow dragging from no-drag area", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
 
     await mouseSwipe(page, noDragArea(page), "down", 100, 500, false)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
     expect(initialHeight - (await grabVisibleHeight(page))).toBe(0)
 
     await page.mouse.up()
@@ -220,14 +219,14 @@ test.describe("drawer", () => {
     expect(await grabVisibleHeight(page)).toBe(initialHeight)
   })
 
-  test("should only block drags on the no-drag axis", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should only block drags on the no-drag axis", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
 
     await noDragArea(page).evaluate((el) => el.setAttribute("data-no-drag", "y"))
     await mouseSwipe(page, noDragArea(page), "down", 100, 500, false)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
     expect(await grabVisibleHeight(page)).toBe(initialHeight)
     await page.mouse.up()
 
@@ -236,13 +235,13 @@ test.describe("drawer", () => {
 
     await noDragArea(page).evaluate((el) => el.setAttribute("data-no-drag", "x"))
     await mouseSwipe(page, noDragArea(page), "down", 100, 500, false)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
     expect(await grabVisibleHeight(page)).toBeLessThan(initialHeight)
     await page.mouse.up()
   })
 
-  test("should allow selecting text with the mouse", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should allow selecting text with the mouse", async ({ page }) => {
+    await openAndSettle()
 
     const item = page.getByText("Item 3", { exact: true })
     const box = (await item.boundingBox())!
@@ -258,8 +257,8 @@ test.describe("drawer", () => {
     expect(await page.evaluate(() => getSelection()?.toString())).toBe("Item 3")
   })
 
-  test("should not start dragging when text is selected in content", async ({ page, ui }) => {
-    await openAndSettle(page, ui)
+  test("should not start dragging when text is selected in content", async ({ page }) => {
+    await openAndSettle()
 
     const initialHeight = await grabVisibleHeight(page)
 
@@ -268,7 +267,7 @@ test.describe("drawer", () => {
     expect((await page.evaluate(() => window.getSelection()?.toString() ?? "")).length).toBeGreaterThan(0)
 
     await mouseSwipe(page, content(page), "down", 100, 500)
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
 
     expect(await grabVisibleHeight(page)).toBe(initialHeight)
   })

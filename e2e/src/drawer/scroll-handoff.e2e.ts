@@ -1,6 +1,5 @@
 import { DrawerModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
-import type { Ui } from "../../_ui"
 import { realTouchSwipe, type controls as createControls } from "../../_utils"
 
 const content = (page: Page) => page.locator("[data-drawer-content]")
@@ -10,12 +9,12 @@ const grabListScrollTop = (page: Page) => scrollable(page).evaluate((el) => el.s
 let I: DrawerModel
 
 test.describe("drawer / scroll handoff", () => {
-  test.beforeEach(async ({ page, ui }) => {
+  test.beforeEach(async ({ page }) => {
     I = new DrawerModel({ page })
     await page.goto("/drawer/basic")
     await I.clickTrigger()
     await I.seeContent()
-    await ui.waitForAnimations(content(page))
+    await I.waitForContentAnimations()
   })
 
   test("a pull on a scrolled list scrolls it back and keeps the drawer open", async ({ page }) => {
@@ -52,18 +51,17 @@ interface RowOptions {
 
 interface RowFixtures {
   page: Page
-  ui: Ui
   controls: ReturnType<typeof createControls>
 }
 
 /** Opens the drawer and turns its list into one horizontal scroller with a single wide child */
-async function openWithRow({ page, ui, controls }: RowFixtures, options: RowOptions) {
+async function openWithRow({ page, controls }: RowFixtures, options: RowOptions) {
   const { dir, swipeDirection, reverse = false, listWidth = 200, contentWidth = 1000, zoom = 1 } = options
   await controls.select("swipeDirection", swipeDirection)
   await controls.select("dir", dir)
   await I.clickTrigger()
   await I.seeContent()
-  await ui.waitForAnimations(content(page))
+  await I.waitForContentAnimations()
 
   await scrollable(page).evaluate(
     (el, row) => {
@@ -97,8 +95,8 @@ test.describe("drawer / scroll handoff / horizontal", () => {
     await page.goto("/drawer/basic")
   })
 
-  test("RTL: a swipe mid-scroll scrolls the list and keeps the drawer open", async ({ page, ui, controls }) => {
-    await openWithRow({ page, ui, controls }, { dir: "rtl", swipeDirection: "start" })
+  test("RTL: a swipe mid-scroll scrolls the list and keeps the drawer open", async ({ page, controls }) => {
+    await openWithRow({ page, controls }, { dir: "rtl", swipeDirection: "start" })
     await setScrollLeft(page, -400)
 
     await realTouchSwipe(page, scrollable(page), "right", 130, { from: "edge" })
@@ -106,9 +104,9 @@ test.describe("drawer / scroll handoff / horizontal", () => {
     expect(await grabScrollLeft(page)).toBeLessThan(-400)
   })
 
-  test("RTL: a swipe at the left edge of fractional content closes the drawer", async ({ page, ui, controls }) => {
+  test("RTL: a swipe at the left edge of fractional content closes the drawer", async ({ page, controls }) => {
     // The range rounds up to 800, but the browser stops at -799
-    await openWithRow({ page, ui, controls }, { dir: "rtl", swipeDirection: "start", contentWidth: 999.5 })
+    await openWithRow({ page, controls }, { dir: "rtl", swipeDirection: "start", contentWidth: 999.5 })
     await setScrollLeft(page, -1e6)
 
     await realTouchSwipe(page, scrollable(page), "right", 270, { from: "edge" })
@@ -117,10 +115,9 @@ test.describe("drawer / scroll handoff / horizontal", () => {
 
   test("RTL reversed row: a swipe mid-scroll scrolls the list, where offsets are positive", async ({
     page,
-    ui,
     controls,
   }) => {
-    await openWithRow({ page, ui, controls }, { dir: "rtl", swipeDirection: "start", reverse: true })
+    await openWithRow({ page, controls }, { dir: "rtl", swipeDirection: "start", reverse: true })
     await setScrollLeft(page, 400)
 
     await realTouchSwipe(page, scrollable(page), "right", 130, { from: "edge" })
@@ -128,8 +125,8 @@ test.describe("drawer / scroll handoff / horizontal", () => {
     expect(await grabScrollLeft(page)).toBeLessThan(400)
   })
 
-  test("RTL reversed row: a swipe at the left edge closes the drawer", async ({ page, ui, controls }) => {
-    await openWithRow({ page, ui, controls }, { dir: "rtl", swipeDirection: "start", reverse: true })
+  test("RTL reversed row: a swipe at the left edge closes the drawer", async ({ page, controls }) => {
+    await openWithRow({ page, controls }, { dir: "rtl", swipeDirection: "start", reverse: true })
     await setScrollLeft(page, 0)
 
     await realTouchSwipe(page, scrollable(page), "right", 270, { from: "edge" })
@@ -138,10 +135,9 @@ test.describe("drawer / scroll handoff / horizontal", () => {
 
   test("LTR reversed row: a swipe mid-scroll scrolls the list, where offsets are negative", async ({
     page,
-    ui,
     controls,
   }) => {
-    await openWithRow({ page, ui, controls }, { dir: "ltr", swipeDirection: "start", reverse: true })
+    await openWithRow({ page, controls }, { dir: "ltr", swipeDirection: "start", reverse: true })
     await setScrollLeft(page, -400)
 
     await realTouchSwipe(page, scrollable(page), "left", 130, { from: "edge" })
@@ -149,21 +145,17 @@ test.describe("drawer / scroll handoff / horizontal", () => {
     expect(await grabScrollLeft(page)).toBeGreaterThan(-400)
   })
 
-  test("LTR reversed row: a swipe at the right edge closes the drawer", async ({ page, ui, controls }) => {
-    await openWithRow({ page, ui, controls }, { dir: "ltr", swipeDirection: "start", reverse: true })
+  test("LTR reversed row: a swipe at the right edge closes the drawer", async ({ page, controls }) => {
+    await openWithRow({ page, controls }, { dir: "ltr", swipeDirection: "start", reverse: true })
     await setScrollLeft(page, 0)
 
     await realTouchSwipe(page, scrollable(page), "left", 270, { from: "edge" })
     await I.dontSeeContent()
   })
 
-  test("zoomed reversed row: a swipe at the fractional right edge closes the drawer", async ({
-    page,
-    ui,
-    controls,
-  }) => {
+  test("zoomed reversed row: a swipe at the fractional right edge closes the drawer", async ({ page, controls }) => {
     await openWithRow(
-      { page, ui, controls },
+      { page, controls },
       {
         dir: "rtl",
         swipeDirection: "end",

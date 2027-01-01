@@ -10,7 +10,7 @@ test.describe("drawer / indent effect", () => {
     await page.goto("/drawer/indent-effect")
   })
 
-  test("should orchestrate indent/effect visual state during swipe", async ({ page, ui }) => {
+  test("should orchestrate indent/effect visual state during swipe", async ({ page }) => {
     const indent = page.getByTestId("drawer-indent")
     const indentBackground = page.getByTestId("drawer-indent-background")
 
@@ -26,7 +26,7 @@ test.describe("drawer / indent effect", () => {
 
     await I.clickTrigger()
     await I.seeContent()
-    await ui.waitForAnimations(page.locator("[data-drawer-content]"))
+    await I.waitForContentAnimations()
 
     await expect(indent).toHaveAttribute("data-active", "")
     await expect(indentBackground).toHaveAttribute("data-active", "")
@@ -48,7 +48,7 @@ test.describe("drawer / indent effect", () => {
     expect(swipingTransform).not.toBe(restingTransform)
 
     await page.mouse.up()
-    await ui.waitForAnimations(page.locator("[data-drawer-content]"))
+    await I.waitForContentAnimations()
 
     expect(Number.parseFloat(await getVar("--drawer-swipe-progress"))).toBe(0)
     expect(await getIndentTransform()).not.toBe(swipingTransform)

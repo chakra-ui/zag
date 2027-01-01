@@ -256,6 +256,9 @@ export const machine = createMachine<DrawerSchema>({
     "SNAP_POINT.SET": {
       actions: ["resetSwipeStrength", "setSnapPoint"],
     },
+    "TRIGGER_VALUE.SET": {
+      actions: ["setTriggerValue"],
+    },
   },
 
   states: {
@@ -266,9 +269,6 @@ export const machine = createMachine<DrawerSchema>({
       exit: ["clearOpenInteraction"],
       effects: ["trackPopup", "trackSizeMeasurements", "trackNestedDrawerMetrics", "trackDrawerStack"],
       on: {
-        "TRIGGER_VALUE.SET": {
-          actions: ["setTriggerValue"],
-        },
         "CONTROLLED.CLOSE": {
           target: "closing",
           actions: ["clearSwipeOpenAnimation", "cancelSnapBack"],
@@ -384,10 +384,6 @@ export const machine = createMachine<DrawerSchema>({
             actions: ["setTriggerValue", "invokeOnOpen"],
           },
         ],
-        "TRIGGER_VALUE.SET": {
-          target: "open",
-          actions: ["setTriggerValue", "invokeOnOpen"],
-        },
         ANIMATION_END: {
           target: "closed",
           actions: [
@@ -433,7 +429,7 @@ export const machine = createMachine<DrawerSchema>({
             "SWIPE.END": [
               {
                 guard: and("shouldOpenOnSwipe", "isOpenControlled"),
-                actions: ["clearPointerStart", "invokeOnOpen"],
+                actions: ["clearPointerStart", "invokeOnOpen", "scheduleSnapBack"],
               },
               {
                 guard: "shouldOpenOnSwipe",
@@ -451,6 +447,11 @@ export const machine = createMachine<DrawerSchema>({
             },
             "CONTROLLED.OPEN": {
               target: "open",
+              actions: ["cancelSnapBack"],
+            },
+            SNAP_BACK: {
+              target: "closed",
+              actions: ["clearDragOffset", "clearSizeMeasurements"],
             },
             CLOSE: {
               target: "closed",
@@ -647,12 +648,11 @@ export const machine = createMachine<DrawerSchema>({
         context.set("swipeStrength", 1)
       },
 
+      // An owner that hasn't accepted the swipe by the next frame has refused it
       scheduleSnapBack({ refs, send, prop, scope }) {
-        // Skip when an `onOpenChange` handler can drive the close; wait for `CONTROLLED.CLOSE`
-        // instead so an async `open` setter doesn't get flicker from a racing snap-back.
-        if (prop("onOpenChange") != null) return
+        const open = prop("open")
         refs.get("snapBackFrame").request(() => {
-          send({ type: "SNAP_BACK" })
+          if (prop("open") === open) send({ type: "SNAP_BACK" })
         }, scope.getWin())
       },
 
@@ -663,6 +663,7 @@ export const machine = createMachine<DrawerSchema>({
       cancelFrames({ refs }) {
         refs.get("renderedFrame").cancel()
         refs.get("dragOffsetFrame").cancel()
+        refs.get("snapBackFrame").cancel()
       },
 
       cancelSnapBack({ refs }) {

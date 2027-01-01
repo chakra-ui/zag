@@ -320,7 +320,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
 
     triggerValue,
     setTriggerValue(value) {
-      send({ type: "OPEN", value: value ?? undefined, src: "script" })
+      send({ type: "TRIGGER_VALUE.SET", value })
     },
 
     getTriggerState,
