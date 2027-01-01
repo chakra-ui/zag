@@ -35,6 +35,8 @@ export const routes: RouteDefinition[] = [
   { path: "/scroll-area/nested", component: lazy(() => import("./pages/scroll-area/nested")) },
   { path: "/scroll-area/column-reverse", component: lazy(() => import("./pages/scroll-area/column-reverse")) },
   { path: "/async-list/basic", component: lazy(() => import("./pages/async-list/basic")) },
+  { path: "/async-list/sorting", component: lazy(() => import("./pages/async-list/sorting")) },
+  { path: "/async-list/server-sorting", component: lazy(() => import("./pages/async-list/server-sorting")) },
   { path: "/password-input/basic", component: lazy(() => import("./pages/password-input/basic")) },
   {
     path: "/password-input/default-visible",

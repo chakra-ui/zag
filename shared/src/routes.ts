@@ -75,7 +75,11 @@ export const componentRoutes: ComponentRoute[] = [
   {
     slug: "async-list",
     label: "Async List",
-    examples: [{ slug: "basic", title: "Basic" }],
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "sorting", title: "Sorting" },
+      { slug: "server-sorting", title: "Server Sorting" },
+    ],
   },
   {
     slug: "password-input",
