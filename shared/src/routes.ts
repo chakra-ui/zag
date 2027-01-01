@@ -549,6 +549,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "disabled-item", title: "Disabled Item" },
       { slug: "dependent", title: "Dependent" },
       { slug: "controlled-refused", title: "Controlled (Refused)" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -662,6 +663,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "scroll-outside", title: "Scroll Outside" },
       { slug: "scrollable", title: "Scrollable" },
       { slug: "search-params", title: "Search Params" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -703,6 +705,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "virtualized", title: "Virtualized" },
       { slug: "hover-intent", title: "Hover Intent" },
       { slug: "open-dialog", title: "Item Opens Dialog" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
@@ -971,6 +974,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "multiple-trigger", title: "Multiple Trigger" },
       { slug: "aria-label", title: "Aria Label" },
       { slug: "disabled", title: "Disabled" },
+      { slug: "popup-window", title: "Popup Window" },
     ],
   },
   {
