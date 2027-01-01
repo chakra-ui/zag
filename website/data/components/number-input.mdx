@@ -244,8 +244,8 @@ const service = useMachine(numberInput.machine, {
 
 ### Typing in other locales
 
-Set `locale` to read numbers the way the user writes them. In `sv-SE`, both
-`10,5` and `10.5` are read as 10.5.
+Set `locale` to read numbers the way the user writes them. In `sv-SE`, `10,5`
+and `10.5` are both 10.5.
 
 ```tsx {2}
 const service = useMachine(numberInput.machine, {
@@ -253,16 +253,9 @@ const service = useMachine(numberInput.machine, {
 })
 ```
 
-`value` and `defaultValue` are strings. How to write them depends on
-`formatOptions`:
-
-- **Without it**, use a point in every locale, like `"10.5"`. The input shows
-  and submits this form after blur.
-- **With it**, write them the way the locale does, like `"10,5"` in `sv-SE`.
-  Pass `formatOptions: {}` to show the locale's separators without other
-  changes.
-
-Read the number from `valueAsNumber`.
+Write `value` and `defaultValue` with a point, like `"10.5"`. The input shows
+and submits that form too. With `formatOptions`, write them the way the locale
+does, like `"10,5"`.
 
 ### Customizing accessibility labels
 
