@@ -20,3 +20,12 @@ export const getFocusableSegmentEls = (groupEl: HTMLElement | null) =>
 export const getSegmentEl = (groupEl: HTMLElement | null, type: string) =>
   groupEl?.querySelector<HTMLElement>(`[${parts.segment.attr}][data-type="${type}"]`)
 export const getSegmentEls = (ctx: Scope) => queryAll<HTMLInputElement>(getControlEl(ctx), `[${parts.segment.attr}]`)
+
+// Frameworks hold on to the text node, so reuse it
+export const setSegmentText = (el: HTMLElement | null | undefined, text: string) => {
+  if (!el || el.textContent === text) return
+  const [first, ...rest] = Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE)
+  if (!first) return
+  first.nodeValue = text
+  rest.forEach((node) => (node.nodeValue = ""))
+}

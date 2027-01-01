@@ -33,7 +33,7 @@ import { parse } from "./date-input.parse"
 import {
   getFormatterOptions,
   getSegmentLabel,
-  isGregorianBC,
+  shouldAddEra,
   processSegments,
   resolveAllSegments,
 } from "./utils/segments"
@@ -42,9 +42,11 @@ import {
   getActiveDisplayValue,
   getActiveSegment,
   getGroupCount,
-  getGroupOffset,
   goToPreviousSegment,
+  setActiveSegment,
   setDisplayValue,
+  setEnteredKeys,
+  syncActiveSegmentIndex,
 } from "./utils/validity"
 
 export const machine = createMachine<DateInputSchema>({
@@ -119,9 +121,11 @@ export const machine = createMachine<DateInputSchema>({
   refs() {
     return {
       announcer: null,
-      segmentToAnnounceIndex: null,
+      segmentToAnnounce: null,
       focusSegmentFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
+      eraBeforeTyping: null,
+      composedText: "",
     }
   },
 
@@ -153,6 +157,9 @@ export const machine = createMachine<DateInputSchema>({
       activeIndex: bindable(() => ({
         defaultValue: 0,
         sync: true,
+      })),
+      activeSegmentType: bindable<SegmentType | null>(() => ({
+        defaultValue: null,
       })),
       activeSegmentIndex: bindable(() => ({
         defaultValue: -1,
@@ -199,6 +206,7 @@ export const machine = createMachine<DateInputSchema>({
         prop("granularity"),
         JSON.stringify(prop("formatter").resolvedOptions()),
         prop("locale"),
+        context.get("activeSegmentType") === "era" ? context.get("activeIndex") : null,
       ],
       (_deps, { context, prop, computed }) => {
         const value = context.get("value")
@@ -221,9 +229,9 @@ export const machine = createMachine<DateInputSchema>({
               ? displayValue.toValue(committedValue)
               : displayValue.toValue(placeholderValue)
 
-          // Show the era segment when the display value is in BC era (Gregorian calendar).
           // Create the era formatter inline — no dedicated prop needed.
-          const showEra = isGregorianBC(displayValue)
+          const isEditingEra = context.get("activeSegmentType") === "era" && context.get("activeIndex") === i
+          const showEra = shouldAddEra(displayValue, isEditingEra)
           const segmentFormatter = showEra
             ? new DateFormatter(locale, {
                 ...(formatter.resolvedOptions() as Intl.DateTimeFormatOptions),
@@ -244,10 +252,22 @@ export const machine = createMachine<DateInputSchema>({
     ),
   },
 
-  watch({ track, context, prop, action }) {
+  watch({ track, context, prop, computed, action }) {
     track([() => context.hash("value")], () => {
       action(["syncDisplayValues", "syncHiddenInputs"])
     })
+
+    track(
+      [
+        () =>
+          computed("segments")
+            .map((segments) => segments.length)
+            .join(),
+      ],
+      () => {
+        action(["syncActiveSegmentIndex", "refocusActiveSegment"])
+      },
+    )
 
     track([() => resolvedHourCycle(prop("formatter"))], () => {
       action(["syncDisplayValueHourCycle"])
@@ -305,7 +325,7 @@ export const machine = createMachine<DateInputSchema>({
         ],
         "SEGMENT.BLUR": {
           target: "idle",
-          actions: ["confirmPlaceholder", "clearEnteredKeys", "invokeOnBlur"],
+          actions: ["confirmPlaceholder", "clearEnteredKeys", "clearActiveSegmentType", "invokeOnBlur"],
         },
         "SEGMENT.ENTER": {
           actions: ["requestFormSubmit"],
@@ -371,7 +391,7 @@ export const machine = createMachine<DateInputSchema>({
     guards: {
       isActiveSegmentFocus: ({ context, event }) => {
         const sameGroup = event.dateIndex == null || event.dateIndex === context.get("activeIndex")
-        return sameGroup && event.segmentIndex === context.get("activeSegmentIndex")
+        return sameGroup && event.segmentType === context.get("activeSegmentType")
       },
       isActiveSegmentPlaceholder: (ctx) => {
         const hasEnteredKeys = ctx.context.get("enteredKeys") !== ""
@@ -389,11 +409,22 @@ export const machine = createMachine<DateInputSchema>({
         prop("onFocusChange")?.({ focused: false })
       },
 
-      setActiveSegmentIndex({ context, event }) {
-        if (event.dateIndex != null) {
-          context.set("activeIndex", event.dateIndex)
-        }
-        context.set("activeSegmentIndex", event.segmentIndex)
+      setActiveSegmentIndex(params) {
+        const { context, event } = params
+        setActiveSegment(params, event.dateIndex ?? context.get("activeIndex"), event.segmentType)
+      },
+
+      syncActiveSegmentIndex(params) {
+        syncActiveSegmentIndex(params)
+      },
+
+      clearActiveSegmentType({ context }) {
+        context.set("activeSegmentType", null)
+      },
+
+      refocusActiveSegment({ context, scope }) {
+        if (context.get("activeSegmentType") == null) return
+        dom.getSegmentEls(scope)[context.get("activeSegmentIndex")]?.focus({ preventScroll: true })
       },
 
       clearDisplayValues({ context, prop, computed }) {
@@ -408,8 +439,8 @@ export const machine = createMachine<DateInputSchema>({
         )
       },
 
-      clearEnteredKeys({ context }) {
-        context.set("enteredKeys", "")
+      clearEnteredKeys(params) {
+        setEnteredKeys(params, "")
       },
 
       setPreviousActiveSegmentIndex(ctx) {
@@ -444,7 +475,7 @@ export const machine = createMachine<DateInputSchema>({
       },
 
       clearSegmentValue(params) {
-        const { context, prop, event } = params
+        const { context, prop, event, refs } = params
         const index = context.get("activeIndex")
         const allSegments = prop("allSegments")
         const allSegmentTypes = Object.keys(allSegments) as SegmentType[]
@@ -457,6 +488,7 @@ export const machine = createMachine<DateInputSchema>({
 
         // dayPeriod: toggle AM/PM
         if (type === "dayPeriod") {
+          setEnteredKeys(params, "")
           const cleared = displayValue.clear(type)
           setDisplayValue(params, index, cleared)
           if (cleared.isCleared(allSegmentTypes)) commitClear(params, index)
@@ -471,17 +503,26 @@ export const machine = createMachine<DateInputSchema>({
           return
         }
 
+        if (type === "era") {
+          const era = refs.get("eraBeforeTyping")
+          if (context.get("enteredKeys") !== "" && era != null) {
+            setDisplayValue(params, index, displayValue.set(type, era, placeholderValue))
+          }
+          setEnteredKeys(params, "")
+          return
+        }
+
         const enteredKeys = context.get("enteredKeys")
         const textToUse = enteredKeys !== "" ? enteredKeys : segment.text
         const newValue = textToUse.slice(0, -1)
 
         if (newValue === "" || newValue === "0") {
-          context.set("enteredKeys", "")
+          setEnteredKeys(params, "")
           const cleared = displayValue.clear(type)
           setDisplayValue(params, index, cleared)
           if (cleared.isCleared(allSegmentTypes)) commitClear(params, index)
         } else {
-          context.set("enteredKeys", newValue)
+          setEnteredKeys(params, newValue)
           displayValue = displayValue.set(type, Number(newValue), placeholderValue)
           setDisplayValue(params, index, displayValue)
         }
@@ -513,10 +554,9 @@ export const machine = createMachine<DateInputSchema>({
         const { input } = event
         // Prefer the active segment: focus moves in a raf, so fast typing can land on the previous segment's element
         const segment = getActiveSegment(params) ?? event.segment
-        // Save segment index before updateSegmentValue may advance (announce the updated segment, not the one we move to)
-        refs.set("segmentToAnnounceIndex", context.get("activeSegmentIndex"))
         // Capture the active group index BEFORE updateSegmentValue, which may advance to the next group
         const index = context.get("activeIndex")
+        refs.set("segmentToAnnounce", { index, type: segment.type as SegmentType })
         const displayValue = updateSegmentValue(params, segment, input)
         // After the set, check if we should commit (using the original group, not the one we may have advanced to)
         const allSegmentTypes = Object.keys(params.prop("allSegments")) as SegmentType[]
@@ -640,13 +680,11 @@ export const machine = createMachine<DateInputSchema>({
         const announcer = refs.get("announcer")
         if (!announcer) return
 
-        const index = context.get("activeIndex")
-        const activeSegmentIndex = context.get("activeSegmentIndex")
-        // Use saved index when SEGMENT.INPUT advanced (we updated that segment, not the one we moved to)
-        const segmentIndexToUse = refs.get("segmentToAnnounceIndex") ?? activeSegmentIndex
-        refs.set("segmentToAnnounceIndex", null)
-        const allSegments = computed("segments")
-        const segment = allSegments[index]?.[segmentIndexToUse - getGroupOffset(allSegments, index)]
+        const saved = refs.get("segmentToAnnounce")
+        refs.set("segmentToAnnounce", null)
+        const index = saved?.index ?? context.get("activeIndex")
+        const type = saved?.type ?? context.get("activeSegmentType")
+        const segment = computed("segments")[index]?.find((segment) => segment.type === type)
 
         if (!segment || segment.type === "literal") return
 
