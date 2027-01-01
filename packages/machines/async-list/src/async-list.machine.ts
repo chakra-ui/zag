@@ -1,6 +1,8 @@
-import { createMachine } from "@zag-js/core"
+import { createGuards, createMachine } from "@zag-js/core"
 import { ensure, ensureProps } from "@zag-js/utils/guard"
 import type { AsyncListSchema, LoadDependency } from "./async-list.types"
+
+const { and } = createGuards<AsyncListSchema<any, any, any, any>>()
 
 export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
   props({ props }) {
@@ -35,6 +37,8 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
     return {
       abort: null,
       seq: 0,
+      unsortedResult: null,
+      previousSort: null,
     }
   },
 
@@ -53,7 +57,7 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
     RELOAD: {
       target: "loading",
       reenter: true,
-      actions: ["clearItems", "clearIsLoadingMore"],
+      actions: ["resetList", "clearIsLoadingMore"],
     },
   },
 
@@ -69,74 +73,129 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
           {
             guard: "hasSortFn",
             target: "sorting",
-            actions: ["setSorting", "clearCursor", "clearIsLoadingMore", "performSort"],
+            actions: ["setPreviousSort", "setSorting", "performSort"],
           },
           {
             target: "loading",
-            actions: ["setSorting", "clearCursor", "clearIsLoadingMore"],
+            actions: ["setPreviousSort", "setSorting", "clearCursor", "clearIsLoadingMore"],
           },
         ],
         FILTER: {
           target: "loading",
-          actions: ["setFilter", "clearCursor", "clearIsLoadingMore"],
+          actions: ["setFilter", "clearCursor", "clearPreviousSort", "clearIsLoadingMore"],
         },
       },
     },
     loading: {
+      initial: "fetching",
       entry: ["performFetch"],
       exit: ["cancelFetch"],
       on: {
-        SUCCESS: {
-          target: "idle",
-          actions: ["setItems", "setCursor", "clearError", "invokeOnSuccess"],
-        },
-        ERROR: {
-          target: "idle",
-          actions: ["setError", "invokeOnError"],
-        },
-        ABORT: {
-          target: "idle",
-          actions: ["cancelFetch"],
+        SUCCESS: [
+          {
+            guard: and("isLatestRequest", "shouldSortItems"),
+            target: "sorting",
+            actions: ["setUnsortedResult", "performSort"],
+          },
+          {
+            guard: "isLatestRequest",
+            target: "idle",
+            actions: ["setItems", "setCursor", "clearPreviousSort", "clearError", "invokeOnSuccess"],
+          },
+        ],
+        RELOAD: {
+          reenter: true,
+          actions: ["resetList", "clearIsLoadingMore"],
         },
         FILTER: {
           reenter: true,
-          target: "loading",
-          actions: ["setFilter", "clearCursor", "clearIsLoadingMore"],
-        },
-      },
-    },
-    sorting: {
-      on: {
-        SUCCESS: {
-          target: "idle",
-          actions: ["setItems", "setCursor", "clearError", "invokeOnSuccess"],
-        },
-        ERROR: {
-          target: "idle",
-          actions: ["setError", "invokeOnError"],
-        },
-        ABORT: {
-          target: "idle",
-          actions: ["cancelSort"],
-        },
-        FILTER: {
-          target: "loading",
-          actions: ["setFilter", "clearCursor", "cancelSort", "clearIsLoadingMore"],
-        },
-        RELOAD: {
-          target: "loading",
-          actions: ["clearItems", "cancelSort", "clearIsLoadingMore"],
+          actions: ["setFilter", "clearCursor", "clearPreviousSort", "clearIsLoadingMore"],
         },
         SORT: [
           {
             guard: "hasSortFn",
-            target: "sorting",
+            target: "loading.sortQueued",
+            actions: ["setPreviousSort", "setSorting"],
+          },
+          {
             reenter: true,
-            actions: ["setSorting", "clearCursor", "cancelSort", "clearIsLoadingMore", "performSort"],
+            actions: ["setPreviousSort", "setSorting", "clearCursor", "clearIsLoadingMore"],
+          },
+        ],
+      },
+      states: {
+        fetching: {
+          on: {
+            ERROR: {
+              guard: "isLatestRequest",
+              target: "idle",
+              actions: ["restorePreviousSort", "setError", "invokeOnError"],
+            },
+            ABORT: {
+              target: "idle",
+              actions: ["restorePreviousSort"],
+            },
+          },
+        },
+        // A local sort waits here for the request, and still applies to the loaded items without it
+        sortQueued: {
+          on: {
+            ERROR: [
+              {
+                guard: and("isLatestRequest", "hasItems", "shouldSortItems"),
+                target: "sorting",
+                actions: ["setError", "invokeOnError", "performSort"],
+              },
+              {
+                guard: "isLatestRequest",
+                target: "idle",
+                actions: ["restorePreviousSort", "setError", "invokeOnError"],
+              },
+            ],
+            ABORT: [
+              {
+                guard: and("hasItems", "shouldSortItems"),
+                target: "sorting",
+                actions: ["performSort"],
+              },
+              {
+                target: "idle",
+                actions: ["restorePreviousSort"],
+              },
+            ],
+          },
+        },
+      },
+    },
+    sorting: {
+      exit: ["clearUnsortedResult"],
+      on: {
+        SUCCESS: {
+          guard: "isLatestRequest",
+          target: "idle",
+          actions: ["setItems", "setCursor", "clearPreviousSort", "setError", "invokeOnSuccess"],
+        },
+        ERROR: {
+          guard: "isLatestRequest",
+          target: "idle",
+          actions: ["restorePreviousSort", "setError", "invokeOnError"],
+        },
+        ABORT: {
+          target: "idle",
+          actions: ["restorePreviousSort"],
+        },
+        FILTER: {
+          target: "loading",
+          actions: ["setFilter", "clearCursor", "clearPreviousSort", "clearIsLoadingMore"],
+        },
+        SORT: [
+          {
+            guard: "hasSortFn",
+            actions: ["setPreviousSort", "setSorting", "performSort"],
           },
           {
             target: "loading",
-            actions: ["setSorting", "clearCursor", "cancelSort", "clearIsLoadingMore"],
+            actions: ["setPreviousSort", "setSorting", "clearCursor", "clearIsLoadingMore"],
           },
         ],
       },
@@ -145,11 +204,20 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
 
   implementations: {
     guards: {
+      isLatestRequest({ event, refs }) {
+        return event.seq === refs.get("seq")
+      },
       hasCursor({ context }) {
         return context.get("cursor") != null
       },
+      hasItems({ context }) {
+        return context.get("items").length > 0
+      },
       hasSortFn({ prop }) {
         return prop("sort") != null
+      },
+      shouldSortItems({ context, prop }) {
+        return prop("sort") != null && context.get("sorting") != null
       },
     },
 
@@ -163,8 +231,8 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
       },
 
       performFetch({ context, prop, refs, send, event }) {
-        refs.set("abort", new AbortController())
-        const abort = refs.get("abort")
+        const abort = new AbortController()
+        refs.set("abort", abort)
 
         context.set("error", undefined)
         const seq = refs.get("seq") + 1
@@ -176,47 +244,54 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
 
         const loadFn = prop("load")
         loadFn({
-          signal: abort?.signal,
+          signal: abort.signal,
           items: context.get("items"),
           cursor: isLoadingMore ? context.get("cursor") : null,
           filter: event.filter ?? context.get("filter"),
           sorting: event.sorting ?? context.get("sorting"),
         })
           .then(({ items, cursor }) => {
-            if (seq !== refs.get("seq")) return
-            send({ type: "SUCCESS", items, cursor, append: isLoadingMore })
+            send({ type: "SUCCESS", seq, items, cursor, append: isLoadingMore })
           })
           .catch((error) => {
-            if (seq !== refs.get("seq")) return
             if (isAbortError(error)) return
-            send({ type: "ERROR", error: toError(error) })
+            send({ type: "ERROR", seq, error: toError(error) })
           })
       },
 
       performSort({ context, prop, send, event, refs }) {
         const sortFn = prop("sort")
         ensure(sortFn, () => "[zag-js/async-list] sort is required")
-        const currentItems = context.get("items")
-        const filter = context.get("filter")
 
         const seq = refs.get("seq") + 1
         refs.set("seq", seq)
 
-        Promise.resolve(
+        const { items, cursor } = refs.get("unsortedResult") ?? {
+          items: context.get("items"),
+          cursor: context.get("cursor"),
+        }
+
+        // Sorting after a failed or aborted load doesn't report success, and keeps the load error
+        const loadFailed = event.type === "ERROR"
+        const loadError = loadFailed ? event.error : undefined
+        const loadStopped = loadFailed || event.type === "ABORT"
+
+        const sortItems = async () =>
           sortFn({
-            items: currentItems,
-            sorting: event.sorting,
-            filter,
-          }),
-        )
-          .then((r) => {
-            if (seq !== refs.get("seq")) return
-            const sortedItems = r?.items ?? currentItems
-            send({ type: "SUCCESS", items: sortedItems, cursor: undefined, append: false })
+            // A copy, since `items.sort()` sorts in place
+            items: items.slice(),
+            sorting: context.get("sorting"),
+            filter: context.get("filter"),
           })
-          .catch((e) => {
-            if (seq !== refs.get("seq")) return
-            send({ type: "ERROR", error: toError(e) })
+
+        sortItems()
+          .then((result) => {
+            // If sort function returns undefined or no items, keep existing data
+            const sortedItems = result?.items ?? items
+            send({ type: "SUCCESS", seq, items: sortedItems, cursor, error: loadError, silent: loadStopped })
+          })
+          .catch((error) => {
+            send({ type: "ERROR", seq, error: loadFailed ? loadError : toError(error), silent: loadFailed })
           })
       },
 
@@ -228,20 +303,46 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
         context.set("filter", event.filter)
       },
       invokeOnSuccess({ prop, event }) {
+        if (event.silent) return
         prop("onSuccess")?.({ items: event.items })
       },
       invokeOnError({ prop, event }) {
+        if (event.silent) return
         prop("onError")?.({ error: event.error })
       },
-      clearItems({ context, prop }) {
+      resetList({ context, prop, refs }) {
         if (prop("keepPreviousItems")) return
         context.set("items", [])
+        context.set("cursor", null)
+        refs.set("previousSort", null)
       },
       setItems({ context, event }) {
         context.set("items", (prev) => (event.append ? [...prev, ...event.items] : event.items))
       },
       setCursor({ context, event }) {
         context.set("cursor", event.cursor)
+      },
+      setUnsortedResult({ context, event, refs }) {
+        const items = event.append ? [...context.get("items"), ...event.items] : event.items
+        refs.set("unsortedResult", { items, cursor: event.cursor })
+      },
+      clearUnsortedResult({ refs }) {
+        refs.set("unsortedResult", null)
+      },
+      setPreviousSort({ context, refs }) {
+        // Keep the sort the items are in, if there are any
+        if (refs.get("previousSort") || context.get("items").length === 0) return
+        refs.set("previousSort", { sorting: context.get("sorting"), cursor: context.get("cursor") })
+      },
+      clearPreviousSort({ refs }) {
+        refs.set("previousSort", null)
+      },
+      restorePreviousSort({ context, refs }) {
+        const previousSort = refs.get("previousSort")
+        if (!previousSort) return
+        context.set("sorting", previousSort.sorting)
+        context.set("cursor", previousSort.cursor)
+        refs.set("previousSort", null)
       },
       setError({ context, event }) {
         context.set("error", event.error)
@@ -253,13 +354,8 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
         context.set("cursor", null)
       },
       cancelFetch({ refs }) {
-        const _abort = refs.get("abort")
-        _abort?.abort()
+        refs.get("abort")?.abort()
         refs.set("abort", null)
-      },
-      cancelSort({ refs }) {
-        const seq = refs.get("seq") + 1
-        refs.set("seq", seq)
       },
     },
   },

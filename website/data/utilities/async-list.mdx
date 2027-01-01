@@ -74,6 +74,9 @@ api.reload()
 Sort on the client with `sort`, or on the server with the `sorting` argument of
 `load`. Either way, trigger it with `api.setSorting`.
 
+A client `sort` also runs after every load, so new items land in the right
+place.
+
 ```ts
 api.setSorting({ column: "name", direction: "ascending" })
 ```

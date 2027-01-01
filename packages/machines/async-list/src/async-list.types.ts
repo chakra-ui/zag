@@ -81,7 +81,7 @@ export interface AsyncListProps<Item, Filter = string, Sorting = SortDescriptor<
 }
 
 export interface AsyncListSchema<Item, Filter, Sorting, Cursor> {
-  state: "idle" | "loading" | "sorting"
+  state: "idle" | "loading" | "loading.fetching" | "loading.sortQueued" | "sorting"
   props: AsyncListProps<Item, Filter, Sorting, Cursor>
   defaultPropKey: never
   context: {
@@ -95,6 +95,10 @@ export interface AsyncListSchema<Item, Filter, Sorting, Cursor> {
   refs: {
     abort: AbortController | null
     seq: number
+    /** Fetched items waiting to be sorted */
+    unsortedResult: { items: Item[]; cursor?: Cursor | undefined } | null
+    /** What to go back to when a pending sort is cancelled */
+    previousSort: { sorting?: Sorting | undefined; cursor?: Cursor | undefined } | null
   }
   event: EventObject
   action: string
