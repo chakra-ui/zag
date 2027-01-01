@@ -4,16 +4,13 @@ import {
   isEqualMonth,
   isEqualYear,
   isSameDay,
-  isToday,
   isWeekend,
   toCalendarDateTime,
   type DateValue,
 } from "@internationalized/date"
 import {
   constrainValue,
-  ensureValidCharacters,
   getDateRangePreset,
-  getDateInputSeparators,
   getDayFormatter,
   getDaysInWeek,
   getDecadeRange,
@@ -21,15 +18,13 @@ import {
   getMonthFormatter,
   getMonthNames,
   getTodayDate,
-  getUnitDuration,
   getWeekDays,
   getDefaultYearRange,
   getYearsRange,
   isDateOutsideRange,
   isDateUnavailable,
-  isValidCharacter,
 } from "@zag-js/date-utils"
-import { ariaAttr, dataAttr, getEventKey, getNativeEvent, isComposingEvent } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventKey, isComposingEvent } from "@zag-js/dom-query"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { chunk, isValueWithinRange, mergeWithDefault } from "@zag-js/utils"
@@ -53,6 +48,8 @@ import {
   getWeekNumber,
   isDateWithinRange,
 } from "./date-picker.utils"
+
+const getMonthEnd = (start: DateValue) => start.add({ months: 1 }).subtract({ days: 1 })
 
 export function connect<T extends PropTypes>(
   service: DatePickerService,
@@ -98,6 +95,12 @@ export function connect<T extends PropTypes>(
   })
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
+
+  // Every cell needs these, so they're worked out once per render
+  const today = getTodayDate(timeZone)
+  const dayFormatter = getDayFormatter(locale, timeZone, focusedValue)
+  const monthFormatter = getMonthFormatter(locale, timeZone, focusedValue)
+  const firstMonthEnd = getMonthEnd(startValue)
 
   function getMonthWeeks(from = startValue) {
     const numOfWeeks = prop("fixedWeeks") ? 6 : undefined
@@ -179,7 +182,6 @@ export function connect<T extends PropTypes>(
   function getMonthTableCellState(props: TableCellProps): TableCellState {
     const { value, disabled } = props
     const dateValue = focusedValue.set({ month: value })
-    const formatter = getMonthFormatter(locale, timeZone, focusedValue)
 
     const isInSelectedRange = isRangePicker && isDateWithinRange(dateValue, selectedValue)
     const isFirstInSelectedRange = isRangePicker && selectedValue[0] && isEqualMonth(dateValue, selectedValue[0])
@@ -196,7 +198,9 @@ export function connect<T extends PropTypes>(
       focused: focusedValue.month === props.value,
       selectable: !isDateOutsideRange(dateValue, min, max),
       selected: !!selectedValue.find((date) => date && date.month === value && date.year === focusedValue.year),
-      valueText: formatter.format(dateValue.toDate(timeZone)),
+      get valueText() {
+        return monthFormatter.format(dateValue.toDate(timeZone))
+      },
       inRange: isInSelectedRange || isInHoveredRange,
       firstInRange: !!isFirstInSelectedRange,
       lastInRange: !!isLastInSelectedRange,
@@ -212,15 +216,15 @@ export function connect<T extends PropTypes>(
     return cellState
   }
 
+  const outsideDaySelectable = prop("outsideDaySelectable")
+
   function getDayTableCellState(props: DayTableCellProps): DayTableCellState {
-    const { value, disabled, visibleRange = computed("visibleRange") } = props
+    const { value, disabled } = props
 
-    const formatter = getDayFormatter(locale, timeZone, focusedValue)
-    const unitDuration = getUnitDuration(computed("visibleDuration"))
-    const outsideDaySelectable = prop("outsideDaySelectable")
-
-    const end = visibleRange.start.add(unitDuration).subtract({ days: 1 })
-    const isOutsideRange = isDateOutsideRange(value, visibleRange.start, end)
+    const start = props.visibleRange?.start ?? startValue
+    const end = start === startValue ? firstMonthEnd : getMonthEnd(start)
+    const isOutsideRange = isDateOutsideRange(value, start, end)
+    const isOutsideLimits = isDateOutsideRange(value, min, max)
 
     // Calculate range states
     const isInSelectedRange = isRangePicker && isDateWithinRange(value, selectedValue)
@@ -237,20 +241,22 @@ export function connect<T extends PropTypes>(
     const isSelected = selectedValue.some((date) => date != null && isSameDay(value, date))
 
     const cellState = {
-      invalid: isDateOutsideRange(value, min, max),
+      invalid: isOutsideLimits,
       disabled:
         disabled ||
         (!outsideDaySelectable && isOutsideRange) ||
-        isDateOutsideRange(value, min, max) ||
+        isOutsideLimits ||
         // Disable unselected dates when max is reached in multiple selection mode
         (isMaxSelected && !isSelected),
       selected: isSelected,
-      unavailable: isDateUnavailable(value, isDateUnavailableFn, locale, min, max) && !disabled,
+      unavailable: !disabled && (isOutsideLimits || isDateUnavailable(value, isDateUnavailableFn, locale)),
       outsideRange: isOutsideRange,
-      today: isToday(value, timeZone),
+      today: isSameDay(value, today),
       weekend: isWeekend(value, locale),
       value,
-      valueText: formatter.format(value.toDate(timeZone)),
+      get valueText() {
+        return dayFormatter.format(value.toDate(timeZone))
+      },
       get focused() {
         return (
           focusedValue != null && isSameDay(value, focusedValue) && (!cellState.outsideRange || outsideDaySelectable)
@@ -304,13 +310,12 @@ export function connect<T extends PropTypes>(
     getOffset(duration) {
       const from = startValue.add(duration)
       const end = endValue.add(duration)
-      const formatter = getMonthFormatter(locale, timeZone, focusedValue)
       return {
         visibleRange: { start: from, end },
         weeks: getMonthWeeks(from),
         visibleRangeText: {
-          start: formatter.format(from.toDate(timeZone)),
-          end: formatter.format(end.toDate(timeZone)),
+          start: monthFormatter.format(from.toDate(timeZone)),
+          end: monthFormatter.format(end.toDate(timeZone)),
         },
       }
     },
@@ -926,7 +931,6 @@ export function connect<T extends PropTypes>(
 
     getInputProps(props = {}) {
       const { index = 0, fixOnBlur = true } = props
-      const separator = getDateInputSeparators(locale, timeZone)
 
       return normalize.input({
         ...parts.input.attrs,
@@ -946,12 +950,6 @@ export function connect<T extends PropTypes>(
         "data-invalid": dataAttr(invalid),
         placeholder: prop("placeholder") || getInputPlaceholder(locale, translations.placeholder(locale)),
         defaultValue: computed("valueAsString")[index] ?? "",
-        onBeforeInput(event) {
-          const { data } = getNativeEvent(event)
-          if (!isValidCharacter(data, separator, locale)) {
-            event.preventDefault()
-          }
-        },
         onClick(event) {
           if (event.defaultPrevented) return
           if (!prop("openOnClick")) return
@@ -985,8 +983,7 @@ export function connect<T extends PropTypes>(
           }
         },
         onInput(event) {
-          const value = event.currentTarget.value
-          send({ type: "INPUT.CHANGE", value: ensureValidCharacters(value, separator, locale), index })
+          send({ type: "INPUT.CHANGE", value: event.currentTarget.value, index })
         },
       })
     },

@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vitest"
-import { ensureValidCharacters, getDateInputSeparators, parseDateString } from "../src"
+import { BuddhistCalendar, PersianCalendar } from "@internationalized/date"
+import { afterEach, describe, expect, test, vi } from "vitest"
+import { parseDateString } from "../src"
 
 describe("parse date", () => {
   test("reads both Swiss Italian date formats", () => {
@@ -19,16 +20,6 @@ describe("parse date", () => {
     expect(parseDateString("05.03.2024", "mk", "UTC")?.toString()).toBe("2024-03-05")
   })
 
-  test("preserves both formatter separators during input cleanup", () => {
-    const swissItalian = getDateInputSeparators("it-CH", "UTC")
-    const telugu = getDateInputSeparators("te", "UTC")
-
-    expect(ensureValidCharacters("25.12.2023", swissItalian, "it-CH")).toBe("25.12.2023")
-    expect(ensureValidCharacters("25-12-2023", telugu, "te")).toBe("25-12-2023")
-    expect(ensureValidCharacters("25/12/2023", swissItalian, "it-CH")).toBe("25/12/2023")
-    expect(ensureValidCharacters("25/12/2023", telugu, "te")).toBe("25/12/2023")
-  })
-
   test("preserves the numeric field order when formats use the same separator", () => {
     const formatter = new Intl.DateTimeFormat("mt", {
       day: "numeric",
@@ -43,7 +34,7 @@ describe("parse date", () => {
 
   test("rejects malformed numeric dates", () => {
     expect(parseDateString("05!03!2024", "it-CH", "UTC")).toBeUndefined()
-    expect(parseDateString("25122023", "te", "UTC")).toBeUndefined()
+    expect(parseDateString("2512202", "te", "UTC")).toBeUndefined()
   })
 
   test("reads ISO dates and dates with a month name", () => {
@@ -156,5 +147,157 @@ describe("parse date", () => {
       month: 10,
       year: 2000,
     })
+  })
+})
+
+const read = (text: string, locale: string, timeZone = "UTC") => parseDateString(text, locale, timeZone)?.toString()
+
+describe("parse date / ISO", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test("keeps the written day on a host behind UTC", () => {
+    vi.stubEnv("TZ", "America/New_York")
+    expect(read("2024-01-15", "en-US")).toBe("2024-01-15")
+    expect(read("2024-01-15", "es-CL")).toBe("2024-01-15")
+    expect(read("2024-01", "en-US")).toBe("2024-01-01")
+    expect(read("2024", "en-US")).toBe("2024-01-01")
+  })
+
+  test("keeps the written day on a host ahead of UTC", () => {
+    vi.stubEnv("TZ", "Asia/Tokyo")
+    expect(read("2024-01-15", "en-US")).toBe("2024-01-15")
+    expect(read("2024-01-15", "es-CL")).toBe("2024-01-15")
+  })
+
+  test("keeps the written day when the time has no offset", () => {
+    expect(read("2024-01-15T23:30:00", "en-US", "Asia/Tokyo")).toBe("2024-01-15")
+  })
+
+  test("uses the picker's time zone when the time has an offset", () => {
+    expect(read("2024-01-15T23:30:00Z", "en-US", "Asia/Tokyo")).toBe("2024-01-16")
+    expect(read("2024-01-15T00:30:00Z", "en-US", "America/New_York")).toBe("2024-01-14")
+  })
+})
+
+describe("parse date / days that don't exist", () => {
+  test("aren't dates", () => {
+    expect(read("2024-02-30", "en-US")).toBeUndefined()
+    expect(read("02/30/2024", "en-US")).toBeUndefined()
+    expect(read("2024-13-01", "en-US")).toBeUndefined()
+    expect(read("00/10/2024", "en-US")).toBeUndefined()
+    expect(read("Feb 30, 2024", "en-US")).toBeUndefined()
+  })
+
+  test("accepts the 29th of February in a leap year only", () => {
+    expect(read("2024-02-29", "en-US")).toBe("2024-02-29")
+    expect(read("2023-02-29", "en-US")).toBeUndefined()
+  })
+})
+
+describe("parse date / other separators", () => {
+  test("follow the locale's order", () => {
+    expect(read("01-15-2024", "en-US")).toBe("2024-01-15")
+    expect(read("1 15 2024", "en-US")).toBe("2024-01-15")
+    expect(read("15/01/2024", "de-DE")).toBe("2024-01-15")
+    expect(read("15/01/2024", "es-CL")).toBe("2024-01-15")
+    expect(read("2024.01.15", "ja-JP")).toBe("2024-01-15")
+    expect(read("15-01-2024", "ar-EG")).toBe("2024-01-15")
+  })
+
+  test("never swap the month and day", () => {
+    expect(read("15-01-2024", "en-US")).toBeUndefined()
+    expect(read("03-04-2024", "en-US")).toBe("2024-03-04")
+    expect(read("03-04-2024", "de-DE")).toBe("2024-04-03")
+  })
+
+  test("read a year at the start in any locale", () => {
+    expect(read("2024/01/15", "en-US")).toBe("2024-01-15")
+    expect(read("2024年1月15日", "ja-JP")).toBe("2024-01-15")
+  })
+
+  test("aren't needed between eight digits", () => {
+    expect(read("01152024", "en-US")).toBe("2024-01-15")
+    expect(read("15012024", "de-DE")).toBe("2024-01-15")
+    expect(read("20240115", "ja-JP")).toBe("2024-01-15")
+  })
+})
+
+describe("parse date / month names", () => {
+  test("in English", () => {
+    expect(read("Jan 15, 2024", "en-US")).toBe("2024-01-15")
+    expect(read("15 January 2024", "en-US")).toBe("2024-01-15")
+    expect(read("Monday, January 15, 2024", "en-US")).toBe("2024-01-15")
+    expect(read("15-Jan-24", "en-US")).toBe("2024-01-15")
+  })
+
+  test("in the locale's language", () => {
+    expect(read("15. Januar 2024", "de-DE")).toBe("2024-01-15")
+    expect(read("15 janv. 2024", "fr-FR")).toBe("2024-01-15")
+    expect(read("15 de enero de 2024", "es-CL")).toBe("2024-01-15")
+    expect(read("15 tháng 12, 2024", "vi-VN")).toBe("2024-12-15")
+    expect(read("١٥ يناير ٢٠٢٤", "ar-EG")).toBe("2024-01-15")
+  })
+
+  test("in English for another locale", () => {
+    expect(read("15 Jan 2024", "ja-JP")).toBe("2024-01-15")
+    expect(read("May 1, 2024", "de-DE")).toBe("2024-05-01")
+  })
+
+  test("use this year when it's missing", () => {
+    expect(read("Jan 15", "en-US")).toBe(`${new Date().getFullYear()}-01-15`)
+  })
+
+  test("need a day or a year, and nothing else", () => {
+    expect(read("January", "en-US")).toBeUndefined()
+    expect(read("Jan 15 2024 dinner", "en-US")).toBeUndefined()
+    expect(read("hello", "en-US")).toBeUndefined()
+  })
+})
+
+describe("parse date / other calendars", () => {
+  test("reads the locale's own digits", () => {
+    expect(read("١٥/٠١/٢٠٢٤", "ar-EG")).toBe("2024-01-15")
+    expect(read("١٥\u200f/٠١\u200f/٢٠٢٤", "ar-EG")).toBe("2024-01-15")
+  })
+
+  test("reads Buddhist years in Thai", () => {
+    expect(read("15/01/2567", "th-TH")).toBe("2024-01-15")
+    expect(read("15 มกราคม 2567", "th-TH")).toBe("2024-01-15")
+    expect(read("2024-01-15", "th-TH")).toBe("2024-01-15")
+  })
+
+  test("returns the date in the calendar passed", () => {
+    const thai = parseDateString("15/01/2567", "th-TH", "UTC", new BuddhistCalendar())
+    expect(thai).toMatchObject({ year: 2567, month: 1, day: 15 })
+    expect(thai?.toString()).toBe("2024-01-15")
+
+    const persian = parseDateString("۱۴۰۲/۱۰/۲۵", "fa-IR", "UTC", new PersianCalendar())
+    expect(persian).toMatchObject({ year: 1402, month: 10, day: 25 })
+    expect(persian?.toString()).toBe("2024-01-15")
+  })
+
+  test("doesn't read Persian dates as Gregorian ones", () => {
+    expect(read("۱۴۰۲/۱۰/۲۵", "fa-IR")).toBeUndefined()
+  })
+
+  test("reads years with an era", () => {
+    expect(read("令和6年1月15日", "ja-JP")).toBe("2024-01-15")
+    expect(read("R6/01/15", "ja-JP")).toBe("2024-01-15")
+    expect(read("平成12年1月15日", "ja-JP")).toBe("2000-01-15")
+    expect(read("民國113/01/15", "zh-TW")).toBe("2024-01-15")
+    expect(read("15/1/2567 พ.ศ.", "th-TH")).toBe("2024-01-15")
+    expect(read("1/15/2567 BE", "en-US")).toBe("2024-01-15")
+    expect(read("15 Jan 2567 BE", "en-US")).toBe("2024-01-15")
+  })
+
+  test("doesn't take a stray letter for a Japanese era", () => {
+    expect(read("S5/3/24", "en-US")).toBeUndefined()
+  })
+
+  test("reads what a locale with era years shows", () => {
+    expect(read("R6/01/15", "ja-JP-u-ca-japanese")).toBe("2024-01-15")
+    expect(read("民國113/01/15", "zh-TW-u-ca-roc")).toBe("2024-01-15")
   })
 })

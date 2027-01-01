@@ -97,6 +97,12 @@ export class DatePickerModel extends Model {
     return this.page.locator("[data-scope=date-picker][data-part=clear-trigger]")
   }
 
+  async pasteInInput(text: string) {
+    await this.page.evaluate((text) => navigator.clipboard.writeText(text), text)
+    await this.focusInput()
+    await this.page.keyboard.press("ControlOrMeta+V")
+  }
+
   clickClearTrigger() {
     return this.clearTrigger.click()
   }

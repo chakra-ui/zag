@@ -81,7 +81,7 @@ export const machine = createMachine<DatePickerSchema>({
     // Resolve calendar from locale when createCalendar is provided
     let calendar: Calendar | undefined
     if (props.createCalendar) {
-      const resolved = new Intl.DateTimeFormat(locale).resolvedOptions()
+      const resolved = new DateFormatter(locale).resolvedOptions()
       const calendarId = resolved.calendar as CalendarIdentifier
       if (calendarId !== "gregory" && calendarId !== "iso8601") {
         calendar = props.createCalendar(calendarId)
@@ -137,7 +137,7 @@ export const machine = createMachine<DatePickerSchema>({
         return formatter.format(date.toDate(timeZone))
       },
       parse(value, { locale, timeZone }) {
-        return parseDateString(value, locale, timeZone)
+        return parseDateString(value, locale, timeZone, calendar)
       },
       ...props,
       focusedValue: typeof props.focusedValue === "undefined" ? undefined : focusedValue,
@@ -318,7 +318,7 @@ export const machine = createMachine<DatePickerSchema>({
       },
     ],
     "INPUT.ENTER": {
-      actions: ["focusParsedDate", "selectFocusedDate"],
+      actions: ["focusParsedDate", "selectParsedDate"],
     },
     "INPUT.FOCUS": {
       actions: ["setActiveIndex"],
@@ -1209,34 +1209,23 @@ export const machine = createMachine<DatePickerSchema>({
       },
 
       focusParsedDate(params) {
-        const { event, prop } = params
-
-        if (event.index == null) return
-        const parse = prop("parse")
-
-        const date = parse(event.value, { locale: prop("locale"), timeZone: prop("timeZone") })
-        if (!date || !isValidDate(date)) return
-
-        setFocusedValue(params, date)
+        setFocusedValue(params, parseInputText(params))
       },
 
-      selectParsedDate({ context, event, prop }) {
+      selectParsedDate(params) {
+        const { context, event, prop } = params
         if (event.index == null) return
 
-        const parse = prop("parse")
-        let date = parse(event.value, { locale: prop("locale"), timeZone: prop("timeZone") })
+        const parsedDate = parseInputText(params)
 
-        // reset to last valid date
-        if (!date || !isValidDate(date)) {
-          if (event.value) {
-            date = context.get("focusedValue").copy()
-          }
+        // Not a date: show the value again
+        if (!parsedDate) {
+          const valueAsString = getValueAsString(context.get("value"), prop)
+          context.set("inputValue", { index: event.index, value: valueAsString[event.index] ?? "" })
+          return
         }
 
-        if (!date) return
-
-        // constrain date to min/max range
-        date = constrainValue(date, prop("min"), prop("max"))
+        const date = constrainValue(normalizeValue(params, parsedDate), prop("min"), prop("max"))
 
         const values = Array.from(context.get("value"))
         values[event.index] = preserveTime(values[event.index], date)
@@ -1350,6 +1339,12 @@ function setFocusedValue(ctx: Params<DatePickerSchema>, mixedValue: DateValue | 
 
   context.set("startValue", adjustedValue.startDate)
   context.set("focusedValue", adjustedValue.focusedDate)
+}
+
+function parseInputText({ event, prop }: Params<DatePickerSchema>): DateValue | undefined {
+  if (event.index == null) return
+  const date = prop("parse")(event.value, { locale: prop("locale"), timeZone: prop("timeZone") })
+  return date && isValidDate(date) ? date : undefined
 }
 
 function setAdjustedValue(ctx: Params<DatePickerSchema>, value: AdjustDateReturn) {

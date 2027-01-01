@@ -361,6 +361,19 @@ const service = useMachine(datepicker.machine, {
 </button>
 ```
 
+### Typing and pasting dates
+
+The input reads dates written the locale's way. In `en-US`, all of these select
+January 15, 2024:
+
+- `01/15/2024`, `01-15-2024` and `01152024`
+- `2024-01-15`
+- `Jan 15, 2024` and `15 January 2024`
+
+Numbers always follow the locale's order, so `03/04/2024` is March 4 in `en-US`
+and April 3 in `en-GB`. When the text isn't a date, the input goes back to the
+selected date, or to empty.
+
 ### Customizing format and parse behavior
 
 Use `format` and `parse` to control how input text is displayed and parsed.
