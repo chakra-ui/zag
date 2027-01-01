@@ -592,14 +592,23 @@ export const machine = createMachine<TagsInputSchema>({
         if (!editedTagId) return
 
         const index = dom.getIndexOfId(scope, editedTagId)
-        const editedTagValue = context.get("editedTagValue")
         const value = context.get("value")
-        const hasDuplicate = value.some((item, idx) => idx !== index && item === editedTagValue)
-        if (!prop("allowDuplicates") && hasDuplicate) return
-        if (value[index] === editedTagValue) return
+        const tag = prop("normalizeValue")(context.get("editedTagValue"))
+        if (tag === value[index]) return
+
+        const otherTags = value.filter((_, i) => i !== index)
+        const rejection = getTagRejection(tag, otherTags, {
+          allowDuplicates: prop("allowDuplicates"),
+          validate: prop("validate"),
+        })
+        if (rejection) {
+          prop("onValueInvalid")?.({ reason: rejection, values: [tag] })
+          return
+        }
+
         context.set("value", (prev) => {
           const nextValue = prev.slice()
-          nextValue[index] = editedTagValue
+          nextValue[index] = tag
           return nextValue
         })
 
@@ -607,7 +616,7 @@ export const machine = createMachine<TagsInputSchema>({
         const prevLog = refs.get("log")
         refs.set("log", {
           prev: prevLog.current,
-          current: { type: "update", value: editedTagValue },
+          current: { type: "update", value: tag },
         })
       },
 

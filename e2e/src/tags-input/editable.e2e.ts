@@ -95,6 +95,15 @@ test.describe("tags-input / editable", () => {
     await I.seeNumberOfItems(1, { value: "Vue" })
   })
 
+  test("[allowDuplicates: false] a trailing space doesn't let a duplicate through", async () => {
+    await I.doubleClickItem("Vue")
+    await I.seeItemInputIsFocused("Vue")
+    await editTag("React ")
+
+    await I.seeNumberOfItems(1, { value: "React" })
+    await I.seeNumberOfItems(1, { value: "Vue" })
+  })
+
   test("[allowDuplicates: true] editing can create duplicates", async ({ controls }) => {
     await controls.bool("allowDuplicates", true)
 

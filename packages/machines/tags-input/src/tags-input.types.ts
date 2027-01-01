@@ -215,7 +215,8 @@ export interface TagsInputProps extends DirectionProperty, CommonProperties, Fie
    */
   onValueInvalid?: ((details: ValidityChangeDetails) => void) | undefined
   /**
-   * Returns a boolean that determines whether a tag can be added.
+   * Returns a boolean that determines whether a tag can be added, or an edit saved.
+   * For an edit, `value` holds the other tags.
    * Useful for preventing duplicates or invalid tag values.
    */
   validate?: ((details: ValidateArgs) => boolean) | undefined
@@ -246,7 +247,7 @@ export interface TagsInputProps extends DirectionProperty, CommonProperties, Fie
    */
   allowOverflow?: boolean | undefined
   /**
-   * Function to normalize a tag before it's validated and added, such as trimming or lowercasing it.
+   * Function to normalize a tag before it's validated and saved, such as trimming or lowercasing it.
    * @default (value) => value.trim()
    * @example (value) => value.toLowerCase().trim()
    */
