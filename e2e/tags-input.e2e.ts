@@ -181,6 +181,16 @@ test.describe("tags-input", () => {
     await expect(I.getTag("Vue")).toHaveCount(1)
   })
 
+  test("[allowDuplicates: false] a trailing space doesn't let a duplicate through", async () => {
+    await I.doubleClickTag("Vue")
+    await I.seeTagInputIsFocused("Vue")
+    await I.editTag("React ")
+
+    await expect(I.getTagElements()).toHaveCount(2)
+    await expect(I.getTag("React")).toHaveCount(1)
+    await expect(I.getTag("Vue")).toHaveCount(1)
+  })
+
   test("[allowDuplicates: true] editing can create duplicates", async () => {
     await I.controls.bool("allowDuplicates", true)
 

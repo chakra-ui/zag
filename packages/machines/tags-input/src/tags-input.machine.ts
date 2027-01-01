@@ -551,7 +551,7 @@ export const machine = createMachine<TagsInputSchema>({
         if (!editedTagId) return
 
         const index = dom.getIndexOfId(scope, editedTagId)
-        const editedTagValue = context.get("editedTagValue")
+        const editedTagValue = prop("sanitizeValue")(context.get("editedTagValue"))
         const value = context.get("value")
         const hasDuplicate = value.some((item, idx) => idx !== index && item === editedTagValue)
         if (!prop("allowDuplicates") && hasDuplicate) return
