@@ -15,6 +15,18 @@
       "initial": false
     },
     {
+      "id": "loading.fetching",
+      "label": "fetching",
+      "parent": "loading",
+      "initial": true
+    },
+    {
+      "id": "loading.sortQueued",
+      "label": "sortQueued",
+      "parent": "loading",
+      "initial": false
+    },
+    {
       "id": "sorting",
       "label": "sorting",
       "parent": null,
@@ -54,27 +66,75 @@
     },
     {
       "from": "loading",
-      "to": "idle",
-      "event": "ABORT",
-      "guard": null
-    },
-    {
-      "from": "loading",
-      "to": "idle",
-      "event": "ERROR",
-      "guard": null
-    },
-    {
-      "from": "loading",
-      "to": "loading",
+      "to": null,
       "event": "FILTER",
       "guard": null
+    },
+    {
+      "from": "loading",
+      "to": null,
+      "event": "RELOAD",
+      "guard": null
+    },
+    {
+      "from": "loading",
+      "to": "loading.sortQueued",
+      "event": "SORT",
+      "guard": "hasSortFn"
+    },
+    {
+      "from": "loading",
+      "to": null,
+      "event": "SORT",
+      "guard": null
+    },
+    {
+      "from": "loading",
+      "to": "sorting",
+      "event": "SUCCESS",
+      "guard": "isLatestRequest && shouldSortItems"
     },
     {
       "from": "loading",
       "to": "idle",
       "event": "SUCCESS",
+      "guard": "isLatestRequest"
+    },
+    {
+      "from": "loading.fetching",
+      "to": "idle",
+      "event": "ABORT",
       "guard": null
+    },
+    {
+      "from": "loading.fetching",
+      "to": "idle",
+      "event": "ERROR",
+      "guard": "isLatestRequest"
+    },
+    {
+      "from": "loading.sortQueued",
+      "to": "sorting",
+      "event": "ABORT",
+      "guard": "hasItems && shouldSortItems"
+    },
+    {
+      "from": "loading.sortQueued",
+      "to": "idle",
+      "event": "ABORT",
+      "guard": null
+    },
+    {
+      "from": "loading.sortQueued",
+      "to": "sorting",
+      "event": "ERROR",
+      "guard": "isLatestRequest && hasItems && shouldSortItems"
+    },
+    {
+      "from": "loading.sortQueued",
+      "to": "idle",
+      "event": "ERROR",
+      "guard": "isLatestRequest"
     },
     {
       "from": "sorting",
@@ -86,7 +146,7 @@
       "from": "sorting",
       "to": "idle",
       "event": "ERROR",
-      "guard": null
+      "guard": "isLatestRequest"
     },
     {
       "from": "sorting",
@@ -96,13 +156,7 @@
     },
     {
       "from": "sorting",
-      "to": "loading",
-      "event": "RELOAD",
-      "guard": null
-    },
-    {
-      "from": "sorting",
-      "to": "sorting",
+      "to": null,
       "event": "SORT",
       "guard": "hasSortFn"
     },
@@ -116,29 +170,41 @@
       "from": "sorting",
       "to": "idle",
       "event": "SUCCESS",
-      "guard": null
+      "guard": "isLatestRequest"
     }
   ],
   "layouts": {
     "right": {
-      "width": 937,
-      "height": 296,
+      "width": 1118,
+      "height": 448,
       "states": {
         "idle": {
-          "x": 431,
-          "y": 83,
+          "x": 625,
+          "y": 220,
           "w": 78,
           "h": 44
         },
         "loading": {
-          "x": 804,
-          "y": 90,
-          "w": 101,
+          "x": 84,
+          "y": 224,
+          "w": 254,
+          "h": 182
+        },
+        "loading.fetching": {
+          "x": 185,
+          "y": 268,
+          "w": 109,
+          "h": 44
+        },
+        "loading.sortQueued": {
+          "x": 170,
+          "y": 332,
+          "w": 124,
           "h": 44
         },
         "sorting": {
-          "x": 48,
-          "y": 90,
+          "x": 985,
+          "y": 230,
           "w": 101,
           "h": 44
         }
@@ -147,45 +213,19 @@
         {
           "from": "idle",
           "to": "loading",
-          "events": [
-            "FILTER",
-            "LOAD_MORE",
-            "SORT"
-          ],
-          "lines": [
-            "FILTER",
-            "LOAD_MORE",
-            "SORT"
-          ],
+          "events": ["FILTER", "LOAD_MORE", "SORT"],
+          "lines": ["FILTER", "LOAD_MORE", "SORT"],
           "points": [
-            [
-              509,
-              98
-            ],
-            [
-              535,
-              98
-            ],
-            [
-              535,
-              95
-            ],
-            [
-              720,
-              95
-            ],
-            [
-              720,
-              101
-            ],
-            [
-              804,
-              101
-            ]
+            [625, 229],
+            [551, 229],
+            [551, 104],
+            [58, 104],
+            [58, 334],
+            [84, 334]
           ],
           "label": {
-            "x": 619,
-            "y": 32,
+            "x": 176,
+            "y": 111,
             "w": 75,
             "h": 56
           }
@@ -193,101 +233,153 @@
         {
           "from": "idle",
           "to": "sorting",
-          "events": [
-            "SORT"
-          ],
-          "lines": [
-            "SORT"
-          ],
+          "events": ["SORT"],
+          "lines": ["SORT"],
           "points": [
-            [
-              431,
-              98
-            ],
-            [
-              347,
-              98
-            ],
-            [
-              347,
-              95
-            ],
-            [
-              175,
-              95
-            ],
-            [
-              175,
-              101
-            ],
-            [
-              149,
-              101
-            ]
+            [703, 235],
+            [901, 235],
+            [901, 245],
+            [985, 245]
           ],
           "label": {
-            "x": 269,
-            "y": 64,
+            "x": 823,
+            "y": 204,
             "w": 42,
             "h": 24
           }
         },
         {
           "from": "loading",
-          "to": "idle",
-          "events": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
-          "lines": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
+          "to": "loading.sortQueued",
+          "events": ["SORT"],
+          "lines": ["SORT"],
           "points": [
-            [
-              804,
-              112
-            ],
-            [
-              509,
-              112
-            ]
+            [84, 354],
+            [170, 354]
           ],
           "label": {
-            "x": 626,
-            "y": 119,
+            "x": 108,
+            "y": 357,
+            "w": 42,
+            "h": 24
+          }
+        },
+        {
+          "from": "loading",
+          "to": "sorting",
+          "events": ["SUCCESS"],
+          "lines": ["SUCCESS"],
+          "points": [
+            [338, 377],
+            [369, 377],
+            [369, 384],
+            [911, 384],
+            [911, 267],
+            [985, 267]
+          ],
+          "label": {
+            "x": 633,
+            "y": 391,
             "w": 62,
-            "h": 56
+            "h": 24
+          }
+        },
+        {
+          "from": "loading",
+          "to": "idle",
+          "events": ["SUCCESS"],
+          "lines": ["SUCCESS"],
+          "points": [
+            [338, 357],
+            [389, 357],
+            [389, 311],
+            [541, 311],
+            [541, 255],
+            [625, 255]
+          ],
+          "label": {
+            "x": 453,
+            "y": 318,
+            "w": 62,
+            "h": 24
+          }
+        },
+        {
+          "from": "loading.fetching",
+          "to": "idle",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [294, 290],
+            [369, 290],
+            [369, 183],
+            [541, 183],
+            [541, 238],
+            [625, 238]
+          ],
+          "label": {
+            "x": 460,
+            "y": 190,
+            "w": 49,
+            "h": 40
+          }
+        },
+        {
+          "from": "loading.sortQueued",
+          "to": "sorting",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [294, 361],
+            [304, 361],
+            [304, 367],
+            [343, 367],
+            [901, 367],
+            [901, 259],
+            [985, 259]
+          ],
+          "label": {
+            "x": 640,
+            "y": 320,
+            "w": 49,
+            "h": 40
+          }
+        },
+        {
+          "from": "loading.sortQueued",
+          "to": "idle",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [294, 347],
+            [343, 347],
+            [379, 347],
+            [379, 247],
+            [541, 247],
+            [541, 246],
+            [625, 246]
+          ],
+          "label": {
+            "x": 460,
+            "y": 254,
+            "w": 49,
+            "h": 40
           }
         },
         {
           "from": "sorting",
           "to": "idle",
-          "events": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
-          "lines": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
+          "events": ["ABORT", "ERROR", "SUCCESS"],
+          "lines": ["ABORT", "ERROR", "SUCCESS"],
           "points": [
-            [
-              149,
-              112
-            ],
-            [
-              431,
-              112
-            ]
+            [985, 252],
+            [729, 252],
+            [729, 249],
+            [703, 249]
           ],
           "label": {
-            "x": 259,
-            "y": 119,
+            "x": 813,
+            "y": 259,
             "w": 62,
             "h": 56
           }
@@ -295,70 +387,56 @@
         {
           "from": "sorting",
           "to": "loading",
-          "events": [
-            "FILTER",
-            "RELOAD",
-            "SORT"
-          ],
-          "lines": [
-            "FILTER",
-            "RELOAD",
-            "SORT"
-          ],
+          "events": ["FILTER", "SORT"],
+          "lines": ["FILTER", "SORT"],
           "points": [
-            [
-              149,
-              123
-            ],
-            [
-              175,
-              123
-            ],
-            [
-              175,
-              200
-            ],
-            [
-              720,
-              200
-            ],
-            [
-              720,
-              123
-            ],
-            [
-              804,
-              123
-            ]
+            [985, 237],
+            [911, 237],
+            [911, 32],
+            [48, 32],
+            [48, 344],
+            [84, 344]
           ],
           "label": {
-            "x": 442,
-            "y": 207,
+            "x": 456,
+            "y": 39,
             "w": 56,
-            "h": 56
+            "h": 40
           }
         }
       ]
     },
     "down": {
-      "width": 343,
-      "height": 760,
+      "width": 620,
+      "height": 885,
       "states": {
         "idle": {
-          "x": 103,
-          "y": 358,
+          "x": 313,
+          "y": 489,
           "w": 78,
           "h": 44
         },
         "loading": {
-          "x": 104,
-          "y": 684,
-          "w": 101,
+          "x": 273,
+          "y": 68,
+          "w": 301,
+          "h": 156
+        },
+        "loading.fetching": {
+          "x": 297,
+          "y": 156,
+          "w": 109,
+          "h": 44
+        },
+        "loading.sortQueued": {
+          "x": 426,
+          "y": 156,
+          "w": 124,
           "h": 44
         },
         "sorting": {
-          "x": 104,
-          "y": 32,
+          "x": 314,
+          "y": 809,
           "w": 101,
           "h": 44
         }
@@ -367,29 +445,19 @@
         {
           "from": "idle",
           "to": "loading",
-          "events": [
-            "FILTER",
-            "LOAD_MORE",
-            "SORT"
-          ],
-          "lines": [
-            "FILTER",
-            "LOAD_MORE",
-            "SORT"
-          ],
+          "events": ["FILTER", "LOAD_MORE", "SORT"],
+          "lines": ["FILTER", "LOAD_MORE", "SORT"],
           "points": [
-            [
-              129,
-              402
-            ],
-            [
-              129,
-              684
-            ]
+            [329, 489],
+            [329, 415],
+            [135, 415],
+            [135, 42],
+            [468, 42],
+            [468, 68]
           ],
           "label": {
-            "x": 48,
-            "y": 518,
+            "x": 142,
+            "y": 121,
             "w": 75,
             "h": 56
           }
@@ -397,85 +465,148 @@
         {
           "from": "idle",
           "to": "sorting",
-          "events": [
-            "SORT"
-          ],
-          "lines": [
-            "SORT"
-          ],
+          "events": ["SORT"],
+          "lines": ["SORT"],
           "points": [
-            [
-              129,
-              358
-            ],
-            [
-              129,
-              76
-            ]
+            [339, 533],
+            [339, 725],
+            [348, 725],
+            [348, 809]
           ],
           "label": {
-            "x": 81,
-            "y": 202,
+            "x": 291,
+            "y": 659,
             "w": 42,
             "h": 24
           }
         },
         {
           "from": "loading",
-          "to": "idle",
-          "events": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
-          "lines": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
+          "to": "loading.sortQueued",
+          "events": ["SORT"],
+          "lines": ["SORT"],
           "points": [
-            [
-              155,
-              684
-            ],
-            [
-              155,
-              402
-            ]
+            [488, 68],
+            [488, 156]
           ],
           "label": {
-            "x": 162,
-            "y": 518,
+            "x": 444,
+            "y": 112,
+            "w": 42,
+            "h": 24
+          }
+        },
+        {
+          "from": "loading",
+          "to": "sorting",
+          "events": ["SUCCESS"],
+          "lines": ["SUCCESS"],
+          "points": [
+            [519, 224],
+            [519, 735],
+            [398, 735],
+            [398, 809]
+          ],
+          "label": {
+            "x": 526,
+            "y": 499,
             "w": 62,
-            "h": 56
+            "h": 24
+          }
+        },
+        {
+          "from": "loading",
+          "to": "idle",
+          "events": ["SUCCESS"],
+          "lines": ["SUCCESS"],
+          "points": [
+            [477, 224],
+            [477, 415],
+            [375, 415],
+            [375, 489]
+          ],
+          "label": {
+            "x": 409,
+            "y": 347,
+            "w": 62,
+            "h": 24
+          }
+        },
+        {
+          "from": "loading.fetching",
+          "to": "idle",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [352, 200],
+            [352, 229],
+            [352, 255],
+            [320, 255],
+            [320, 405],
+            [344, 405],
+            [344, 489]
+          ],
+          "label": {
+            "x": 265,
+            "y": 339,
+            "w": 49,
+            "h": 40
+          }
+        },
+        {
+          "from": "loading.sortQueued",
+          "to": "sorting",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [509, 200],
+            [509, 229],
+            [509, 255],
+            [502, 255],
+            [502, 725],
+            [381, 725],
+            [381, 809]
+          ],
+          "label": {
+            "x": 447,
+            "y": 491,
+            "w": 49,
+            "h": 40
+          }
+        },
+        {
+          "from": "loading.sortQueued",
+          "to": "idle",
+          "events": ["ABORT", "ERROR"],
+          "lines": ["ABORT", "ERROR"],
+          "points": [
+            [467, 200],
+            [467, 229],
+            [467, 255],
+            [392, 255],
+            [392, 405],
+            [360, 405],
+            [360, 489]
+          ],
+          "label": {
+            "x": 337,
+            "y": 339,
+            "w": 49,
+            "h": 40
           }
         },
         {
           "from": "sorting",
           "to": "idle",
-          "events": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
-          "lines": [
-            "ABORT",
-            "ERROR",
-            "SUCCESS"
-          ],
+          "events": ["ABORT", "ERROR", "SUCCESS"],
+          "lines": ["ABORT", "ERROR", "SUCCESS"],
           "points": [
-            [
-              155,
-              76
-            ],
-            [
-              155,
-              358
-            ]
+            [365, 809],
+            [365, 533]
           ],
           "label": {
-            "x": 162,
-            "y": 186,
+            "x": 372,
+            "y": 643,
             "w": 62,
             "h": 56
           }
@@ -483,47 +614,21 @@
         {
           "from": "sorting",
           "to": "loading",
-          "events": [
-            "FILTER",
-            "RELOAD",
-            "SORT"
-          ],
-          "lines": [
-            "FILTER",
-            "RELOAD",
-            "SORT"
-          ],
+          "events": ["FILTER", "SORT"],
+          "lines": ["FILTER", "SORT"],
           "points": [
-            [
-              180,
-              76
-            ],
-            [
-              180,
-              102
-            ],
-            [
-              248,
-              102
-            ],
-            [
-              248,
-              600
-            ],
-            [
-              180,
-              600
-            ],
-            [
-              180,
-              684
-            ]
+            [331, 809],
+            [331, 725],
+            [110, 725],
+            [110, 32],
+            [478, 32],
+            [478, 68]
           ],
           "label": {
-            "x": 255,
-            "y": 352,
+            "x": 48,
+            "y": 339,
             "w": 56,
-            "h": 56
+            "h": 40
           }
         }
       ]
