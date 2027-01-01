@@ -1,7 +1,7 @@
 import { sliderControls } from "@zag-js/shared"
 import * as slider from "@zag-js/slider"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { For, createMemo, createUniqueId } from "solid-js"
+import { For, createMemo, createSignal, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import { useControls } from "~/hooks/use-controls"
@@ -9,6 +9,7 @@ import "@styles/slider.css"
 
 export default function Page() {
   const controls = useControls(sliderControls)
+  const [middleDisabled, setMiddleDisabled] = createSignal(true)
 
   const service = useMachine(
     slider.machine,
@@ -25,8 +26,16 @@ export default function Page() {
   return (
     <>
       <main>
+        <label>
+          <input
+            type="checkbox"
+            checked={middleDisabled()}
+            onChange={(e) => setMiddleDisabled(e.currentTarget.checked)}
+          />
+          Disable the middle thumb
+        </label>
         <div {...api().getRootProps()}>
-          <label {...api().getLabelProps()}>Price range (middle thumb is disabled)</label>
+          <label {...api().getLabelProps()}>Price range</label>
           <output {...api().getValueTextProps()}>{api().value.join(" – ")}</output>
           <div {...api().getControlProps()}>
             <div {...api().getTrackProps()}>
@@ -34,8 +43,8 @@ export default function Page() {
             </div>
             <For keyed={false} each={api().value}>
               {(_, index) => (
-                <div {...api().getThumbProps({ index, disabled: index === 1 })}>
-                  <input {...api().getHiddenInputProps({ index, disabled: index === 1 })} />
+                <div {...api().getThumbProps({ index, disabled: index === 1 && middleDisabled() })}>
+                  <input {...api().getHiddenInputProps({ index, disabled: index === 1 && middleDisabled() })} />
                 </div>
               )}
             </For>

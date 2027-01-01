@@ -27,6 +27,18 @@ test.describe("slider / disabled thumb", () => {
     await I.seeValueText("50 – 50 – 80")
   })
 
+  test("stops looking focused when the focused thumb is disabled", async ({ page }) => {
+    const checkbox = page.getByRole("checkbox", { name: "Disable the middle thumb" })
+    await checkbox.uncheck()
+    await I.focusThumb(1)
+    await I.seeIsFocused()
+
+    // Clicked from script, so focus stays on the thumb
+    await checkbox.evaluate((el: HTMLElement) => el.click())
+    await I.seeThumbIsDisabled(1)
+    await I.dontSeeIsFocused()
+  })
+
   test("[pointer] dragging the disabled thumb does nothing", async () => {
     await I.dragThumb({ index: 1, percent: 90 })
     await I.seeValueText("20 – 50 – 80")

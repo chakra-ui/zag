@@ -1,7 +1,7 @@
 import { createGuards, createMachine, memo } from "@zag-js/core"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
-import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
+import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { isEqual } from "@zag-js/utils/object"
 import { callAll } from "@zag-js/utils/functions"
@@ -23,6 +23,11 @@ import {
 } from "./slider.utils"
 
 const { and, not } = createGuards<SliderSchema>()
+
+const thumbDisabledObserver = /* @__PURE__ */ createSharedMutationObserver({
+  subtree: true,
+  attributeFilter: ["data-disabled"],
+})
 
 export const machine = createMachine<SliderSchema>({
   props({ props }) {
@@ -124,7 +129,7 @@ export const machine = createMachine<SliderSchema>({
     })
   },
 
-  effects: ["trackFormControlState", "trackThumbSize"],
+  effects: ["trackFormControlState", "trackThumbSize", "trackThumbDisabled"],
 
   exit: ["cancelFocusFrame"],
 
@@ -141,6 +146,11 @@ export const machine = createMachine<SliderSchema>({
         actions: ["clearFocusedIndex", "clearDragState"],
       },
     ],
+    "THUMB_DISABLED.CHANGE": {
+      guard: "isActiveThumbDisabled",
+      target: "idle",
+      actions: ["clearFocusedIndex", "clearDragState"],
+    },
     "BOUNDS.CHANGE": {
       actions: ["constrainValueToBounds"],
     },
@@ -164,6 +174,12 @@ export const machine = createMachine<SliderSchema>({
   states: {
     idle: {
       on: {
+        "THUMB_DISABLED.CHANGE": {
+          // Enabled again before the browser moved focus
+          guard: "isThumbFocused",
+          target: "focus",
+          actions: ["syncFocusedIndex"],
+        },
         POINTER_DOWN: {
           target: "dragging",
           actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusThumbFromPointer"],
@@ -227,6 +243,8 @@ export const machine = createMachine<SliderSchema>({
     guards: {
       hasIndex: ({ event }) => event.index != null,
       isDisabled: ({ computed }) => computed("isDisabled"),
+      isActiveThumbDisabled: ({ context, scope }) =>
+        dom.isThumbDisabled(dom.getThumbEl(scope, context.get("focusedIndex"))),
       isThumbFocused: ({ scope }) => dom.getFocusedThumbIndex(scope) !== -1,
     },
 
@@ -252,6 +270,15 @@ export const machine = createMachine<SliderSchema>({
           onEnd() {
             send({ type: "POINTER_UP", src: refs.get("pointerReason") })
           },
+        })
+      },
+
+      // `disabled` on a thumb is only known from its element
+      trackThumbDisabled({ scope, send }) {
+        const rootEl = dom.getRootEl(scope)
+        if (!rootEl) return
+        return thumbDisabledObserver.observe(rootEl, () => {
+          send({ type: "THUMB_DISABLED.CHANGE", src: "script" })
         })
       },
 

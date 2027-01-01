@@ -5,6 +5,7 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/slider.css"
 
 const controls = useControls(sliderControls)
+const middleDisabled = ref(true)
 
 const service = useMachine(
   slider.machine,
@@ -21,15 +22,23 @@ const api = computed(() => slider.connect(service, normalizeProps))
 
 <template>
   <main>
+    <label>
+      <input type="checkbox" v-model="middleDisabled" />
+      Disable the middle thumb
+    </label>
     <div v-bind="api.getRootProps()">
-      <label v-bind="api.getLabelProps()">Price range (middle thumb is disabled)</label>
+      <label v-bind="api.getLabelProps()">Price range</label>
       <output v-bind="api.getValueTextProps()">{{ api.value.join(" – ") }}</output>
       <div v-bind="api.getControlProps()">
         <div v-bind="api.getTrackProps()">
           <div v-bind="api.getRangeProps()" />
         </div>
-        <div v-for="(_, index) in api.value" :key="index" v-bind="api.getThumbProps({ index, disabled: index === 1 })">
-          <input v-bind="api.getHiddenInputProps({ index, disabled: index === 1 })" />
+        <div
+          v-for="(_, index) in api.value"
+          :key="index"
+          v-bind="api.getThumbProps({ index, disabled: index === 1 && middleDisabled })"
+        >
+          <input v-bind="api.getHiddenInputProps({ index, disabled: index === 1 && middleDisabled })" />
         </div>
       </div>
     </div>

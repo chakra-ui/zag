@@ -8,6 +8,7 @@
   import "@styles/slider.css"
 
   const controls = useControls(sliderControls)
+  let middleDisabled = $state(true)
 
   const id = $props.id()
   const service = useMachine(
@@ -24,16 +25,20 @@
 </script>
 
 <main>
+  <label>
+    <input type="checkbox" bind:checked={middleDisabled} />
+    Disable the middle thumb
+  </label>
   <div {...api.getRootProps()}>
-    <label {...api.getLabelProps()}>Price range (middle thumb is disabled)</label>
+    <label {...api.getLabelProps()}>Price range</label>
     <output {...api.getValueTextProps()}>{api.value.join(" – ")}</output>
     <div {...api.getControlProps()}>
       <div {...api.getTrackProps()}>
         <div {...api.getRangeProps()}></div>
       </div>
       {#each api.value as _, index}
-        <div {...api.getThumbProps({ index, disabled: index === 1 })}>
-          <input {...api.getHiddenInputProps({ index, disabled: index === 1 })} />
+        <div {...api.getThumbProps({ index, disabled: index === 1 && middleDisabled })}>
+          <input {...api.getHiddenInputProps({ index, disabled: index === 1 && middleDisabled })} />
         </div>
       {/each}
     </div>

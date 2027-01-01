@@ -16,8 +16,9 @@ export const getThumbEl = (ctx: Scope, index: number) =>
 export const getThumbEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.thumb))
 export const isThumbDisabled = (el: Element | null | undefined) => !!el?.hasAttribute("data-disabled")
 export const getFirstEnabledThumbEl = (ctx: Scope) => getThumbEls(ctx).find((el) => !isThumbDisabled(el))
+/** The enabled thumb with DOM focus. A disabled one can keep focus until the browser moves it */
 export const getFocusedThumbIndex = (ctx: Scope) => {
-  const thumbEl = getThumbEls(ctx).find((el) => ctx.isActiveElement(el))
+  const thumbEl = getThumbEls(ctx).find((el) => ctx.isActiveElement(el) && !isThumbDisabled(el))
   return thumbEl ? Number(thumbEl.getAttribute("data-index")) : -1
 }
 export const getDisabledThumbIndices = (ctx: Scope) => {
