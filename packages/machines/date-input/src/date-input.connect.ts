@@ -4,7 +4,6 @@ import {
   dataAttr,
   getEventKey,
   getNativeEvent,
-  isAndroid,
   isComposingEvent,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
@@ -320,15 +319,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
 
           if (inputType === "insertCompositionText") {
             event.preventDefault()
-            // Android sends plain digits as compositions. Anything else can still be cancelled, so wait for the end.
-            if (!isAndroid() || isLabelSegment(segment) || data == null) return
-            const sent = refs.get("composedText")
-            refs.set("composedText", data)
-            if (data.length < sent.length) {
-              send({ type: "SEGMENT.BACKSPACE", segment })
-            } else if (data !== sent) {
-              send({ type: "SEGMENT.INPUT", segment, input: data.startsWith(sent) ? data.slice(sent.length) : data })
-            }
+            // It can still be cancelled, so wait for `compositionend`
             return
           }
 

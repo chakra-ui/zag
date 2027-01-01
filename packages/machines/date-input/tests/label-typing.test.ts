@@ -197,19 +197,28 @@ describe("date-input / typing the era", () => {
   })
 })
 
-describe("date-input / composing digits on Android", () => {
-  test("takes each new digit once as it's typed", async () => {
+describe("date-input / composing digits", () => {
+  test("takes the digits once, when they're confirmed", async () => {
+    const segment = await renderSegment({ locale: "en-US", value: morning, type: "month" })
+    await segment.startComposition()
+    await segment.previewComposition("1")
+    await segment.previewComposition("12")
+    expect(segment.onValueChange).not.toHaveBeenCalled()
+    await segment.endComposition("12")
+    expect(segment.onValueChange).toHaveBeenCalledExactlyOnceWith("2025-12-15T09:30:00")
+  })
+
+  test("keeps the month when a composition is cancelled on Android", async () => {
     vi.stubGlobal("navigator", {
       userAgentData: { platform: "Android", brands: [{ brand: "Chromium", version: "143" }] },
     })
     const segment = await renderSegment({ locale: "en-US", value: morning, type: "month" })
     await segment.startComposition()
-    await segment.previewComposition("1")
-    await segment.previewComposition("1")
-    expect(segment.getText()).toBe("1")
-    await segment.previewComposition("12")
-    await segment.endComposition("12")
-    expect(segment.onValueChange).toHaveBeenCalledExactlyOnceWith("2025-12-15T09:30:00")
+    await segment.previewComposition("2")
+    await segment.previewComposition("")
+    await segment.endComposition("")
+    await segment.blur()
+    expect(segment.onValueChange).not.toHaveBeenCalled()
   })
 })
 

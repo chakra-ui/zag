@@ -468,6 +468,14 @@ test.describe("date-input [single]", () => {
     await I.seeSegmentFocused("day")
   })
 
+  test("[input] cancelling a composed digit keeps the month", async () => {
+    await I.focusSegment("month")
+    await I.previewComposition("2")
+    await I.previewComposition("")
+    await I.seeSegmentText("month", "mm")
+    await I.seeSegmentFocused("month")
+  })
+
   test("[locale] cancelling a composition in the era segment should keep BC", async () => {
     await I.clickControls()
     await I.controls.select("locale", "zh-CN")
@@ -1414,6 +1422,16 @@ test.describe("date-input [focus tab]", () => {
 
     await page.clock.runFor(16)
     await expect(trigger).toBeFocused()
+  })
+})
+
+test.describe("date-input [with date picker]", () => {
+  test("[calendar] the month heading keeps the day grid", async ({ page }) => {
+    I = new DateInputModel(page)
+    await I.goto("/date-picker/date-input-date-picker")
+    await I.getOpenCalendarTrigger().click()
+    await expect(page.getByRole("grid")).toBeVisible()
+    await expect(page.locator("[data-scope=date-picker][data-part=view-trigger]")).toBeDisabled()
   })
 })
 
