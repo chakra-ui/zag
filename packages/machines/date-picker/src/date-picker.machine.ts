@@ -44,6 +44,7 @@ import {
   getPreviousView,
   getTimeZone,
   getVisibleRangeText,
+  isDateArrayEqual,
   isAboveMinView,
   isBelowMinView,
   isSelectionAvailable,
@@ -52,22 +53,6 @@ import {
 } from "./date-picker.utils"
 
 const { and } = createGuards<DatePickerSchema>()
-
-function isDateArrayEqual(a: DateValue[], b: DateValue[] | undefined) {
-  if (a?.length !== b?.length) return false
-  const len = Math.max(a.length, b.length)
-  for (let i = 0; i < len; i++) {
-    if (!isDateEqual(a[i], b[i])) return false
-  }
-  return true
-}
-
-function getValueAsString(value: DateValue[], prop: PropFn<DatePickerSchema>) {
-  return value.map((date) => {
-    if (date == null) return ""
-    return prop("format")(date, { locale: prop("locale"), timeZone: getTimeZone(prop) })
-  })
-}
 
 export const machine = createMachine<DatePickerSchema>({
   props({ props }) {
@@ -162,6 +147,7 @@ export const machine = createMachine<DatePickerSchema>({
   refs() {
     return {
       closeRequest: undefined,
+      requestedValue: undefined,
       announcer: undefined,
       syncFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
@@ -169,7 +155,7 @@ export const machine = createMachine<DatePickerSchema>({
     }
   },
 
-  context({ prop, bindable, getContext, getEvent }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -198,6 +184,7 @@ export const machine = createMachine<DatePickerSchema>({
         hash: (v) => v.map((date) => date?.toString() ?? "").join(","),
         onChange(value) {
           const context = getContext()
+          getRefs().set("requestedValue", value)
           const valueAsString = getValueAsString(value, prop)
           const reason = getEvent().src as ValueChangeReason | undefined
           prop("onValueChange")?.({ value, valueAsString, view: context.get("view"), reason })
@@ -290,7 +277,7 @@ export const machine = createMachine<DatePickerSchema>({
     })
 
     track([() => context.hash("value")], () => {
-      action(["syncInputElement"])
+      action(["syncInputElement", "focusOwnerValue"])
     })
 
     track([() => computed("valueAsString").toString()], () => {
@@ -317,7 +304,7 @@ export const machine = createMachine<DatePickerSchema>({
       actions: ["setFocusedDate"],
     },
     "VALUE.RESET": {
-      actions: ["setInitialValue", "syncInputElement"],
+      actions: ["setInitialValue", "setInitialFocusedDate", "syncInputElement"],
     },
     "VALUE.CLEAR": {
       actions: [
@@ -494,9 +481,8 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             guard: and("isRangePicker", "hasSelectedRange"),
-            actions: ["setActiveIndexToStart", "resetSelection", "setActiveIndexToEnd"],
+            actions: ["setFocusedDate", "setActiveIndexToStart", "resetSelection", "setActiveIndexToEnd"],
           },
-          // === Grouped transitions (based on `closeOnSelect` and `isOpenControlled`) ===
           {
             guard: and("isRangePicker", "isSelectingEndDate", "closeOnSelect", "isOpenControlled"),
             actions: [
@@ -524,7 +510,6 @@ export const machine = createMachine<DatePickerSchema>({
             guard: and("isRangePicker", "isSelectingEndDate"),
             actions: ["setFocusedDate", "setSelectedDate", "setActiveIndexToStart", "clearHoveredDate"],
           },
-          // ===
           {
             guard: "isRangePicker",
             actions: ["setFocusedDate", "setSelectedDate", "setActiveIndexToEnd"],
@@ -537,7 +522,6 @@ export const machine = createMachine<DatePickerSchema>({
             guard: "isMultiPicker",
             actions: ["setFocusedDate"],
           },
-          // === Grouped transitions (based on `closeOnSelect` and `isOpenControlled`) ===
           {
             guard: and("closeOnSelect", "isOpenControlled"),
             actions: ["setFocusedDate", "setSelectedDate", "invokeOnClose"],
@@ -550,7 +534,6 @@ export const machine = createMachine<DatePickerSchema>({
           {
             actions: ["setFocusedDate", "setSelectedDate"],
           },
-          // ===
         ],
         "CELL.POINTER_MOVE": [
           {
@@ -597,7 +580,6 @@ export const machine = createMachine<DatePickerSchema>({
               "previewFocusedDate",
             ],
           },
-          // === Grouped transitions (based on `closeOnSelect` and `isOpenControlled`) ===
           {
             guard: and("isRangePicker", "isSelectingEndDate", "closeOnSelect", "isOpenControlled"),
             actions: ["setSelectedDate", "setActiveIndexToStart", "clearHoveredDate", "invokeOnClose"],
@@ -617,7 +599,6 @@ export const machine = createMachine<DatePickerSchema>({
             guard: and("isRangePicker", "isSelectingEndDate"),
             actions: ["setSelectedDate", "setActiveIndexToStart", "clearHoveredDate"],
           },
-          // ===
           {
             guard: "isRangePicker",
             actions: ["setSelectedDate", "setActiveIndexToEnd", "focusNextDay", "previewFocusedDate"],
@@ -629,7 +610,6 @@ export const machine = createMachine<DatePickerSchema>({
           {
             guard: "isMultiPicker",
           },
-          // === Grouped transitions (based on `closeOnSelect` and `isOpenControlled`) ===
           {
             guard: and("closeOnSelect", "isOpenControlled"),
             actions: ["selectFocusedDate", "invokeOnClose"],
@@ -642,7 +622,6 @@ export const machine = createMachine<DatePickerSchema>({
           {
             actions: ["selectFocusedDate"],
           },
-          // ===
         ],
         "TABLE.ARROW_RIGHT": [
           {
@@ -696,12 +675,32 @@ export const machine = createMachine<DatePickerSchema>({
             actions: ["focusNextWeek", "previewFocusedDate"],
           },
         ],
-        "TABLE.PAGE_UP": {
-          actions: ["focusPreviousSection", "previewFocusedDate"],
-        },
-        "TABLE.PAGE_DOWN": {
-          actions: ["focusNextSection", "previewFocusedDate"],
-        },
+        "TABLE.PAGE_UP": [
+          {
+            guard: "isMonthView",
+            actions: ["focusPreviousYear", "previewFocusedDate"],
+          },
+          {
+            guard: "isYearView",
+            actions: ["focusPreviousDecade", "previewFocusedDate"],
+          },
+          {
+            actions: ["focusPreviousSection", "previewFocusedDate"],
+          },
+        ],
+        "TABLE.PAGE_DOWN": [
+          {
+            guard: "isMonthView",
+            actions: ["focusNextYear", "previewFocusedDate"],
+          },
+          {
+            guard: "isYearView",
+            actions: ["focusNextDecade", "previewFocusedDate"],
+          },
+          {
+            actions: ["focusNextSection", "previewFocusedDate"],
+          },
+        ],
         "TABLE.HOME": [
           {
             guard: "isMonthView",
@@ -897,16 +896,20 @@ export const machine = createMachine<DatePickerSchema>({
         const nextView = getNextView(context.get("view"), prop("minView"), prop("maxView"))
         context.set("view", nextView)
       },
+
       setPreviousView({ context, prop }) {
         const prevView = getPreviousView(context.get("view"), prop("minView"), prop("maxView"))
         context.set("view", prevView)
       },
+
       setView({ context, event }) {
         context.set("view", event.view)
       },
+
       setRestoreFocus({ context }) {
         context.set("restoreFocus", true)
       },
+
       announceValueText({ context, prop, refs }) {
         const value = context.get("value")
         const locale = prop("locale")
@@ -933,21 +936,42 @@ export const machine = createMachine<DatePickerSchema>({
 
         refs.get("announcer")?.announce(announceText, 3000)
       },
+
       announceVisibleRange({ computed, refs }) {
         const { formatted } = computed("visibleRangeText")
         refs.get("announcer")?.announce(formatted)
       },
+
       disableTextSelection({ scope }) {
         disableTextSelection({ target: dom.getContentEl(scope), doc: scope.getDoc() })
       },
+
       enableTextSelection({ scope }) {
         restoreTextSelection({ doc: scope.getDoc(), target: dom.getContentEl(scope) })
       },
+
       focusFirstSelectedDate(params) {
         const { context } = params
         if (!context.get("value").length) return
         setFocusedValue(params, context.get("value")[0])
       },
+
+      // A value the owner set, rather than one the user picked
+      focusOwnerValue(params) {
+        const { context, refs } = params
+        const value = context.get("value")
+
+        const requestedValue = refs.get("requestedValue")
+        refs.set("requestedValue", undefined)
+        if (requestedValue && isDateArrayEqual(value, requestedValue)) return
+
+        setFocusedValue(params, value.find(Boolean))
+      },
+
+      setInitialFocusedDate(params) {
+        setFocusedValue(params, params.context.initial("focusedValue"))
+      },
+
       syncInputElement({ scope, computed, refs }) {
         refs.get("syncFrame").request(() => {
           const inputEls = dom.getInputEls(scope)
@@ -956,29 +980,35 @@ export const machine = createMachine<DatePickerSchema>({
           })
         })
       },
+
       setFocusedDate(params) {
         const { event } = params
         const value = Array.isArray(event.value) ? event.value[0] : event.value
         setFocusedValue(params, value)
       },
+
       setFocusedValueForView(params) {
         const { context, event } = params
         setFocusedValue(params, context.get("focusedValue").set({ [context.get("view")]: event.value }))
       },
+
       focusNextMonth(params) {
         const { context } = params
         setFocusedValue(params, context.get("focusedValue").add({ months: 1 }))
       },
+
       focusPreviousMonth(params) {
         const { context } = params
         setFocusedValue(params, context.get("focusedValue").subtract({ months: 1 }))
       },
+
       setDateValue({ context, event, prop }) {
         if (!Array.isArray(event.value)) return
         const value = event.value.map((date: DateValue) => constrainValue(date, prop("min"), prop("max")))
         if (!isAvailable(value, prop)) return
         context.set("value", value)
       },
+
       clearDateValue({ context, event, prop }) {
         // Emptying one input of a range keeps the other end
         if (prop("selectionMode") === "range" && event.index != null) {
@@ -989,9 +1019,11 @@ export const machine = createMachine<DatePickerSchema>({
         }
         context.set("value", [])
       },
+
       setInitialValue({ context }) {
         context.set("value", context.initial("value") ?? [])
       },
+
       setSelectedDate(params) {
         const { context, event } = params
         const values = Array.from(context.get("value"))
@@ -1001,12 +1033,14 @@ export const machine = createMachine<DatePickerSchema>({
         values[activeIndex] = preserveTime(existingValue, newValue)
         context.set("value", adjustStartAndEndDate(values))
       },
+
       resetSelection(params) {
         const { context, event } = params
         const existingValue = context.get("value")[0]
         const newValue = normalizeValue(params, event.value ?? context.get("focusedValue"))
         context.set("value", [preserveTime(existingValue, newValue)])
       },
+
       toggleSelectedDate(params) {
         const { context, event } = params
         const currentValue = normalizeValue(params, event.value ?? context.get("focusedValue"))
@@ -1023,16 +1057,20 @@ export const machine = createMachine<DatePickerSchema>({
           context.set("value", sortDates(values))
         }
       },
+
       // Read here, in the browser, so a server render and the first client render agree
       setToday({ context, prop }) {
         context.set("today", getTodayDate(getTimeZone(prop), context.get("focusedValue").calendar))
       },
+
       setHoveredDate({ context, event }) {
         context.set("hoveredValue", event.value)
       },
+
       clearHoveredDate({ context }) {
         context.set("hoveredValue", null)
       },
+
       selectFocusedDate(params) {
         const { context, prop } = params
         const values = Array.from(context.get("value"))
@@ -1047,26 +1085,31 @@ export const machine = createMachine<DatePickerSchema>({
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
         syncInputText(params, activeIndex)
       },
+
       focusPreviousDay(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").subtract({ days: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusNextDay(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").add({ days: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusPreviousWeek(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").subtract({ weeks: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusNextWeek(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").add({ weeks: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusNextPage(params) {
         const { context, computed, prop } = params
         const nextPage = getNextPage(
@@ -1080,6 +1123,7 @@ export const machine = createMachine<DatePickerSchema>({
 
         setAdjustedValue(params, nextPage)
       },
+
       focusPreviousPage(params) {
         const { context, computed, prop } = params
         const previousPage = getPreviousPage(
@@ -1093,14 +1137,17 @@ export const machine = createMachine<DatePickerSchema>({
 
         setAdjustedValue(params, previousPage)
       },
+
       focusSectionStart(params) {
         const { context } = params
         setFocusedValue(params, context.get("startValue").copy())
       },
+
       focusSectionEnd(params) {
         const { computed } = params
         setFocusedValue(params, computed("endValue").copy())
       },
+
       focusNextSection(params) {
         const { context, event, computed, prop } = params
         const nextSection = getNextSection(
@@ -1116,6 +1163,7 @@ export const machine = createMachine<DatePickerSchema>({
         if (!nextSection) return
         setAdjustedValue(params, nextSection)
       },
+
       focusPreviousSection(params) {
         const { context, event, computed, prop } = params
         const previousSection = getPreviousSection(
@@ -1131,89 +1179,107 @@ export const machine = createMachine<DatePickerSchema>({
         if (!previousSection) return
         setAdjustedValue(params, previousSection)
       },
+
       focusNextYear(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").add({ years: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusPreviousYear(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").subtract({ years: 1 })
         setFocusedValue(params, nextValue)
       },
+
       focusNextDecade(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").add({ years: 10 })
         setFocusedValue(params, nextValue)
       },
+
       focusPreviousDecade(params) {
         const { context } = params
         const nextValue = context.get("focusedValue").subtract({ years: 10 })
         setFocusedValue(params, nextValue)
       },
+
       clearFocusedDate(params) {
         const { context, prop } = params
         const calendar = context.get("focusedValue").calendar
         setFocusedValue(params, getTodayDate(getTimeZone(prop), calendar))
       },
+
       focusPreviousMonthColumn(params) {
         const { context, event } = params
         const nextValue = context.get("focusedValue").subtract({ months: event.columns })
         setFocusedValue(params, nextValue)
       },
+
       focusNextMonthColumn(params) {
         const { context, event } = params
         const nextValue = context.get("focusedValue").add({ months: event.columns })
         setFocusedValue(params, nextValue)
       },
+
       focusPreviousYearColumn(params) {
         const { context, event } = params
         const nextValue = context.get("focusedValue").subtract({ years: event.columns })
         setFocusedValue(params, nextValue)
       },
+
       focusNextYearColumn(params) {
         const { context, event } = params
         const nextValue = context.get("focusedValue").add({ years: event.columns })
         setFocusedValue(params, nextValue)
       },
+
       focusFirstMonth(params) {
         const { context } = params
         const focused = context.get("focusedValue")
         const minMonth = focused.calendar.getMinimumMonthInYear?.(focused) ?? 1
         setFocusedValue(params, focused.set({ month: minMonth }))
       },
+
       focusLastMonth(params) {
         const { context } = params
         const focused = context.get("focusedValue")
         const maxMonth = focused.calendar.getMonthsInYear(focused)
         setFocusedValue(params, focused.set({ month: maxMonth }))
       },
+
       focusFirstYear(params) {
         const { context } = params
         const range = getDecadeRange(context.get("focusedValue").year)
         const nextValue = context.get("focusedValue").set({ year: range[0] })
         setFocusedValue(params, nextValue)
       },
+
       focusLastYear(params) {
         const { context } = params
         const range = getDecadeRange(context.get("focusedValue").year)
         const nextValue = context.get("focusedValue").set({ year: range[range.length - 1] })
         setFocusedValue(params, nextValue)
       },
+
       setActiveIndex({ context, event }) {
         context.set("activeIndex", event.index)
       },
+
       setActiveIndexToEnd({ context }) {
         context.set("activeIndex", 1)
       },
+
       setActiveIndexToStart({ context }) {
         context.set("activeIndex", 0)
       },
+
       resumeRangeSelection({ context, prop }) {
         if (prop("selectionMode") === "range" && context.get("value").length === 1) {
           context.set("activeIndex", 1)
         }
       },
+
       setInitialFocus({ scope, context, event, refs, prop }) {
         if (event.src === "input-click") return
         const initialFocusEl = prop("initialFocusEl")
@@ -1224,6 +1290,7 @@ export const machine = createMachine<DatePickerSchema>({
           element?.focus({ preventScroll: true })
         })
       },
+
       focusActiveCell({ scope, context, event, refs }) {
         if (event.src === "input-click") return
         refs.get("cellFocusFrame").request(() => {
@@ -1231,6 +1298,7 @@ export const machine = createMachine<DatePickerSchema>({
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
       },
+
       focusActiveCellIfNeeded({ scope, context, event, refs }) {
         if (!event.focus) return
         const focusedEl = scope.getActiveElement()
@@ -1242,6 +1310,7 @@ export const machine = createMachine<DatePickerSchema>({
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
       },
+
       // While a range end is picked, the focused day previews it, unless it can't end the range
       previewFocusedDate({ context, prop }) {
         if (prop("selectionMode") !== "range" || context.get("activeIndex") !== 1) return
@@ -1249,6 +1318,7 @@ export const machine = createMachine<DatePickerSchema>({
         const canEnd = isAvailable([context.get("value")[0], focusedValue], prop)
         context.set("hoveredValue", canEnd ? focusedValue.copy() : null)
       },
+
       restoreFocusToTrigger({ scope, event, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")
         if (finalFocusEl === false) return
@@ -1261,6 +1331,7 @@ export const machine = createMachine<DatePickerSchema>({
           element?.focus(focusOptions)
         })
       },
+
       focusFirstInputElement({ scope, event, refs }) {
         if (event.focus === false) return
         const focusedEl = scope.getActiveElement()
@@ -1274,6 +1345,7 @@ export const machine = createMachine<DatePickerSchema>({
           elementToFocus?.focus({ preventScroll: true })
         })
       },
+
       focusInputElement({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
         const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
@@ -1283,11 +1355,13 @@ export const machine = createMachine<DatePickerSchema>({
           dom.focusInputEl(scope)
         })
       },
+
       cancelFrames({ refs }) {
         refs.get("syncFrame").cancel()
         refs.get("focusFrame").cancel()
         refs.get("cellFocusFrame").cancel()
       },
+
       restoreFocusToInput({ scope, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")
         if (finalFocusEl === false) return
@@ -1395,6 +1469,7 @@ export const machine = createMachine<DatePickerSchema>({
         refs.set("closeRequest", event)
         prop("onOpenChange")?.({ open: false, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
+
       invokeOnVisibleRangeChange({ prop, context, computed }) {
         prop("onVisibleRangeChange")?.({
           view: context.get("view"),
@@ -1428,7 +1503,9 @@ const normalizeValue = (ctx: Params<DatePickerSchema>, value: number | DateValue
       dateValue = dateValue.set({ [view]: view === "day" ? 1 : 0 })
     }
   })
-  return dateValue
+
+  // The 1st can be before `min`, in the month that holds it
+  return constrainValue(dateValue, prop("min"), prop("max"))
 }
 
 /**
@@ -1510,5 +1587,12 @@ function isAvailable(values: Array<DateValue | null | undefined>, prop: PropFn<D
     locale: prop("locale"),
     range: prop("selectionMode") === "range",
     allowUnavailableInRange: prop("allowUnavailableInRange"),
+  })
+}
+
+function getValueAsString(value: DateValue[], prop: PropFn<DatePickerSchema>) {
+  return value.map((date) => {
+    if (date == null) return ""
+    return prop("format")(date, { locale: prop("locale"), timeZone: getTimeZone(prop) })
   })
 }

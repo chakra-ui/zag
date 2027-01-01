@@ -296,6 +296,10 @@ export class PlaywrightDriver implements Driver {
     await (await this.locate(target)).first().fill(value, { timeout: this.options.timeout })
   }
 
+  async selectOption(target: Target, value: string) {
+    await (await this.locate(target)).first().selectOption(value, { timeout: this.options.timeout })
+  }
+
   async resetForm(target: Target) {
     const form = (await this.locate(target)).first()
     await form.evaluate((el) => (el as HTMLFormElement).reset(), undefined, { timeout: this.options.timeout })

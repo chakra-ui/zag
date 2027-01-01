@@ -62,6 +62,7 @@ import {
   getWeekNumber,
   getTimeZone,
   isDateWithinRange,
+  isMonthOutsideRange,
   isSelectionAvailable,
 } from "./date-picker.utils"
 
@@ -135,7 +136,7 @@ export function connect<T extends PropTypes>(
     return getMonthNames(locale, format, focusedValue).map((label, index) => {
       const value = index + 1
       const dateValue = focusedValue.set({ month: value })
-      const disabled = isDateOutsideRange(dateValue, min, max)
+      const disabled = isMonthOutsideRange(dateValue, min, max)
       return { label, value, disabled }
     })
   }
@@ -228,7 +229,7 @@ export function connect<T extends PropTypes>(
 
     const cellState = {
       focused: focusedValue.month === props.value,
-      selectable: !isDateOutsideRange(dateValue, min, max),
+      selectable: !isMonthOutsideRange(dateValue, min, max),
       selected: !!selectedValue.find((date) => date && date.month === value && date.year === focusedValue.year),
       valueText: formatter.format(dateValue.toDate(timeZone)),
       inRange: isInSelectedRange || isInHoveredRange,
@@ -760,7 +761,8 @@ export function connect<T extends PropTypes>(
           if (event.defaultPrevented) return
           if (!interactive) return
           if (!cellState.selectable) return
-          send({ type: "CELL.CLICK", cell: "day", value, src: "item-select" })
+          // An outside day's cell goes away when its month comes into view
+          send({ type: "CELL.CLICK", cell: "day", value, focus: cellState.outsideRange, src: "item-select" })
         },
         onPointerMove: isRangePicker
           ? (event) => {

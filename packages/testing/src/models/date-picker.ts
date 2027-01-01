@@ -85,6 +85,31 @@ export class DatePickerModel extends Model {
     return this.find({ from: await this.content(), name: `cells(${view})`, css: `${cellTrigger}[data-view=${view}]` })
   }
 
+  /** A day spilling over from the next or previous month */
+  async outsideDayCell(date: string): Promise<Target> {
+    const css = `${cellTrigger}[data-view=day][data-value=${quote(date)}][data-outside-range]`
+    return this.find({ from: await this.content(), name: `outsideDayCell(${date})`, css })
+  }
+
+  /** The button that goes up a view */
+  async viewTrigger(view: DateView): Promise<Target> {
+    const css = `${partSelector("date-picker", "view-trigger")}[data-view=${view}]`
+    return this.find({ from: await this.content(), name: `viewTrigger(${view})`, css })
+  }
+
+  /** The native select of months or years */
+  async select(unit: "month" | "year"): Promise<Target> {
+    const css = partSelector("date-picker", `${unit}-select`)
+    return this.find({ from: await this.content(), name: `${unit}Select`, css })
+  }
+
+  // Only the id names the view the trigger steps; custom `ids` aren't supported
+  private async stepTrigger(step: "next" | "previous", view: DateView): Promise<Target> {
+    const part = `${step}-trigger`
+    const css = `${partSelector("date-picker", part)}[id$=":${step}:${view}"]`
+    return this.find({ from: await this.content(), name: part, css })
+  }
+
   /** A preset by its text: see `TextMatch` */
   presetTrigger(label: TextMatch, options: TextMatchOptions = {}) {
     return this.find({
@@ -120,17 +145,66 @@ export class DatePickerModel extends Model {
     })
   }
 
+  clickInput(options: InputOptions & ClickOptions = {}) {
+    return this.act({
+      name: "clickInput",
+      args: indexArgs(options),
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.input(options), interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
   /** Steps the view forward: a month in the day view, a year in the month view, a decade in the year view */
   clickNextTrigger({ view = "day" }: ViewOptions = {}) {
     return this.act({
       name: "clickNextTrigger",
       args: view === "day" ? [] : [{ view }],
+      run: async () => this.press({ target: await this.stepTrigger("next", view), interactionType: "mouse" }),
+    })
+  }
+
+  /** Steps the view back, as `clickNextTrigger` steps it forward */
+  clickPreviousTrigger({ view = "day" }: ViewOptions = {}) {
+    return this.act({
+      name: "clickPreviousTrigger",
+      args: view === "day" ? [] : [{ view }],
+      run: async () => this.press({ target: await this.stepTrigger("previous", view), interactionType: "mouse" }),
+    })
+  }
+
+  /** Goes up a view: from the days to the months, or from the months to the years */
+  clickViewTrigger({ view = "day", ...options }: ViewOptions & ClickOptions = {}) {
+    return this.act({
+      name: "clickViewTrigger",
+      args: view === "day" ? [] : [{ view }],
+      options,
+      run: async (interactionType) => this.press({ target: await this.viewTrigger(view), interactionType }),
+    })
+  }
+
+  /** Chooses a month, 1 for January, in the month select */
+  selectMonth(month: number) {
+    return this.act({
+      name: "selectMonth",
+      args: [month],
       run: async () => {
-        // Only the id names the view the trigger steps; custom `ids` aren't supported
-        const css = `${partSelector("date-picker", "next-trigger")}[id$=":next:${view}"]`
-        const target = this.find({ from: await this.content(), name: "nextTrigger", css })
+        const target = await this.select("month")
         await this.waitFor(target)
-        await this.driver.click(target, { interactionType: "mouse" })
+        await this.driver.selectOption(target, String(month))
+      },
+    })
+  }
+
+  /** Chooses a year in the year select */
+  selectYear(year: number) {
+    return this.act({
+      name: "selectYear",
+      args: [year],
+      run: async () => {
+        const target = await this.select("year")
+        await this.waitFor(target)
+        await this.driver.selectOption(target, String(year))
       },
     })
   }
@@ -180,6 +254,22 @@ export class DatePickerModel extends Model {
       options,
       run: async (interactionType) =>
         this.press({ target: await this.dayCell(date), interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
+  /** Clicks a day spilling over from the next or previous month, which `clickDayCell` leaves out */
+  clickOutsideDayCell(date: string, options: ClickOptions = {}) {
+    return this.act({
+      name: "clickOutsideDayCell",
+      args: [date],
+      options,
+      run: async (interactionType) =>
+        this.press({
+          target: await this.outsideDayCell(date),
+          interactionType,
+          delay: options.delay,
+          force: options.force,
+        }),
     })
   }
 
@@ -378,6 +468,77 @@ export class DatePickerModel extends Model {
     })
   }
 
+  /** There's nothing to step back to before `min` */
+  seePreviousTriggerIsDisabled({ view = "day" }: ViewOptions = {}) {
+    return this.see({
+      name: "seePreviousTriggerIsDisabled",
+      args: view === "day" ? [] : [{ view }],
+      check: async () => ({
+        pass: !!(await this.first(await this.stepTrigger("previous", view)))?.disabled,
+        actual: "previous trigger is enabled",
+      }),
+    })
+  }
+
+  /** There's nothing to step forward to after `max` */
+  seeNextTriggerIsDisabled({ view = "day" }: ViewOptions = {}) {
+    return this.see({
+      name: "seeNextTriggerIsDisabled",
+      args: view === "day" ? [] : [{ view }],
+      check: async () => ({
+        pass: !!(await this.first(await this.stepTrigger("next", view)))?.disabled,
+        actual: "next trigger is enabled",
+      }),
+    })
+  }
+
+  seeTriggerIsInvalid() {
+    return this.see({
+      name: "seeTriggerIsInvalid",
+      check: async () => ({
+        pass: (await this.first(this.trigger))?.attrs["data-invalid"] != null,
+        actual: "trigger is valid",
+      }),
+    })
+  }
+
+  dontSeeTriggerIsInvalid() {
+    return this.see({
+      name: "dontSeeTriggerIsInvalid",
+      check: async () => {
+        const el = await this.first(this.trigger)
+        return {
+          pass: !!el && el.attrs["data-invalid"] == null,
+          actual: el ? "trigger is invalid" : "trigger is not rendered",
+        }
+      },
+    })
+  }
+
+  /** The name assistive technology reads for a view's table, like "June 2025" */
+  seeTableName(name: string, { view = "day" }: ViewOptions = {}) {
+    return this.see({
+      name: "seeTableName",
+      args: view === "day" ? [name] : [name, { view }],
+      check: async () => {
+        const actual = (await this.first(await this.table(view)))?.attrs["aria-label"]
+        return { pass: actual === name, actual: `table name is ${JSON.stringify(actual)}` }
+      },
+    })
+  }
+
+  /** The day's own month is in view */
+  seeDayCell(date: string) {
+    return this.see({
+      name: "seeDayCell",
+      args: [date],
+      check: async () => ({
+        pass: !!(await this.first(await this.dayCell(date)))?.visible,
+        actual: "day is not in view",
+      }),
+    })
+  }
+
   seeDayCellIsFocused(date: string) {
     return this.see({
       name: "seeDayCellIsFocused",
@@ -387,6 +548,14 @@ export class DatePickerModel extends Model {
         return { pass: !!el?.focused, actual: el ? "day is not focused" : "day is not rendered" }
       },
     })
+  }
+
+  seeDayCellIsSelected(date: string) {
+    return this.seeCellAttr("seeDayCellIsSelected", [date], () => this.dayCell(date), "data-selected", true)
+  }
+
+  dontSeeDayCellIsSelected(date: string) {
+    return this.seeCellAttr("dontSeeDayCellIsSelected", [date], () => this.dayCell(date), "data-selected", false)
   }
 
   /** The day is in the tab order */

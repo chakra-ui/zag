@@ -492,11 +492,11 @@ type ComputedContext = Readonly<{
 }>
 
 type Refs = {
-  /**
-   * The live region to announce changes
-   */
   /** The event that asked a controlled popup to close, until it closes or the user's next key or press */
   closeRequest: EventObject | undefined
+  /** The value the picker last asked for, to tell it from one the owner set */
+  requestedValue: DateValue[] | undefined
+  /** The live region to announce changes */
   announcer?: LiveRegion | undefined
   syncFrame: AnimationFrame
   focusFrame: AnimationFrame

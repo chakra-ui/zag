@@ -530,7 +530,31 @@
       "from": "open",
       "to": null,
       "event": "TABLE.PAGE_DOWN",
+      "guard": "isMonthView"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TABLE.PAGE_DOWN",
+      "guard": "isYearView"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TABLE.PAGE_DOWN",
       "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TABLE.PAGE_UP",
+      "guard": "isMonthView"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "TABLE.PAGE_UP",
+      "guard": "isYearView"
     },
     {
       "from": "open",

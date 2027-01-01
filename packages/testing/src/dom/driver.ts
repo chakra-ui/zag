@@ -266,6 +266,10 @@ export class DomDriver implements Driver {
     input.fill(this.one(target), value)
   }
 
+  async selectOption(target: Target, value: string) {
+    input.selectOption(this.one(target), value)
+  }
+
   async resetForm(target: Target) {
     ;(this.one(target) as HTMLFormElement).reset()
   }

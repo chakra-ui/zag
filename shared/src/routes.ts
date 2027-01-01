@@ -482,6 +482,8 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "range-calendar", title: "Range calendar" },
       { slug: "multi", title: "Multi" },
       { slug: "inline", title: "Inline" },
+      { slug: "controlled-inline", title: "Controlled Inline" },
+      { slug: "form", title: "Form" },
       { slug: "month-range", title: "Month + Range" },
       { slug: "year-range", title: "Year + Range" },
       { slug: "custom-calendar", title: "Custom Calendar" },

@@ -521,6 +521,20 @@ export function fill(el: Element, value: string) {
   el.dispatchEvent(new InputEvent("input", { bubbles: true, data: value, inputType: "insertText" }))
 }
 
+export function selectOption(el: Element, value: string) {
+  const select = el as HTMLSelectElement
+  const option = Array.from(select.options ?? []).find((option) => option.value === value)
+  if (!option) throw new Error(`no option with the value ${JSON.stringify(value)}`)
+  if (select.disabled || option.disabled) throw new Error(`the option ${JSON.stringify(value)} is disabled`)
+  select.focus()
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), "value")?.set
+  if (setter) setter.call(select, value)
+  else select.value = value
+  const view = win(el)
+  select.dispatchEvent(new view.Event("input", { bubbles: true }))
+  select.dispatchEvent(new view.Event("change", { bubbles: true }))
+}
+
 /** Focuses as a keyboard user does: a Tab press, then focus. Focus-visible styles and focus-only popups need it */
 export function keyboardFocus(el: HTMLElement) {
   const from = activeElement(el.ownerDocument) ?? el.ownerDocument.body

@@ -234,6 +234,8 @@ export interface Driver {
   commitComposition(text: string): Promise<void>
   /** Focuses a text field and replaces its value with one input event, like typing over a full selection */
   fill(target: Target, value: string): Promise<void>
+  /** Chooses an option of a native `select` by its value */
+  selectOption(target: Target, value: string): Promise<void>
   /** Resets the target, a form, like its reset button does */
   resetForm(target: Target): Promise<void>
   /** Moves focus off the target, firing `blur` and `focusout` */

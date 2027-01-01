@@ -1,7 +1,7 @@
-import { DateFormatter, getLocalTimeZone } from "@internationalized/date"
+import { DateFormatter, endOfMonth, getLocalTimeZone, startOfMonth } from "@internationalized/date"
 import { memo, type PropFn } from "@zag-js/core"
 import type { DateMatchers, DateValue } from "@zag-js/utils/date"
-import { getDecadeRange, getWeekOfYear, matchesDate } from "@zag-js/utils/date"
+import { getDecadeRange, getWeekOfYear, isDateEqual, matchesDate } from "@zag-js/utils/date"
 import type { Required } from "@zag-js/types"
 import { match } from "@zag-js/utils/functions"
 import { clampValue } from "@zag-js/utils/number"
@@ -25,6 +25,20 @@ export function isDateWithinRange(date: DateValue, value: Array<DateValue | null
   const [startDate, endDate] = value
   if (!startDate || !endDate) return false
   return startDate.compare(date) <= 0 && endDate.compare(date) >= 0
+}
+
+export function isDateArrayEqual(a: DateValue[], b: DateValue[] | undefined) {
+  if (a?.length !== b?.length) return false
+  const len = Math.max(a.length, b.length)
+  for (let i = 0; i < len; i++) {
+    if (!isDateEqual(a[i], b[i])) return false
+  }
+  return true
+}
+
+/** No day of the month is between `min` and `max` */
+export function isMonthOutsideRange(date: DateValue, min: DateValue | undefined, max: DateValue | undefined) {
+  return (min != null && endOfMonth(date).compare(min) < 0) || (max != null && startOfMonth(date).compare(max) > 0)
 }
 
 interface AvailabilityOptions {
