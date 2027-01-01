@@ -36,3 +36,12 @@ export function getDismissableLayerStyle(
 
   return style
 }
+
+/**
+ * Style for a positioner that covers the page. It takes pointer events only while its own layer blocks the page, so it
+ * can scroll; otherwise presses pass through to the page.
+ */
+export function getDismissablePositionerStyle(layer: LayerSnapshot | null | undefined): DismissableLayerStyle {
+  const interactive = layer?.active && layer.blocking && !layer.blocked
+  return { ...getDismissableLayerStyle(layer), pointerEvents: interactive ? "auto" : "none" }
+}

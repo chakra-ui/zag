@@ -124,6 +124,7 @@ describe("layerStack", () => {
         nested: false,
         hasNested: false,
         nestedCount: 0,
+        blocking: false,
         blocked: false,
       })
       expect(node.getAttribute("style")).toBeNull()
@@ -136,10 +137,16 @@ describe("layerStack", () => {
       document.body.append(node)
       const onLayerChange = vi.fn()
 
-      layerStack.add(createLayer(node, { onLayerChange }))
-      layerStack.remove(node)
+      layerStack.add(createLayer(node, { pointerBlocking: true, onLayerChange }))
+      expect(getLastSnapshot(onLayerChange)).toMatchObject({ active: true, blocking: true })
 
-      expect(getLastSnapshot(onLayerChange)).toMatchObject({ active: false, blocked: false, index: 0 })
+      layerStack.remove(node)
+      expect(getLastSnapshot(onLayerChange)).toMatchObject({
+        active: false,
+        blocking: false,
+        blocked: false,
+        index: 0,
+      })
     })
 
     test("keeps the removed parent inactive when nested dismissal resyncs the stack", () => {
@@ -413,6 +420,7 @@ describe("layerStack snapshots", () => {
       nested: ancestors(layer).some((l) => l.type === layer.type),
       hasNested: nestedCount > 0,
       nestedCount,
+      blocking: !!(typeof layer.pointerBlocking === "function" ? layer.pointerBlocking() : layer.pointerBlocking),
       blocked: index < topBlocking,
     }
   }

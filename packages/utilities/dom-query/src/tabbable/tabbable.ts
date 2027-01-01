@@ -281,6 +281,29 @@ export function getAdjacentTabbable(el: HTMLElement | null, options: AdjacentTab
   return null
 }
 
+/**
+ * The tabbable nearest to `el`, for when `el` can't take focus: the next one in its parent, else the previous, then
+ * the same in each ancestor. Skips anything inside `exclude`
+ */
+export function getNearestTabbable(
+  el: HTMLElement,
+  options: Pick<AdjacentTabbableOptions, "exclude"> = {},
+): HTMLElement | null {
+  const { exclude } = options
+  const excluded = [el, ...(Array.isArray(exclude) ? exclude : [exclude])]
+
+  const isExcluded = (node: HTMLElement) => excluded.some((root) => contains(root, node))
+  const isAfter = (node: HTMLElement) => !!(el.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    const tabbables = getTabbables(parent).filter((node) => !isExcluded(node))
+    const nearest = tabbables.find(isAfter) ?? tabbables.at(-1)
+    if (nearest) return nearest
+  }
+
+  return null
+}
+
 export function getTabIndex(node: HTMLElement | SVGElement) {
   if (node.tabIndex < 0) {
     if ((NATURALLY_TABBABLE_REGEX.test(node.localName) || isEditableElement(node)) && !hasTabIndex(node)) {

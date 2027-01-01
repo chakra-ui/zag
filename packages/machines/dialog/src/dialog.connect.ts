@@ -1,5 +1,9 @@
 import type { Service } from "@zag-js/core"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissablePositionerStyle,
+} from "@zag-js/dom-query/dismissable"
 import { dataAttr, isElementDisabled } from "@zag-js/dom-query"
 import { getClickInteraction } from "@zag-js/dom-query/popup"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -114,10 +118,7 @@ export function connect<T extends PropTypes>(
         ...parts.positioner.attrs(scope.id),
         dir: prop("dir"),
         ...getDismissableLayerAttrs(layer),
-        style: {
-          ...getDismissableLayerStyle(layer),
-          pointerEvents: !open || prop("modal") !== true ? "none" : undefined,
-        },
+        style: getDismissablePositionerStyle(layer),
       })
     },
 

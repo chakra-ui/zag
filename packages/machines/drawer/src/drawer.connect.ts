@@ -1,4 +1,8 @@
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
+import {
+  getDismissableLayerAttrs,
+  getDismissableLayerStyle,
+  getDismissablePositionerStyle,
+} from "@zag-js/dom-query/dismissable"
 import { dataAttr, getEventPoint, getEventTarget, isLeftClick } from "@zag-js/dom-query"
 import { hasSelectionWithin } from "@zag-js/dom-query/drag"
 import { getClickInteraction } from "@zag-js/dom-query/popup"
@@ -239,10 +243,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         "data-state": positionerState.open ? "open" : "closed",
         "data-swipe-direction": positionerState.swipeDirection,
         ...getDismissableLayerAttrs(layer),
-        style: {
-          ...getDismissableLayerStyle(layer),
-          pointerEvents: closing || prop("modal") !== true ? "none" : undefined,
-        },
+        style: getDismissablePositionerStyle(layer),
       })
     },
 

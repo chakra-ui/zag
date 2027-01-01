@@ -7,7 +7,8 @@ import { addGlobalEvent } from "../event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
 import { getInitialFocus } from "../tabbable/initial-focus"
-import { contains, getDocument, getWindow, isHTMLElement, isShadowRoot } from "../node"
+import { getNearestTabbable } from "../tabbable/tabbable"
+import { contains, getDocument, getWindow, isElementHidden, isHTMLElement, isShadowRoot } from "../node"
 import { getActiveElement, isFocusOutside } from "../focus"
 import { AnimationFrame, raf } from "../raf"
 import { lockScroll } from "../scroll-lock"
@@ -23,10 +24,11 @@ interface PendingReturnFocus {
   cancel: VoidFunction
   attempts: Array<() => boolean>
   targets: MaybeElement[]
+  contentEls: MaybeElement[]
 }
 
 // per document: popups closing together try the latest first; an opening popup takes the targets over
-const pendingReturnFocus = globalStore("popup-return-focus@1", () => new WeakMap<Document, PendingReturnFocus>())
+const pendingReturnFocus = globalStore("popup-return-focus@2", () => new WeakMap<Document, PendingReturnFocus>())
 
 interface RestartState {
   focusedBeforeOpen: MaybeElement
@@ -241,17 +243,17 @@ export function trackPopup(
     }
     const targets = [target, focusedBeforeOpen, ...inherited, focusedAtOpen]
 
-    scheduleReturnFocus(doc, targets, () => {
+    const attempt = () => {
       if (isFocusOutside(getFocusedEl(), [contentEl])) return true
-      const modality = getInteractionModality()
-      const focusOptions = { preventScroll: true, ...(modality && { focusVisible: modality === "keyboard" }) }
       for (const el of targets) {
         if (!el?.isConnected || contains(contentEl, el)) continue
-        returnFocusTo(el, focusOptions)
+        returnFocusTo(el, getReturnFocusOptions())
         if (getFocusedEl() === el) return true
       }
       return false
-    })
+    }
+
+    scheduleReturnFocus({ doc, targets, contentEl, attempt })
   }
 
   /* -----------------------------------------------------------------------------
@@ -338,15 +340,47 @@ function takePendingReturnFocus(doc: Document): MaybeElement[] {
   return pending.targets
 }
 
-function scheduleReturnFocus(doc: Document, targets: MaybeElement[], attempt: () => boolean) {
+interface ReturnFocusRequest {
+  doc: Document
+  targets: MaybeElement[]
+  contentEl: MaybeElement
+  attempt: () => boolean
+}
+
+function scheduleReturnFocus(request: ReturnFocusRequest) {
+  const { doc, attempt } = request
   const previous = pendingReturnFocus.get(doc)
   previous?.cancel()
+
   const attempts = [attempt, ...(previous?.attempts ?? [])]
+  const targets = [...request.targets, ...(previous?.targets ?? [])]
+  const contentEls = [request.contentEl, ...(previous?.contentEls ?? [])]
+
   const cancel = raf(() => {
     pendingReturnFocus.delete(doc)
-    attempts.some((tryFocus) => tryFocus())
+    if (attempts.some((tryFocus) => tryFocus())) return
+    focusNearestControl(targets, contentEls)
   }, getWindow(doc))
-  pendingReturnFocus.set(doc, { cancel, attempts, targets: [...targets, ...(previous?.targets ?? [])] })
+
+  pendingReturnFocus.set(doc, { cancel, attempts, targets, contentEls })
+}
+
+function focusNearestControl(targets: MaybeElement[], contentEls: MaybeElement[]) {
+  // A target that never takes focus, like a context menu's area, doesn't pass it on
+  const lostTarget = targets.find((el) => el?.isConnected && isHiddenOrDisabled(el))
+  if (!lostTarget) return
+
+  const nearestEl = getNearestTabbable(lostTarget, { exclude: contentEls })
+  if (nearestEl) returnFocusTo(nearestEl, getReturnFocusOptions())
+}
+
+function isHiddenOrDisabled(el: HTMLElement) {
+  return isElementHidden(el) || el.matches(":disabled")
+}
+
+function getReturnFocusOptions() {
+  const modality = getInteractionModality()
+  return { preventScroll: true, ...(modality && { focusVisible: modality === "keyboard" }) }
 }
 
 function compact<T>(items: Array<T | null | undefined>): T[] {

@@ -24,6 +24,16 @@ const flushFrames = (count = 3) => {
   for (let i = 0; i < count; i++) vi.advanceTimersToNextFrame()
 }
 
+// jsdom has no layout, so give it the box that tabbable detection looks for
+function addVisibleButton() {
+  const button = document.createElement("button")
+  button.getClientRects = () => [new DOMRect(0, 0, 10, 10)] as unknown as DOMRectList
+  Object.defineProperty(button, "offsetWidth", { value: 10 })
+  Object.defineProperty(button, "offsetHeight", { value: 10 })
+  trigger.after(button)
+  return button
+}
+
 // layer registration waits a microtask, then a frame
 const settle = async (count = 3) => {
   for (let i = 0; i < count; i++) {
@@ -165,6 +175,32 @@ test("a missing final focus target falls back to the opener", () => {
   stop("exit")
   flushFrames()
   expect(document.activeElement).toBe(opener)
+})
+
+test("a trigger hidden while open passes focus to its neighbour", () => {
+  const neighbour = addVisibleButton()
+  const stop = track()
+  flushFrames()
+
+  trigger.hidden = true
+  // jsdom focuses hidden elements, which browsers refuse
+  trigger.focus = () => {}
+  stop("exit")
+  flushFrames()
+  expect(document.activeElement).toBe(neighbour)
+})
+
+test("a trigger that never takes focus doesn't pass it to its neighbour", () => {
+  const neighbour = addVisibleButton()
+  const area = document.createElement("div")
+  document.body.prepend(area)
+  trigger.blur()
+  const stop = track({ getTriggerEls: () => [area] })
+  flushFrames()
+
+  stop("exit")
+  flushFrames()
+  expect(document.activeElement).not.toBe(neighbour)
 })
 
 test("finalFocusEl false skips focus restoration", () => {

@@ -51,3 +51,9 @@ The caller passes candidates in order; the first one still shown wins, else the 
   from the content to its highlighted item, before the content's own `focusin` is dispatched.
 - A trapped popup's focus trap already recovers when the focused element itself is removed. Recovery covers the cases it
   misses; both move focus inside the popup, so they never disagree.
+
+## When the popup closes
+
+Focus returns to `finalFocusEl`, else the trigger, else what had focus before the popup opened. If none of them takes it
+and one is hidden or disabled, focus goes to the nearest control: the next one in its parent, else the previous, then
+the same in each ancestor. A trigger that never takes focus, like a context menu's area, doesn't pass focus on.

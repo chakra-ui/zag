@@ -1,6 +1,5 @@
 import type { InteractionType } from "@zag-js/dom-query/popup"
 import type { Machine, Service } from "@zag-js/core"
-import type { AnimationFrame } from "@zag-js/dom-query"
 import type {
   Dismissable,
   DismissableOptions,
@@ -153,20 +152,12 @@ export interface DialogSchema {
     triggerValue: string | null
   }
   refs: {
-    renderedFrame: AnimationFrame
     triggerPointerType: string | null
     openInteraction: InteractionType | null
   }
   guard: "isOpenControlled"
-  effect: "trackPopup"
-  action:
-    | "checkRenderedElements"
-    | "clearOpenInteraction"
-    | "invokeOnClose"
-    | "invokeOnOpen"
-    | "toggleVisibility"
-    | "setTriggerValue"
-    | "cancelFrames"
+  effect: "trackPopup" | "trackRenderedElements"
+  action: "clearOpenInteraction" | "invokeOnClose" | "invokeOnOpen" | "toggleVisibility" | "setTriggerValue"
   event: {
     type: "CONTROLLED.OPEN" | "CONTROLLED.CLOSE" | "OPEN" | "CLOSE" | "TOGGLE" | "TRIGGER_VALUE.SET"
     value?: string | null | undefined

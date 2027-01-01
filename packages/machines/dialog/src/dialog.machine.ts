@@ -1,6 +1,6 @@
 import { createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
 import { isDismissedFromInside, type Dismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { trackRenderedParts } from "@zag-js/dom-query/observe"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import * as dom from "./dialog.dom"
 import type { DialogProps, DialogSchema, OpenChangeReason } from "./dialog.types"
@@ -47,13 +47,10 @@ export const machine = createMachine<DialogSchema>({
 
   refs() {
     return {
-      renderedFrame: AnimationFrame.create(),
       triggerPointerType: null,
       openInteraction: null,
     }
   },
-
-  exit: ["cancelFrames"],
 
   watch({ track, action, prop }) {
     track([() => prop("open")], () => {
@@ -69,9 +66,8 @@ export const machine = createMachine<DialogSchema>({
 
   states: {
     open: {
-      entry: ["checkRenderedElements"],
       exit: ["clearOpenInteraction"],
-      effects: ["trackPopup"],
+      effects: ["trackPopup", "trackRenderedElements"],
       on: {
         "CONTROLLED.CLOSE": {
           target: "closed",
@@ -166,24 +162,24 @@ export const machine = createMachine<DialogSchema>({
           ),
         )
       },
+
+      trackRenderedElements({ context, scope }) {
+        return trackRenderedParts({
+          getContainerEl: () => dom.getContentEl(scope),
+          getRootNode: () => scope.getRootNode(),
+          parts: {
+            title: () => dom.getTitleEl(scope),
+            description: () => dom.getDescriptionEl(scope),
+          },
+          onChange: (rendered) => context.set("rendered", rendered),
+        })
+      },
     },
 
     actions: {
-      checkRenderedElements({ context, scope, refs }) {
-        refs.get("renderedFrame").request(() => {
-          context.set("rendered", {
-            title: !!dom.getTitleEl(scope),
-            description: !!dom.getDescriptionEl(scope),
-          })
-        }, scope.getWin())
-      },
-
       // The next open, maybe from a controlled prop, starts unknown
       clearOpenInteraction({ refs }) {
         refs.set("openInteraction", null)
-      },
-      cancelFrames({ refs }) {
-        refs.get("renderedFrame").cancel()
       },
 
       invokeOnClose({ prop, event }) {

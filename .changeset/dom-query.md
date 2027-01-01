@@ -4,12 +4,17 @@
 
 - Add `getItemEls` to `trackFocusRecovery` to move focus to the nearest item when the focused one goes away.
 
+- Add `getDismissablePositionerStyle`, and `blocking` to the layer snapshot, for a positioner that covers the page.
+
 - Add `isSelectAllKey` to check for Cmd + A on macOS and Ctrl + A elsewhere.
 
 - **Dialog, Drawer, Popover**: Fix `dismissable={isDismissedFromInside}` throwing when rendered from a React server
   component.
 
 - **Dialog, Drawer, Popover**: Fix the missing focus ring on the trigger after closing with the keyboard.
+
+- **Dialog, Drawer, Menu, Popover**: Fix focus being lost on close when the trigger was hidden or disabled while open.
+  It moves to the nearest control.
 
 - **Dialog, Drawer, Popover, Tour**: Fix Tab not scrolling to an off-screen element when it wraps or leaves a portalled
   popup.

@@ -13,6 +13,9 @@ export interface LayerSnapshot {
   nested: boolean
   hasNested: boolean
   nestedCount: number
+  /** Whether it blocks pointer events on the page, as a modal does */
+  blocking: boolean
+  /** Whether a layer above it blocks its pointer events */
   blocked: boolean
 }
 
@@ -284,7 +287,7 @@ export const layerStack = {
     this.layers.splice(index, 1)
 
     if (layer.snapshot) {
-      publishSnapshot(layer, { ...layer.snapshot, active: false, blocked: false })
+      publishSnapshot(layer, { ...layer.snapshot, active: false, blocking: false, blocked: false })
     }
 
     this.syncLayers()
@@ -320,6 +323,7 @@ export const layerStack = {
         nested: nestedInSameType.has(layer),
         hasNested: nestedCount > 0,
         nestedCount,
+        blocking: isPointerBlocking(layer),
         blocked: index < highestBlockingIndex,
       }
 
