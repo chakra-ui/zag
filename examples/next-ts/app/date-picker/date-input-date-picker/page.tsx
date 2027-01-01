@@ -16,6 +16,7 @@ export default function Page() {
     id: useId(),
     locale: "en",
     selectionMode: "single",
+    maxView: "day",
     timeZone,
   })
 

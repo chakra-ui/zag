@@ -14,6 +14,7 @@
     id,
     locale: "en",
     selectionMode: "single",
+    maxView: "day",
     timeZone,
   })
 

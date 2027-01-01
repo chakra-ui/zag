@@ -27,3 +27,12 @@ test.describe("date-input [focus tab]", () => {
     await expect(trigger).toBeFocused()
   })
 })
+
+test.describe("date-input [with date picker]", () => {
+  test("[calendar] the month heading keeps the day grid", async ({ page }) => {
+    await page.goto("/date-picker/date-input-date-picker")
+    await openCalendarTrigger(page).click()
+    await expect(page.getByRole("grid")).toBeVisible()
+    await expect(page.locator("[data-date-picker-view-trigger]")).toBeDisabled()
+  })
+})

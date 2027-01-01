@@ -14,6 +14,7 @@ export default function Page() {
     id: createUniqueId(),
     locale: "en",
     selectionMode: "single",
+    maxView: "day",
     timeZone,
   })
 
