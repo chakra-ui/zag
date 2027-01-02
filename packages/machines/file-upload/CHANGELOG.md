@@ -1,5 +1,28 @@
 # @zag-js/file-upload
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`29128ed`](https://github.com/chakra-ui/zag/commit/29128ed863d66e5530634ea8ce0c6eea8bb14600) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix dropping a folder losing the files in its
+  subfolders.
+
+  - Fix a file or folder that can't be read stopping the whole drop and leaving the dropzone in the dragging state.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

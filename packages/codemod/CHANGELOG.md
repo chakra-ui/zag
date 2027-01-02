@@ -1,5 +1,14 @@
 # @zag-js/codemod
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`2287eee`](https://github.com/chakra-ui/zag/commit/2287eeeb47491aef6167b48389fe0dcafcff312a) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Report `@zag-js/cascade-select` imports, which have no
+  v2 version, with what to use instead.
+
 ## 2.0.0-next.9
 
 No changes in this release.

@@ -1,5 +1,41 @@
 # @zag-js/angle-slider
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `aria-valuetext` to the thumb, so screen readers
+  read the angle in degrees. Change the text with `getAriaValueText`, like `45°, North-east`.
+
+  - Make `value`, `defaultValue` and `api.setValue()` snap to the `step`. `api.setValue()` also wraps around a full turn
+    instead of stopping at `0` and `359`.
+
+  - Make the arrow and page keys wrap around the top, like dragging does.
+
+  - Fix <kbd>End</kbd> going to `359` when it isn't on the `step`, and `aria-valuemax` not matching the highest angle.
+
+  - Fix `onValueChangeEnd` reporting the previous value when `value` is controlled.
+
+  - Fix the slider staying enabled inside a disabled `fieldset`, and a drag continuing after it's disabled.
+
+  - Fix a form reset not restoring the initial value.
+
+  - Fix the thumb drifting away from the pointer when dragged in RTL.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

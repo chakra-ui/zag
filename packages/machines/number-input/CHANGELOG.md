@@ -1,5 +1,26 @@
 # @zag-js/number-input
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`60693de`](https://github.com/chakra-ui/zag/commit/60693deb4effc970186d10211e67fd035a5c3a76) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Accept a decimal point in locales that use a comma and
+  don't group with a point. `10.5` was read as 105 in `sv-SE`.
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

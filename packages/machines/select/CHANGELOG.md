@@ -1,5 +1,49 @@
 # @zag-js/select
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix Enter and the arrow keys acting on the list while
+  composing text in the filter input, such as Japanese or Chinese.
+
+  - Fix the scrollbar and the selected item's position with `alignItemWithTrigger` when the content has a border,
+    padding, margin or header, animates in, or nearly fills the viewport.
+
+  - Fix the keyboard still changing an open select after its fieldset is disabled.
+
+  - Fix the native select keeping an autofill that a controlled `value` refuses.
+
+  - Fix a refused pick clearing the label of a selected item that isn't in the collection.
+
+  - Fix focus moving to the wrong place after a click outside when something else happens before a controlled `open`
+    changes.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/collection@2.0.0-next.10
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/popper@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

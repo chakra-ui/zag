@@ -1,5 +1,42 @@
 # @zag-js/drawer
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`14f9a5b`](https://github.com/chakra-ui/zag/commit/14f9a5bfb3d8d9e638948db1847d4ce24de698da) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `api.setTriggerValue` opening the drawer, and doing
+  nothing while it's open. It now only changes the active trigger. To open the drawer as well, call `api.setOpen(true)`
+  after it.
+
+  - Fix a controlled drawer staying out of place when its owner refuses a swipe. If `open` hasn't changed by the next
+    frame, the drawer goes back to where it was.
+
+  - Fix the drawer closing before it's dragged halfway after `swipeDirection` changes to another axis while it's open.
+
+  - Fix the wheel and scrollbar not working beside a drawer whose positioner scrolls.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

@@ -1,5 +1,52 @@
 # @zag-js/dnd
 
+## 2.0.0-next.10
+
+### Major Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Make `canDrop` and the `dragOver` and
+  `drop` translations take one object. `canDrop` also gets `values`, every item being dragged.
+
+  ```diff
+  - canDrop: (source, target, placement) => source !== target
+  + canDrop: ({ source, target, placement }) => source !== target
+
+  - drop: (source, target, placement, tree) => `Dropped ${source}`
+  + drop: ({ source, target, placement, tree }) => `Dropped ${source}`
+  ```
+
+  - Add keyboard moves for trees: `Up` and `Down` step through the rows, `Left` and `Right` change the level.
+
+  - Add `getValuePath` and `indent` for trees, to choose the level of a drop by dragging sideways.
+
+  - Add the folder and level to the `dragOver` and `drop` translations in a tree, and a `dragOrigin` translation.
+
+  - Make keyboard drags faster in large trees.
+
+  - Fix `onDragOver` not firing while the pointer moves within the same target.
+
+  - Fix drops landing in the previous folder or column when dragging from its last item to the next one.
+
+  - Fix trees allowing drops that `dropPlacements` leaves out.
+
+  - Fix keyboard drags moving to rows that are scrolled out of view.
+
+  - Fix pending drag timers running after the component unmounts.
+
+  - Remove test files and a bundled copy of vitest from the published package.
+
+### Patch Changes
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

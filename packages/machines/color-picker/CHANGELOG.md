@@ -1,5 +1,57 @@
 # @zag-js/color-picker
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Make a label click focus the trigger when the control
+  has no hex input.
+
+  - Fix `onValueChangeEnd` reporting the previous color for swatch clicks and key presses when `value` is controlled.
+
+  - Fix the channel inputs and format select showing a change that a controlled `value` or `format` refuses.
+
+  - Fix the hue of grays and dark colors being lost or differing between the sliders, channel inputs, `setChannelValue`,
+    `getChannelValue` and `getChannelValueText`.
+
+  - Fix `onValueChange` not being called when the hue of a gray or black changes in an `rgba` or `oklab` picker. It now
+    gives an `hsba` or `oklch` color, which can hold the hue.
+
+  - Fix `setChannelValue` throwing for channels the format doesn't store.
+
+  - Fix negative channel values, like OKLab's `a` and `b`, being impossible to type.
+
+  - Fix the `css` channel input ignoring the typed alpha, and text inputs rejecting colors pasted with spaces around
+    them.
+
+  - Fix a swatch outside `gamut` never showing as checked.
+
+  - Fix the sliders, area, format trigger and eye dropper changing a disabled picker, and the eye dropper a read-only
+    one.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/popper@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes
