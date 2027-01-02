@@ -147,7 +147,7 @@ export function connect<T extends PropTypes>(
         },
         onClick() {
           if (!itemState.disabled && isSafari()) {
-            dom.getItemHiddenInputEl(scope, props.value)?.focus()
+            dom.getItemHiddenInputEl(scope, props.value)?.focus({ preventScroll: true })
           }
         },
       })

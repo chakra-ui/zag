@@ -76,7 +76,7 @@ export function connect<T extends PropTypes>(service: SwitchService, normalize: 
             event.stopPropagation()
           }
           if (isSafari()) {
-            dom.getHiddenInputEl(scope)?.focus()
+            dom.getHiddenInputEl(scope)?.focus({ preventScroll: true })
           }
         },
       })

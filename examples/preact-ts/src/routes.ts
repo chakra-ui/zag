@@ -361,6 +361,7 @@ export const routes: RouteDefinition[] = [
   { path: "/listbox/disabled-item", component: lazy(() => import("./pages/listbox/disabled-item")) },
   { path: "/listbox/external-value-change", component: lazy(() => import("./pages/listbox/external-value-change")) },
   { path: "/listbox/drill-down", component: lazy(() => import("./pages/listbox/drill-down")) },
+  { path: "/listbox/scroll-panel", component: lazy(() => import("./pages/listbox/scroll-panel")) },
   { path: "/listbox/grid", component: lazy(() => import("./pages/listbox/grid")) },
   { path: "/listbox/group", component: lazy(() => import("./pages/listbox/group")) },
   { path: "/listbox/grouped", component: lazy(() => import("./pages/listbox/grouped")) },

@@ -188,6 +188,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "virtualized", title: "Virtualized" },
       { slug: "sold-out", title: "Sold Out" },
       { slug: "drill-down", title: "Drill Down" },
+      { slug: "scroll-panel", title: "Scroll Panel" },
     ],
   },
   {

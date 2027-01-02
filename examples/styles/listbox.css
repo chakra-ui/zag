@@ -430,3 +430,21 @@
   font-size: 12px;
   line-height: 14px;
 }
+
+/* scroll panel: the list grows past the panel, so the panel scrolls */
+.listbox-panel {
+  width: 440px;
+  height: 300px;
+  padding: 0 8px;
+  overflow: auto;
+  border: 1px solid var(--z-border);
+
+  [data-listbox-content] {
+    overflow: visible;
+  }
+
+  [data-listbox-list] {
+    max-height: none;
+    overflow: visible;
+  }
+}
