@@ -73,3 +73,16 @@
 [data-scope="listbox"][data-part="item"][data-highlighted] {
   outline: 2px solid rgb(172, 172, 243);
 }
+
+.listbox-panel {
+  height: 300px;
+  width: 440px;
+  overflow: auto;
+  border: 1px solid #ccc;
+  padding: 0 8px;
+
+  [data-scope="listbox"][data-part="content"] {
+    max-height: none;
+    overflow: visible;
+  }
+}

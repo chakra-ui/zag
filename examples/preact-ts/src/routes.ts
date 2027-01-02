@@ -53,6 +53,7 @@ export const routes: RouteDefinition[] = [
   { path: "/listbox/search", component: lazy(() => import("./pages/listbox/search")) },
   { path: "/listbox/virtualized", component: lazy(() => import("./pages/listbox/virtualized")) },
   { path: "/listbox/disabled-item", component: lazy(() => import("./pages/listbox/disabled-item")) },
+  { path: "/listbox/scroll-panel", component: lazy(() => import("./pages/listbox/scroll-panel")) },
   { path: "/navigation-menu/basic", component: lazy(() => import("./pages/navigation-menu/basic")) },
   { path: "/navigation-menu/viewport", component: lazy(() => import("./pages/navigation-menu/viewport")) },
   { path: "/toggle/basic", component: lazy(() => import("./pages/toggle/basic")) },

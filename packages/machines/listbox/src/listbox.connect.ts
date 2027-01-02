@@ -261,7 +261,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         },
         onMouseDown(event) {
           event.preventDefault()
-          dom.getContentEl(scope)?.focus()
+          dom.getContentEl(scope)?.focus({ preventScroll: true })
         },
         onClick(event) {
           if (event.defaultPrevented) return

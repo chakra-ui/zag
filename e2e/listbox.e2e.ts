@@ -346,3 +346,17 @@ test.describe("listbox / disabled item", () => {
     await I.seeSelectedValues(["banana", "cherry", "grape"])
   })
 })
+
+test.describe("listbox / scroll panel", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel(page)
+    await I.goto("/listbox/scroll-panel")
+  })
+
+  test("the first click selects an item without scrolling the panel", async () => {
+    await I.watchScroll()
+    await I.clickItem({ value: "3" })
+    await I.seeSelectedValues(["3"])
+    await I.dontSeeScroll()
+  })
+})
