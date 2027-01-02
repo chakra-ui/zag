@@ -43,7 +43,7 @@ import {
 } from "solid-js"
 import { createBindable } from "./bindable"
 import { createRefs } from "./refs"
-import { createEffectSync, createTrack } from "./track"
+import { createEffectSync, createTrack, isRunningEffect } from "./track"
 
 export function useMachine<T extends MachineSchema>(
   machine: Machine<T>,
@@ -446,7 +446,8 @@ export function useMachine<T extends MachineSchema>(
 
 function flush(fn: VoidFunction) {
   fn()
-  flushSolid()
+  // Solid applies writes made in an effect itself, and warns if asked to flush there
+  if (!isRunningEffect()) flushSolid()
 }
 
 function access<T>(value: T | Accessor<T>) {
