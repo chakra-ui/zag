@@ -1,5 +1,22 @@
 # @zag-js/presence
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

@@ -1,5 +1,29 @@
 # @zag-js/pin-input
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`a23fa0a`](https://github.com/chakra-ui/zag/commit/a23fa0adce6915f2f4b0278d71aa645e10deb69c) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix inserting several characters into a filled slot
+  overwriting the slots before it.
+
+  - Fix a `flushSync` warning in React when the value shrinks while a later input is focused.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

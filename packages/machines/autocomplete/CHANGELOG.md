@@ -1,5 +1,47 @@
 # @zag-js/autocomplete
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Make `autoHighlight` highlight nothing once the text is
+  emptied, so `Enter` submits an empty field.
+
+  - Fix a form reset keeping the typed text instead of restoring the initial value.
+
+  - Fix text composed with an input method, such as Japanese or Chinese, being lost when the component re-renders.
+
+  - Fix choosing a suggestion changing the value when the field becomes read-only while the list is open.
+
+  - Fix the list staying scrolled down while typing with `autoHighlight`.
+
+  - Fix the list staying open when Tab leaves the page.
+
+  - Fix focus moving to the wrong place after a click outside when something else happens before a controlled `open`
+    changes, like new results.
+
+  - Fix the separator breaking the listbox's accessibility tree by giving it `role="presentation"`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/collection@2.0.0-next.10
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/popper@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

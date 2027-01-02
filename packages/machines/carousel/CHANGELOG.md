@@ -1,5 +1,43 @@
 # @zag-js/carousel
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`89f5da0`](https://github.com/chakra-ui/zag/commit/89f5da0a56a533c8a474275955e7f433842602f1) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Keep the previous and next triggers
+  focusable at the ends. They get `aria-disabled` and `data-disabled` instead of `disabled`, so update your styles:
+
+  ```diff
+  - [data-carousel-next-trigger]:disabled
+  + [data-carousel-next-trigger][data-disabled]
+  ```
+
+  - Fix the page not following a quick flick, or <kbd>Tab</kbd> reaching a slide out of view.
+
+  - Fix the page resetting to the first when the carousel is hidden, like in a closed dialog.
+
+  - Fix the slides not scrolling back when a controlled `page` refuses a scroll or drag.
+
+  - Fix slides resting between two pages when the carousel resizes during a page change.
+
+  - Fix arrow keys moving in the opposite direction in RTL.
+
+  - Fix arrow keys, Home and End changing the page while typing in a text field inside a slide.
+
+  - Fix slides added after mount staying hidden from screen readers.
+
+  - Fix page changes animating when the user prefers reduced motion.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

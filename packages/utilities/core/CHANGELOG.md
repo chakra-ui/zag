@@ -1,5 +1,46 @@
 # @zag-js/utils
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Let frame and timer helpers, like `raf` and `Timeout`,
+  run in a given window instead of the main page.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `mirrorAngle()`, `snapAngleToStep()`,
+  `getLastAngle()` and `moveAngle()` to `@zag-js/utils/geometry`.
+
+  - Add `toAsciiDigits` to convert a locale's numerals to ASCII digits, and `parseDateParts` to read a full date written
+    the way a locale writes it.
+
+  - Add support for month names, ISO dates, other separators and years with an era to `parseDateString`, and a
+    `calendar` argument.
+
+  - Fix `createNumberParser` refusing a decimal point in locales that don't group with it, like `sv-SE` and `fr-FR`.
+
+  - Improve the speed of `getMonthNames` and `getDateRangePreset`.
+
+  - Fix `formatDate` using `timeZone` only for the zone name, and ignoring the locale's calendar and digits in numbers.
+
+  - Fix reading typed dates with the separators shown in `it-CH` and `te`, and without the year suffix in `bg` and `mk`.
+
+  - Fix paging past `min` or `max` leaving the focused date out of view.
+
+  - Fix `highlightWord` highlighting only part of a word when a shorter query that starts it is listed first, and not
+    matching `İ` when searching for `i` with `ignoreCase`.
+
+  - Fix dropped folders losing the files in their subfolders, and one unreadable file stopping the rest.
+
+  - **JSON Tree**: Fix entries of a `Map`, `Headers`, `FormData` or `URLSearchParams` sharing or taking over another
+    entry's node value. Saved expanded or selected values for these entries no longer match.
+
+  - **JSON Tree**: Fix throwing on invalid dates, a `stack` that isn't a string, a `constructor` named like a typed
+    array, map keys without a prototype, and React element props that can't become a string.
+
 ## 2.0.0-next.9
 
 ### Patch Changes

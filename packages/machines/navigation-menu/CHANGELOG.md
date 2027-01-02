@@ -1,5 +1,36 @@
 # @zag-js/navigation-menu
 
+## 2.0.0-next.10
+
+### Minor Changes
+
+- [#3827](https://github.com/chakra-ui/zag/pull/3827)
+  [`6bbc0ff`](https://github.com/chakra-ui/zag/commit/6bbc0ff0769eaf79126d0add839d13a248f81f02) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Add `getTriggerIndicatorProps` for an icon inside a trigger,
+  like a chevron that rotates when its item is open.
+
+  - Fix Ctrl + click on a link closing the menu on Windows and Linux.
+
+  - Fix the arrow keys, Home and End not working in form fields inside a panel.
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix popups rendered into another window not being
+  placed, focused or dismissed while the main page is hidden.
+
+  - Run their open and close delays on time in that window.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/popper@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes

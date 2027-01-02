@@ -1,5 +1,34 @@
 # @zag-js/tags-input
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`e40b871`](https://github.com/chakra-ui/zag/commit/e40b8711fd831be740c291b2895e3adebbd1b6e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus, scrolling and keyboard navigation breaking
+  when merged props replace an element's `id`.
+
+- [#3905](https://github.com/chakra-ui/zag/pull/3905)
+  [`bf09c3e`](https://github.com/chakra-ui/zag/commit/bf09c3ebb9051bc3e44adee92b0e2c677bb09980) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Run `validate` on edited tags, and call
+  `onValueInvalid` when an edit is rejected.
+
+  - Fix editing a tag saving the raw text instead of running it through `normalizeValue`, which let in duplicates with
+    extra spaces.
+
+  - Fix the input text and caret changing when a controlled `inputValue` refuses an edit.
+
+  - Fix the tags input still looking focused after it's disabled while focused.
+
+- Updated dependencies [[`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4),
+  [`0166ec9`](https://github.com/chakra-ui/zag/commit/0166ec92531d4ed19e60e4528c2ba657ed56a929),
+  [`0ecb2e2`](https://github.com/chakra-ui/zag/commit/0ecb2e23969f452a3d759186a48119c1ed9e8eb4)]:
+  - @zag-js/dom-query@2.0.0-next.10
+  - @zag-js/utils@2.0.0-next.10
+  - @zag-js/core@2.0.0-next.10
+  - @zag-js/types@2.0.0-next.10
+
 ## 2.0.0-next.9
 
 ### Patch Changes
