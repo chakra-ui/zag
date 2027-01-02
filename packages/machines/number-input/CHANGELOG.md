@@ -1,5 +1,22 @@
 # @zag-js/number-input
 
+## 1.50.1
+
+### Patch Changes
+
+- [`46d9e0f`](https://github.com/chakra-ui/zag/commit/46d9e0fa4d70c89f29ca5c6db39da17858db606a) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a decimal comma ending the number in locales like `sv-SE`
+  and `de-DE` without `formatOptions`. `10,5` was read as 10.
+  - Fix a typed group separator ending the number without `formatOptions`. `1,234` was read as 1 in `en-US`.
+  - Accept a decimal point without `formatOptions` in locales that use a comma.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

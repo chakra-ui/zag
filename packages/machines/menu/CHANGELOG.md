@@ -1,5 +1,25 @@
 # @zag-js/menu
 
+## 1.50.1
+
+### Patch Changes
+
+- [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix popups rendered into another window not being placed,
+  focused or dismissed while the main page is hidden.
+  - Run their open and close delays on time in that window.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/dismissable@1.50.1
+  - @zag-js/popper@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/focus-visible@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+  - @zag-js/rect-utils@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

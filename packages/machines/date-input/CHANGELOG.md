@@ -1,5 +1,31 @@
 # @zag-js/date-input
 
+## 1.50.1
+
+### Patch Changes
+
+- [`eac860a`](https://github.com/chakra-ui/zag/commit/eac860ac1a3c5f9b1ed281d04e5ae165d97ffe3d) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix typing AM/PM or the era when the labels start with the same
+  letter, such as `ÖÖ` and `ÖS` in Turkish.
+
+  - Fix focus getting lost or landing on the wrong segment when the era changes or is cleared with Backspace.
+
+  - Fix stray letters left in a segment after typing with an input method, such as a Korean keyboard.
+
+  - Fix text from an input method changing the date before it's confirmed.
+
+- Updated dependencies [[`1b3d9c6`](https://github.com/chakra-ui/zag/commit/1b3d9c6fa2f97193945e566a7cfaa83e79ee3376),
+  [`48139cf`](https://github.com/chakra-ui/zag/commit/48139cfec8635e278396e62955b90d5e0292a91d),
+  [`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/date-utils@1.50.1
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+  - @zag-js/live-region@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

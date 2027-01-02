@@ -1,5 +1,13 @@
 # @zag-js/utils
 
+## 1.50.1
+
+### Patch Changes
+
+- [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Let frame and timer helpers, like `raf` and `Timeout`, run in a
+  given window instead of the main page.
+
 ## 1.50.0
 
 ### Patch Changes

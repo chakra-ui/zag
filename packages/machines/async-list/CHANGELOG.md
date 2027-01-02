@@ -1,5 +1,28 @@
 # @zag-js/async-list
 
+## 1.50.1
+
+### Patch Changes
+
+- [`a96b1a0`](https://github.com/chakra-ui/zag/commit/a96b1a0d072eb0c65c99e347ecd7943ed3d4bf30) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix sorting being ignored while the list loads. The last sort
+  now wins.
+
+  - Keep items sorted by the local `sort` function after every load, including the first one with
+    `initialSortDescriptor`.
+
+  - Fix `loadMore` doing nothing after a local sort.
+
+  - Go back to the previous sort when a sort fails or is aborted, so it matches the items.
+
+  - Fix `loadMore` starting from an old page after a failed or aborted reload.
+
+  - Fix the list staying in the loading state when the `sort` function throws.
+
+- Updated dependencies [[`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

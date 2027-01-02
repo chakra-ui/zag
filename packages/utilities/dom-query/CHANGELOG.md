@@ -1,5 +1,18 @@
 # @zag-js/dom-query
 
+## 1.50.1
+
+### Patch Changes
+
+- [`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `isAndroid` returning `false` in Chrome on Android.
+
+- [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Let frame and timer helpers, like `raf` and `Timeout`, run in a
+  given window instead of the main page.
+- Updated dependencies []:
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Minor Changes

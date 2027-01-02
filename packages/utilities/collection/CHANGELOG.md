@@ -1,5 +1,24 @@
 # @zag-js/collection
 
+## 1.50.1
+
+### Patch Changes
+
+- [`e02172d`](https://github.com/chakra-ui/zag/commit/e02172d11e10b5eb6434dbbc4d1310a72ed0d9c4) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `TreeCollection.move` placing several nodes too far down
+  when they move within the same parent.
+  - Fix `TreeCollection.move` duplicating a node when its parent is moved with it.
+
+- [`62a04e1`](https://github.com/chakra-ui/zag/commit/62a04e19e59ccc9d9584eb8cd31d4a6dc89f62cd) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - Fix Select and Listbox typeahead skipping accented labels such as
+  `İzmir` and `Évora`.
+
+- [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Let frame and timer helpers, like `raf` and `Timeout`, run in a
+  given window instead of the main page.
+- Updated dependencies [[`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/utils@1.50.1
+
 ## 1.50.0
 
 ### Minor Changes

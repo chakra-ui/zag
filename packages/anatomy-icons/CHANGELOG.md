@@ -1,5 +1,9 @@
 # @zag-js/anatomy-icons
 
+## 1.50.1
+
+No changes in this release.
+
 ## 1.50.0
 
 No changes in this release.

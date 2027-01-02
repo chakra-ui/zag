@@ -1,5 +1,28 @@
 # @zag-js/tags-input
 
+## 1.50.1
+
+### Patch Changes
+
+- [`7153a12`](https://github.com/chakra-ui/zag/commit/7153a12750a940dc9289891e57b4b36d6d770f90) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the tags input still looking focused after it's disabled
+  while focused.
+  - Fix the tags input ignoring a disabled `fieldset`.
+
+- [`7702376`](https://github.com/chakra-ui/zag/commit/77023768c78e197bd791bc1b392d2cbf062bee85) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix editing a tag saving the raw text instead of running it
+  through `sanitizeValue`, which let in duplicates with extra spaces.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/interact-outside@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/auto-resize@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+  - @zag-js/live-region@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes
