@@ -1,5 +1,24 @@
 # @zag-js/listbox
 
+## 1.50.1
+
+### Patch Changes
+
+- [`8be673e`](https://github.com/chakra-ui/zag/commit/8be673ecd2b36ec9f9c36ca39281da2eab05f855) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the first click on an item doing nothing when focusing the
+  list scrolls its container.
+- Updated dependencies [[`e02172d`](https://github.com/chakra-ui/zag/commit/e02172d11e10b5eb6434dbbc4d1310a72ed0d9c4),
+  [`62a04e1`](https://github.com/chakra-ui/zag/commit/62a04e19e59ccc9d9584eb8cd31d4a6dc89f62cd),
+  [`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/collection@1.50.1
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/focus-visible@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

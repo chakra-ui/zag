@@ -1,5 +1,25 @@
 # @zag-js/radio-group
 
+## 1.50.1
+
+### Patch Changes
+
+- [`c68e6fc`](https://github.com/chakra-ui/zag/commit/c68e6fc36353ccaa4aa3830a71f61a42311579f0) Thanks
+  [@dharanish-v](https://github.com/dharanish-v)! - Fix the hidden input staying checked when a controlled radio group
+  keeps its value, so the form submitted the rejected value.
+
+- [`8be673e`](https://github.com/chakra-ui/zag/commit/8be673ecd2b36ec9f9c36ca39281da2eab05f855) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix clicking an item scrolling the page in Safari when the top
+  of the item is out of view.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/focus-visible@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

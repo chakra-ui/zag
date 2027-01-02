@@ -1,5 +1,21 @@
 # @zag-js/switch
 
+## 1.50.1
+
+### Patch Changes
+
+- [`8be673e`](https://github.com/chakra-ui/zag/commit/8be673ecd2b36ec9f9c36ca39281da2eab05f855) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix clicking the switch scrolling the page in Safari when the
+  top of the switch is out of view.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/focus-visible@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

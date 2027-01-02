@@ -1,5 +1,12 @@
 # @zag-js/color-utils
 
+## 1.50.1
+
+### Patch Changes
+
+- Updated dependencies [[`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/utils@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

@@ -1,5 +1,40 @@
 # @zag-js/date-picker
 
+## 1.50.1
+
+### Patch Changes
+
+- [`1b3d9c6`](https://github.com/chakra-ui/zag/commit/1b3d9c6fa2f97193945e566a7cfaa83e79ee3376) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - Fix Date Picker rejecting typed dates or changing the selected
+  date on blur in `it-CH`, `te`, `bg`, and `mk`.
+
+- [`48139cf`](https://github.com/chakra-ui/zag/commit/48139cfec8635e278396e62955b90d5e0292a91d) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix pasting or typing an ISO date like `2024-01-15` selecting
+  another day.
+  - Fix text that isn't a date selecting the focused day. The input goes back to the selected date, or to empty.
+  - Fix the year changing when leaving the input in locales with Buddhist years, like `th-TH`.
+  - Fix letters being blocked in the input when a custom `parse` accepts them.
+  - Add support for typing dates with month names, other separators, the locale's own digits, and years with an era.
+  - Improve rendering speed by working out today's date, the visible month and the date formatters once per render.
+
+- [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix popups rendered into another window not being placed,
+  focused or dismissed while the main page is hidden.
+  - Run their open and close delays on time in that window.
+- Updated dependencies [[`1b3d9c6`](https://github.com/chakra-ui/zag/commit/1b3d9c6fa2f97193945e566a7cfaa83e79ee3376),
+  [`48139cf`](https://github.com/chakra-ui/zag/commit/48139cfec8635e278396e62955b90d5e0292a91d),
+  [`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/date-utils@1.50.1
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/dismissable@1.50.1
+  - @zag-js/popper@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+  - @zag-js/live-region@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes

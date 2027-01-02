@@ -1,5 +1,20 @@
 # @zag-js/slider
 
+## 1.50.1
+
+### Patch Changes
+
+- [`7153a12`](https://github.com/chakra-ui/zag/commit/7153a12750a940dc9289891e57b4b36d6d770f90) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the slider still looking focused after it's disabled while
+  focused.
+- Updated dependencies [[`80685f3`](https://github.com/chakra-ui/zag/commit/80685f363f579ceb9c696c392ad2b456f369fa1c),
+  [`40017e4`](https://github.com/chakra-ui/zag/commit/40017e40cdda2432e8a9f8ace771af914c209ca6)]:
+  - @zag-js/dom-query@1.50.1
+  - @zag-js/utils@1.50.1
+  - @zag-js/core@1.50.1
+  - @zag-js/anatomy@1.50.1
+  - @zag-js/types@1.50.1
+
 ## 1.50.0
 
 ### Patch Changes
