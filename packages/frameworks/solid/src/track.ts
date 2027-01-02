@@ -7,6 +7,19 @@ function access<T>(v: T | (() => T)): T {
   return v
 }
 
+let runningEffect = false
+
+export const isRunningEffect = () => runningEffect
+
+const runEffect = (effect: VoidFunction) => {
+  runningEffect = true
+  try {
+    untrack(effect)
+  } finally {
+    runningEffect = false
+  }
+}
+
 export const createTrack = (deps: any[], effect: VoidFunction) => {
   let prevDeps = untrack(() => deps.map((d) => access(d)))
   createEffect(
@@ -14,7 +27,7 @@ export const createTrack = (deps: any[], effect: VoidFunction) => {
     (next) => {
       if (next.some((dep, i) => !isEqual(prevDeps[i], dep))) {
         prevDeps = next
-        untrack(effect)
+        runEffect(effect)
       }
     },
   )
